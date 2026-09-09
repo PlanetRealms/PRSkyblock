@@ -15,10 +15,10 @@ import java.util.Map;
 public class PetAbilityApplier extends AbilityApplier<PetAbilityExecution, PetAbilityApplier.Source> {
     private final @NotNull PlayerPetInstance petInstance;
 
-    public PetAbilityApplier(@NotNull PRPlayer PRPlayer,
+    public PetAbilityApplier(@NotNull PRPlayer prPlayer,
                              @NotNull AbilityRegistry<PetAbilityExecution> abilityRegistry,
                              @NotNull PlayerPetInstance petInstance) {
-        super(PRPlayer, abilityRegistry);
+        super(prPlayer, abilityRegistry);
         this.petInstance = petInstance;
     }
 
@@ -26,7 +26,7 @@ public class PetAbilityApplier extends AbilityApplier<PetAbilityExecution, PetAb
     @Override
     public <T extends Ability, C extends AbilityExecutionContext<T>>
     void handleApply(@NotNull AbilitiesHandler<T, C, PetAbilityExecution> handler, @NotNull C context) {
-        ((PetAbilitiesHandler<T, C>) handler).getAppliedAbilities(PRPlayer.getPlayerId())
+        ((PetAbilitiesHandler<T, C>) handler).getAppliedAbilities(prPlayer.getPlayerId())
                 .forEach(handler::unHandleAll);
         handler.handle(new PetAbilityExecution(context, petInstance));
     }
@@ -35,7 +35,7 @@ public class PetAbilityApplier extends AbilityApplier<PetAbilityExecution, PetAb
     public <T extends Ability, C extends AbilityExecutionContext<T>>
     void handleUnApply(@NotNull AbilitiesHandler<T, C, PetAbilityExecution> handler) {
         final Map<PetAbilityExecution, List<T>> entries = Map.copyOf(
-                ((PetAbilitiesHandler<T, C>) handler).getAppliedAbilities(PRPlayer.getPlayerId())
+                ((PetAbilitiesHandler<T, C>) handler).getAppliedAbilities(prPlayer.getPlayerId())
         );
         entries.forEach(handler::unHandleAll);
     }

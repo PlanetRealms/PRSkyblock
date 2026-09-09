@@ -251,8 +251,8 @@ public class PlayerTradeGUI extends ConfigChestGUI {
 
             final Collection<ItemStack> unAdded = this.player.getInventory().addItem(itemStack.itemStack()).values();
             if (!unAdded.isEmpty()) {
-                final PRPlayer PRPlayer = this.playerManager.getFromCache(this.player.getUniqueId());
-                PRPlayer.addLostItems(unAdded);
+                final PRPlayer prPlayer = this.playerManager.getFromCache(this.player.getUniqueId());
+                prPlayer.addLostItems(unAdded);
             }
 
             this.redraw();

@@ -16,12 +16,12 @@ public class PlanetChatCmdExecutor extends PlanetCommandExecutor {
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(sender.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(sender.getUniqueId());
 
-        PRPlayer.setTeamChatEnabled(!PRPlayer.isTeamChatEnabled());
+        prPlayer.setTeamChatEnabled(!prPlayer.isTeamChatEnabled());
 
         sender.sendMessage(ColorUtils.color(
-                PRPlayer.isTeamChatEnabled() ?
+                prPlayer.isTeamChatEnabled() ?
                         PRMessages.TEAM_CHAT_ENABLED.get() :
                         PRMessages.TEAM_CHAT_DISABLED.get()
                 )

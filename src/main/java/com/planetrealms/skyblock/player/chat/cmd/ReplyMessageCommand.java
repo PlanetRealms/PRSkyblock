@@ -30,8 +30,8 @@ public class ReplyMessageCommand extends PaperUsageCommandTree {
     }
 
     private void onMessage(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        final UUID uuid = PRPlayer.getLastMessageSender();
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final UUID uuid = prPlayer.getLastMessageSender();
         if (uuid == null) {
             player.sendMessage(ColorUtils.color(PRMessages.NO_PLAYER_TO_REPLY.get()));
             return;

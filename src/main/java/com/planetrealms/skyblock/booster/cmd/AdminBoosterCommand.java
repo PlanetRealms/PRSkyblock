@@ -235,11 +235,11 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         if (uuid == null) return;
 
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final PRPlayer PRPlayer = this.playerManager.get(uuid, false);
-            this.boosterManager.removeExpiredBoosters(PRPlayer.getBoosters());
+            final PRPlayer prPlayer = this.playerManager.get(uuid, false);
+            this.boosterManager.removeExpiredBoosters(prPlayer.getBoosters());
 
             sender.sendMessage(ColorUtils.color("<green>----------- Player boosters -----------"));
-            PRPlayer.getBoosters().forEach(booster -> this.listBooster(sender, booster));
+            prPlayer.getBoosters().forEach(booster -> this.listBooster(sender, booster));
             sender.sendMessage(ColorUtils.color("<green>-------------------------------------"));
         }));
     }

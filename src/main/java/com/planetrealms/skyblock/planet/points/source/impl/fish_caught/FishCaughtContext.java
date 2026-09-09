@@ -26,9 +26,9 @@ public class FishCaughtContext extends PlanetPlayerPointsContext {
     public FishCaughtContext(float points,
                              float amplifiedPoints,
                              int count,
-                             @NotNull PRPlayer PRPlayer,
+                             @NotNull PRPlayer prPlayer,
                              @NotNull Material fishType) {
-        super(points, amplifiedPoints, count, PRPlayer);
+        super(points, amplifiedPoints, count, prPlayer);
         this.fishType = fishType;
     }
 

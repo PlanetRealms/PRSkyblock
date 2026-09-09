@@ -17,5 +17,5 @@ public abstract class RemoteTeleportData<T> {
     private final @NotNull RemoteTeleportDataType dataType;
     private final @NotNull T target;
 
-    public abstract void handleTeleport(@NotNull PRPlayer PRPlayer);
+    public abstract void handleTeleport(@NotNull PRPlayer prPlayer);
 }

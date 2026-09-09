@@ -20,10 +20,10 @@ public class TPAcceptCommand extends PaperUsageCommandTree {
 
         this.then(new TPRequestArgument()
                 .executesPlayer((sender, args) -> {
-                    final PRPlayer PRPlayer = this.playerManager.getFromCache(sender.getUniqueId());
+                    final PRPlayer prPlayer = this.playerManager.getFromCache(sender.getUniqueId());
                     final TPRequest tpRequest = args.getUnchecked(0);
 
-                    tpRequestManager.acceptTPRequest(PRPlayer, tpRequest);
+                    tpRequestManager.acceptTPRequest(prPlayer, tpRequest);
                 })
         );
     }

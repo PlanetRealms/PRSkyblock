@@ -24,9 +24,9 @@ public class PlayerFoodListener implements Listener {
         if (player.getFoodLevel() <= event.getFoodLevel())
             return;
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer == null) return;
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer == null) return;
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 
         if (petInstance != null) {
             final var context = new NoHungerAbilityExecutionContext(event);

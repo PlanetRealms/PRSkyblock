@@ -34,23 +34,23 @@ public class PlanetCropsListener implements Listener {
                 .findFirst();
         if (optional.isEmpty()) return;
 
-        final PRPlayer PRPlayer = event.getPlayer();
+        final PRPlayer prPlayer = event.getPlayer();
 
         final PlanetCropInstance cropInstance = optional.get();
         cropInstance.onBreak(block);
-        cropInstance.setGrowthMultiplier(PRPlayer.getAttributes().getCropTimeBonus().getValue().getFinalAmount());
+        cropInstance.setGrowthMultiplier(prPlayer.getAttributes().getCropTimeBonus().getValue().getFinalAmount());
 
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_CROPS,
                 String.format(
                         "Player %s broke crop %s at planet %s (block=%s)",
-                        PRPlayer.getPlayerName(),
+                        prPlayer.getPlayerName(),
                         cropInstance.getPlanetCrop().getCropType(),
                         planetInstance.getPlanetId(),
                         block.getLocation().toVector()
                 )
         );
-        new PlanetCropBreakEvent(planetInstance, cropInstance, PRPlayer).callEvent();
+        new PlanetCropBreakEvent(planetInstance, cropInstance, prPlayer).callEvent();
 
         if (!cropInstance.isValid())
             cropInstance.remove();

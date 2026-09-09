@@ -47,8 +47,8 @@ public class SocialSpyCommand extends PaperUsageCommandTree {
     }
 
     private void onClear(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        PRPlayer.getSpyingPlayers().clear();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        prPlayer.getSpyingPlayers().clear();
 
         player.sendMessage(ColorUtils.color(PRMessages.CLEARED_SPYING_PLAYERS.get()));
     }
@@ -63,17 +63,17 @@ public class SocialSpyCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         player.sendMessage(ColorUtils.color(
                 PRMessages.SOCIAL_SPY_DISABLED.get(),
                 Placeholder.parsed("player", targetName)
         ));
-        PRPlayer.removeBlockedPlayer(uuid);
+        prPlayer.removeBlockedPlayer(uuid);
     }
 
     private void onList(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        final Set<UUID> spyingPlayers = PRPlayer.getSpyingPlayers();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final Set<UUID> spyingPlayers = prPlayer.getSpyingPlayers();
         if (spyingPlayers.isEmpty()) {
             player.sendMessage(ColorUtils.color(
                     PRMessages.EMPTY_SPYING_LIST.get()
@@ -83,7 +83,7 @@ public class SocialSpyCommand extends PaperUsageCommandTree {
 
         player.sendMessage(ColorUtils.color(
                 PRMessages.PLAYER_SPY_LIST.get(),
-                Placeholder.parsed("players", PRPlayer.getBlockedPlayers().stream()
+                Placeholder.parsed("players", prPlayer.getBlockedPlayers().stream()
                         .map(this.playerManager::getPlayerNameByIdSafe)
                         .collect(Collectors.joining(", "))
                 )
@@ -91,12 +91,12 @@ public class SocialSpyCommand extends PaperUsageCommandTree {
     }
 
     private void onAdd(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final String playerName = args.getUnchecked(0);
         final UUID playerId = this.playerManager.getPlayerIdByName(playerName);
         if (playerId == null) return;
 
-        final boolean added = PRPlayer.getSpyingPlayers().add(playerId);
+        final boolean added = prPlayer.getSpyingPlayers().add(playerId);
         if (!added) {
             player.sendMessage(ColorUtils.color(PRMessages.ALREADY_SPYING_PLAYER.get()));
             return;

@@ -27,8 +27,8 @@ public record MenuConfig(
             @NotNull Set<@NotNull MenuActionData> actions
     ) {
 
-        public boolean canView(@NotNull PRPlayer PRPlayer) {
-            final PlayerRequirementContext context = new PlayerRequirementContext(PRPlayer);
+        public boolean canView(@NotNull PRPlayer prPlayer) {
+            final PlayerRequirementContext context = new PlayerRequirementContext(prPlayer);
 
             return this.viewRequirements.stream()
                     .allMatch(requirement -> requirement.isMet(context));

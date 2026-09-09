@@ -30,15 +30,15 @@ public class BlocklistCommand extends PaperUsageCommandTree {
     }
 
     private void onClear(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        PRPlayer.getBlockedPlayers().clear();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        prPlayer.getBlockedPlayers().clear();
 
         player.sendMessage(ColorUtils.color(PRMessages.PLAYER_BLOCK_LIST_CLEARED.get()));
     }
 
     private void onBlocklist(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        final Set<UUID> blockedPlayers = PRPlayer.getBlockedPlayers();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final Set<UUID> blockedPlayers = prPlayer.getBlockedPlayers();
         if (blockedPlayers.isEmpty()) {
             player.sendMessage(ColorUtils.color(
                     PRMessages.NO_BLOCKED_PLAYERS.get()
@@ -48,7 +48,7 @@ public class BlocklistCommand extends PaperUsageCommandTree {
 
         player.sendMessage(ColorUtils.color(
                 PRMessages.PLAYER_BLOCK_LIST.get(),
-                Placeholder.parsed("players", PRPlayer.getBlockedPlayers().stream()
+                Placeholder.parsed("players", prPlayer.getBlockedPlayers().stream()
                         .map(this.playerManager::getPlayerNameByIdSafe)
                         .collect(Collectors.joining(", "))
                 )

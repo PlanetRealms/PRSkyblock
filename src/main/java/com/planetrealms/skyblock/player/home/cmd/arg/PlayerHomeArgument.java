@@ -69,9 +69,9 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
             return CompletableFuture.<Collection<String>>supplyAsync(() -> {
                         final UUID playerId = player.getUniqueId();
-                        final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
+                        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
 
-                        final Set<PlayerHome> homes = PRPlayer.getHomes();
+                        final Set<PlayerHome> homes = prPlayer.getHomes();
                         if (homes.isEmpty())
                             return Collections.emptyList();
 

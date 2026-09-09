@@ -19,7 +19,7 @@ public class  LeaderboardCommand extends PaperUsageCommandTree {
     }
 
     private void onMenu(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        new PlayerLeaderboardGUI(PRPlayer, PREconomyType.MONEY).show(player);
+        final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        new PlayerLeaderboardGUI(prPlayer, PREconomyType.MONEY).show(player);
     }
 }

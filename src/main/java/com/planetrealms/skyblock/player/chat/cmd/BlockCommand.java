@@ -37,8 +37,8 @@ public class BlockCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer.getBlockedPlayers().contains(uuid)) {
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer.getBlockedPlayers().contains(uuid)) {
             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_ALREADY_BLOCKED.get()));
             return;
         }
@@ -47,6 +47,6 @@ public class BlockCommand extends PaperUsageCommandTree {
                 PRMessages.PLAYER_BLOCKED.get(),
                 Placeholder.parsed("player", targetName)
         ));
-        PRPlayer.addBlockedPlayer(uuid);
+        prPlayer.addBlockedPlayer(uuid);
     }
 }

@@ -22,8 +22,8 @@ public class PlayerFilterListener implements Listener {
     public void onPlayerFilter(EntityPickupItemEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        final PlayerFilter filter = PRPlayer.getCurrentFilter();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PlayerFilter filter = prPlayer.getCurrentFilter();
         if (filter == null) return;
 
         final Material material = event.getItem().getItemStack().getType();

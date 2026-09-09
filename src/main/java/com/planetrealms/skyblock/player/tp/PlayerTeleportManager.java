@@ -156,17 +156,17 @@ public class PlayerTeleportManager {
      * @param PRPlayer   the {@link PRPlayer} object representing the player being handled; provides access to
      *                    both in-game and persisted player data
      */
-    public void handleJoinLocation(PRPlayer PRPlayer) {
-        final var player = PRPlayer.getOnlinePlayer();
-        final var teleportData = this.pendingTeleports.remove(PRPlayer.getPlayerId());
+    public void handleJoinLocation(PRPlayer prPlayer) {
+        final var player = prPlayer.getOnlinePlayer();
+        final var teleportData = this.pendingTeleports.remove(prPlayer.getPlayerId());
 
         // player is supposed to go somewhere specific here
         if (teleportData != null) {
-            teleportData.handleTeleport(PRPlayer);
+            teleportData.handleTeleport(prPlayer);
             return;
             // it's an initial join to a planet server, meaning we should move him to his last location
-        } else if (PRPlayer.isInitialJoin() && serverType == ProtocolServerType.PLANETS) {
-            final LocationData lastLoc = PRPlayer.getLastSeenLocations().get(serverType);
+        } else if (prPlayer.isInitialJoin() && serverType == ProtocolServerType.PLANETS) {
+            final LocationData lastLoc = prPlayer.getLastSeenLocations().get(serverType);
             if (lastLoc != null) {
                 final var worldName = lastLoc.worldName();
                 final var planetInstance = this.planetManager.getInstanceFromWorld(worldName);

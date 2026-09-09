@@ -38,8 +38,8 @@ public class PlayerFishingSuccessListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onCaughtAddPoints(PlayerFishingSuccessEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = event.getPlayer();
+        final Player player = prPlayer.getOnlinePlayer();
         if (player == null) return;
         final UUID playerId = player.getUniqueId();
 
@@ -56,8 +56,8 @@ public class PlayerFishingSuccessListener implements Listener {
         PlanetPointsUtils.addPoints(
                 planetId,
                 PlanetPointsSourceType.FISH_CAUGHT,
-                new FishCaughtContext(points.basePoints(), points.amplifiedPoints(), fishItem.getAmount(), PRPlayer, fishItem.getType())
+                new FishCaughtContext(points.basePoints(), points.amplifiedPoints(), fishItem.getAmount(), prPlayer, fishItem.getType())
         );
-        PRPlayer.getMomentumData().renewMomentum(PRPlayer, MomentumActionType.FISHING, material.name());
+        prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.FISHING, material.name());
     }
 }

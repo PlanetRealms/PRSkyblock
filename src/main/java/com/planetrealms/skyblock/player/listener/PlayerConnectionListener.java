@@ -48,22 +48,22 @@ public class PlayerConnectionListener implements Listener {
         this.collisionManager.setCollisionRules(player);
 
         final UUID playerId = player.getUniqueId();
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(playerId);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
         final String playerName = player.getName();
-        final String oldPlayerName = PRPlayer.getPlayerName();
+        final String oldPlayerName = prPlayer.getPlayerName();
 
-        this.playerManager.setPlayerName(PRPlayer, playerName);
+        this.playerManager.setPlayerName(prPlayer, playerName);
         final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
-        this.playerManager.setPlayerTexture(PRPlayer, skinUrl);
-        PRPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
-        PRPlayer.setLastServerType(this.serverType);
+        this.playerManager.setPlayerTexture(prPlayer, skinUrl);
+        prPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
+        prPlayer.setLastServerType(this.serverType);
 
-        new PRPlayerJoinEvent(PRPlayer).callEvent();
+        new PRPlayerJoinEvent(prPlayer).callEvent();
 
-        this.teleportManager.handleJoinLocation(PRPlayer);
+        this.teleportManager.handleJoinLocation(prPlayer);
 
-        final boolean initialJoin = PRPlayer.isInitialJoin();
-        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(PRPlayer), playerName, skinUrl, oldPlayerName, initialJoin));
+        final boolean initialJoin = prPlayer.isInitialJoin();
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(prPlayer), playerName, skinUrl, oldPlayerName, initialJoin));
 
         if (initialJoin) {
             PlayerConfig.getConnectionConfigData(player)

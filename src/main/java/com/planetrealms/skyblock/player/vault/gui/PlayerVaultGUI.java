@@ -24,9 +24,9 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerVaultGUI extends StorageGUI implements Listener {
     private final PlayerVault playerVault;
-    private final PRPlayer PRPlayer;
+    private final PRPlayer prPlayer;
 
-    public PlayerVaultGUI(@NotNull PlayerVault playerVault, int vaultNum, @NotNull PRPlayer PRPlayer) {
+    public PlayerVaultGUI(@NotNull PlayerVault playerVault, int vaultNum, @NotNull PRPlayer prPlayer) {
         super(
                 INSTANCE,
                 INSTANCE.getTaskScheduler(),
@@ -36,13 +36,13 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                         PlayerVaultConfig.GUI.TITLE.get(),
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 ),
-                PRPlayer.getOnlinePlayer()
+                prPlayer.getOnlinePlayer()
         );
 
         this.playerVault = playerVault;
-        this.PRPlayer = PRPlayer;
+        this.prPlayer = prPlayer;
 
-        INSTANCE.getSounds().get("player-vault-open").play(PRPlayer.getOnlinePlayer());
+        INSTANCE.getSounds().get("player-vault-open").play(prPlayer.getOnlinePlayer());
         this.initialize();
     }
 
@@ -83,7 +83,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
         INSTANCE.getSounds().get("player-vault-close").play(player);
         super.onInvClose(event);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                new PlayerVaultListGUI(PRPlayer).show(player)
+                new PlayerVaultListGUI(prPlayer).show(player)
         ));
     }
 }

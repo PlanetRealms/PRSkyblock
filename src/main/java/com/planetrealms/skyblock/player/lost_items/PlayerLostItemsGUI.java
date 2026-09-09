@@ -36,16 +36,16 @@ public class PlayerLostItemsGUI extends ChestGui {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
 
-    private final PRPlayer PRPlayer;
+    private final PRPlayer prPlayer;
     private List<LostItem> lostItems;
 
-    public PlayerLostItemsGUI(@NotNull PRPlayer PRPlayer) {
+    public PlayerLostItemsGUI(@NotNull PRPlayer prPlayer) {
         super(
-                getRows(filterLostItems(PRPlayer).size()),
+                getRows(filterLostItems(prPlayer).size()),
                 ComponentHolder.of(ColorUtils.color(GUI.TITLE.get()))
         );
 
-        this.PRPlayer = PRPlayer;
+        this.prPlayer = prPlayer;
 
         this.initialize();
         this.runUpdateTask();
@@ -76,7 +76,7 @@ public class PlayerLostItemsGUI extends ChestGui {
 
         this.getPanes().clear();
 
-        this.lostItems = List.copyOf(PRPlayer.getLostItems());
+        this.lostItems = List.copyOf(prPlayer.getLostItems());
 
         final int rows = getRows(lostItems.size());
 
@@ -134,8 +134,8 @@ public class PlayerLostItemsGUI extends ChestGui {
                     if (event.isRightClick()) {
                         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
 
-                            synchronized (PRPlayer.getLostItemsLock()) {
-                                PRPlayer.getLostItems().remove(lostItem);
+                            synchronized (prPlayer.getLostItemsLock()) {
+                                prPlayer.getLostItems().remove(lostItem);
                             }
 
                             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_LOST_ITEMS_DELETED.get()));
@@ -152,8 +152,8 @@ public class PlayerLostItemsGUI extends ChestGui {
 
                         // take item
                         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-                            synchronized (PRPlayer.getLostItemsLock()) {
-                                if (PRPlayer.getLostItems().remove(lostItem)) {
+                            synchronized (prPlayer.getLostItemsLock()) {
+                                if (prPlayer.getLostItems().remove(lostItem)) {
                                     player.getInventory().addItem(lostItem.itemStack());
                                     player.sendMessage(ColorUtils.color(PRMessages.PLAYER_LOST_ITEMS_TAKE_SUCCESS.get()));
                                     SOUNDS.get("player-lost-items-take-success").play(player);
@@ -169,7 +169,7 @@ public class PlayerLostItemsGUI extends ChestGui {
 
     private void reloadGui() {
         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
-            filterLostItems(PRPlayer);
+            filterLostItems(prPlayer);
             this.initialize();
             this.update();
         }));
@@ -195,8 +195,8 @@ public class PlayerLostItemsGUI extends ChestGui {
                     }
 
                     TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-                        synchronized (PRPlayer.getLostItemsLock()) {
-                            if (PRPlayer.getLostItems().removeAll(lostItems)) {
+                        synchronized (prPlayer.getLostItemsLock()) {
+                            if (prPlayer.getLostItems().removeAll(lostItems)) {
                                 itemsPane.setPage(0);
                             }
                         }

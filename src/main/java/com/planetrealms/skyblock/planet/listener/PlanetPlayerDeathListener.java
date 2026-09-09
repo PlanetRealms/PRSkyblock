@@ -22,8 +22,8 @@ public class PlanetPlayerDeathListener implements Listener {
     private void onPlayerDeath(PlayerDeathEvent event) {
         final Player player = event.getEntity();
         final var playerId = player.getUniqueId();
-        final PRPlayer PRPlayer = playerManager.getFromCache(playerId);
-        if (PRPlayer == null) return;
+        final PRPlayer prPlayer = playerManager.getFromCache(playerId);
+        if (prPlayer == null) return;
 
         final var worldName = player.getWorld().getName();
 
@@ -31,6 +31,6 @@ public class PlanetPlayerDeathListener implements Listener {
         final var planetInstance = planetManager.getInstanceFromWorld(worldName);
         if (planetInstance == null) return;
 
-        new PlayerPlanetDeathEvent(planetInstance, PRPlayer).callEvent();
+        new PlayerPlanetDeathEvent(planetInstance, prPlayer).callEvent();
     }
 }

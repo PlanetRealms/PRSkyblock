@@ -92,8 +92,8 @@ public class PetEggGUI extends ConfigChestGUI {
                             taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
                                 petEggInstance.delete();
 
-                                final PRPlayer PRPlayer = playerManager.getFromCache(clickerId);
-                                clicker.getInventory().addItem(petItem).values().forEach(item -> PRPlayer.addLostItems(List.of(item)));
+                                final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
+                                clicker.getInventory().addItem(petItem).values().forEach(item -> prPlayer.addLostItems(List.of(item)));
 
                                 clicker.sendMessage(ColorUtils.color(
                                         PRMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),

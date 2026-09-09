@@ -26,9 +26,9 @@ public class BlocksBrokenContext extends PlanetPlayerPointsContext {
     public BlocksBrokenContext(float points,
                                float amplifiedPoints,
                                int count,
-                               @NotNull PRPlayer PRPlayer,
+                               @NotNull PRPlayer prPlayer,
                                @NotNull Material material) {
-        super(points, amplifiedPoints, count, PRPlayer);
+        super(points, amplifiedPoints, count, prPlayer);
         this.material = material;
     }
 

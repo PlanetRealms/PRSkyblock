@@ -32,8 +32,8 @@ public class RemoteBoosterAddListener implements SkyblockRemoteEventSubscriber<R
                 this.planetDataManager.saveValue(planetData);
             }
             case PLAYER -> {
-                final PRPlayer PRPlayer = this.playerManager.getFromCache(event.getTargetId());
-                PRPlayer.getBoosters().add(booster);
+                final PRPlayer prPlayer = this.playerManager.getFromCache(event.getTargetId());
+                prPlayer.getBoosters().add(booster);
             }
         }
     }

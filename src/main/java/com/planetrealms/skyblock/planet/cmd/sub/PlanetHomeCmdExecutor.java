@@ -45,7 +45,7 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-            final PRPlayer PRPlayer = PLAYER_MANAGER.getFromCache(playerId);
+            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(playerId);
 
             PLANET_MANAGER.runActionLocalOrRemoteSync(
                     "planet_home_cmd",
@@ -55,7 +55,7 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                             planet.joinPlayer(sender, null)
                     ),
                     (server, remotePlanetData) -> this.runWithCountdown(sender, () ->
-                            REMOTE_PLANET_MANAGER.joinRemotePlanet(PRPlayer, server, planetId, null)
+                            REMOTE_PLANET_MANAGER.joinRemotePlanet(prPlayer, server, planetId, null)
                     ),
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000),
                     true

@@ -38,10 +38,10 @@ public class RemoteServerStartListener implements SkyblockRemoteEventSubscriber<
         final BiMap<UUID, RemotePlayerData> playerIdToNameMap = HashBiMap.create();
         Bukkit.getOnlinePlayers().forEach(player -> {
             final UUID playerId = player.getUniqueId();
-            final @Nullable PRPlayer PRPlayer = this.playerManager.getFromCache(playerId);
-            if (PRPlayer == null) return;
+            final @Nullable PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
+            if (prPlayer == null) return;
 
-            playerIdToNameMap.put(playerId, RemotePlayerData.of(PRPlayer));
+            playerIdToNameMap.put(playerId, RemotePlayerData.of(prPlayer));
         });
 
         final Set<RemotePlanetData> planetDataSet = this.planetManager.getValues().stream()

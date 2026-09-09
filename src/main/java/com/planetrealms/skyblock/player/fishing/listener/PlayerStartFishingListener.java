@@ -31,8 +31,8 @@ public class PlayerStartFishingListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerStartFishing(PlayerThrowFishingHookEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = event.getPlayer();
+        final Player player = prPlayer.getOnlinePlayer();
         if (player == null) return;
         final UUID playerId = player.getUniqueId();
 
@@ -47,7 +47,7 @@ public class PlayerStartFishingListener implements Listener {
 
         final FishHook fishHook = event.getBukkitEvent().getHook();
 
-        final var attribute = PRPlayer.getAttributes().getFishTimeMultiplier().getValue();
+        final var attribute = prPlayer.getAttributes().getFishTimeMultiplier().getValue();
         final double fishingSpeedBonus = attribute.getFinalAmount();
         final int minWait = (int) (upgrades.getFishingMinWaitTicks() / fishingSpeedBonus);
         final int maxWait = (int) (upgrades.getFishingMaxWaitTicks() / fishingSpeedBonus);

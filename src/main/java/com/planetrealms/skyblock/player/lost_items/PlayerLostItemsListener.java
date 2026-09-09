@@ -19,13 +19,13 @@ public class PlayerLostItemsListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(PlayerNetworkJoinEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = event.getPlayer();
+        final Player player = prPlayer.getOnlinePlayer();
 
-        if (!PRPlayer.getLostItems().isEmpty()) {
+        if (!prPlayer.getLostItems().isEmpty()) {
             player.sendMessage(ColorUtils.color(
                     PRMessages.PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY.get(),
-                    Placeholder.parsed("item_count", String.valueOf(PRPlayer.getLostItems().size()))
+                    Placeholder.parsed("item_count", String.valueOf(prPlayer.getLostItems().size()))
             ));
             sounds.get("player-lost-items-not-empty-notify").play(player);
         }

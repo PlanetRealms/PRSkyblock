@@ -72,7 +72,7 @@ public class HomeCommand extends PaperUsageCommandTree {
                     }
 
                     final PlayerHome home = optionalHome.get();
-                    final PRPlayer PRPlayer = playerManager.getFromCache(playerId);
+                    final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
                     planetManager.runActionLocalOrRemoteSync(
                             "home_cmd",
@@ -85,7 +85,7 @@ public class HomeCommand extends PaperUsageCommandTree {
                             (server, remotePlanetData) -> this.runWithCountdown(sender, () -> {
                                 this.playTeleportStuff(sender, home);
                                 taskScheduler.schedule(Tasks.later(INSTANCE, 20L, ctx ->
-                                        remotePlanetManager.joinRemotePlanet(PRPlayer, server, planetId, home.getLocationData())
+                                        remotePlanetManager.joinRemotePlanet(prPlayer, server, planetId, home.getLocationData())
                                 ));
                             }),
                             () -> cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000),

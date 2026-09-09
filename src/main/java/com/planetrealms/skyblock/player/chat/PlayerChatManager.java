@@ -133,10 +133,10 @@ public class PlayerChatManager {
         final Component message = MiniMessage.miniMessage().deserialize(event.getMessage());
         final UUID senderId = event.getSourcePlayerId();
         for (Player other : Bukkit.getOnlinePlayers()) {
-            final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
-            if (PRPlayer == null) continue;
+            final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
+            if (prPlayer == null) continue;
 
-            if (PRPlayer.getBlockedPlayers().contains(senderId)) continue;
+            if (prPlayer.getBlockedPlayers().contains(senderId)) continue;
             if (!allowedViewers.isEmpty() && !allowedViewers.contains(other.getUniqueId())) continue;
 
             other.sendMessage(message);
@@ -247,13 +247,13 @@ public class PlayerChatManager {
         );
 
         this.playerManager.getValues().stream()
-                .filter(PRPlayer -> {
-                    final UUID uuid = PRPlayer.getPlayerId();
+                .filter(prPlayer -> {
+                    final UUID uuid = prPlayer.getPlayerId();
                     return !uuid.equals(sourceId) && !uuid.equals(targetId);
                 })
                 .filter(chatPlayer -> chatPlayer.isSpying(sourceId) || chatPlayer.isSpying(targetId))
-                .forEach(PRPlayer -> {
-                    final Player player = PRPlayer.getOnlinePlayer();
+                .forEach(prPlayer -> {
+                    final Player player = prPlayer.getOnlinePlayer();
                     if (player != null)
                         player.sendMessage(spyFormat);
                 });
@@ -271,11 +271,11 @@ public class PlayerChatManager {
         final Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer.getBlockedPlayers().contains(sourceId)) return;
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer.getBlockedPlayers().contains(sourceId)) return;
 
         player.sendMessage(ColorUtils.color(event.getFormattedMessage()));
-        PRPlayer.setLastMessageSender(sourceId);
+        prPlayer.setLastMessageSender(sourceId);
 
         String targetFormatString = ChatConfig.MSG_SOURCE_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);

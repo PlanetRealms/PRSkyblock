@@ -225,11 +225,11 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     /**
      * Purges all data related to a player, including their planet invites.
      *
-     * @param PRPlayer The PRPlayer object to purge.
+     * @param prPlayer The PRPlayer object to purge.
      */
-    public void purgePlayer(@NotNull PRPlayer PRPlayer) {
+    public void purgePlayer(@NotNull PRPlayer prPlayer) {
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
-        final UUID targetId = PRPlayer.getPlayerId();
+        final UUID targetId = prPlayer.getPlayerId();
 
         this.remove(targetId);
         planetInvitesManager.removeInvitesInvolving(targetId);
@@ -409,10 +409,10 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         } else {
             final BiMap<UUID, RemotePlayerData> localPlayers = HashBiMap.create();
             for (Player player : Bukkit.getOnlinePlayers()) {
-                final PRPlayer PRPlayer = this.getFromCache(player.getUniqueId());
-                if (PRPlayer == null) continue;
+                final PRPlayer prPlayer = this.getFromCache(player.getUniqueId());
+                if (prPlayer == null) continue;
 
-                localPlayers.put(player.getUniqueId(), RemotePlayerData.of(PRPlayer));
+                localPlayers.put(player.getUniqueId(), RemotePlayerData.of(prPlayer));
             }
             onlinePlayers.put(serverId, localPlayers);
         }
@@ -440,11 +440,11 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         // Step 2: Create mappings
         final Map<UUID, String> uuidToName = new HashMap<>();
         final Map<UUID, String> uuidToSkin = new HashMap<>();
-        for (PRPlayer PRPlayer : players) {
-            final UUID uuid = PRPlayer.getPlayerId();
+        for (PRPlayer prPlayer : players) {
+            final UUID uuid = prPlayer.getPlayerId();
 
-            uuidToName.put(uuid, PRPlayer.getPlayerName());
-            uuidToSkin.put(uuid, PRPlayer.getSkinTexture());
+            uuidToName.put(uuid, prPlayer.getPlayerName());
+            uuidToSkin.put(uuid, prPlayer.getSkinTexture());
         }
 
 

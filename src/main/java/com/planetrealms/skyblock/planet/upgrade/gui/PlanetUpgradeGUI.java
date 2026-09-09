@@ -388,9 +388,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer != null) {
-            final PRPlayer PRPlayer = playerManager.getFromCache(playerId);
+            final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
-            runInitiatorActionsAfterUpgrade(PRPlayer, remotePlanetData, upgrade);
+            runInitiatorActionsAfterUpgrade(prPlayer, remotePlanetData, upgrade);
         }
 
         runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade);
@@ -402,9 +402,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 .map(inv -> (PlanetUpgradeGUI) inv.getHolder())
                 .flatMap(gui -> gui.getViewers().stream())
                 .forEach(viewer -> {
-                    final PRPlayer viewerPRPlayer = playerManager.getFromCache(viewer.getUniqueId());
+                    final PRPlayer viewerprPlayer = playerManager.getFromCache(viewer.getUniqueId());
                     // is purposefully showing it again so it will flicker and the player will notice the change
-                    new PlanetUpgradeGUI(viewerPRPlayer, remotePlanetData).show(viewer);
+                    new PlanetUpgradeGUI(viewerprPlayer, remotePlanetData).show(viewer);
                 });
     }
 }

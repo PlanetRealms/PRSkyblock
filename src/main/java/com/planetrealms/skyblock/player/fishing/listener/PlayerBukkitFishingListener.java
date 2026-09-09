@@ -22,9 +22,9 @@ public class PlayerBukkitFishingListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     private void onBukkitFishing(PlayerFishEvent event) {
         final Player player = event.getPlayer();
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
 
-        if (PRPlayer == null) return;
+        if (prPlayer == null) return;
         final var state = event.getState();
         final var hook = event.getHook();
 
@@ -32,7 +32,7 @@ public class PlayerBukkitFishingListener implements Listener {
             return;
 
         if (state == PlayerFishEvent.State.FISHING) {
-            if (!new PlayerThrowFishingHookEvent(PRPlayer, event).callEvent()) {
+            if (!new PlayerThrowFishingHookEvent(prPlayer, event).callEvent()) {
                 event.setCancelled(true);
                 return;
             }
@@ -43,7 +43,7 @@ public class PlayerBukkitFishingListener implements Listener {
             if (fishHookInstance == null)
                 return;
 
-            if (!new PlayerFishingReelInEvent(PRPlayer, fishHookInstance).callEvent()) {
+            if (!new PlayerFishingReelInEvent(prPlayer, fishHookInstance).callEvent()) {
                 event.setCancelled(true);
                 return;
             }

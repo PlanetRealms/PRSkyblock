@@ -18,8 +18,8 @@ public class RemoteTeleportLocationData extends RemoteTeleportData<LocationData>
     }
 
     @Override
-    public void handleTeleport(@NotNull PRPlayer PRPlayer) {
-        final Player player = PRPlayer.getOnlinePlayer();
+    public void handleTeleport(@NotNull PRPlayer prPlayer) {
+        final Player player = prPlayer.getOnlinePlayer();
 
         this.teleportManager.teleportSafelyAsync(player, this.getTarget(), false);
     }

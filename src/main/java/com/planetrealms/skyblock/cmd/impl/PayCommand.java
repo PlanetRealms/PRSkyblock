@@ -44,7 +44,7 @@ public class PayCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
         if (uuid == null) {
             player.sendMessage(ColorUtils.color(PRMessages.UNKNOWN_PLAYER.get()));
@@ -62,7 +62,7 @@ public class PayCommand extends PaperUsageCommandTree {
 
             final PREconomyType economyType = PREconomyType.MONEY;
 
-            if (PRPlayer.getCurrency(economyType) < amount) {
+            if (prPlayer.getCurrency(economyType) < amount) {
                 player.sendMessage(ColorUtils.color(PRMessages.NOT_ENOUGH_MONEY_TO_PAY.get()));
                 return;
             }

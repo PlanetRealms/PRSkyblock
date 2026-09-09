@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 public class PRPlayerJoinEvent extends PRPlayerEvent {
 
-    public PRPlayerJoinEvent(@NotNull PRPlayer PRPlayer) {
-        super(PRPlayer);
+    public PRPlayerJoinEvent(@NotNull PRPlayer prPlayer) {
+        super(prPlayer);
     }
 }

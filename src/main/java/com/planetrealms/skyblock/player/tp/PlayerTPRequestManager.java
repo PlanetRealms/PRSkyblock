@@ -150,8 +150,8 @@ public class PlayerTPRequestManager {
         return true;
     }
 
-    public boolean acceptTPRequest(@NotNull PRPlayer targetPRPlayer, @NotNull TPRequest request) {
-        final Player target = targetPRPlayer.getOnlinePlayer();
+    public boolean acceptTPRequest(@NotNull PRPlayer targetprPlayer, @NotNull TPRequest request) {
+        final Player target = targetprPlayer.getOnlinePlayer();
 
         final UUID targetId = target.getUniqueId();
         final UUID senderId = request.senderId();

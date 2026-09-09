@@ -16,12 +16,12 @@ public class PlayerFirstJoinListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerFirstJoin(PRPlayerJoinEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        if (!PRPlayer.isFirstJoin()) return;
+        final PRPlayer prPlayer = event.getPlayer();
+        if (!prPlayer.isFirstJoin()) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 40, ctx ->
                 PlayerFirstJoinConfig.CONSOLE_COMMANDS.get().forEach(cmd -> {
-                    final String finalCmd = cmd.replace("<player>", PRPlayer.getPlayerName());
+                    final String finalCmd = cmd.replace("<player>", prPlayer.getPlayerName());
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
                 })
         ));

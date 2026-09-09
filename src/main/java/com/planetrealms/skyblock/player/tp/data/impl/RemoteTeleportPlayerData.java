@@ -19,8 +19,8 @@ public class RemoteTeleportPlayerData extends RemoteTeleportData<UUID> {
     }
 
     @Override
-    public void handleTeleport(@NotNull PRPlayer PRPlayer) {
-        final Player player = PRPlayer.getOnlinePlayer();
+    public void handleTeleport(@NotNull PRPlayer prPlayer) {
+        final Player player = prPlayer.getOnlinePlayer();
         final Player targetPlayer = Bukkit.getPlayer(this.getTarget());
 
         if (targetPlayer == null) {

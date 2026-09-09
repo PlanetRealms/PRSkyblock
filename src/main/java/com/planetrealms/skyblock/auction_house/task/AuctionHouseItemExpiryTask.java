@@ -45,17 +45,17 @@ public class AuctionHouseItemExpiryTask extends AbstractTask {
                         final UUID sellerId = item.getSellerId();
                         final Player player = Bukkit.getPlayer(sellerId);
                         if (player != null) {
-                            final PRPlayer PRPlayer = this.playerManager.getFromCache(sellerId);
-                            PRPlayer.addExpiredItem(item);
+                            final PRPlayer prPlayer = this.playerManager.getFromCache(sellerId);
+                            prPlayer.addExpiredItem(item);
                             return;
                         }
 
                         final RemotePlayerData data = this.playerManager.getRemotePlayerData(sellerId);
                         if (data == null) {
                             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
-                                final PRPlayer PRPlayer = this.playerManager.get(sellerId, false);
-                                PRPlayer.addExpiredItem(item);
-                                this.playerManager.saveValue(PRPlayer);
+                                final PRPlayer prPlayer = this.playerManager.get(sellerId, false);
+                                prPlayer.addExpiredItem(item);
+                                this.playerManager.saveValue(prPlayer);
                             }));
 
                             return;

@@ -53,7 +53,7 @@ public class FakeItemEnchantmentBonusModification extends FakeItemModification<F
     }
 
     private void handleEnchantmentLore(@NotNull PRPlayer player, @NotNull List<Component> lore, @NotNull Enchantment enchantment) {
-        // Adapt your player attrs logic; placeholder for PRPlayer.getAttributes().getEnchantmentBonus()...
+        // Adapt your player attrs logic; placeholder for prPlayer.getAttributes().getEnchantmentBonus()...
         final int value = player.getAttributes().getEnchantmentBonus().getValue()
                 .getBonus(enchantment)
                 .getTotalFromSource(source);

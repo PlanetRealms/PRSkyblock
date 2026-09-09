@@ -65,10 +65,10 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
 
         final PlanetData planetData = planet.getPlanetData();
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
 
         // might need to do internally if it becomes a performance issue bcs of additional event calls
-        final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, PRPlayer, block, event.isDropItems());
+        final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, prPlayer, block, event.isDropItems());
         if (!playerEvent.callEvent()) {
             event.setCancelled(true);
             return;
@@ -81,20 +81,20 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 
-        final MomentumData momentumData = PRPlayer.getMomentumData();
+        final MomentumData momentumData = prPlayer.getMomentumData();
         final Material material = block.getType();
         final PlanetSkillConfig.PointsData pointData = this.skillManager.get(PlanetSkillType.MINING)
                 .getPointsFromSubtype(material.name());
 
         planetData.addPoints(
                 PlanetPointsSourceType.BLOCKS_BROKEN,
-                new BlocksBrokenContext(pointData.basePoints(), pointData.amplifiedPoints(), 1, PRPlayer, material)
+                new BlocksBrokenContext(pointData.basePoints(), pointData.amplifiedPoints(), 1, prPlayer, material)
         );
         if (pointData.basePoints() > 0) {
-            momentumData.renewMomentum(PRPlayer, MomentumActionType.MINING, material.name());
-            this.grindAction(PRPlayer, petInstance, PlanetSkillType.MINING);
+            momentumData.renewMomentum(prPlayer, MomentumActionType.MINING, material.name());
+            this.grindAction(prPlayer, petInstance, PlanetSkillType.MINING);
         }
         
         final PlanetSkillConfig.PointsData cropPoints = this.skillManager.get(PlanetSkillType.FARMING)
@@ -104,19 +104,19 @@ public class PlayerPlanetBreakBlockListener implements Listener {
 
         planetData.addPoints(
                 PlanetPointsSourceType.CROPS_FARMED,
-                new CropsFarmedContext(cropPoints.basePoints(), cropPoints.amplifiedPoints(), 1, PRPlayer, material)
+                new CropsFarmedContext(cropPoints.basePoints(), cropPoints.amplifiedPoints(), 1, prPlayer, material)
         );
 
         if (cropPoints.basePoints() > 0) {
-            momentumData.renewMomentum(PRPlayer, MomentumActionType.FARMING, material.name());
-            this.grindAction(PRPlayer, petInstance, PlanetSkillType.FARMING);
+            momentumData.renewMomentum(prPlayer, MomentumActionType.FARMING, material.name());
+            this.grindAction(prPlayer, petInstance, PlanetSkillType.FARMING);
         }
     }
 
-    private void grindAction(PRPlayer PRPlayer, PlayerPetInstance petInstance, PlanetSkillType skillType) {
+    private void grindAction(PRPlayer prPlayer, PlayerPetInstance petInstance, PlanetSkillType skillType) {
         if (petInstance == null) return;
 
-        final var context = new GrindingActionAbilityExecutionContext(skillType, new PlayerActionContext(PRPlayer));
+        final var context = new GrindingActionAbilityExecutionContext(skillType, new PlayerActionContext(prPlayer));
         final var execution = new PetAbilityExecution(context, petInstance);
 
         // ability was executed

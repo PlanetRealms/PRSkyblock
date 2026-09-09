@@ -61,18 +61,18 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 return;
             }
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(targetPlayerId);
-            final PRPlayer PRPlayer = PLAYER_MANAGER.getFromCache(sender.getUniqueId());
+            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(sender.getUniqueId());
 
-            warpToPlanet(PRPlayer, planetId, targetName);
+            warpToPlanet(prPlayer, planetId, targetName);
         }));
     }
 
     public static void warpToPlanet(
-            @NotNull PRPlayer PRPlayer,
+            @NotNull PRPlayer prPlayer,
             @NotNull UUID planetId,
             @NotNull String targetName
     ) {
-        final Player sender = PRPlayer.getOnlinePlayer();
+        final Player sender = prPlayer.getOnlinePlayer();
         PLANET_MANAGER.runActionLocalOrRemoteSync(
                 "planet_warp_cmd",
                 sender,
@@ -101,7 +101,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                             sender,
                             planetId,
                             ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(PRPlayer, server, remotePlanetData.getPlanetId())
+                            () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(prPlayer, server, remotePlanetData.getPlanetId())
                     );
                 },
                 () -> {

@@ -35,8 +35,8 @@ public class RemoteBoosterRemoveListener implements SkyblockRemoteEventSubscribe
                 this.planetDataManager.saveValue(planetData);
             }
             case PLAYER -> {
-                final PRPlayer PRPlayer = this.playerManager.getFromCache(event.getTargetId());
-                PRPlayer.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
+                final PRPlayer prPlayer = this.playerManager.getFromCache(event.getTargetId());
+                prPlayer.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
             }
         }
     }

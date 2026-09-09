@@ -18,8 +18,8 @@ public class MomentumCommand extends PaperUsageCommandTree {
 
         this.then(new LiteralArgument("end")
                 .executesPlayer((sender, args) -> {
-                    final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
-                    final MomentumData momentumData = PRPlayer.getMomentumData();
+                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
+                    final MomentumData momentumData = prPlayer.getMomentumData();
                     if (!momentumData.hasBooster()) {
                         sender.sendMessage(ColorUtils.color(PRMessages.NO_MOMENTUM_STREAK.get()));
                         return;

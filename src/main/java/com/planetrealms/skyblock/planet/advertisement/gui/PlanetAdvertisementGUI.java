@@ -105,11 +105,11 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                             .build(),
                     event -> {
                         final Player player = (Player) event.getWhoClicked();
-                        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+                        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                PlanetWarpCmdExecutor.warpToPlanet(PRPlayer, entry.getPlanetId(), planetName)
+                                PlanetWarpCmdExecutor.warpToPlanet(prPlayer, entry.getPlanetId(), planetName)
                         ));
                     }
             ));

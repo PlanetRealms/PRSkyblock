@@ -29,10 +29,10 @@ public class PlayerXpListener implements Listener {
                 INSTANCE,
                 2L, 2L,
                 ctx -> Bukkit.getOnlinePlayers().forEach(player -> {
-                    final PRPlayer PRPlayer = PLAYER_MANAGER.get(player);
-                    if (PRPlayer == null) return; // Player can be null when he's about to be moved to another server
+                    final PRPlayer prPlayer = PLAYER_MANAGER.get(player);
+                    if (prPlayer == null) return; // Player can be null when he's about to be moved to another server
 
-                    final double levelAndExp = ExperienceUtils.getLevelFromExp(PRPlayer.getCurrency(PREconomyType.EXP));
+                    final double levelAndExp = ExperienceUtils.getLevelFromExp(prPlayer.getCurrency(PREconomyType.EXP));
                     final int level = (int) levelAndExp;
                     player.setLevel(level);
                     player.setExp((float) (levelAndExp - level));

@@ -36,10 +36,10 @@ public class CustomLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer == null) return null;
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer == null) return null;
 
-        return LeaderboardEntry.forCustomLeaderboard(PRPlayer, this.customLeaderboardType.getLeaderboardType());
+        return LeaderboardEntry.forCustomLeaderboard(prPlayer, this.customLeaderboardType.getLeaderboardType());
     }
 
     @Override

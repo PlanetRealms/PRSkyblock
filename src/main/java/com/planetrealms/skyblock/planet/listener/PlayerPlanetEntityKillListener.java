@@ -38,15 +38,15 @@ public class PlayerPlanetEntityKillListener implements Listener {
         final PlanetInstance planet = planetManager.getInstanceFromWorld(entityWorld.getName());
         if (planet == null) return;
 
-        final PRPlayer PRPlayer = event.getKiller();
-        if (PRPlayer == null) return;
+        final PRPlayer prPlayer = event.getKiller();
+        if (prPlayer == null) return;
 
         final int amount = event.getPreviousStack() - event.getNewStack();
-        this.addPoints(planet, PRPlayer, entity, amount);
+        this.addPoints(planet, prPlayer, entity, amount);
     }
 
     private void addPoints(@NotNull PlanetInstance planet,
-                           @NotNull PRPlayer PRPlayer,
+                           @NotNull PRPlayer prPlayer,
                            @NotNull LivingEntity entity,
                            int amount) {
         final EntityType entityType = entity.getType();
@@ -58,16 +58,16 @@ public class PlayerPlanetEntityKillListener implements Listener {
         final PlanetData planetData = planet.getPlanetData();
         planetData.addPoints(
                 PlanetPointsSourceType.ENTITY_KILLS,
-                new EntityKillsContext(points.basePoints() * amount, points.amplifiedPoints() * amount, amount, PRPlayer, entityType)
+                new EntityKillsContext(points.basePoints() * amount, points.amplifiedPoints() * amount, amount, prPlayer, entityType)
         );
 
         if (points.basePoints() > 0)
-            PRPlayer.getMomentumData().renewMomentum(PRPlayer, MomentumActionType.SLAYING, entityType.name());
+            prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.SLAYING, entityType.name());
 
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 
         if (petInstance != null) {
-            final var context = new GrindingActionAbilityExecutionContext(PlanetSkillType.SLAYING, new PlayerActionContext(PRPlayer));
+            final var context = new GrindingActionAbilityExecutionContext(PlanetSkillType.SLAYING, new PlayerActionContext(prPlayer));
             final var execution = new PetAbilityExecution(context, petInstance);
 
             // ability was executed

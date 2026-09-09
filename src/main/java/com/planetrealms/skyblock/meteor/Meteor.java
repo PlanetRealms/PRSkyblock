@@ -85,11 +85,11 @@ public class Meteor {
                             return;
                         }
 
-                        final PRPlayer PRPlayer = INSTANCE.getPlayerManager().get(player);
+                        final PRPlayer prPlayer = INSTANCE.getPlayerManager().get(player);
                         final int amount = entry.getValue();
 
                         INSTANCE.getCustomActionManager().runAction(
-                                new PlayerActionContext(PRPlayer),
+                                new PlayerActionContext(prPlayer),
                                 MeteorConfig.REWARD_ACTIONS.get(),
                                 Map.of(
                                         "<mined_blocks>", amount + ""

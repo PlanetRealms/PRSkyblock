@@ -31,8 +31,8 @@ public class PlanetOreGeneratorBreakListener implements Listener {
 
         if (optional.isEmpty()) return;
 
-        final PRPlayer PRPlayer = event.getPlayer();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = event.getPlayer();
+        final Player player = prPlayer.getOnlinePlayer();
         if (player == null) return;
 
         // If the player is sneaking, then we drop the generator block instance itself.
@@ -55,6 +55,6 @@ public class PlanetOreGeneratorBreakListener implements Listener {
         }
 
         event.setCancelled(true);
-        planetOreGenerator.breakBlock(PRPlayer);
+        planetOreGenerator.breakBlock(prPlayer);
     }
 }

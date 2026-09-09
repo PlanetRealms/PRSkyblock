@@ -59,9 +59,9 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                 INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPurgeEvent(targetId));
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
-                                    final PRPlayer PRPlayer = playerManager.get(targetId, false);
+                                    final PRPlayer prPlayer = playerManager.get(targetId, false);
 
-                                    final UUID planetId = PRPlayer.getMemberPlanet();
+                                    final UUID planetId = prPlayer.getMemberPlanet();
                                     if (planetId != null) {
                                         final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                         // is on different server
@@ -92,7 +92,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                         }
                                     }
 
-                                    PRPlayer.getHomes().clear();
+                                    prPlayer.getHomes().clear();
 
                                     final @Nullable String remoteServer = remotePlanetManager.getServerByPlanetId(targetId);
 
@@ -104,7 +104,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                         planetManager.purgePlanet(targetId);
                                     }
 
-                                    playerManager.purgePlayer(PRPlayer);
+                                    playerManager.purgePlayer(prPlayer);
                                     huskSyncPurgeService.purgeSnapshots(targetId)
                                             .thenAccept(result -> sender.sendMessage(ColorUtils.color(
                                                     "<green>Successfully purged planet world and data and player data for "
