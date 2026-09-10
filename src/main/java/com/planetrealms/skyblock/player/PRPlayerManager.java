@@ -430,37 +430,44 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @throws IllegalArgumentException if duplicate player names are found
      */
     public void loadAllBasicPlayerData() {
-        // Step 1: Load players using a projection
         final List<PRPlayer> players = this.getProjectionPlayers("playerName", "skinTexture");
         if (players.isEmpty()) {
             logger.severe("No players found in the database.");
             return;
         }
 
-        // Step 2: Create mappings
-        final Map<UUID, String> uuidToName = new HashMap<>();
+        this.allDatabasePlayers.clear();
+        this.playerToSkin.clear();
+
+        // Step 1: resolve duplicates by keeping the last (most recent) UUID per name
+        final Map<String, UUID> nameToUuid = new HashMap<>();
         final Map<UUID, String> uuidToSkin = new HashMap<>();
+
         for (PRPlayer prPlayer : players) {
             final UUID uuid = prPlayer.getPlayerId();
+            final String name = prPlayer.getPlayerName();
 
-            uuidToName.put(uuid, prPlayer.getPlayerName());
+            if (name == null) {
+                logger.warning("Player " + uuid + " has null name; skipping.");
+                continue;
+            }
+
+            // Overwrite previous entry → last one wins
+            nameToUuid.put(name, uuid);
             uuidToSkin.put(uuid, prPlayer.getSkinTexture());
         }
 
-
-        this.allDatabasePlayers.clear();
-
-        // Step 3: Populate the BiMap (UUID -> Name)
+        // Step 2: build BiMap from the resolved mapping
         final BiMap<UUID, String> uuidToNameBi = HashBiMap.create();
-        uuidToNameBi.putAll(uuidToName);
+        for (Map.Entry<String, UUID> e : nameToUuid.entrySet()) {
+            uuidToNameBi.put(e.getValue(), e.getKey());
+        }
 
-        // Step 4: Store BiMap reference
-        this.allDatabasePlayers.putAll(uuidToName);
-
-        // Step 5: Store the skins.
+        // Step 3: store into manager fields
+        this.allDatabasePlayers.putAll(uuidToNameBi);
         this.playerToSkin.putAll(uuidToSkin);
 
-        logger.info("Loaded " + players.size() + " players from the database.");
+        logger.info("Loaded " + uuidToNameBi.size() + " players from the database.");
     }
 
     private List<PRPlayer> getProjectionPlayers(String... fields) {
