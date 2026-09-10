@@ -24,7 +24,7 @@ public class PlanetInviteListener implements Listener {
     private void onPlayerJoin(PRPlayerJoinEvent event) {
         final var playerId = event.getPlayer().getPlayerId();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                invitesManager.loadInvitesInvolving(playerId)
+                invitesManager.loadInvitesInvolvingSync(playerId)
         ));
     }
 

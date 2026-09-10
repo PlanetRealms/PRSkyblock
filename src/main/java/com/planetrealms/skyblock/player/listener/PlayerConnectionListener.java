@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.listener;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayer;

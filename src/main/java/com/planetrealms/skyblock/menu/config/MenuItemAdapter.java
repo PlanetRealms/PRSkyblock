@@ -1,11 +1,12 @@
 package com.planetrealms.skyblock.menu.config;
 
 import com.google.gson.*;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.ClickType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -73,11 +74,12 @@ public class MenuItemAdapter implements JsonDeserializer<MenuConfig.MenuItem> {
                 final ActionRequirement<?, ?> requirement = ctx.deserialize(requirementEntry, Requirement.class);
 
                 if (requirement == null) {
-                    DEBUG_LOGGER.warn(
-                            DebugSourceImpl.MENU,
-                            "Unknown requirement type: " + requirementType
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CONFIG,
+                            "Unknown requirement type: " + requirementType + " in menu item configuration."
                     );
-                    continue;
+                    Bukkit.shutdown();
+                    return Collections.emptyList();
                 }
 
                 requirements.add(requirement);

@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.player.tp;
 
 import com.planetrealms.commons.map.ExpiringMap;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
@@ -88,7 +88,7 @@ public class PlayerTeleportManager {
     public void teleportToServerSpawn(@NotNull Player sender, @NotNull ProtocolServerType serverType) {
         if (!remoteServerManager.isServerTypeAvailable(serverType)) {
             ErrorLog.unexpectedError(
-                    DebugSourceImpl.PROTOCOL_COMMUNICATION,
+                    DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to server type " + serverType +
                             " but no servers of that type are currently available."
@@ -110,7 +110,7 @@ public class PlayerTeleportManager {
         
         if (serverType == ProtocolServerType.PROXY) {
             ErrorLog.unexpectedError(
-                    DebugSourceImpl.PROTOCOL_COMMUNICATION,
+                    DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to PROXY server spawn. " +
                             "This is not allowed since the PROXY server is not an actual server and players should instead be moved" +
@@ -153,7 +153,7 @@ public class PlayerTeleportManager {
      * <p>Error conditions and unusual cases (such as missing planet instances or inconsistent proxy bindings)
      * are logged through the debug and error logging systems for diagnostics.</p>
      *
-     * @param PRPlayer   the {@link PRPlayer} object representing the player being handled; provides access to
+     * @param prPlayer   the {@link PRPlayer} object representing the player being handled; provides access to
      *                    both in-game and persisted player data
      */
     public void handleJoinLocation(PRPlayer prPlayer) {
@@ -182,7 +182,7 @@ public class PlayerTeleportManager {
 
                     if (remotePlanetManager.getServerByPlanetId(planetId) != null) {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PROTOCOL_COMMUNICATION,
+                                DebugSourceImpl.PLAYER_TP,
                                 "Planet the player (" + player.getUniqueId() + ") was supposted to be teleported to on his first join is loaded on a different server." +
                                         " This means there is a flaw within the proxy backend server binding system."
                         );

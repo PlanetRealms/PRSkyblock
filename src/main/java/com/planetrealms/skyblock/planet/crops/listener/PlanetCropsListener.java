@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.crops.listener;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;

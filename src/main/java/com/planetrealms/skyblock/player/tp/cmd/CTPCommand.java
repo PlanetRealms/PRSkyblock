@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.tp.cmd;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;

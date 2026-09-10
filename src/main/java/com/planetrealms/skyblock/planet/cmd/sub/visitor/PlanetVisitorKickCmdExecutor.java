@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.sub.visitor;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
@@ -59,7 +59,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
                         if (visitorPlayer == null) {
                             ErrorLog.unexpectedError(
-                                    DebugSourceImpl.PLANET_COMMANDS,
+                                    DebugSourceImpl.PLANET_INSTANCE,
                                     sender,
                                     "Kicking visitor from local planet but visitor is null: visitorId=%s, planetId=%s, kickerId=%s".formatted(
                                             visitorId,

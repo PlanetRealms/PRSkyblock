@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.home.cmd;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.commons.utils.NumberUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;

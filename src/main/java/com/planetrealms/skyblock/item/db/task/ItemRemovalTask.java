@@ -17,7 +17,7 @@
 package com.planetrealms.skyblock.item.db.task;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -87,7 +87,7 @@ public class ItemRemovalTask extends AbstractTask {
                  Player disconnected between verification and removal.
                  The next scan cycle will catch this item if it reappears
                 */
-                DEBUG_LOGGER.info(
+                DEBUG_LOGGER.debug(
                         DebugSourceImpl.ITEM_SCANNER,
                         "Player " + flaggedItem.playerUuid() + " is offline, skipping item removal for item "
                                 + flaggedItem.itemId().toHexString() + " (reason: " + flaggedItem.reason() + ")"
@@ -138,7 +138,7 @@ public class ItemRemovalTask extends AbstractTask {
         }
 
         if (removedCount > 0) {
-            DEBUG_LOGGER.info(
+            DEBUG_LOGGER.debug(
                     DebugSourceImpl.ITEM_SCANNER,
                     "Completed item removal task. Total items removed: " + removedCount
             );

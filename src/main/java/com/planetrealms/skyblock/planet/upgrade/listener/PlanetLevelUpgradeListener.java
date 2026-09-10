@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.upgrade.listener;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
@@ -58,7 +58,7 @@ public class PlanetLevelUpgradeListener implements Listener {
             }
 
             DEBUG_LOGGER.debug(
-                    DebugSourceImpl.PLANET_DATA,
+                    DebugSourceImpl.PLANET_LEVEL,
                     String.format(
                             "Planet %s level upgrade progress for requirement index %d: %.2f%%",
                             planetData.getPlanetId(),

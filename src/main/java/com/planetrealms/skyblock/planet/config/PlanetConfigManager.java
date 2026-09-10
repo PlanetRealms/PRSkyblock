@@ -3,9 +3,10 @@ package com.planetrealms.skyblock.planet.config;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.world.WorldManagerConfig;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -82,7 +83,13 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                     this.add(subFolder.getName(), config);
                 }
             } catch (Exception e) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_CONFIG, "Failed to load " + file.getPath(), e);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.CONFIG,
+                        "Failed to load planet config for template: " + subFolder.getName(),
+                        e
+                );
+                Bukkit.shutdown();
+                return false;
             }
         }
 

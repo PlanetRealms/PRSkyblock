@@ -2,7 +2,7 @@ package com.planetrealms.skyblock;
 
 import com.planetrealms.commandapi.CommandTree;
 import com.planetrealms.commandapi.arguments.StringArgument;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
@@ -31,7 +31,7 @@ public class TestCommand extends CommandTree {
 
                             // Give player1 a tracked item
                             ItemStack original = new ItemStack(Material.DIAMOND_SWORD);
-                            INSTANCE.getItemTracker().trackItem(original, sender, arg);
+                            INSTANCE.getItemTracker().trackItemSync(original, sender, arg);
 
                             // Give both items to players
                             sender.getInventory().addItem(original);

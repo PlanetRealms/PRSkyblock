@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.meteor.task;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.meteor.config.MeteorConfig;
 import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
 import com.planetrealms.toolkit.date.CustomTimeUnit;
@@ -47,7 +47,7 @@ public class MeteorSpawnTask extends AbstractTask {
             return; // the task is still scheduled to not require a reload if they enable meteors
 
         DEBUG_LOGGER.debug(
-                DebugSourceImpl.METEOR,
+                DebugSourceImpl.NETHER_METEOR,
                 String.format(
                         "Next meteor in %d seconds",
                         this.nextMeteorTime
@@ -56,8 +56,8 @@ public class MeteorSpawnTask extends AbstractTask {
         if (this.nextMeteorTime == 0) {
             this.resetMeteorTime();
             final var loc = this.getRandomLocation();
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.METEOR,
+            DEBUG_LOGGER.info(
+                    DebugSourceImpl.NETHER_METEOR,
                     "Spawning meteor at " + loc
             );
             this.meteorTypeManager.getRandomMeteor().spawnMeteorite(loc);

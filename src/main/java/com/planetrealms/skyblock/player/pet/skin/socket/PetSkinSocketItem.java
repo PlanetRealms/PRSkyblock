@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.pet.skin.socket;
 
 import com.planetrealms.morepersistentdatatypes.DataType;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.item.db.TrackedItemData;
 import com.planetrealms.toolkit.item.UnstackableItem;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;

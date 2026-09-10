@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.executor;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commandapi.executors.PlayerCommandExecutor;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
 import com.planetrealms.skyblock.utils.ErrorLog;
@@ -24,7 +24,7 @@ public abstract class PlanetCommandExecutor implements PlayerCommandExecutor {
         }
 
         ErrorLog.unexpectedError(
-                DebugSourceImpl.PLANET_COMMANDS,
+                DebugSourceImpl.SERVER_CONNECTION,
                 sender,
                 "Unable to find online planet servers for handling a planet command."
         );

@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.server;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.server.UpstreamServerStartupEvent;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.skyblock.utils.ErrorLog;
@@ -20,9 +20,9 @@ public class ServerStartupManager {
     public void informServerStartup() {
         final ProtocolServerData remoteServerData = ProtocolServerData.build();
         INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamServerStartupEvent(remoteServerData))
-                .thenAccept(result -> DEBUG_LOGGER.info(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Successfully established communication to upstream."))
+                .thenAccept(_ -> DEBUG_LOGGER.info(DebugSourceImpl.SERVER_CONNECTION, "Successfully established communication to upstream."))
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);
+                    ErrorLog.unexpectedError(DebugSourceImpl.SERVER_CONNECTION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);
 
                     this.taskScheduler.schedule(Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup()));
 

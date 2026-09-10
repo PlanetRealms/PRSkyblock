@@ -10,7 +10,7 @@ import com.planetrealms.morphia.query.FindOptions;
 import com.planetrealms.morphia.query.MorphiaCursor;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.morphia.query.updates.UpdateOperators;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.exception.PlanetLockedException;
 import com.planetrealms.toolkit.task.Tasks;
@@ -207,7 +207,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     public void setPlanetTag(@NotNull PlanetData planetData, @Nullable String tag) {
         if (Bukkit.isPrimaryThread()) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_DATA,
+                    DebugSourceImpl.PLANET_TAG,
                     "setPlanetTag should not be called from the main thread as it involves database operations."
             );
             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> this.setPlanetTag(planetData, tag)));

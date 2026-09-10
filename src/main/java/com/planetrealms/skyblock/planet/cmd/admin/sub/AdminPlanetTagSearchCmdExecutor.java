@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.cmd.admin.sub;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.commons.utils.PastesDevUtil;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;

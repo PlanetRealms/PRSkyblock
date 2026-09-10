@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.listener;
 
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -32,7 +32,7 @@ public class ForwardPlanetLoadListener implements RemoteRPCEventSubscriber<Forwa
                 )
                 .exceptionally(throwable -> {
                     ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Error while loading forwarded planet instance",
                             throwable
                     );

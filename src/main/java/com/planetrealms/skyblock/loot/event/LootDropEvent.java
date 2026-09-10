@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.loot.event;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerEvent;
 import lombok.Getter;
@@ -22,22 +22,10 @@ public abstract class LootDropEvent extends PRPlayerEvent {
         super(player);
         this.cause = cause;
         this.drops = drops;
-    }
-
-    @Override
-    public boolean callEvent() {
         DEBUG_LOGGER.debug(
-                DebugSourceImpl.LOOT_EVENT,
-                String.format(
-                        "Calling LootDropEvent for player %s with cause %s and %s drops",
-                        this.getPlayer().getPlayerName(),
-                        this.getCause().name(),
-                        this.getDrops().stream()
-                                .map(ItemStack::toString)
-                                .toList()
-                )
+                DebugSourceImpl.LOOT_DROP_EVENT,
+                String.format("LootDropEvent created for player %s with cause %s and drops %s", player.getPlayerName(), cause, drops)
         );
-        return super.callEvent();
     }
 
     public enum DropCause {

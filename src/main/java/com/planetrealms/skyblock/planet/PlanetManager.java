@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.planet.UpstreamPlanetCreateEvent;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.skyblock.PRSkyblock;
@@ -90,15 +90,15 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * depending on where the planet is currently loaded.
      * If the planet is not loaded anywhere, a message is sent to the initiator.
      *
-     * @param actionId       The unique identifier for the action being performed (for logging/debugging purposes)
-     * @param initiator      The command sender who initiated the action
-     * @param planetId       The UUID of the planet
-     * @param localAction    The action to run if the planet is loaded locally.
-     *                       First parameter is the server hosting the planet, second is the planet instance
-     * @param remoteAction   The action to run if the planet is loaded remotely
-     * @param fallbackAction The action to run if any error occurs (e.g., planet not created or no remote server available)
-     *                       Do note that there are already messages sent to the initiator in those cases.
-     *                       This should be used only in cases where additional handling is needed.
+     * @param actionId        The unique identifier for the action being performed (for logging/debugging purposes)
+     * @param initiator       The command sender who initiated the action
+     * @param planetId        The UUID of the planet
+     * @param localAction     The action to run if the planet is loaded locally.
+     *                        First parameter is the server hosting the planet, second is the planet instance
+     * @param remoteAction    The action to run if the planet is loaded remotely
+     * @param fallbackAction  The action to run if any error occurs (e.g., planet not created or no remote server available)
+     *                        Do note that there are already messages sent to the initiator in those cases.
+     *                        This should be used only in cases where additional handling is needed.
      * @param ownPlanetAction Whether the player is this action for his own planet (or for one he's a member of) or not
      * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
      * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
@@ -282,7 +282,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             .thenCompose(planetWorld -> {
                                 if (planetWorld == null) {
                                     ErrorLog.unexpectedError(
-                                            DebugSourceImpl.PLANET_WORLD,
+                                            DebugSourceImpl.PLANET_INSTANCE,
                                             initiator,
                                             "Planet world is null for planet ID: " + planetId
                                     );
@@ -298,7 +298,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                 return CompletableFuture.completedFuture(planetInstance);
                             }).exceptionally(throwable -> {
                                 ErrorLog.unexpectedError(
-                                        DebugSourceImpl.PLANET_WORLD,
+                                        DebugSourceImpl.PLANET_INSTANCE,
                                         "Failed to load planet world for ID: " + planetId,
                                         throwable
                                 );
@@ -307,7 +307,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 })
                 .exceptionally(ex -> {
                     ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_WORLD,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Failed to resolve planet instance for ID: " + planetId,
                             ex
                     );
@@ -379,7 +379,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         planetWorldManager.saveWorldAsync(planetId, true)
                 .exceptionally(throwable -> {
                     ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_WORLD,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Failed to save planet world for ID: " + planetId,
                             throwable
                     );
@@ -427,6 +427,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         }
         planetDataManager.remove(planetId);
         planetDataManager.saveAction();
+        DEBUG_LOGGER.info(
+                DebugSourceImpl.PLANET_INSTANCE,
+                "Purged planet with ID: " + planetId
+        );
     }
 
     private void unloadPlanetWorld(PlanetInstance instance) {
@@ -485,6 +489,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             planetData.setBankBalance(planetData.getBankBalance() + amount);
             planetDataManager.saveValue(planetData);
+            
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLANET_BANK,
+                    "New bank balance for planet ID: " + planetId + " is " + planetData.getBankBalance()
+            );
             return planetData.getBankBalance();
         });
     }

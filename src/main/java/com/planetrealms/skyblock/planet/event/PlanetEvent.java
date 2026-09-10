@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.event;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import lombok.Getter;
 import org.bukkit.Bukkit;

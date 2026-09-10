@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.commons.data.DataMapManager;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.impl.CustomLeaderboard;
 import com.planetrealms.toolkit.task.Tasks;

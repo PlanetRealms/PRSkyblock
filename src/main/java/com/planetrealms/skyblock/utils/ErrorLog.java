@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.utils;
 
 import com.planetrealms.commons.logger.DebugSource;
-import com.planetrealms.text.RandomStringGenerator;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -124,6 +123,7 @@ public class ErrorLog {
         }));
     }
 
+    // FIXME these are completely useless. Only leave methods with player. THIS CAN BE DONE IN THE DEBUG LOGGER CLASS IMPL and this class can be removed completely I think!
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @NotNull String message) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->

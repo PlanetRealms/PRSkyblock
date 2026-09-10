@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.remote.listener.tp;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;

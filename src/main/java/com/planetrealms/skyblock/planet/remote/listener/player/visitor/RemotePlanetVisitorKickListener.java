@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.visitor;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -30,7 +30,7 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
         final PlanetInstance planetInstance = planetManager.get(planetId);
         if (visitorPlayer == null || planetInstance == null) {
             ErrorLog.unexpectedError(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Kicking visitor from local planet but visitor or planet is null: visitorId=%s, planetId=%s, kickerId=%s".formatted(
                             visitorId,
                             planetId,

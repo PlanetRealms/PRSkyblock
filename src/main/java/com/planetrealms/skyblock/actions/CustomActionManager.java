@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.actions;
 
 import com.planetrealms.commons.data.DataMapManager;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.ActionContext;
 import com.planetrealms.skyblock.actions.impl.defaults.BroadcastAction;
 import com.planetrealms.skyblock.actions.impl.defaults.MessageAction;
@@ -65,12 +65,12 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
             final CustomAction<?> action = this.get(actionId);
             if (action == null) {
-                DEBUG_LOGGER.warn(DebugSourceImpl.CUSTOM_ACTION, "Unknown action id: " + actionId);
+                DEBUG_LOGGER.error(DebugSourceImpl.CUSTOM_ACTION, "Unknown action id: " + actionId);
                 return;
             }
 
             if (!action.getContextClass().isAssignableFrom(actionContext.getClass())) {
-                DEBUG_LOGGER.warn(DebugSourceImpl.CUSTOM_ACTION, "Invalid context for action: " + actionId);
+                DEBUG_LOGGER.error(DebugSourceImpl.CUSTOM_ACTION, "Invalid context for action: " + actionId);
                 return;
             }
 

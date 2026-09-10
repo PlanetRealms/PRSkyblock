@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -61,7 +61,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 final Optional<ProtocolServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
                     ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_COMMANDS,
+                            DebugSourceImpl.SERVER_CONNECTION,
                             sender,
                             "Unable to find an available server for creating a planet."
                     );
@@ -85,7 +85,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 // something unexpected happened probably when creating the world
                 if (planet == null) {
                     ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             sender,
                             "Error while creating new planet instance"
                     );
@@ -98,7 +98,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 planet.joinPlayer(sender, null);
             }).exceptionally(throwable -> {
                 ErrorLog.unexpectedError(
-                        DebugSourceImpl.PLANET_COMMANDS,
+                        DebugSourceImpl.PLANET_INSTANCE,
                         sender,
                         "Error while creating new planet instance",
                         throwable

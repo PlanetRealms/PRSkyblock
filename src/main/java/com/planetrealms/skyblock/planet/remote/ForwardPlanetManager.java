@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
 import org.jetbrains.annotations.NotNull;

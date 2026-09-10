@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.listener;
 
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -29,7 +29,7 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                     // something unexpected happened probably when creating the world
                     if (planet == null) {
                         ErrorLog.unexpectedError(
-                                DebugSourceImpl.PLANET_COMMANDS,
+                                DebugSourceImpl.PLANET_INSTANCE,
                                 "Error while creating new planet instance"
                         );
                         return CompletableFuture.completedFuture(
@@ -49,7 +49,7 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                     );
                 }).exceptionally(throwable -> {
                     ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Error while creating new planet instance",
                             throwable
                     );

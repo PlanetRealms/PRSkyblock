@@ -24,7 +24,7 @@
 // ============================================================
 package com.planetrealms.skyblock.item.db.task;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.item.db.*;
 import com.planetrealms.skyblock.item.db.task.FlaggedItem.FlagReason;
@@ -153,7 +153,7 @@ public class ItemVerificationTask extends AbstractTask {
                         FlagReason.BLACKLISTED
                 ));
                 // Mark as destroyed now — we're about to remove it in the next phase.
-                trackedItemsDB.updateStatus(itemId, TrackedItemStatus.DESTROYED);
+                trackedItemsDB.updateStatusSync(itemId, TrackedItemStatus.DESTROYED);
             } else if (record.getStatus() == TrackedItemStatus.DESTROYED) {
                 flagged.add(new FlaggedItem(
                         location.playerId(), location.slot(), itemId,

@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.cmd.impl;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.logger.DebugLevel;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.toolkit.PRToolkit;

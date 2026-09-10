@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.chat;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -144,7 +144,7 @@ public class PlayerChatManager {
 
         final String logPrefix = event.getLogPrefix() == null ? "" : event.getLogPrefix();
         DEBUG_LOGGER.info(
-                DebugSourceImpl.PLAYER_CHAT,
+                DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                 logPrefix
                 + INSTANCE.getPlayerManager().getPlayerNameByIdSafe(senderId)
                         + ": "
@@ -259,7 +259,7 @@ public class PlayerChatManager {
                 });
 
         DEBUG_LOGGER.info(
-                DebugSourceImpl.PLAYER_CHAT,
+                DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                 "[PM] "
                         + sourcePlayer
                         + " -> "

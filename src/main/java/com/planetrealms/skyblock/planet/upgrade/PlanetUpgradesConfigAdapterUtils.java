@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.upgrade;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 

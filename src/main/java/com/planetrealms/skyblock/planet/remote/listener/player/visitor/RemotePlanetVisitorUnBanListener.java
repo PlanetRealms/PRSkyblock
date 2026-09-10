@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.visitor;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -27,7 +27,7 @@ public class RemotePlanetVisitorUnBanListener implements PlanetEventSubscriber<R
         final PlanetInstance planetInstance = planetManager.get(planetId);
         if (planetInstance == null) {
             ErrorLog.unexpectedError(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not unban visitor %s from planet %s because the planet instance is null".formatted(
                             visitorId,
                             planetId

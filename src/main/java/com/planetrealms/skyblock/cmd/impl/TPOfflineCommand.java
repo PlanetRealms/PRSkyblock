@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.cmd.impl;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
@@ -75,7 +75,7 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                             .thenAccept(server -> {
                                                 if (server == null) {
                                                     ErrorLog.unexpectedError(
-                                                            DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                                            DebugSourceImpl.PLAYER_TP,
                                                             sender,
                                                             "Unable to find an available server for teleporting."
                                                     );
@@ -87,7 +87,7 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                             })
                                             .exceptionally(throwable -> {
                                                 ErrorLog.unexpectedError(
-                                                        DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                                        DebugSourceImpl.PLAYER_TP,
                                                         sender,
                                                         "Unable to teleport player to an offline player",
                                                         throwable
@@ -105,7 +105,7 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                         })
                                         .exceptionally(ex -> {
                                             ErrorLog.unexpectedError(
-                                                    DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                                    DebugSourceImpl.PLAYER_TP,
                                                     sender,
                                                     "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc,
                                                     ex

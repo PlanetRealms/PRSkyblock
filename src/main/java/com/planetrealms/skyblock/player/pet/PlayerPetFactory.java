@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.pet;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.item.db.TrackedItemData;
 import com.planetrealms.skyblock.player.pet.config.PetImplConfig;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
@@ -73,7 +73,7 @@ public class PlayerPetFactory {
      */
     public static @NotNull CompletableFuture<@NotNull PlayerPet> getNewPet(@NotNull PetImplTypeConfig config, @Nullable UUID originalOwnerId) {
         return CompletableFuture.supplyAsync(() -> {
-            final TrackedItemData trackedItemData = INSTANCE.getItemTracker().createNextTrackedItemData(
+            final TrackedItemData trackedItemData = INSTANCE.getItemTracker().createNextTrackedItemDataSync(
                     config.implConfig().id() + "_" + config.typeId(),
                     originalOwnerId
             );

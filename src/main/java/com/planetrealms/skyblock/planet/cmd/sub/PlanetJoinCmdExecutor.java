@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
@@ -267,7 +267,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         if (!PLANET_INVITES_MANAGER.remove(invite)) {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
             ErrorLog.unexpectedError(
-                    DebugSourceImpl.PLANET_COMMANDS,
+                    DebugSourceImpl.PLANET_INVITE,
                     recipientPlayer,
                     "Failed to remove invite for planet: " + planetId + " for player: " + recipientId
             );

@@ -140,7 +140,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                 ));
                 return;
             }
-            trackedItemsDB.updateStatus(itemId, TrackedItemStatus.BLACKLISTED);
+            trackedItemsDB.updateStatusSync(itemId, TrackedItemStatus.BLACKLISTED);
             sender.sendMessage(ColorUtils.color(
                     "<green>Blacklisted <sequence> items of type <item_id>. They will be auto-removed on next scan.",
                     Placeholder.parsed("sequence", String.valueOf(sequence)),
@@ -152,7 +152,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
     private void blacklistRemove(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final long count = trackedItemsDB.find(
+            final long count = trackedItemsDB.findSync(
                             Filters.eq("itemId", itemId),
                             Filters.eq("status", TrackedItemStatus.BLACKLISTED)
                     )
@@ -164,11 +164,11 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                 ));
                 return;
             }
-            trackedItemsDB.find(
+            trackedItemsDB.findSync(
                             Filters.eq("itemId", itemId),
                             Filters.eq("status", TrackedItemStatus.BLACKLISTED)
                     )
-                    .forEach(item -> trackedItemsDB.updateStatus(item.getId(), TrackedItemStatus.ACTIVE));
+                    .forEach(item -> trackedItemsDB.updateStatusSync(item.getId(), TrackedItemStatus.ACTIVE));
 
             sender.sendMessage(ColorUtils.color("<green>Un-blacklisted <count> items of type <item_id>.",
                     Placeholder.parsed("count", String.valueOf(count)),
@@ -181,7 +181,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         // Simple list of blacklisted item types with counts
         final StringBuilder msg = new StringBuilder("<gold>Blacklisted Item Types:<newline>");
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            trackedItemsDB.findWithStatus(TrackedItemStatus.BLACKLISTED)
+            trackedItemsDB.findWithStatusSync(TrackedItemStatus.BLACKLISTED)
                     .forEach(item -> msg.append("<yellow>- ").append(item.getItemId()).append(" (").append(item.getSequenceNumber()).append(")<newline>"));
             sender.sendMessage(ColorUtils.color(msg.toString()));
         }));
@@ -203,7 +203,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void itemsList(CommandSender sender, CommandArguments args) {
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final List<String> itemIds = trackedItemsDB.getActiveItemIds();
+            final List<String> itemIds = trackedItemsDB.getActiveItemIdsSync();
             if (itemIds.isEmpty()) {
                 sender.sendMessage(ColorUtils.color("<red>No active item IDs found in the database."));
                 return;

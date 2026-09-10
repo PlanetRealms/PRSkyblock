@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.remote;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerDirectConnectServerEvent;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import com.planetrealms.protocol.location.LocationData;

@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.trade;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
 import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
 import com.planetrealms.skyblock.config.PRMessages;

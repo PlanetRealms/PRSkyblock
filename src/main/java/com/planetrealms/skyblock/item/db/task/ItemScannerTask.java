@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.item.db.task;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.inventory.PlayerInventorySnapshot;
 import com.planetrealms.toolkit.date.CustomTimeUnit;

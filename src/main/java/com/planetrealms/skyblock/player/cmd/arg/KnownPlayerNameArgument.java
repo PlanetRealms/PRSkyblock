@@ -5,7 +5,7 @@ import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.utils.ErrorLog;

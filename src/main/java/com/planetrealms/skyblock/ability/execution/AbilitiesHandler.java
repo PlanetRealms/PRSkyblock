@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.ability.execution;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.ability.Ability;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;

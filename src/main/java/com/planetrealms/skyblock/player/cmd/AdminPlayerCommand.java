@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.cmd;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.LongArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.economy.context.EconomyAction;

@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.item.db;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
 import lombok.Getter;
@@ -46,9 +46,9 @@ public class ItemTracker {
      * @param itemId your custom item type identifier (e.g., "hyperion")
      * @return the persisted TrackedItem record
      */
-    public @NotNull TrackedItem trackItem(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
+    public @NotNull TrackedItem trackItemSync(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "trackItem called on main thread for itemId: %s, player: %s. This can cause lag spikes. Consider running this asynchronously.".formatted(
                             itemId,
@@ -71,7 +71,7 @@ public class ItemTracker {
                 player.getUniqueId(),
                 TrackedItemStatus.ACTIVE
         );
-        trackedItemsDB.save(trackedItem);
+        trackedItemsDB.saveSync(trackedItem);
         return trackedItem;
     }
 
@@ -92,9 +92,9 @@ public class ItemTracker {
     }
 
 
-    public @NotNull TrackedItemData createNextTrackedItemData(@NotNull String itemId, @Nullable UUID originalOwner) {
+    public @NotNull TrackedItemData createNextTrackedItemDataSync(@NotNull String itemId, @Nullable UUID originalOwner) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "createNextTrackedItemData called on main thread for itemId: %s, originalOwner: %s. This can cause lag spikes. Consider running this asynchronously.".formatted(
                             itemId,
@@ -121,7 +121,7 @@ public class ItemTracker {
                         originalOwner
                 )
         );
-        trackedItemsDB.save(trackedItem);
+        trackedItemsDB.saveSync(trackedItem);
 
         final var trackedData = new TrackedItemData(nextObjectId, nextSequence);
         DEBUG_LOGGER.debug(

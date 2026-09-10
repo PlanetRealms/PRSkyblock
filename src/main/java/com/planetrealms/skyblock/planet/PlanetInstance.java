@@ -12,7 +12,7 @@ import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
@@ -398,7 +398,7 @@ public class PlanetInstance {
                     (id, existingCtx) -> {
                         // should never happen twice at the same time
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLANET_INSTANCE,
+                                DebugSourceImpl.PET_EGG,
                                 "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
                         );
                     });

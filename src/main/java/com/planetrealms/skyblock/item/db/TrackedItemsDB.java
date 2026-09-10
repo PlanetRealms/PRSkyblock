@@ -9,7 +9,7 @@ import com.planetrealms.morphia.query.Query;
 import com.planetrealms.morphia.query.filters.Filter;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.morphia.query.updates.UpdateOperators;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -38,9 +38,9 @@ public class TrackedItemsDB {
      *
      * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
-    public void save(@NotNull TrackedItem item) {
+    public void saveSync(@NotNull TrackedItem item) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "save called on main thread for itemId: " + item.getItemId() + ", owner: " + item.getOriginalOwnerId() + ". This can cause lag spikes. Consider running this asynchronously."
             );
@@ -53,12 +53,12 @@ public class TrackedItemsDB {
      * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public @Nullable TrackedItem findById(@NotNull ObjectId id) {
-        return this.find(Filters.eq("_id", id)).first();
+        return this.findSync(Filters.eq("_id", id)).first();
     }
 
-    public @NotNull Query<TrackedItem> find(@NotNull Filter... filters) {
+    public @NotNull Query<TrackedItem> findSync(@NotNull Filter... filters) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "find called on main thread with filters: " + List.of(filters) + ". This can cause lag spikes. Consider running this asynchronously."
             );
@@ -73,13 +73,13 @@ public class TrackedItemsDB {
      * @param status the new status to set for the tracked item
      * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
-    public void updateStatus(@NotNull ObjectId id, @NotNull TrackedItemStatus status) {
+    public void updateStatusSync(@NotNull ObjectId id, @NotNull TrackedItemStatus status) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "updateStatus called on main thread for id: " + id + ", status: " + status + ". This can cause lag spikes. Consider running this asynchronously."
             );
-        this.find(Filters.eq("_id", id))
+        this.findSync(Filters.eq("_id", id))
                 .update(new UpdateOptions(), UpdateOperators.set("status", status));
     }
 
@@ -90,13 +90,13 @@ public class TrackedItemsDB {
      * @param status the new status to set for all matching tracked items
      * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
-    public void updateStatus(@NotNull String itemId, @NotNull TrackedItemStatus status) {
+    public void updateStatusSync(@NotNull String itemId, @NotNull TrackedItemStatus status) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "updateStatus called on main thread for itemId: " + itemId + ", status: " + status + ". This can cause lag spikes. Consider running this asynchronously."
             );
-        this.find(Filters.eq("itemId", itemId))
+        this.findSync(Filters.eq("itemId", itemId))
                 .update(new UpdateOptions(), UpdateOperators.set("status", status));
     }
 
@@ -107,13 +107,13 @@ public class TrackedItemsDB {
      * @return a list of tracked items matching the specified status
      * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
-    public @NotNull List<@NotNull TrackedItem> findWithStatus(@NotNull TrackedItemStatus status) {
+    public @NotNull List<@NotNull TrackedItem> findWithStatusSync(@NotNull TrackedItemStatus status) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "findWithStatus called on main thread for status: " + status + ". This can cause lag spikes. Consider running this asynchronously."
             );
-        try (MorphiaCursor<TrackedItem> cursor = this.find(Filters.eq("status", status)).iterator()) {
+        try (MorphiaCursor<TrackedItem> cursor = this.findSync(Filters.eq("status", status)).iterator()) {
             return cursor.toList();
         }
     }
@@ -175,9 +175,9 @@ public class TrackedItemsDB {
      *
      * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
-    public @NotNull List<@NotNull String> getActiveItemIds() {
+    public @NotNull List<@NotNull String> getActiveItemIdsSync() {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "getActiveItemIds called on main thread. This can cause lag spikes. Consider running this asynchronously."
             );

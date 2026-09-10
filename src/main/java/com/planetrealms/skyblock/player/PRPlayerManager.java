@@ -216,7 +216,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
             INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
-            INSTANCE.getPlanetInvitesManager().removeInvitesInvolving(playerId);
+            INSTANCE.getPlanetInvitesManager().removeInvitesInvolvingSync(playerId);
         }
 
         playerToPlanetId.put(playerId, planetId);
@@ -232,7 +232,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         final UUID targetId = prPlayer.getPlayerId();
 
         this.remove(targetId);
-        planetInvitesManager.removeInvitesInvolving(targetId);
+        planetInvitesManager.removeInvitesInvolvingSync(targetId);
 
         this.saveAction();
         planetInvitesManager.saveAction();
