@@ -22,7 +22,6 @@ import com.planetrealms.skyblock.planet.remote.event.RemotePlanetBankSetBalanceE
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -118,7 +117,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             this.runActionLocalOrRemoteSync(planetId, localAction, remoteAction);
         } catch (PlanetNoRemoteServerException e) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_ACTION,
                     initiator,
                     "Unable to find an available server for planet ID: " + e.getPlanetId() + " during action: " + actionId
@@ -281,7 +280,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     return planetWorldManager.getPlanetWorldAsync(planetId)
                             .thenCompose(planetWorld -> {
                                 if (planetWorld == null) {
-                                    ErrorLog.unexpectedError(
+                                    DEBUG_LOGGER.error(
                                             DebugSourceImpl.PLANET_INSTANCE,
                                             initiator,
                                             "Planet world is null for planet ID: " + planetId
@@ -297,7 +296,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                                 return CompletableFuture.completedFuture(planetInstance);
                             }).exceptionally(throwable -> {
-                                ErrorLog.unexpectedError(
+                                DEBUG_LOGGER.error(
                                         DebugSourceImpl.PLANET_INSTANCE,
                                         "Failed to load planet world for ID: " + planetId,
                                         throwable
@@ -306,7 +305,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             });
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_INSTANCE,
                             "Failed to resolve planet instance for ID: " + planetId,
                             ex
@@ -348,7 +347,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     return CompletableFuture.completedFuture(planetInstance);
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_INSTANCE,
                             "Failed to create new planet instance for ID: " + planetId,
                             ex
@@ -378,7 +377,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         planetWorldManager.saveWorldAsync(planetId, true)
                 .exceptionally(throwable -> {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_INSTANCE,
                             "Failed to save planet world for ID: " + planetId,
                             throwable
@@ -470,7 +469,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                         targetServer
                 ).join();
                 if (!success) {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_BANK,
                             "Failed to update bank balance for planet ID: " + planetId + " on remote server: " + targetServer
                     );

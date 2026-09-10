@@ -4,13 +4,14 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportData;
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportDataType;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 public class RemoteTeleportPlayerData extends RemoteTeleportData<UUID> {
 
@@ -24,7 +25,7 @@ public class RemoteTeleportPlayerData extends RemoteTeleportData<UUID> {
         final Player targetPlayer = Bukkit.getPlayer(this.getTarget());
 
         if (targetPlayer == null) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     "Unable to teleport player " + player.getUniqueId() + " to " + this.getTarget() + " because the target player is not online."
             );

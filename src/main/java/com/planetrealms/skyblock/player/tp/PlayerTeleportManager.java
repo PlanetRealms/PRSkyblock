@@ -18,7 +18,6 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportData;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -87,7 +86,7 @@ public class PlayerTeleportManager {
      */
     public void teleportToServerSpawn(@NotNull Player sender, @NotNull ProtocolServerType serverType) {
         if (!remoteServerManager.isServerTypeAvailable(serverType)) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to server type " + serverType +
@@ -97,7 +96,7 @@ public class PlayerTeleportManager {
         }
 
         if (serverType.isHostMode()) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to HOST server spawn. " +
@@ -109,7 +108,7 @@ public class PlayerTeleportManager {
         }
         
         if (serverType == ProtocolServerType.PROXY) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to PROXY server spawn. " +
@@ -204,7 +203,7 @@ public class PlayerTeleportManager {
                                 }
                             })
                             .exceptionally(ex -> {
-                                ErrorLog.unexpectedError(
+                                DEBUG_LOGGER.error(
                                         DebugSourceImpl.PLANET_INSTANCE,
                                         "Failed to resolve local planet instance when initially joining planet server for player " + player.getUniqueId() + "(2)",
                                         ex
@@ -321,7 +320,7 @@ public class PlayerTeleportManager {
                             teleported.set(true);
                         },
                         () -> {
-                            ErrorLog.unexpectedError(
+                            DEBUG_LOGGER.error(
                                     DebugSourceImpl.PLAYER_TP,
                                     player,
                                     "Failed to load planet " + planetId + " to teleport to. The planet is missing it seems."
@@ -333,7 +332,7 @@ public class PlayerTeleportManager {
                 return teleported.get();
             }).exceptionally(
                     ex -> {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
                                 player,
                                 "Failed exceptionally to teleport safely to planet location " + locationData,

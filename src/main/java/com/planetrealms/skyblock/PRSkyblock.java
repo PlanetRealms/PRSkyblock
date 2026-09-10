@@ -8,7 +8,6 @@ import com.planetrealms.commandapi.ExecutableCommand;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.file.FileLoader;
 import com.planetrealms.commons.logger.DebugLevel;
-import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.commons.mongo.MongoHandler;
 import com.planetrealms.customblockdata.CustomBlockData;
 import com.planetrealms.event.EventSubscriber;
@@ -102,11 +101,11 @@ import com.planetrealms.skyblock.setttings.type.AbstractSettingCodec;
 import com.planetrealms.skyblock.task.tick.TickBalancedTasks;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.request.TradeRequestManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
+import com.planetrealms.toolkit.logger.BukkitDebugLogger;
 import com.planetrealms.toolkit.logger.DebugLoggerFactory;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.messaging_channel.PluginMessageBroker;
@@ -136,7 +135,7 @@ import java.util.stream.Collectors;
 @Getter
 public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     public static PRSkyblock INSTANCE;
-    public static DebugLogger DEBUG_LOGGER;
+    public static BukkitDebugLogger DEBUG_LOGGER;
 
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
@@ -230,7 +229,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "PRSkyblock", DebugLevel.INFO);
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO);
 
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.compactNumberFormat.setMaximumFractionDigits(3);
@@ -256,6 +255,9 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
+        
+        DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR);
+        DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
 
         CommandAPI.unregister("msg");
 
@@ -286,7 +288,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     this.serverStartupManager.informServerStartup();
                 }))
         ).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
+            DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
 
@@ -457,7 +459,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E, ?> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
+                    DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -503,7 +505,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
                 future.complete(null);
             } catch (IOException e) {
-                ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
+                DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
             }
         }));

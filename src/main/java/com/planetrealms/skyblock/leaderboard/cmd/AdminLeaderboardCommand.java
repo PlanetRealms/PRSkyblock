@@ -17,7 +17,6 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerLeaderboardPointsModifyEvent;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -30,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -82,7 +82,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     if (this.addPoints(uuid, leaderboardName, pointsToAdd))
                                         sender.sendMessage(ColorUtils.color("<green>Added " + pointsToAdd + " points in leaderboard " + leaderboardName + " to " + targetName + "!"));
                                     else
-                                        ErrorLog.unexpectedError(
+                                        DEBUG_LOGGER.error(
                                                 DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
@@ -111,7 +111,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     if (this.removePoints(uuid, leaderboardName, pointsToRemove))
                                         sender.sendMessage(ColorUtils.color("<green>Removed " + pointsToRemove + " points in leaderboard " + leaderboardName + " from " + targetName + "!"));
                                     else
-                                        ErrorLog.unexpectedError(
+                                        DEBUG_LOGGER.error(
                                                 DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
@@ -140,7 +140,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     if (this.setPoints(uuid, leaderboardName, pointsToSet))
                                         sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s points in leaderboard " + leaderboardName + " to " + pointsToSet + "!"));
                                     else
-                                        ErrorLog.unexpectedError(
+                                        DEBUG_LOGGER.error(
                                                 DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."

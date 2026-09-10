@@ -11,7 +11,6 @@ import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LuckPermsUtils;
@@ -22,6 +21,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class RankGUI extends ConfigChestGUI {
@@ -106,9 +106,9 @@ public class RankGUI extends ConfigChestGUI {
                                     return;
                                 }
 
-                                ErrorLog.unexpectedError(
+                                DEBUG_LOGGER.error(
                                         DebugSourceImpl.PLAYER_ECONOMY,
-                                        this.player,
+                                        this.player.getPlayerId(),
                                         "Unable to withdraw stars from player " + this.player.getPlayerId()
                                 );
                             }

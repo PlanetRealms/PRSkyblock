@@ -8,12 +8,12 @@ import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -39,7 +39,7 @@ public class ReplyMessageCommand extends PaperUsageCommandTree {
 
         final String targetName = this.playerManager.getPlayerNameById(uuid);
         if (targetName == null) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                     player,
                     "Unable to find player name for ID " + uuid + " when trying to reply to a player."

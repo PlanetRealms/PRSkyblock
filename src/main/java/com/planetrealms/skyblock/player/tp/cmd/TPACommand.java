@@ -11,7 +11,6 @@ import com.planetrealms.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.player.tp.TPRequest;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
@@ -21,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -70,7 +70,7 @@ public class TPACommand extends PaperUsageCommandTree {
         }
 
         if (!TELEPORT_MANAGER.sendTPRequest(sender, targetId, type)) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Could not send TPA request from " + sender.getName() + " to " + targetName + "!"

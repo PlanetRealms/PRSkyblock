@@ -32,7 +32,6 @@ import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeCon
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
@@ -597,7 +596,7 @@ public class PlanetInstance {
         final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_UPGRADES,
                     initiatorId,
                     "Player tried to upgrade island size but reached the maximum upgrade level. " +
@@ -628,7 +627,7 @@ public class PlanetInstance {
                 try {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_UPGRADES,
                             "Failed to paste upgrade schematic for planet: " + this.planetId,
                             e

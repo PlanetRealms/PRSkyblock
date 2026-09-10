@@ -12,7 +12,6 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -172,14 +171,14 @@ public class PlanetWorldManager {
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
                     worldFuture.complete(loadedWorld);
                 } catch (Exception e) {
-                    ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Failed to load world on main thread for UUID: " + uuid, e);
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to load world on main thread for UUID: " + uuid, e);
                     worldFuture.complete(null);
                 }
             }));
 
             return worldFuture;
         }).exceptionally(ex -> {
-            ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Error retrieving planet world for UUID: " + uuid, ex);
+            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Error retrieving planet world for UUID: " + uuid, ex);
             return null;
         });
     }
@@ -204,13 +203,13 @@ public class PlanetWorldManager {
                 final SlimeWorld selectedTemplate = templateWorlds.get(templateName);
 
                 if (selectedTemplate == null) {
-                    ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, uuid, "Selected start world template '" + templateName + "' does not exist.");
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, uuid, "Selected start world template '" + templateName + "' does not exist.");
                     return null;
                 }
 
                 return selectedTemplate.clone(WORLD_PREFIX + uuid, slimeLoader);
             } catch (IOException | WorldAlreadyExistsException e) {
-                ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, uuid,"Failed to create player planet: " + uuid, e);
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, uuid,"Failed to create player planet: " + uuid, e);
                 return null;
             }
         }).thenCompose(newWorld -> {
@@ -226,14 +225,14 @@ public class PlanetWorldManager {
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Created new planet for player: " + uuid + " using template: " + newWorld.getName());
                     future.complete(loadedWorld);
                 } catch (Exception e) {
-                    ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Failed to create new planet for player: " + uuid, e);
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to create new planet for player: " + uuid, e);
                     future.complete(null);
                 }
             }));
 
             return future;
         }).exceptionally(ex -> {
-            ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Error creating planet world for UUID: " + uuid, ex);
+            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Error creating planet world for UUID: " + uuid, ex);
             return null;
         });
     }
@@ -258,7 +257,7 @@ public class PlanetWorldManager {
                     return slimeWorld; // Return the world for the next stage
                 } else return null; // No world to save
             } catch (Exception e) {
-                ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Failed to save player planet: " + uuid, e);
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to save player planet: " + uuid, e);
                 throw new RuntimeException(e); // Let exceptionally handle this
             }
         }).thenCompose(slimeWorld -> {
@@ -281,14 +280,14 @@ public class PlanetWorldManager {
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);
                     unloadFuture.complete(unloaded);
                 } catch (Exception e) {
-                    ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Failed to unload world for player: " + uuid, e);
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to unload world for player: " + uuid, e);
                     unloadFuture.complete(false);
                 }
             }));
 
             return unloadFuture;
         }).exceptionally(ex -> {
-            ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Error saving world for player: " + uuid, ex);
+            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Error saving world for player: " + uuid, ex);
             return false;
         });
     }
@@ -315,7 +314,7 @@ public class PlanetWorldManager {
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Saved planet world: " + worldName);
                 }
             } catch (Exception e) {
-                ErrorLog.unexpectedError(DebugSourceImpl.PLANET_INSTANCE, "Failed to save player planet world: " + worldName, e);
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to save player planet world: " + worldName, e);
             }
         }
     }

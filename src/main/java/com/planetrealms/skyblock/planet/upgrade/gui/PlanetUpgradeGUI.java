@@ -28,7 +28,6 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -46,6 +45,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.RemotePlanetPlayerUpgradeListener.handleUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
@@ -376,7 +376,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
     private void handleUpgradeResult(PlanetUpgrade upgrade, boolean result) {
         if (!result) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_UPGRADES,
                     playerId,
                     "Unexpectedly failed to execute upgrade " + upgrade + " planet on a remote server"

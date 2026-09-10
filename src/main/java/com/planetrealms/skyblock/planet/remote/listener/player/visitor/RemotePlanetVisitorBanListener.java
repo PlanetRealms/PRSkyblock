@@ -7,11 +7,11 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.sub.visitor.PlanetVisitorBanCmdExecutor;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorBanEvent;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlanetVisitorBanEvent.class)
@@ -26,7 +26,7 @@ public class RemotePlanetVisitorBanListener implements PlanetEventSubscriber<Rem
 
         final PlanetInstance planetInstance = planetManager.get(planetId);
         if (planetInstance == null) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_INSTANCE,
                     "Could not ban visitor %s from planet %s because the planet instance is null".formatted(
                             visitorId,

@@ -10,12 +10,12 @@ import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.arg.FormattedLongArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -48,7 +48,7 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         if (economyType.deposit(uuid, context, balanceToAdd))
                                             sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
                                         else
-                                            ErrorLog.unexpectedError(
+                                            DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLAYER_ECONOMY,
                                                     sender,
                                                     "An error has occurred while trying to set the balance."
@@ -75,7 +75,7 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         if (economyType.withdraw(uuid, context, balanceToRemove))
                                             sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
                                         else
-                                            ErrorLog.unexpectedError(
+                                            DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLAYER_ECONOMY,
                                                     sender,
                                                     "An error has occurred while trying to set the balance."
@@ -102,7 +102,7 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         if (economyType.setBalance(uuid, context, balanceToSet))
                                             sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
                                         else
-                                            ErrorLog.unexpectedError(
+                                            DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLAYER_ECONOMY,
                                                     sender,
                                                     "An error has occurred while trying to set the balance."

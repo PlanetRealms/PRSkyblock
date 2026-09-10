@@ -10,13 +10,13 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.home.PlayerHome;
 import com.planetrealms.skyblock.player.home.cmd.ListHomesCommand;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
@@ -80,7 +80,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
                                 .toList();
                     })
                     .exceptionally(ex -> {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.COMMAND_ARGUMENTS,
                                 "Failed to replace suggestions for a command",
                                 ex

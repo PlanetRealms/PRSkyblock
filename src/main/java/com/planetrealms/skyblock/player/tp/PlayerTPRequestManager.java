@@ -13,7 +13,6 @@ import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPARequestEv
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestAcceptEvent;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
 import com.planetrealms.skyblock.player.tp.TPRequest.Type;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +27,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
@@ -123,7 +123,7 @@ public class PlayerTPRequestManager {
     public boolean sendTPRequest(@NotNull Player sender, @NotNull UUID targetId, @NotNull Type type) {
         final String targetServer = playerManager.getServerByPlayerId(targetId);
         if (targetServer == null) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Tried to send TPA request from " + sender.getUniqueId() + " to offline player " + targetId
@@ -186,7 +186,7 @@ public class PlayerTPRequestManager {
         if (INSTANCE.getServerId().equals(senderServer)) {
             final Player sender = Bukkit.getPlayer(senderId);
             if (sender == null) {
-                ErrorLog.unexpectedError(
+                DEBUG_LOGGER.error(
                         DebugSourceImpl.PLAYER_TP,
                         target,
                         "Tried to accept TPA request on server where sender is offline"

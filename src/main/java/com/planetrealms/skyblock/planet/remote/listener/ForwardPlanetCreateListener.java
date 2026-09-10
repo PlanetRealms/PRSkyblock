@@ -8,12 +8,12 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetLoadEvent;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.message_queue.RemoteRPCEventSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlanetCreateEvent.class)
@@ -28,7 +28,7 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                 .<RPCResponse<?>>thenCompose(planet -> {
                     // something unexpected happened probably when creating the world
                     if (planet == null) {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLANET_INSTANCE,
                                 "Error while creating new planet instance"
                         );
@@ -48,7 +48,7 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                             )
                     );
                 }).exceptionally(throwable -> {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_INSTANCE,
                             "Error while creating new planet instance",
                             throwable

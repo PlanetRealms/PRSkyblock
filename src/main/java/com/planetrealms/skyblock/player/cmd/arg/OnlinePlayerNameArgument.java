@@ -8,7 +8,6 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -17,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -49,7 +49,7 @@ public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
                                         .toList()
                         )
                         .exceptionally(ex -> {
-                            ErrorLog.unexpectedError(
+                            DEBUG_LOGGER.error(
                                     DebugSourceImpl.COMMAND_ARGUMENTS,
                                     "Failed to replace suggestions for a command",
                                     ex
