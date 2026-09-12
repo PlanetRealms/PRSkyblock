@@ -44,6 +44,7 @@ import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.item.db.TrackedItemsDB;
+import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDumpsDB;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
@@ -219,7 +220,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetLevelConfigManager planetLevelConfigManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
-    private TrackedItemsDB trackedItemsDB;
     private ItemTracker itemTracker;
     private ServerStartupManager serverStartupManager;
     private PlayerChatManager playerChatManager;
@@ -434,8 +434,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
         this.fishHookInstanceManager = new FishHookInstanceManager();
-        this.trackedItemsDB = new TrackedItemsDB(mongoDatastore);
-        this.itemTracker = new ItemTracker(trackedItemsDB);
+        this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
         this.playerChatManager = new PlayerChatManager();
         this.playerCollisionManager = new PlayerCollisionManager();

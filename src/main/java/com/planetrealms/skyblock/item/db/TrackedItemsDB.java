@@ -10,6 +10,7 @@ import com.planetrealms.morphia.query.filters.Filter;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.morphia.query.updates.UpdateOperators;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
+import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -26,12 +27,9 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  *
  * @implSpec All methods in this class are ran on the same thread, so make sure to run them asynchronously to avoid blocking the main server thread.
  */
+@RequiredArgsConstructor
 public class TrackedItemsDB {
     private final @NotNull Datastore datastore;
-
-    public TrackedItemsDB(@NotNull Datastore datastore) {
-        this.datastore = datastore;
-    }
 
     /**
      * Inserts or updates a tracked item document

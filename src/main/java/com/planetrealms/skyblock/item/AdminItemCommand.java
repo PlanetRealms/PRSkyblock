@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.item;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
+import com.planetrealms.commandapi.arguments.GreedyStringArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
@@ -7,6 +9,9 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.item.db.*;
+import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDump;
+import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDumpsDB;
+import com.planetrealms.skyblock.item.db.flagged.PlayerFlaggedItemDumpsGUI;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -28,6 +33,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class AdminItemCommand extends PaperUsageCommandTree {
     private final ItemTracker itemTracker = INSTANCE.getItemTracker();
     private final TrackedItemsDB trackedItemsDB = itemTracker.getTrackedItemsDB();
+    private final FlaggedItemDumpsDB flaggedItemsDB = itemTracker.getFlaggedItemDumpsDB();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
@@ -62,6 +68,19 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         new LiteralArgument("items"),
                         new LiteralArgument("list")
                                 .executes(this::itemsList)
+                )
+                .thenNested(
+                        new LiteralArgument("flagged"),
+                        new LiteralArgument("recover"),
+                        new EntitySelectorArgument.OnePlayer("player"),
+                        new GreedyStringArgument("itemId")
+                                .executes(this::recoverFlaggedItemForPlayer)
+                )
+                .thenNested(
+                        new LiteralArgument("flagged"),
+                        new LiteralArgument("gui"),
+                        new EntitySelectorArgument.OnePlayer("player")
+                                .executesPlayer(this::flaggedItemsForPlayer)
                 );
     }
 
@@ -219,4 +238,40 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         }));
     }
 
+    private void recoverFlaggedItemForPlayer(CommandSender sender, CommandArguments args) {
+        final Player player = args.getUnchecked(0);
+        final String itemId = args.getUnchecked(1);
+        assert player != null && itemId != null;
+
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final FlaggedItemDump flaggedItem = flaggedItemsDB.findByTrackedItemIdSync(itemId);
+            if (flaggedItem == null) {
+                sender.sendMessage(ColorUtils.color(
+                        "<red>No flagged item found for itemId: <item_id>",
+                        Placeholder.parsed("item_id", itemId)
+                ));
+                return;
+            }
+
+            // Recover the item to the player's inventory
+            player.getInventory().addItem(flaggedItem.getItemStack());
+            flaggedItemsDB.deleteSync(flaggedItem);
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Recovered flagged item <item_id> to player <player_name>'s inventory.",
+                    Placeholder.parsed("item_id", itemId),
+                    Placeholder.parsed("player_name", player.getName())
+            ));
+        }));
+    }
+
+    private void flaggedItemsForPlayer(Player sender, CommandArguments args) {
+        final Player player = args.getUnchecked(0);
+        assert player != null;
+
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final List<FlaggedItemDump> flaggedItems = flaggedItemsDB.findPlayerDumpsSync(player.getUniqueId());
+
+            new PlayerFlaggedItemDumpsGUI(INSTANCE, player, flaggedItems).show(sender);
+        }));
+    }
 }

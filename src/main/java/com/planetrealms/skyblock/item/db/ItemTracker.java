@@ -1,7 +1,9 @@
 package com.planetrealms.skyblock.item.db;
 
+import com.planetrealms.morphia.Datastore;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDumpsDB;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +26,20 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * It interacts with the TrackedItemsDB to persist tracking information and uses PersistentDataContainer
  * to store the tracking ID directly on the ItemStack.
  */
-@Getter
 @RequiredArgsConstructor
 // FIXME implement on all items that make sense to have it
 public class ItemTracker {
+    @Getter
     private final @NotNull TrackedItemsDB trackedItemsDB;
+    @Getter
+    private final @NotNull FlaggedItemDumpsDB flaggedItemDumpsDB;
+    private final @NotNull Datastore datastore;
+
+    public ItemTracker(@NotNull Datastore datastore) {
+        this.datastore = datastore;
+        this.trackedItemsDB = new TrackedItemsDB(datastore);
+        this.flaggedItemDumpsDB = new FlaggedItemDumpsDB(datastore);
+    }
 
     /**
      * Stamps a custom item with tracking metadata and persists it to the database.

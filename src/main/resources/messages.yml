@@ -419,7 +419,7 @@ empty-spying-list: "<red>Currently not spying on anyone!"
 do-not-spam: "<red>Please do not spam the same message."
 type-search-term-vault: "<yellow>Please type the search term for the vault item you want to find."
 
-item-removed-by-scanner: "<red>[ItemTracker] An item was removed from your inventory. Reason: <reason>"
+item-removed-by-scanner: "<red>[ItemTracker] An item was removed from your inventory. Reason: <reason>. If you believe this is a mistake, please contact support on our Discord server."
 item-locked-out: "<red>This item is not available until level <level>!"
 redeemed-physical-booster: "<green>You have redeemed a physical <type> <multiplier>x booster! It has been added to your planet booster queue."
 not-enough-stars: "<red>Not enough stars to buy this!"
