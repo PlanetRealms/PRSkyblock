@@ -20,6 +20,7 @@ import com.planetrealms.event.registry.SimpleEventRegistry;
 import com.planetrealms.glowingentities.GlowingBlocks;
 import com.planetrealms.glowingentities.GlowingEntities;
 import com.planetrealms.morphia.Datastore;
+import com.planetrealms.protocol.logging.AudienceDebugLogger;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.PRProtocolPlatform;
 import com.planetrealms.protocol.event.ProtocolEvent;
@@ -105,7 +106,6 @@ import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
-import com.planetrealms.toolkit.logger.BukkitDebugLogger;
 import com.planetrealms.toolkit.logger.DebugLoggerFactory;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.messaging_channel.PluginMessageBroker;
@@ -135,7 +135,7 @@ import java.util.stream.Collectors;
 @Getter
 public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     public static PRSkyblock INSTANCE;
-    public static BukkitDebugLogger DEBUG_LOGGER;
+    public static AudienceDebugLogger DEBUG_LOGGER;
 
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
@@ -256,7 +256,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeMongoDatastore();
         this.initializeManagers();
         
-        DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR);
+        DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
         DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
 
         CommandAPI.unregister("msg");
