@@ -10,5 +10,5 @@ import java.util.UUID;
 /**
  * Representing an item that has been flagged for potential forgery or duplication.
  */
-record FlaggedItem(@NotNull UUID playerUuid, int slot, @NotNull ObjectId itemId, @NotNull ItemStack itemStack, @NotNull FlagReason reason) {
+record FlaggedItem(@NotNull UUID playerId, int slot, @NotNull ObjectId itemId, @NotNull ItemStack itemStack, @NotNull FlagReason reason) {
 }

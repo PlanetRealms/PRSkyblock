@@ -73,7 +73,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         new LiteralArgument("flagged"),
                         new LiteralArgument("recover"),
                         new EntitySelectorArgument.OnePlayer("player"),
-                        new GreedyStringArgument("itemId")
+                        new GreedyStringArgument("dumpId")
                                 .executes(this::recoverFlaggedItemForPlayer)
                 )
                 .thenNested(
@@ -93,7 +93,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
             return;
         }
 
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final TrackedItemData data = itemTracker.readTrackedItemData(item);
 
             if (data == null) {
@@ -150,7 +150,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void blacklistAdd(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final long sequence = trackedItemsDB.getCurrentSequence(itemId);
             if (sequence == 0) {
                 sender.sendMessage(ColorUtils.color(
@@ -170,7 +170,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void blacklistRemove(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final long count = trackedItemsDB.findSync(
                             Filters.eq("itemId", itemId),
                             Filters.eq("status", TrackedItemStatus.BLACKLISTED)
@@ -199,7 +199,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
     private void blacklistList(CommandSender sender, CommandArguments args) {
         // Simple list of blacklisted item types with counts
         final StringBuilder msg = new StringBuilder("<gold>Blacklisted Item Types:<newline>");
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             trackedItemsDB.findWithStatusSync(TrackedItemStatus.BLACKLISTED)
                     .forEach(item -> msg.append("<yellow>- ").append(item.getItemId()).append(" (").append(item.getSequenceNumber()).append(")<newline>"));
             sender.sendMessage(ColorUtils.color(msg.toString()));
@@ -208,7 +208,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void sequenceInfo(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final long currSeq = trackedItemsDB.getCurrentSequence(itemId);
             final long nextSeq = currSeq + 1;
             sender.sendMessage(ColorUtils.color("&6Next sequence for " + itemId + ": &e" + nextSeq + (
@@ -221,7 +221,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
     }
 
     private void itemsList(CommandSender sender, CommandArguments args) {
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final List<String> itemIds = trackedItemsDB.getActiveItemIdsSync();
             if (itemIds.isEmpty()) {
                 sender.sendMessage(ColorUtils.color("<red>No active item IDs found in the database."));
@@ -240,27 +240,31 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void recoverFlaggedItemForPlayer(CommandSender sender, CommandArguments args) {
         final Player player = args.getUnchecked(0);
-        final String itemId = args.getUnchecked(1);
-        assert player != null && itemId != null;
+        final String dumpId = args.getUnchecked(1);
+        assert player != null && dumpId != null;
 
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final FlaggedItemDump flaggedItem = flaggedItemsDB.findByTrackedItemIdSync(itemId);
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
+            final FlaggedItemDump flaggedItem = flaggedItemsDB.findByDumpIdSync(new ObjectId(dumpId));
             if (flaggedItem == null) {
                 sender.sendMessage(ColorUtils.color(
-                        "<red>No flagged item found for itemId: <item_id>",
-                        Placeholder.parsed("item_id", itemId)
+                        "<red>No flagged item found for dumpId: <dump_id>",
+                        Placeholder.parsed("dump_id", dumpId)
                 ));
                 return;
             }
 
-            // Recover the item to the player's inventory
-            player.getInventory().addItem(flaggedItem.getItemStack());
             flaggedItemsDB.deleteSync(flaggedItem);
-            sender.sendMessage(ColorUtils.color(
-                    "<green>Recovered flagged item <item_id> to player <player_name>'s inventory.",
-                    Placeholder.parsed("item_id", itemId),
-                    Placeholder.parsed("player_name", player.getName())
-            ));
+            trackedItemsDB.updateStatusSync(flaggedItem.getTrackedItemId(), TrackedItemStatus.ACTIVE);
+
+            taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                // Recover the item to the player's inventory
+                player.getInventory().addItem(flaggedItem.getItemStack());
+                sender.sendMessage(ColorUtils.color(
+                        "<green>Recovered flagged item <dump_id> to player <player_name>'s inventory.",
+                        Placeholder.parsed("dump_id", dumpId),
+                        Placeholder.parsed("player_name", player.getName())
+                ));
+            }));
         }));
     }
 
@@ -268,10 +272,12 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         final Player player = args.getUnchecked(0);
         assert player != null;
 
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final List<FlaggedItemDump> flaggedItems = flaggedItemsDB.findPlayerDumpsSync(player.getUniqueId());
 
-            new PlayerFlaggedItemDumpsGUI(INSTANCE, player, flaggedItems).show(sender);
+            taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
+                    new PlayerFlaggedItemDumpsGUI(INSTANCE, player, flaggedItems).show(sender)
+            ));
         }));
     }
 }

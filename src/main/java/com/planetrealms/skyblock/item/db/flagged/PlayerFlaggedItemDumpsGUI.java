@@ -8,6 +8,8 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.item.db.TrackedItemStatus;
+import com.planetrealms.skyblock.item.db.TrackedItemsDB;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -28,6 +30,8 @@ import java.util.List;
 /**
  * A GUI that displays a player's flagged item dumps and allows an admin to return items to the player.
  */
+// FIXME when having a big list here and removing a lot of items which get instantly flagged while still in the gui
+//    and then reopening the gui items are duped there
 public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
     private final PaginatedPane paginatedPane;
     private final StaticPane staticPane;
@@ -36,6 +40,7 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
     private final Player returnPlayer;
     private final List<FlaggedItemDump> dumps;
     private final FlaggedItemDumpsDB itemDumpsDB;
+    private final TrackedItemsDB trackedItemsDB;
     private final TaskScheduler taskScheduler;
 
     /**
@@ -46,7 +51,7 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
      * @param dumps        The list of flagged item dumps to display.
      */
     public PlayerFlaggedItemDumpsGUI(@NotNull PRSkyblock plugin, @NotNull Player returnPlayer, @NotNull List<@NotNull FlaggedItemDump> dumps) {
-        super(6, ComponentHolder.of(ColorUtils.color("Items go to " + returnPlayer.getName())));
+        super(6, ComponentHolder.of(ColorUtils.color("Flagged for " + returnPlayer.getName())));
 
         this.paginatedPane = new PaginatedPane(9, this.getRows() - 1);
         this.staticPane = new StaticPane(9, 1);
@@ -55,6 +60,7 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
         this.returnPlayer = returnPlayer;
         this.dumps = new ArrayList<>(dumps);
         this.itemDumpsDB = plugin.getItemTracker().getFlaggedItemDumpsDB();
+        this.trackedItemsDB = plugin.getItemTracker().getTrackedItemsDB();
         this.taskScheduler = plugin.getTaskScheduler();
         this.init();
     }
@@ -89,7 +95,10 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
                                         return;
                                     }
                                     taskScheduler.schedule(Tasks.async(plugin, _ -> {
+                                        
                                         itemDumpsDB.deleteSync(dump);
+                                        trackedItemsDB.updateStatusSync(dump.getTrackedItemId(), TrackedItemStatus.ACTIVE);
+                                        
                                         taskScheduler.schedule(Tasks.sync(plugin, _ -> {
                                             returnPlayer.getInventory().addItem(dump.getItemStack());
                                             viewer.sendMessage(ColorUtils.color(
@@ -107,7 +116,7 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
                         .toList()
         );
 
-        if (this.paginatedPane.getPage() >= this.paginatedPane.getPages() - 1)
+        if (this.paginatedPane.getPages() > 0 && this.paginatedPane.getPage() >= this.paginatedPane.getPages())
             this.paginatedPane.setPage(this.paginatedPane.getPages() - 1);
 
         this.staticPane.addItem(
@@ -122,7 +131,7 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
                             }
                         }
                 ),
-                Slot.fromXY(3, this.getRows() - 1)
+                Slot.fromXY(3, 0)
         );
 
         this.staticPane.addItem(
@@ -137,7 +146,7 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
                             }
                         }
                 ),
-                Slot.fromXY(5, this.getRows() - 1)
+                Slot.fromXY(5, 0)
         );
 
         this.addPane(Slot.fromIndex(0), this.paginatedPane);

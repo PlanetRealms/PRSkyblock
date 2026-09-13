@@ -4,6 +4,7 @@ import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,16 +50,15 @@ public class FlaggedItemDumpsDB {
         }
     }
     
-    public @Nullable FlaggedItemDump findByTrackedItemIdSync(@NotNull String trackedItemId) {
+    public @Nullable FlaggedItemDump findByDumpIdSync(@NotNull ObjectId dumpId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
-                    "findByTrackedItemId called on main thread for trackedItemId: " + trackedItemId + ". This can cause lag spikes. Consider running this asynchronously."
+                    "findByDumpId called on main thread for dumpId: " + dumpId + ". This can cause lag spikes. Consider running this asynchronously."
             );
 
         return datastore.find(FlaggedItemDump.class)
-                // FIXME test if this is fine becuase we are checking ObjectId against string
-                .filter(Filters.eq("trackedItemId", trackedItemId))
+                .filter(Filters.eq("_id", dumpId))
                 .first();
     }
     
