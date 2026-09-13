@@ -55,8 +55,8 @@ public class RankGUI extends ConfigChestGUI {
             final String rankName = rank.rankName();
             if (this.isPartOf(rankName)) {
                 this.staticPane.addItem(
-                        new GuiButton(
-                                rank.bought().build()
+                        GuiButton.of(
+                                rank.bought().builder()
                         ),
                         Slot.fromIndex(rank.slot())
                 );
@@ -65,19 +65,19 @@ public class RankGUI extends ConfigChestGUI {
 
             final long price = rank.starsCost() - this.currentRankPrice;
             this.staticPane.addItem(
-                    new GuiButton(
+                    GuiButton.of(
                             this.currentRankPrice == 0
                                     ? rank.available()
                                     .setTagResolvers(
                                             Placeholder.parsed("price", String.valueOf(rank.starsCost()))
                                     )
-                                    .build()
+                                    .builder()
                                     : rank.discounted()
                                     .setTagResolvers(
                                             Placeholder.parsed("previous_price", String.valueOf(rank.starsCost())),
                                             Placeholder.parsed("new_price", String.valueOf(price))
                                     )
-                                    .build(),
+                                    .builder(),
                             event -> {
                                 final PREconomyType economyType = PREconomyType.STARS;
                                 if (economyType.getBalance(this.player.getPlayerId()) < price) {

@@ -26,7 +26,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.File;
-import java.net.URL;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -49,12 +48,18 @@ public class PlayerConnectionListener implements Listener {
 
         final UUID playerId = player.getUniqueId();
         final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
+        if (prPlayer == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    "PRPlayer not found in cache for player " + playerId + " on join event. "
+                            + "This should not happen, as the player should have been loaded by proxy request event before joining the server."
+            );
+            return;
+        }
         final String playerName = player.getName();
         final String oldPlayerName = prPlayer.getPlayerName();
 
         this.playerManager.setPlayerName(prPlayer, playerName);
-        final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
-        this.playerManager.setPlayerTexture(prPlayer, skinUrl);
         prPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
         prPlayer.setLastServerType(this.serverType);
 
@@ -63,7 +68,7 @@ public class PlayerConnectionListener implements Listener {
         this.teleportManager.handleJoinLocation(prPlayer);
 
         final boolean initialJoin = prPlayer.isInitialJoin();
-        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(prPlayer), playerName, skinUrl, oldPlayerName, initialJoin));
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(prPlayer), oldPlayerName, initialJoin));
 
         if (initialJoin) {
             PlayerConfig.getConnectionConfigData(player)
@@ -83,7 +88,7 @@ public class PlayerConnectionListener implements Listener {
     public void onPRQuit(PRPlayerQuitEvent event) {
         final Player player = event.getPlayer().getOnlinePlayer();
         if (event.isSwitchingServers()) return;
-        
+
         PlayerConfig.getConnectionConfigData(player)
                 .ifPresent(data ->
                         this.playerManager.broadcastProxyMessage(
@@ -93,7 +98,6 @@ public class PlayerConnectionListener implements Listener {
                                 )
                         ));
     }
-
 
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

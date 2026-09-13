@@ -52,8 +52,8 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.buttonsPane);
     }
 
-    private GuiButton getBoosterItem(Booster booster) {
-        return new GuiButton(this.config.getItems().get("entry").itemBuilder()
+    private GuiItem getBoosterItem(Booster booster) {
+        return GuiButton.of(this.config.getItems().get("entry").itemBuilder()
                 .addTagResolvers(
                         Placeholder.parsed("type", EnumUtils.getFancyName(booster.getType())),
                         Placeholder.parsed("starts_in", System.currentTimeMillis() > booster.getStartTime()
@@ -66,7 +66,7 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
                         ),
                         Placeholder.parsed("multiplier", NumberUtils.roundBy(booster.getMultiplier(), 2) + "")
                 )
-                .build()
+                .builder()
         );
     }
 }

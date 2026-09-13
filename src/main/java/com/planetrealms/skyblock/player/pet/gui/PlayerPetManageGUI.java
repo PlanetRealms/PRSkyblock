@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.pet.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -154,13 +155,12 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         ));
     }
 
-    private GuiButton getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
-        return new GuiButton(
+    private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
+        return GuiButton.of(
                 skinItem.displayItem().clone()
                         .builder()
                         .appendLore(ColorUtils.color(this.items.get("skin_applied").itemBuilder().getLore()))
-                        .hideFlags()
-                        .build(),
+                        .hideFlags(),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();
@@ -194,9 +194,9 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getSkinEmptyButton(@NotNull PetSkinSlot slot) {
-        return new GuiButton(
-                this.items.get("skin_empty").itemBuilder().build(),
+    private GuiItem getSkinEmptyButton(@NotNull PetSkinSlot slot) {
+        return GuiButton.of(
+                this.items.get("skin_empty").itemBuilder().builder(),
                 event -> event.setCancelled(true)
         );
     }

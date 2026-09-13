@@ -103,21 +103,20 @@ public class PlayerLostItemsGUI extends ChestGui {
         this.addPane(Slot.fromXY(4, rows - 1), clearButtonPane);
     }
 
-    private GuiButton getItemGuiButton(LostItem lostItem) {
+    private GuiItem getItemGuiButton(LostItem lostItem) {
         final TagResolver.Single expiryPlaceholder = Placeholder.parsed(
                 "expiry_time",
                 TimeUtils.formatTime((lostItem.expiresAt().getTime() - System.currentTimeMillis()) / 1000)
         );
-        return new GuiButton(new ItemBuilder(lostItem.itemStack())
-                .appendLore(
-                        GUI.ITEM_APPEND_LORE.get().stream()
-                                .map(str -> ColorUtils.color(
-                                        str,
-                                        expiryPlaceholder
-                                ))
-                                .toList()
-                )
-                .build(),
+        return GuiButton.of(new ItemBuilder(lostItem.itemStack())
+                        .appendLore(
+                                GUI.ITEM_APPEND_LORE.get().stream()
+                                        .map(str -> ColorUtils.color(
+                                                str,
+                                                expiryPlaceholder
+                                        ))
+                                        .toList()
+                        ),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity player = event.getWhoClicked();
@@ -175,8 +174,8 @@ public class PlayerLostItemsGUI extends ChestGui {
         }));
     }
 
-    private GuiButton getClearButton() {
-        return new GuiButton(GUI.CLEAR_BUTTON.get().clone().build(),
+    private GuiItem getClearButton() {
+        return GuiButton.of(GUI.CLEAR_BUTTON.get().builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -210,9 +209,9 @@ public class PlayerLostItemsGUI extends ChestGui {
         );
     }
 
-    private GuiButton getNextPageButton() {
-        return new GuiButton(
-                GUI.NEXT_PAGE_BUTTON.get().clone().build(),
+    private GuiItem getNextPageButton() {
+        return GuiButton.of(
+                GUI.NEXT_PAGE_BUTTON.get().builder(),
                 event -> {
                     event.setCancelled(true);
                     itemsPane.setPage(itemsPane.getPage() + 1);
@@ -222,9 +221,9 @@ public class PlayerLostItemsGUI extends ChestGui {
         );
     }
 
-    private GuiButton getPreviousPageButton() {
-        return new GuiButton(
-                GUI.PREVIOUS_PAGE_BUTTON.get().clone().build(),
+    private GuiItem getPreviousPageButton() {
+        return GuiButton.of(
+                GUI.PREVIOUS_PAGE_BUTTON.get().builder(),
                 event -> {
                     event.setCancelled(true);
                     itemsPane.setPage(itemsPane.getPage() - 1);

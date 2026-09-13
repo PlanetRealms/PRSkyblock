@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.vault.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.toolkit.callback.ChatCallback;
@@ -57,10 +58,9 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
         final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
             for (int i = 0; i < this.getEnabledSlotCount(this.mask); i++) {
-                this.lockedPane.addItem(new GuiButton(locked.clone()
+                this.lockedPane.addItem(GuiButton.of(locked.clone()
                         .builder()
                         .hideFlags()
-                        .build()
                 ));
             }
         }
@@ -92,8 +92,8 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), lockedPane);
     }
 
-    private GuiButton getVaultButton(int vaultNum, PlayerVault vault) {
-        return new GuiButton(this.items.get("vault").itemBuilder().clone()
+    private GuiItem getVaultButton(int vaultNum, PlayerVault vault) {
+        return GuiButton.of(this.items.get("vault").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum)),
                         Placeholder.parsed("vault_max_items", String.valueOf(PlayerVault.SIZE)),
@@ -101,8 +101,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                 )
                 .builder()
                 .material(vault.getIcon())
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     event.setCancelled(true);
 

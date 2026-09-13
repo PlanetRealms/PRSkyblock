@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.home.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -101,11 +102,10 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
         });
 
         final GUIConfig.GUIButton button = this.items.get("pick-icon");
-        final GuiButton guiItem = new GuiButton(button.itemBuilder().clone()
+        final GuiItem guiItem = GuiButton.of(button.itemBuilder().clone()
                 .builder()
                 .material(this.home.getIcon())
-                .hideFlags()
-                .build(), event -> {
+                .hideFlags(), event -> {
             final HumanEntity clicker = event.getWhoClicked();
 
             this.taskScheduler.schedule(Tasks.sync(PRSkyblock.INSTANCE, ctx -> new PlayerHomeIconPickerGUI(player, home).show(clicker)));

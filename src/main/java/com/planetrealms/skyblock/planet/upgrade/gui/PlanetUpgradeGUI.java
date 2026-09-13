@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.upgrade.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
@@ -112,12 +113,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.levelsPane);
     }
 
-    private void addItem(@NotNull GuiButton item, @NotNull String slotName) {
+    private void addItem(@NotNull GuiItem item, @NotNull String slotName) {
         for (int slot : this.items.get(slotName).slots())
             this.staticPane.addItem(item, Slot.fromIndex(slot));
     }
 
-    private GuiButton getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {
+    private GuiItem getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {
         final int level = this.planetUpgrades.getUpgradeLevel(PlanetUpgrade.LEVEL);
         final PlanetLevelUpgradeStatus status;
         if (index == level)
@@ -127,7 +128,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         else
             status = PlanetLevelUpgradeStatus.LOCKED;
 
-        return new GuiButton(
+        return GuiButton.of(
                 upgrade.statusItems().get(status).clone()
                         .setTagResolvers(
                                 Stream.concat(
@@ -140,7 +141,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         )
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -166,9 +167,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
 
-    private GuiButton getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetMemberLimitUpgrade nextMemberUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.MEMBER_LIMIT);
-        return new GuiButton(
+        return GuiButton.of(
                 nextMemberUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -176,7 +177,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -192,9 +193,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetBankLimitUpgrade nextBankUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.BANK_LIMIT);
-        return new GuiButton(
+        return GuiButton.of(
                 nextBankUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -202,7 +203,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -218,9 +219,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getCropsGrowthUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getCropsGrowthUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetCropsGrowthUpgrade nextCropsGrowthUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.CROPS_GROWTH_SPEED);
-        return new GuiButton(
+        return GuiButton.of(
                 nextCropsGrowthUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -228,7 +229,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -244,9 +245,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getGeneratorCooldownUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getGeneratorCooldownUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetGeneratorCooldownUpgrade nextGeneratorCooldownUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.GENERATOR_COOLDOWN);
-        return new GuiButton(
+        return GuiButton.of(
                 nextGeneratorCooldownUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -254,7 +255,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -270,9 +271,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getSpawnerTimeUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getSpawnerTimeUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetSpawnerTimeUpgrade nextSpawnerTimeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_TIME);
-        return new GuiButton(
+        return GuiButton.of(
                 nextSpawnerTimeUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -280,7 +281,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -296,9 +297,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getSpawnerAmountUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getSpawnerAmountUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetSpawnerAmountUpgrade nextSpawnerAmountUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_AMOUNT);
-        return new GuiButton(
+        return GuiButton.of(
                 nextSpawnerAmountUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -306,7 +307,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 
@@ -322,9 +323,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getFishingTimeUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getFishingTimeUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetFishingTimeUpgrade nextFishingTimeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.FISHING_TIME);
-        return new GuiButton(
+        return GuiButton.of(
                 nextFishingTimeUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
@@ -332,7 +333,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 

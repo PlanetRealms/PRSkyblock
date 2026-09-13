@@ -24,6 +24,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
     private final OutlinePane filterPane;
     private final StaticPane staticPane;
     private final @NotNull PRPlayer prPlayer;
+
     public PlayerFilterSelectionGUI(@NotNull PRPlayer prPlayer) {
         super("player_filter_selection");
         this.prPlayer = prPlayer;
@@ -41,47 +42,57 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
             final int index = i;
             final PlayerFilter playerFilter = this.prPlayer.getItemFilters().get(index);
             if (playerFilter == null) {
-                this.filterPane.addItem(new GuiButton(this.items.get("not_created").itemBuilder()
-                        .setTagResolvers(
-                                Placeholder.parsed("index", index + "")
-                        )
-                        .build(), event -> {
-                    final PlayerFilter newFilter = this.prPlayer.getItemFilters()
-                            .computeIfAbsent(index, k -> new PlayerFilter(new ArrayList<>()));
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                            new PlayerFilterGUI(newFilter).show(event.getWhoClicked())
-                    ));
-                }));
+                this.filterPane.addItem(GuiButton.of(
+                        this.items.get("not_created").itemBuilder()
+                                .setTagResolvers(
+                                        Placeholder.parsed("index", index + "")
+                                )
+                                .builder(),
+                        event -> {
+                            final PlayerFilter newFilter = this.prPlayer.getItemFilters()
+                                    .computeIfAbsent(index, k -> new PlayerFilter(new ArrayList<>()));
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                    new PlayerFilterGUI(newFilter).show(event.getWhoClicked())
+                            ));
+                        }
+                ));
                 continue;
             }
 
             if (this.prPlayer.getCurrentItemFilter() == index) {
-                this.filterPane.addItem(new GuiButton(this.items.get("selected").itemBuilder()
-                        .setTagResolvers(
-                                Placeholder.parsed("index", index + "")
+                this.filterPane.addItem(GuiButton.of(
+                                this.items.get("selected").itemBuilder()
+                                        .setTagResolvers(
+                                                Placeholder.parsed("index", index + "")
+                                        )
+                                        .builder(),
+                                event ->
+                                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                                new PlayerFilterGUI(playerFilter).show(event.getWhoClicked())
+                                        ))
                         )
-                        .build(), event ->
-                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                new PlayerFilterGUI(playerFilter).show(event.getWhoClicked())
-                        ))));
+                );
                 continue;
             }
 
-            this.filterPane.addItem(new GuiButton(this.items.get("available").itemBuilder()
-                    .setTagResolvers(
-                            Placeholder.parsed("index", index + "")
-                    )
-                    .build(), event -> {
-                if (event.isShiftClick()) {
-                    this.prPlayer.setCurrentItemFilter(index);
-                    this.updateDefaults();
-                    return;
-                }
+            this.filterPane.addItem(GuiButton.of(
+                    this.items.get("available").itemBuilder()
+                            .setTagResolvers(
+                                    Placeholder.parsed("index", index + "")
+                            )
+                            .builder(),
+                    event -> {
+                        if (event.isShiftClick()) {
+                            this.prPlayer.setCurrentItemFilter(index);
+                            this.updateDefaults();
+                            return;
+                        }
 
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlayerFilterGUI(playerFilter).show(event.getWhoClicked())
-                ));
-            }));
+                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                new PlayerFilterGUI(playerFilter).show(event.getWhoClicked())
+                        ));
+                    }
+            ));
         }
 
         this.setButton(

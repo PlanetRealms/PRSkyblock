@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.pet.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
@@ -75,14 +76,13 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
         if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
             for (int i = 0; i < unlockedSlots; i++) {
-                unlockedPane.addItem(new GuiButton(
+                unlockedPane.addItem(GuiButton.of(
                         unlocked.clone()
                                 .setTagResolvers(
                                         Placeholder.parsed("slot", String.valueOf(i + 1))
                                 )
                                 .builder()
-                                .hideFlags()
-                                .build(),
+                                .hideFlags(),
                         event -> event.setCancelled(true)
                 ));
             }
@@ -90,11 +90,10 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
             for (int i = 0; i < PetConfig.MAX_PET_SLOTS.get(); i++) {
-                this.lockedPane.addItem(new GuiButton(
+                this.lockedPane.addItem(GuiButton.of(
                         locked.clone()
                                 .builder()
-                                .hideFlags()
-                                .build(),
+                                .hideFlags(),
                         event -> event.setCancelled(true)
                 ));
             }
@@ -157,7 +156,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 .map(entry -> {
                     final PlayerPet pet = entry.getValue();
                     final int index = entry.getKey();
-                    final GuiButton guiItem = player.getSpawnedPet() != null &&
+                    final GuiItem guiItem = player.getSpawnedPet() != null &&
                             player.getSpawnedPet().getPlayerPet().equals(pet)
                             ? this.getPetSpawnedButton(player.getSpawnedPet(), index)
                             : this.getPetUnSpawnedButton(pet, index);
@@ -165,7 +164,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 })
                 .forEach(entry -> {
                     final int petSlotIndex = entry.getKey();
-                    final GuiButton guiItem = entry.getValue();
+                    final GuiItem guiItem = entry.getValue();
 
                     // Use the new method to get actual slot from logical index
                     int actualSlotIndex = this.getActualSlotFromLogicalIndex(mask, petSlotIndex);
@@ -183,11 +182,11 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 });
     }
 
-    private GuiButton getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
+    private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
         final ItemStack petItem = pet.getItem();
         final ConfigItemBuilder itemBuilder = this.items.get("pet_unspawned").itemBuilder().clone();
-        final GuiButton guiItem = new GuiButton(itemBuilder
+        final GuiItem guiItem = GuiButton.of(itemBuilder
                 .setTypeFrom(petItem)
                 .setTagResolvers(
                         Stream.concat(
@@ -198,7 +197,6 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 .builder()
                 .hideFlags()
                 .prependLore(petItem.lore())
-                .build()
         );
 
         guiItem.setAction(event -> {
@@ -232,10 +230,10 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         return guiItem;
     }
 
-    private GuiButton getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
+    private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
         final ItemStack petItem = pet.getItem();
-        final GuiButton guiItem = new GuiButton(this.items.get("pet_spawned").itemBuilder().clone()
+        final GuiItem guiItem = GuiButton.of(this.items.get("pet_spawned").itemBuilder().clone()
                 .setTypeFrom(petItem)
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
@@ -244,7 +242,6 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 .addEnchantment(Enchantment.UNBREAKING, 1)
                 .hideFlags()
                 .prependLore(petItem.lore())
-                .build()
         );
 
         guiItem.setAction(event -> {
@@ -268,7 +265,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         return guiItem;
     }
 
-    private void removePetFromSlot(HumanEntity clicker, GuiButton guiItem, PlayerPet pet, int index) {
+    private void removePetFromSlot(HumanEntity clicker, GuiItem guiItem, PlayerPet pet, int index) {
         final ItemStack item = pet.getItem();
 
         if (!InvUtils.canFit(clicker.getInventory(), item)) {

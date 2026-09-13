@@ -104,7 +104,8 @@ public class PlayerTradeGUI extends ConfigChestGUI {
             final ItemStack itemStack = event.getCurrentItem();
             if (itemStack == null) return;
 
-            if (this.localTradeInstance.isAccepted() || this.localTradeInstance.getItems().size() >= this.maxItems) return;
+            if (this.localTradeInstance.isAccepted() || this.localTradeInstance.getItems().size() >= this.maxItems)
+                return;
 
             final RemoteItemStack clone = new RemoteItemStack(UUID.randomUUID(), itemStack.clone());
             this.tradeManager.addLocalItem(this.trade, player.getUniqueId(), clone);
@@ -133,7 +134,8 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 this.optionsPane,
                 this.remoteTradeInstance.isAccepted() ? "remote_accepted" : "remote_waiting",
                 new TagResolver[0],
-                event -> {}
+                event -> {
+                }
         );
 
         for (@NotNull RemoteItemStack itemStack : new ArrayList<>(this.localTradeInstance.getItems()))
@@ -227,14 +229,13 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         INSTANCE.getSounds().get("trade-gui-tick").play(this.player);
         final GUIConfig.GUIButton button = this.items.get("countdown");
 
-        final GuiButton guiItem = new GuiButton(button.itemBuilder().clone()
+        final GuiItem guiItem = GuiButton.of(button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("time", countdown + "")
                 )
                 .builder()
                 .amount(countdown)
                 .hideFlags()
-                .build()
         );
 
         for (int slot : button.slots())

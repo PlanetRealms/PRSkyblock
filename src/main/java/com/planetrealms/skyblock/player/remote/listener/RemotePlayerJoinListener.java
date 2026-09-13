@@ -18,8 +18,8 @@ public class RemotePlayerJoinListener implements SkyblockRemoteEventSubscriber<R
     @Override
     public void onEventInternal(@NotNull RemotePlayerJoinEvent event) {
         final UUID playerId = event.getPlayerId();
-        final String playerName = event.getPlayerName();
         final RemotePlayerData playerData = event.getRemotePlayerData();
+        final String playerName = playerData.getPlayerName();
 
         this.playerManager.updateCachedDatabasePlayerName(playerId, playerName, event.getOldPlayerName());
         this.playerManager.addOnlinePlayer(event.getOriginServerId(), playerData);

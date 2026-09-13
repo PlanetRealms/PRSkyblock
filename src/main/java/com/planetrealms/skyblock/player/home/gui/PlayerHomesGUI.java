@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.home.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
@@ -58,14 +59,13 @@ public class PlayerHomesGUI extends ConfigChestGUI {
         final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
         if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
             for (int i = 0; i < unlockedSlots; i++) {
-                unlockedPane.addItem(new GuiButton(
+                unlockedPane.addItem(GuiButton.of(
                         unlocked.clone()
                                 .setTagResolvers(
                                         Placeholder.parsed("slot", String.valueOf(i + 1))
                                 )
                                 .builder()
-                                .hideFlags()
-                                .build(),
+                                .hideFlags(),
                         event -> event.setCancelled(true)
                 ));
             }
@@ -73,11 +73,10 @@ public class PlayerHomesGUI extends ConfigChestGUI {
         final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
             for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.get(); i++) {
-                this.lockedPane.addItem(new GuiButton(
+                this.lockedPane.addItem(GuiButton.of(
                         locked.clone()
                                 .builder()
-                                .hideFlags()
-                                .build(),
+                                .hideFlags(),
                         event -> event.setCancelled(true)
                 ));
             }
@@ -88,15 +87,14 @@ public class PlayerHomesGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), lockedPane);
     }
 
-    private GuiButton getHomeButton(@NotNull PlayerHome home) {
-        return new GuiButton(this.items.get("home").itemBuilder().clone()
+    private GuiItem getHomeButton(@NotNull PlayerHome home) {
+        return GuiButton.of(this.items.get("home").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("home_name", home.getName())
                 )
                 .builder()
                 .material(home.getIcon())
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();

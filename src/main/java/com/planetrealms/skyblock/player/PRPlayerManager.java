@@ -12,6 +12,7 @@ import com.planetrealms.protocol.event.player.UpstreamPlayerBroadcastEvent;
 import com.planetrealms.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
 import com.planetrealms.protocol.event.player.UpstreamPlayerPlaySoundEvent;
 import com.planetrealms.protocol.event.player.UpstreamPlayerSendMessageEvent;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
@@ -25,13 +26,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URL;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -41,8 +40,6 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
-    @Getter
-    private final Map<UUID, String> playerToSkin = new HashMap<>();
     @Getter
     private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
     @Getter
@@ -85,7 +82,6 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         // Remove from BiMap first to keep it in sync
         allDatabasePlayers.remove(key);
         playerToPlanetId.remove(key);
-        playerToSkin.remove(key);
         return super.remove(key);
     }
 
@@ -160,50 +156,23 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     public void setPlayerName(@NotNull PRPlayer player, @NotNull String newName) {
         final String oldName = player.getPlayerName();
         if (oldName != null && oldName.equals(newName)) return; // no change
-
+        
+        // check if some player already has this name, if so, fetch their new name and update it
+        if (this.allDatabasePlayers.inverse().containsKey(newName)) {
+            final UUID existingPlayerId = this.allDatabasePlayers.inverse().get(newName);
+            if (existingPlayerId != null && !existingPlayerId.equals(player.getPlayerId())) {
+                final PRPlayer existingPlayer = this.get(existingPlayerId);
+                if (existingPlayer != null) {
+                    // Update the existing player's name to a temporary name to avoid conflicts
+                    final String tempName = existingPlayer.getPlayerName() + "_temp";
+                    existingPlayer.setPlayerName(tempName);
+                    this.updateCachedDatabasePlayerName(existingPlayer.getPlayerId(), tempName, existingPlayer.getPlayerName());
+                }
+            }
+        }
         player.setPlayerName(newName);
 
         this.updateCachedDatabasePlayerName(player.getPlayerId(), newName, oldName);
-    }
-
-    /**
-     * Sets the player's skin and updates the cached database skin URL.
-     *
-     * @param player  The PRPlayer object to update.
-     * @param skinUrl The new skin to set for the player.
-     */
-    public void setPlayerTexture(@NotNull PRPlayer player, @Nullable URL skinUrl) {
-        final UUID playerId = player.getPlayerId();
-        if (skinUrl == null) {
-            this.playerToSkin.remove(playerId);
-            return;
-        }
-
-        final String skin = skinUrl.toString();
-        final String oldSkin = player.getSkinTexture();
-        if (oldSkin != null && oldSkin.equals(skin)) return; // no change
-
-        player.setSkinTexture(skin);
-
-        this.playerToSkin.put(playerId, skin);
-    }
-
-    /**
-     * Get the cached texture for a player UUID.
-     *
-     * @param uuid UUID of the player.
-     * @return Cached texture, null if not found
-     */
-    public @Nullable URL getPlayerTexture(@NotNull UUID uuid) {
-        final String urlString = this.playerToSkin.get(uuid);
-        if (urlString == null) return null;
-
-        try {
-            return URI.create(urlString).toURL();
-        } catch (MalformedURLException ignored) {
-        } // shouldn't ever happen
-
-        return null;
     }
 
     /**
@@ -251,21 +220,6 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         if (oldName != null)
             this.allDatabasePlayers.inverse().remove(oldName);
         this.allDatabasePlayers.forcePut(uuid, newName);
-    }
-
-    /**
-     * Updates the skin for a player.
-     *
-     * @param uuid The UUID of the player.
-     * @param skin Skin URL of the player.
-     */
-    public void updateCachedDatabasePlayerSkin(@NotNull UUID uuid, @Nullable URL skin) {
-        if (skin == null) {
-            this.playerToSkin.remove(uuid);
-            return;
-        }
-
-        this.playerToSkin.put(uuid, skin.toString());
     }
 
     /**
@@ -425,23 +379,20 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * <p>
      * This method populates the allDatabasePlayers BiMap with player names as keys and UUIDs as values.
      * It ensures that each name is unique, throwing an IllegalArgumentException if duplicates are found.
-     * It also populates the playerToSkin map.
      *
      * @throws IllegalArgumentException if duplicate player names are found
      */
     public void loadAllBasicPlayerData() {
-        final List<PRPlayer> players = this.getProjectionPlayers("playerName", "skinTexture");
+        final List<PRPlayer> players = this.getProjectionPlayers("playerName");
         if (players.isEmpty()) {
-            logger.severe("No players found in the database.");
+            DEBUG_LOGGER.warn(DebugSourceImpl.PLAYER_DATA, "No players found in the database.");
             return;
         }
 
         this.allDatabasePlayers.clear();
-        this.playerToSkin.clear();
 
         // Step 1: resolve duplicates by keeping the last (most recent) UUID per name
         final Map<String, UUID> nameToUuid = new HashMap<>();
-        final Map<UUID, String> uuidToSkin = new HashMap<>();
 
         for (PRPlayer prPlayer : players) {
             final UUID uuid = prPlayer.getPlayerId();
@@ -454,7 +405,6 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
             // Overwrite previous entry → last one wins
             nameToUuid.put(name, uuid);
-            uuidToSkin.put(uuid, prPlayer.getSkinTexture());
         }
 
         // Step 2: build BiMap from the resolved mapping
@@ -465,7 +415,6 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
         // Step 3: store into manager fields
         this.allDatabasePlayers.putAll(uuidToNameBi);
-        this.playerToSkin.putAll(uuidToSkin);
 
         logger.info("Loaded " + uuidToNameBi.size() + " players from the database.");
     }

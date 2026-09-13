@@ -46,7 +46,7 @@ dependencies {
         exclude(group = "org.bson", module = "bson")
     }
 
-    compileOnly("com.planetrealms:PRToolkit-shadow:0.3-SNAPSHOT")
+    compileOnly("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
@@ -65,7 +65,7 @@ dependencies {
 
 tasks {
     shadowJar {
-        archiveClassifier.set("")
+        archiveClassifier.set("all")
     }
 
     build {
@@ -105,7 +105,7 @@ publishing {
             from(components["shadow"])
             groupId = group.toString()
             // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
-            artifactId = rootProject.name + "-shadow"
+            artifactId = rootProject.name + "-all"
             version = version.toString()
         }
     }

@@ -9,6 +9,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.builder.ItemBuilder;
+import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.InvUtils;
@@ -110,11 +111,10 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
             this.paginatedPane.setPage(this.paginatedPane.getPages() - 1);
 
         this.staticPane.addItem(
-                new GuiItem(
+                GuiButton.of(
                         new ItemBuilder(Material.ARROW)
                                 .displayName(Component.text("Previous page", NamedTextColor.RED))
-                                .hideFlags()
-                                .build(),
+                                .hideFlags(),
                         _ -> {
                             if (this.paginatedPane.getPage() > 0) {
                                 this.paginatedPane.setPage(this.paginatedPane.getPage() - 1);
@@ -126,11 +126,10 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
         );
 
         this.staticPane.addItem(
-                new GuiItem(
+                GuiButton.of(
                         new ItemBuilder(Material.ARROW)
                                 .displayName(Component.text("Next page", NamedTextColor.GREEN))
-                                .hideFlags()
-                                .build(),
+                                .hideFlags(),
                         _ -> {
                             if (this.paginatedPane.getPage() < this.paginatedPane.getPages() - 1) {
                                 this.paginatedPane.setPage(this.paginatedPane.getPage() + 1);

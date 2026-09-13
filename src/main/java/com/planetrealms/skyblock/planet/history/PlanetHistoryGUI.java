@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.history;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -37,16 +38,15 @@ public class PlanetHistoryGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.pane);
     }
 
-    private GuiButton getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
-        return new GuiButton(this.items.get("season")
+    private GuiItem getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
+        return GuiButton.of(this.items.get("season")
                 .itemBuilder()
                 .clone()
                 .setTagResolvers(
                         Placeholder.parsed("season", season + "")
                 )
                 .builder()
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     final HumanEntity clicker = event.getWhoClicked();
 

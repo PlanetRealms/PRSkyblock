@@ -96,13 +96,13 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
         for (PlanetAdvertisementEntry entry : this.advertisementManager.getSet()) {
             final String planetName = entry.getPlanetName();
-            this.planetPane.addItem(new GuiButton(
+            this.planetPane.addItem(GuiButton.of(
                     button.itemBuilder().clone()
                             .setTagResolvers(
                                     Placeholder.parsed("name", planetName),
                                     Placeholder.parsed("bid", this.format.format(entry.getBid()))
                             )
-                            .build(),
+                            .builder(),
                     event -> {
                         final Player player = (Player) event.getWhoClicked();
                         final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
