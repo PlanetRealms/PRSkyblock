@@ -143,7 +143,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
-    //FIXME ADD add back when properly implemented
+    //FIXME ADD back when properly implemented
     //private final PREconomy economy = new PREconomy();
     private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
