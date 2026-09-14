@@ -408,7 +408,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             // PlanetWorldManager will handle the final shutdown
             this.planetDataManager.add(instance.getPlanetId(), planetData);
         }
-
+        
         this.clear();
     }
 
@@ -488,7 +488,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             planetData.setBankBalance(planetData.getBankBalance() + amount);
             planetDataManager.saveValue(planetData);
-            
+
             DEBUG_LOGGER.debug(
                     DebugSourceImpl.PLANET_BANK,
                     "New bank balance for planet ID: " + planetId + " is " + planetData.getBankBalance()

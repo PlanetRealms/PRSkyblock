@@ -37,6 +37,10 @@ repositories {
 }
 
 dependencies {
+    // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
+    // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
+    implementation("net.kyori:adventure-text-serializer-ansi:5.2.0")
+    
     paperweight.paperDevBundle(paperVersion)
 
     compileOnly("com.infernalsuite.asp:api:4.1.0-SNAPSHOT")
@@ -59,6 +63,7 @@ dependencies {
     compileOnly("com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT")
     compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.3")
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.0")
+    compileOnly("com.github.ThomasWega:BlockTracker:775e8d3ab2")
 
     compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.8")
 }

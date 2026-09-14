@@ -2,6 +2,8 @@ package com.planetrealms.skyblock.planet;
 
 import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
+import com.planetrealms.skyblock.planet.listener.PlanetBoundingBoxBlockLimiter;
+import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
@@ -144,6 +146,9 @@ public class PlanetInstance {
      */
     @Getter
     private final @NotNull Set<@NotNull Runnable> shutdownFallbackActions = Sets.newConcurrentHashSet();
+
+    private final @NotNull PlanetPlayerOwnedBlockTracker playerOwnedBlockTracker = new PlanetPlayerOwnedBlockTracker(this);
+    private final @NotNull PlanetBoundingBoxBlockLimiter planetBoundingBoxBlockLimiter = new PlanetBoundingBoxBlockLimiter(this);
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -342,8 +347,16 @@ public class PlanetInstance {
         }
     }
 
+    /**
+     * Checks if the given block is within the planet's region box.
+     * Also checks if it's in the correct world, since the region box is only valid for the planet's world.
+     *
+     * @param block The block to check.
+     * @return True if the block is within the region box, false otherwise.
+     */
     public boolean contains(@NotNull Block block) {
-        return this.regionBox.contains(block.getLocation().toVector());
+        return block.getWorld().equals(this.worldInstance.getBukkitWorld())
+                && this.regionBox.contains(block.getLocation().toVector());
     }
 
     public void onLoad() {
@@ -360,6 +373,9 @@ public class PlanetInstance {
                         .collect(Collectors.toSet())
         );
 
+        this.playerOwnedBlockTracker.register();
+        this.planetBoundingBoxBlockLimiter.register();
+
         this.resetCropTickTimer();
     }
 
@@ -369,6 +385,9 @@ public class PlanetInstance {
         this.getActiveCrops().forEach(PlanetCropInstance::save);
         this.getShutdownFallbackActions().forEach(Runnable::run);
         this.getShutdownFallbackActions().clear();
+
+        this.playerOwnedBlockTracker.unregister();
+        this.planetBoundingBoxBlockLimiter.unregister();
 
         // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
         if (!Bukkit.isStopping()) {
@@ -497,18 +516,18 @@ public class PlanetInstance {
     public void warpPlayer(@NotNull Player player) {
         final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
         final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
-        
+
         final boolean wasAlreadyHere = player.getWorld().equals(homeLoc.getWorld());
-        
+
         player.teleportAsync(homeLoc).thenAccept(result -> {
             if (!result) return;
-            
+
             player.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_WARP_USE.get(),
                     Placeholder.parsed("planet_owner", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.planetId))
             ));
             SOUNDS.get("planet-warp-use").play(player);
-            
+
             if (!wasAlreadyHere) {
                 final UUID playerId = player.getUniqueId();
                 final String senderName = INSTANCE.getPlayerManager().getPlayerNameByIdSafe(playerId);
@@ -522,7 +541,7 @@ public class PlanetInstance {
                         SOUNDS.get("planet-warp-use-notify-members")
                 );
             }
-            
+
             this.setImmuneTemporarily(player);
         });
     }
