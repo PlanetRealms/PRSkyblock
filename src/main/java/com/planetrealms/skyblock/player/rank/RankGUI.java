@@ -88,29 +88,28 @@ public class RankGUI extends ConfigChestGUI {
                                     return;
                                 }
 
-                                if (economyType.withdraw(this.player.getPlayerId(), new EconomyContext(EconomyAction.RANK_PURCHASE), price)) {
-                                    INSTANCE.getCustomActionManager().runAction(
-                                            new PlayerActionContext(this.player),
-                                            rank.purchaseActions(),
-                                            new HashMap<>()
-                                    );
+                                economyType.withdraw(this.player.getPlayerId(), new EconomyContext(EconomyAction.RANK_PURCHASE), price)
+                                        .thenAccept(success -> {
+                                            if (!success) {
+                                                DEBUG_LOGGER.error(
+                                                        DebugSourceImpl.PLAYER_ECONOMY,
+                                                        this.player.getPlayerId(),
+                                                        "Unable to withdraw stars from player " + this.player.getPlayerId()
+                                                );
+                                                return;
+                                            }
 
-                                    LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
+                                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                                                INSTANCE.getCustomActionManager().runAction(
+                                                        new PlayerActionContext(this.player),
+                                                        rank.purchaseActions(),
+                                                        new HashMap<>()
+                                                );
 
-                                    INSTANCE.getTaskScheduler().schedule(
-                                            Tasks.sync(INSTANCE, ctx ->
-                                                    new RankGUI(this.player).show(player.getOnlinePlayer())
-                                            )
-                                    );
-
-                                    return;
-                                }
-
-                                DEBUG_LOGGER.error(
-                                        DebugSourceImpl.PLAYER_ECONOMY,
-                                        this.player.getPlayerId(),
-                                        "Unable to withdraw stars from player " + this.player.getPlayerId()
-                                );
+                                                LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
+                                                new RankGUI(this.player).show(player.getOnlinePlayer());
+                                            }));
+                                        });
                             }
                     ),
                     Slot.fromIndex(rank.slot())

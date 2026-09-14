@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.economy;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.economy.context.PaymentEconomyContext;
@@ -17,7 +18,9 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
@@ -42,26 +45,33 @@ public enum PREconomyType {
         return -1;
     }
 
-    public boolean setBalance(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
+    public @NotNull CompletableFuture<@NotNull Boolean> setBalance(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)
-            return false;
+            return CompletableFuture.completedFuture(false);
 
         final long prevValue = this.getBalance(uuid);
 
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            //FIXME here use RPC here and convert PREconomy class to be async wait for response!!
-            remoteEventBus.postToServerAndWaitForResponse(
-                    new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value), 
-                    targetServer
-            );
-            return true;
+            return remoteEventBus.postToServerAndWaitForResponse(
+                            new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value),
+                            targetServer
+                    )
+                    .exceptionally(ex -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_ECONOMY,
+                                String.format("Failed to set balance for player %s on server %s: %s", uuid, targetServer, ex.getMessage()),
+                                ex
+                        );
+                        return false;
+                    });
         }
-        
+
         final PRPlayer player = playerManager.get(uuid, false);
-        if (player == null) return false;
+        if (player == null)
+            return CompletableFuture.completedFuture(false);
 
         player.setCurrency(this, value);
 
@@ -75,12 +85,13 @@ public enum PREconomyType {
                     Placeholder.parsed("amount", (value - prevValue) + "")
             ));
 
-        return true;
+        return CompletableFuture.completedFuture(true);
     }
 
-    public boolean withdraw(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
+    public @NotNull CompletableFuture<@NotNull Boolean> withdraw(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final long balance = this.getBalance(uuid);
-        if (balance < 0 || value > balance) return false;
+        if (balance < 0 || value > balance)
+            return CompletableFuture.completedFuture(false);
 
         long newBalance;
         try {
@@ -93,9 +104,10 @@ public enum PREconomyType {
         return this.setBalance(uuid, context, newBalance);
     }
 
-    public boolean deposit(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
+    public @NotNull CompletableFuture<@NotNull Boolean> deposit(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final long balance = this.getBalance(uuid);
-        if (balance < 0) return false;
+        if (balance < 0) 
+            return CompletableFuture.completedFuture(false);
 
         long newBalance;
         try {

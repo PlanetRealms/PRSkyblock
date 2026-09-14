@@ -43,8 +43,6 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
-import com.planetrealms.skyblock.item.db.TrackedItemsDB;
-import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDumpsDB;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
@@ -143,8 +141,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
-    //FIXME ADD back when properly implemented
-    //private final PREconomy economy = new PREconomy();
     private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
@@ -241,9 +237,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.gson = gsonFactory.withAnnotations().create();
 
-        //FIXME ADD back when properly implemented
-        //Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
-
         this.registeredConfigs = PRAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
         this.serverId = PRToolkit.INSTANCE.getServerId();
         this.serverType = PRToolkit.INSTANCE.getServerType();
@@ -303,9 +296,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     @Override
     public void onDisable() {
-        //FIXME ADD back when properly implemented
-        //Bukkit.getServicesManager().unregister(Economy.class, economy);
-
         this.tradeManager.shutdown();
         this.planetManager.serverShutdown();
         this.saveData();

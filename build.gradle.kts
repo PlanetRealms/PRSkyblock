@@ -61,7 +61,7 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.17")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT")
-    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.3")
+    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.20")
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.0")
     compileOnly("com.github.ThomasWega:BlockTracker:775e8d3ab2")
 

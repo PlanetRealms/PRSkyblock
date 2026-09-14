@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.sub.bank;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
@@ -42,7 +44,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
         final long amount = args.getUnchecked(0);
 
@@ -148,7 +150,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                 PRMessages.PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", playerName),
                 Placeholder.parsed("amount", NUMBER_FORMAT.format(amount)),
-                Placeholder.parsed("bank_balance",  NUMBER_FORMAT.format(planetBankBalance))
+                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(planetBankBalance))
         );
         final String sound = "planet-bank-deposit-notify-members";
 
@@ -190,24 +192,34 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         final UUID playerId = sender.getUniqueId();
 
         final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
-        if (!PREconomyType.MONEY.withdraw(playerId, context, amount))
-            return;
-        if (!planetData.depositToBank(amount)) {
-            notEnoughFundsToDepositToBank(sender, playerBalance);
-            return;
-        }
+        PREconomyType.MONEY.withdraw(playerId, context, amount)
+                .thenAccept(success -> {
+                    if (!success) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_ECONOMY,
+                                sender,
+                                "An error has occurred while trying to withdraw money from the player for planet bank deposit."
+                        );
+                        return;
+                    }
 
-        final UUID planetId = planetData.getPlanetId();
+                    if (!planetData.depositToBank(amount)) {
+                        notEnoughFundsToDepositToBank(sender, playerBalance);
+                        return;
+                    }
 
-        notifyMembersAboutPlanetBankDeposit(
-                planetId,
-                planetData.getMembersUUIDs(true),
-                playerId,
-                amount,
-                planetData.getBankBalance()
-        );
+                    final UUID planetId = planetData.getPlanetId();
 
-        notifySenderAboutPlanetBankDeposit(sender, planetData.getBankBalance(), amount);
+                    notifyMembersAboutPlanetBankDeposit(
+                            planetId,
+                            planetData.getMembersUUIDs(true),
+                            playerId,
+                            amount,
+                            planetData.getBankBalance()
+                    );
+
+                    notifySenderAboutPlanetBankDeposit(sender, planetData.getBankBalance(), amount);
+                });
     }
 
     public static boolean handleBankLimitExceeded(@NotNull Player player, long bankLimit, long newBankBalance) {

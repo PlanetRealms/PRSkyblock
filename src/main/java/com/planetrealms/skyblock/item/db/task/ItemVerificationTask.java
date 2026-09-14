@@ -141,9 +141,6 @@ class ItemVerificationTask extends AbstractTask {
             final ItemData itemData = items.getFirst();
 
             if (record == null) {
-                // FIXME we should probably save this item somewhere, just in case the remove was a false positive. 
-                //  Some dump with all the item data (including NBT) if we decide to give it back to the player later.
-                //  We should also log the object id so the player can write those down and give them  to and admin who can give the item back with a command
                 flagged.add(new FlaggedItem(
                         itemData.playerId, itemData.slot, itemId, itemData.itemStack,
                         FlagReason.NOT_FOUND_ON_DB

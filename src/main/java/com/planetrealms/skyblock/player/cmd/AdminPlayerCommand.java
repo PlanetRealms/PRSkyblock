@@ -45,14 +45,20 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.deposit(uuid, context, balanceToAdd))
-                                            sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
-                                        else
-                                            DEBUG_LOGGER.error(
-                                                    DebugSourceImpl.PLAYER_ECONOMY,
-                                                    sender,
-                                                    "An error has occurred while trying to set the balance."
-                                            );
+
+                                        economyType.deposit(uuid, context, balanceToAdd)
+                                                .thenAccept(success -> {
+                                                    if (!success) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                sender,
+                                                                "An error has occurred while trying to set the balance."
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
+                                                });
                                     })
                     )
                     .thenNestedWithUsage(
@@ -72,14 +78,19 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.withdraw(uuid, context, balanceToRemove))
-                                            sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
-                                        else
-                                            DEBUG_LOGGER.error(
-                                                    DebugSourceImpl.PLAYER_ECONOMY,
-                                                    sender,
-                                                    "An error has occurred while trying to set the balance."
-                                            );
+                                        economyType.withdraw(uuid, context, balanceToRemove)
+                                                .thenAccept(success -> {
+                                                    if (!success) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                sender,
+                                                                "An error has occurred while trying to set the balance."
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
+                                                });
                                     })
                     )
                     .thenNestedWithUsage(
@@ -99,14 +110,19 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.setBalance(uuid, context, balanceToSet))
-                                            sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
-                                        else
-                                            DEBUG_LOGGER.error(
-                                                    DebugSourceImpl.PLAYER_ECONOMY,
-                                                    sender,
-                                                    "An error has occurred while trying to set the balance."
-                                            );
+                                        economyType.setBalance(uuid, context, balanceToSet)
+                                                .thenAccept(success -> {
+                                                    if (!success) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                sender,
+                                                                "An error has occurred while trying to set the balance."
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
+                                                });
                                     })
                     )
                     .thenNestedWithUsage(

@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.sub.bank;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
@@ -192,28 +194,37 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
         final UUID playerId = sender.getUniqueId();
 
         final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
-        if (!PREconomyType.MONEY.deposit(playerId, context, amount))
-            return;
+        PREconomyType.MONEY.deposit(playerId, context, amount)
+                .thenAccept(success -> {
+                    if (!success) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_ECONOMY,
+                                sender,
+                                String.format("Failed to deposit %d to player %s during planet bank withdraw", amount, playerId)
+                        );
+                        return;
+                    }
 
-        if (!planetData.withdrawFromBank(amount)) {
-            notEnoughFundsToWithdrawFromBank(sender, planetData.getBankBalance());
-            return;
-        }
+                    if (!planetData.withdrawFromBank(amount)) {
+                        notEnoughFundsToWithdrawFromBank(sender, planetData.getBankBalance());
+                        return;
+                    }
 
-        final UUID planetId = planetData.getPlanetId();
+                    final UUID planetId = planetData.getPlanetId();
 
-        notifyMembersAboutPlanetBankWithdraw(
-                planetId,
-                planetData.getMembersUUIDs(true),
-                playerId,
-                amount,
-                planetData.getBankBalance()
-        );
+                    notifyMembersAboutPlanetBankWithdraw(
+                            planetId,
+                            planetData.getMembersUUIDs(true),
+                            playerId,
+                            amount,
+                            planetData.getBankBalance()
+                    );
 
-        notifySenderAboutPlanetBankWithdraw(
-                sender,
-                planetData.getBankBalance(),
-                amount
-        );
+                    notifySenderAboutPlanetBankWithdraw(
+                            sender,
+                            planetData.getBankBalance(),
+                            amount
+                    );
+                });
     }
 }
