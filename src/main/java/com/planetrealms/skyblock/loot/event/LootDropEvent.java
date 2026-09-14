@@ -24,7 +24,7 @@ public abstract class LootDropEvent extends PRPlayerEvent {
         this.drops = drops;
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.LOOT_DROP_EVENT,
-                String.format("LootDropEvent created for player %s with cause %s and drops %s", player.getPlayerName(), cause, drops)
+                String.format("LootDropEvent created for player %s with cause %s and drops %s", player.getPlayerNameSafe(), cause, drops)
         );
     }
 

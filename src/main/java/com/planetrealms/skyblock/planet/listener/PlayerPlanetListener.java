@@ -53,7 +53,7 @@ public class PlayerPlanetListener implements Listener {
                 data.getMembersUUIDs(true),
                 ColorUtils.color(
                         PRMessages.PLANET_PLAYER_NETWORK_JOIN.get(),
-                        Placeholder.parsed("player", prPlayer.getPlayerName())
+                        Placeholder.parsed("player", prPlayer.getPlayerNameSafe())
                 )
         );
 
@@ -85,7 +85,7 @@ public class PlayerPlanetListener implements Listener {
                 data.getMembersUUIDs(true),
                 ColorUtils.color(
                         PRMessages.PLANET_PLAYER_NETWORK_QUIT.get(),
-                        Placeholder.parsed("player", player.getPlayerName())
+                        Placeholder.parsed("player", player.getPlayerNameSafe())
                 )
         );
 

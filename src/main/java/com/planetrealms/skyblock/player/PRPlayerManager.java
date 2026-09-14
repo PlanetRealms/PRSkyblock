@@ -73,6 +73,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
     @Override
     public boolean add(@NotNull UUID key, @NotNull PRPlayer value) {
+        if (value.getPlayerName() == null)
+            throw new IllegalArgumentException("Player name cannot be null when adding to PRPlayerManager.");
         allDatabasePlayers.forcePut(key, value.getPlayerName());
         return super.add(key, value);
     }
@@ -147,32 +149,55 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     }
 
     /**
-     * Sets the player's name and updates the cached database player name.
-     * This method is used to update the player's name in both the PRPlayer object and the BiMap.
+     * Updates the name associated with the specified player.
+     * <p>
+     * If the new name is already associated with another player, the conflicting
+     * player's name is cleared and the change is persisted asynchronously. If the
+     * conflicting player cannot be loaded, its stale entry is removed from the
+     * cached database player mappings.
+     * </p>
+     * <p>
+     * If the player's current name already matches {@code newName}, no changes
+     * are made.
+     * </p>
      *
-     * @param player  The PRPlayer object to update.
-     * @param newName The new name to set for the player.
+     * @param player  the player whose name should be updated
+     * @param newName the new name to associate with the player
      */
     public void setPlayerName(@NotNull PRPlayer player, @NotNull String newName) {
-        final String oldName = player.getPlayerName();
-        if (oldName != null && oldName.equals(newName)) return; // no change
-        
-        // check if some player already has this name, if so, fetch their new name and update it
-        if (this.allDatabasePlayers.inverse().containsKey(newName)) {
-            final UUID existingPlayerId = this.allDatabasePlayers.inverse().get(newName);
-            if (existingPlayerId != null && !existingPlayerId.equals(player.getPlayerId())) {
-                final PRPlayer existingPlayer = this.get(existingPlayerId);
-                if (existingPlayer != null) {
-                    // Update the existing player's name to a temporary name to avoid conflicts
-                    final String tempName = existingPlayer.getPlayerName() + "_temp";
-                    existingPlayer.setPlayerName(tempName);
-                    this.updateCachedDatabasePlayerName(existingPlayer.getPlayerId(), tempName, existingPlayer.getPlayerName());
-                }
+        final @Nullable String oldName = player.getPlayerName();
+
+        if (Objects.equals(oldName, newName)) return;
+
+        final UUID conflictingId = this.allDatabasePlayers.inverse().get(newName);
+
+        if (conflictingId != null && !conflictingId.equals(player.getPlayerId())) {
+            final PRPlayer conflictingPlayer = this.get(conflictingId);
+
+            if (conflictingPlayer != null) {
+                conflictingPlayer.setPlayerName(null);
+
+                this.updateCachedDatabasePlayerName(
+                        conflictingPlayer.getPlayerId(),
+                        null,
+                        newName
+                );
+                INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ ->
+                        this.saveValue(conflictingPlayer)
+                ));
+            } else {
+                // At minimum remove stale mapping from the BiMap
+                this.allDatabasePlayers.remove(conflictingId);
             }
         }
+
         player.setPlayerName(newName);
 
-        this.updateCachedDatabasePlayerName(player.getPlayerId(), newName, oldName);
+        this.updateCachedDatabasePlayerName(
+                player.getPlayerId(),
+                newName,
+                oldName
+        );
     }
 
     /**
@@ -215,11 +240,15 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param newName The new name to set for the player.
      * @param oldName The old name of the player, can be null if not known.
      */
-    public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @NotNull String newName, @Nullable String oldName) {
+    public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @Nullable String newName, @Nullable String oldName) {
         // Update BiMap
         if (oldName != null)
             this.allDatabasePlayers.inverse().remove(oldName);
-        this.allDatabasePlayers.forcePut(uuid, newName);
+
+        if (newName != null)
+            this.allDatabasePlayers.forcePut(uuid, newName);
+        else
+            this.allDatabasePlayers.remove(uuid);
     }
 
     /**
@@ -399,7 +428,10 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
             final String name = prPlayer.getPlayerName();
 
             if (name == null) {
-                logger.warning("Player " + uuid + " has null name; skipping.");
+                DEBUG_LOGGER.warn(
+                        DebugSourceImpl.PLAYER_DATA, 
+                        "Player " + uuid + " has null name; skipping."
+                );
                 continue;
             }
 
@@ -416,7 +448,10 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         // Step 3: store into manager fields
         this.allDatabasePlayers.putAll(uuidToNameBi);
 
-        logger.info("Loaded " + uuidToNameBi.size() + " players from the database.");
+        DEBUG_LOGGER.info(
+                DebugSourceImpl.PLAYER_DATA,
+                "Loaded " + uuidToNameBi.size() + " players from the database."
+        );
     }
 
     private List<PRPlayer> getProjectionPlayers(String... fields) {
@@ -446,7 +481,10 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 )
         );
 
-        logger.info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
+        DEBUG_LOGGER.info(
+                DebugSourceImpl.PLAYER_DATA,
+                "Loaded " + playerToPlanetId.size() + " player-to-planet mappings."
+        );
     }
 
     public @NotNull List<PRPlayer> getPlayerLeaderboard() {

@@ -73,14 +73,20 @@ public class PRPlayer {
     @Id
     private @NotNull UUID playerId;
     // player name is always set again on each player join
+    /**
+     * The player's last known name.
+     * <p>
+     * Updated whenever the player joins. If the name becomes associated with a
+     * different player, this value is cleared until a new name is established
+     * for this player.
+     * </p>
+     *
+     * <p>May be {@code null} if the player's previously known name has been
+     * claimed by another player.</p>
+     */
     @Indexed
     @Setter
-    // FIXME what if player name changes for someone? Then 2 player can have same names.
-    //  Steal the name for the new player and fetch the old player's new name by their uuid.
-    //  The old player needs to either be handled on a server where he's online,
-    //  or locked until the name change is done and then we can save the data and let him in
-    //  (Wega)
-    private String playerName;
+    private @Nullable String playerName;
     // A set of planets this player is a member of
     private @Nullable UUID memberPlanet;
     private @NotNull ConcurrentHashMap<@NotNull PREconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
@@ -130,9 +136,11 @@ public class PRPlayer {
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     @Setter
     private boolean teamChatEnabled;
-    private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
+    private @Transient
+    @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
     @Setter
-    private @Transient @Nullable UUID lastMessageSender;
+    private @Transient
+    @Nullable UUID lastMessageSender;
     /**
      * True ONLY if the player just logged into the network.
      * Reset to false upon any cross-server switch.
@@ -438,6 +446,15 @@ public class PRPlayer {
         synchronized (lostItemsLock) {
             lostItems.removeIf(LostItem::isExpired);
         }
+    }
+
+    /**
+     * Returns the player's name if available, otherwise returns "N/A".
+     *
+     * @return The player's name or "N/A" if the name is not set.
+     */
+    public @NotNull String getPlayerNameSafe() {
+        return this.playerName != null ? this.playerName : "N/A";
     }
 
     @Override

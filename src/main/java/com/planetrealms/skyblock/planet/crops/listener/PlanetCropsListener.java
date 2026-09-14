@@ -44,7 +44,7 @@ public class PlanetCropsListener implements Listener {
                 DebugSourceImpl.PLANET_CROPS,
                 String.format(
                         "Player %s broke crop %s at planet %s (block=%s)",
-                        prPlayer.getPlayerName(),
+                        prPlayer.getPlayerNameSafe(),
                         cropInstance.getPlanetCrop().getCropType(),
                         planetInstance.getPlanetId(),
                         block.getLocation().toVector()
@@ -68,7 +68,7 @@ public class PlanetCropsListener implements Listener {
                 DebugSourceImpl.PLANET_CROPS,
                 String.format(
                         "Player %s placed crop %s at planet %s (block=%s)",
-                        event.getPlayer().getPlayerName(),
+                        event.getPlayer().getPlayerNameSafe(),
                         block.getType(),
                         planetInstance.getPlanetId(),
                         block.getLocation().toVector()
