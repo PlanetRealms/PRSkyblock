@@ -45,6 +45,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
 
     @Override
     public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
+        linesManager.init(value.getHologramData().leaderboardType());
+        value.displayLines();
         value.show(this.pool);
         return super.add(key, value);
     }
