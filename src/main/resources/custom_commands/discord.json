@@ -1,7 +1,7 @@
 {
   "commandName": "discord",
   "actions": [
-    "MESSAGE:<player>:<click:open_url:'https://discord.gg/planetrealms'><hover:show_text:'<gradient:#CFF4FF:#86DBFF:#42C2FF>Join the PlanetRealms community</gradient><newline><#DDE8EC>Meet other players, catch announcements,</#DDE8EC><newline><#DDE8EC>join giveaways, and stay up to date.</#DDE8EC><newline><#E7BE67>Click to open Discord</#E7BE67>'><gradient:#CFF4FF:#86DBFF:#42C2FF>PlanetRealms</gradient><#DDE8EC> ✦ Come hang out in our </#DDE8EC><#E7BE67>Discord</#E7BE67><#DDE8EC> for community, giveaways, updates, and more — </#DDE8EC><#E7BE67>discord.gg/planetrealms</#E7BE67></hover></click>",
+    "MESSAGE:<player>:<click:open_url:'https://dsc.gg/planetrealms'><hover:show_text:'<gradient:#CFF4FF:#86DBFF:#42C2FF>Join the PlanetRealms community</gradient><newline><#DDE8EC>Meet other players, catch announcements,</#DDE8EC><newline><#DDE8EC>join giveaways, and stay up to date.</#DDE8EC><newline><#E7BE67>Click to open Discord</#E7BE67>'><gradient:#CFF4FF:#86DBFF:#42C2FF>PlanetRealms</gradient><#DDE8EC> ✦ Come hang out in our </#DDE8EC><#E7BE67>Discord</#E7BE67><#DDE8EC> for community, giveaways, updates, and more — </#DDE8EC><#E7BE67>dsc.gg/planetrealms</#E7BE67></hover></click>",
     "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
   ],
   "requirements": [],
