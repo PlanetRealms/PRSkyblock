@@ -34,11 +34,13 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
             final double previousPoints = current.getPoints().getTotalPoints();
             final double newPoints = data.getPoints().getTotalPoints();
             if (newPoints != previousPoints) {
-                final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-                totalPoints.modifyEntry(
-                        PlanetLeaderboardEntry.forPlanetPoints(current),
-                        newPoints
-                );
+                final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS);
+                if (totalPoints != null) {
+                    totalPoints.modifyEntry(
+                            PlanetLeaderboardEntry.forPlanetPoints(current),
+                            newPoints
+                    );
+                }
 
                 for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
                     final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
@@ -48,11 +50,13 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
                     final double newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
                     if (previousSkillPoints == newSkillPoints) continue;
 
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
-                    leaderboard.modifyEntry(
-                            PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
-                            newSkillPoints
-                    );
+                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType);
+                    if (leaderboard != null) {
+                        leaderboard.modifyEntry(
+                                PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
+                                newSkillPoints
+                        );
+                    }
                 }
             }
         }

@@ -32,8 +32,17 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
         INSTANCE.getLeaderboardHologramManager().reload();
     }
 
+    public @Nullable AbstractLeaderboard getLeaderboard(@NotNull LeaderboardType leaderboardType) {
+        return this.get(leaderboardType.name());
+    }
+
     public @Nullable AbstractLeaderboard getLeaderboard(@NotNull String leaderboardType) {
-        return this.get(leaderboardType);
+        try {
+            LeaderboardType type = LeaderboardType.valueOf(leaderboardType.toUpperCase());
+            return getLeaderboard(type);
+        } catch (IllegalArgumentException ignored) {
+            return this.get(leaderboardType);
+        }
     }
 
     public @NotNull Collection<@NotNull String> getLeaderboardNames() {

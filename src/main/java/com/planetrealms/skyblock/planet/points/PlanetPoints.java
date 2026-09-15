@@ -57,11 +57,13 @@ public class PlanetPoints {
         final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
         final float points = this.calculateTotalPoints() + pointsToAdd;
 
-        final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-        leaderboard.modifyEntry(
-                PlanetLeaderboardEntry.forPlanetPoints(data),
-                points
-        );
+        final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS);
+        if (leaderboard != null) {
+            leaderboard.modifyEntry(
+                    PlanetLeaderboardEntry.forPlanetPoints(data),
+                    points
+            );
+        }
 
         final LeaderboardType leaderboardType = sourceType.getLeaderboardType();
         final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
@@ -69,11 +71,13 @@ public class PlanetPoints {
         final double previousSkillPoints = sourceInstance.getTotalPoints();
         final double newSkillPoints = previousSkillPoints + context.getPoints();
 
-        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.getLeaderboard(leaderboardType.name());
-        pointsLeaderboard.modifyEntry(
-                PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
-                newSkillPoints
-        );
+        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.getLeaderboard(leaderboardType);
+        if (pointsLeaderboard != null) {
+            pointsLeaderboard.modifyEntry(
+                    PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
+                    newSkillPoints
+            );
+        }
 
         // Delegate to the specific source to handle the context
         sourceInstance.addPoints(data, context);

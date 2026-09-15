@@ -54,10 +54,36 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                             LocationDataParser.fromBukkitLocation(location),
                                             leaderboard.getLeaderboardName()
                                     );
-                                    final LeaderboardHologram hologram = new LeaderboardHologram(data);
-
-                                    this.leaderboardHologramManager.add(data, hologram);
+                                    this.leaderboardHologramManager.addHologram(data);
                                     sender.sendMessage(ColorUtils.color("<green>Hologram created!"));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("hologram"),
+                        new LiteralArgument("remove"),
+                        new LiteralArgument("nearest")
+                                .executesPlayer((sender, args) -> {
+                                    final Location location = sender.getLocation();
+                                    LeaderboardHologram nearest = null;
+                                    double nearestDistSq = Double.MAX_VALUE;
+
+                                    for (LeaderboardHologram hologram : this.leaderboardHologramManager.getValues()) {
+                                        Location holoLoc = LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData());
+                                        if (holoLoc.getWorld().equals(location.getWorld())) {
+                                            double distSq = holoLoc.distanceSquared(location);
+                                            if (distSq < nearestDistSq) {
+                                                nearestDistSq = distSq;
+                                                nearest = hologram;
+                                            }
+                                        }
+                                    }
+
+                                    if (nearest != null && nearestDistSq <= 25.0) { // within 5 blocks
+                                        this.leaderboardHologramManager.removeHologram(nearest.getHologramData().id());
+                                        sender.sendMessage(ColorUtils.color("<green>Removed nearest hologram!"));
+                                    } else {
+                                        sender.sendMessage(ColorUtils.color("<red>No leaderboard hologram found nearby!"));
+                                    }
                                 })
                 )
                 .thenNestedWithUsage(

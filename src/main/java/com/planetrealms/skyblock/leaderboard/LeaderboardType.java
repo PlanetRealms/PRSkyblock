@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 @Getter
 @RequiredArgsConstructor
@@ -45,5 +46,13 @@ public enum LeaderboardType {
 
     public static @NotNull LeaderboardType[] getPlayerTypes() {
         return PLAYER_TYPES;
+    }
+
+    public static @Nullable LeaderboardType parse(@NotNull String name) {
+        try {
+            return LeaderboardType.valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }

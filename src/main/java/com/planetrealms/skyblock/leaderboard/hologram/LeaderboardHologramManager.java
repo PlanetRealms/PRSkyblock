@@ -5,17 +5,16 @@ import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
-import lombok.Getter;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
-public class LeaderboardHologramManager extends SavingDataMapManager<LeaderboardHologramData, LeaderboardHologram> {
-    @Getter
-    private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
+public class LeaderboardHologramManager extends SavingDataMapManager<UUID, LeaderboardHologram> {
     private final IHologramPool<LeaderboardHologram> pool = PRSkyblock.INSTANCE.getHoloEasy().startPool(128, false, false);
 
     public LeaderboardHologramManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
@@ -34,35 +33,51 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
         this.pool.getHolograms().clear();
 
-        this.linesManager.refresh();
         this.loadAction(false);
     }
 
     public void updateHolograms() {
-        this.linesManager.refresh();
         this.pool.getHolograms().forEach(LeaderboardHologram::update);
     }
 
-    @Override
-    public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
-        value.show(this.pool);
-        return super.add(key, value);
+    public void addHologram(@NotNull LeaderboardHologramData data) {
+        final LeaderboardHologram hologram = new LeaderboardHologram(data);
+        hologram.show(this.pool);
+        this.add(data.id(), hologram);
+    }
+
+    public boolean removeHologram(@NotNull UUID id) {
+        final LeaderboardHologram hologram = this.get(id);
+        if (hologram == null) return false;
+
+        hologram.hide(this.pool);
+        this.remove(id);
+        return true;
+    }
+
+    public @Nullable LeaderboardHologram getHologram(@NotNull UUID id) {
+        return this.get(id);
     }
 
     @Override
     public @NotNull Object getSaveObject() {
-        return this.getKeys();
+        return this.getValues().stream()
+                .map(LeaderboardHologram::getHologramData)
+                .toList();
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void loadSetAction(@NotNull Object object) {
-        this.updateHolograms();
-
         this.clear();
 
-        final List<LeaderboardHologramData> locations = ((List<LeaderboardHologramData>) object);
-        locations.stream()
-                .map(LeaderboardHologram::new)
-                .forEach(hologram -> this.add(hologram.getHologramData(), hologram));
+        final List<LeaderboardHologramData> locations = (List<LeaderboardHologramData>) object;
+        for (LeaderboardHologramData data : locations) {
+            final LeaderboardHologram hologram = new LeaderboardHologram(data);
+            hologram.show(this.pool);
+            this.add(data.id(), hologram);
+        }
+
+        this.updateHolograms();
     }
 }

@@ -24,15 +24,19 @@ public class RemotePlanetCreateListener implements PlanetEventSubscriber<RemoteP
     public void onEventInternal(@NotNull RemotePlanetCreateEvent event) {
         final RemotePlanetData data = event.getPlanetData();
 
-        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-        totalPoints.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data));
+        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS);
+        if (totalPoints != null) {
+            totalPoints.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data));
+        }
 
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
             final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
-            leaderboard.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType);
+            if (leaderboard != null) {
+                leaderboard.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
+            }
         }
 
         this.remotePlanetManager.add(event.getOriginServerId(), data);
