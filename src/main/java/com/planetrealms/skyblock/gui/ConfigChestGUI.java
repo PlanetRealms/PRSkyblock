@@ -129,7 +129,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.config.getButtonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
                         key,
-                        new GuiButton(value.build())
+                        GuiButton.of(value.builder())
                 )
         );
 
@@ -158,11 +158,10 @@ public abstract class ConfigChestGUI extends ChestGui {
         final GUIConfig.GUIButton button = this.items.get(buttonName);
 
         for (int slot : button.slots()) {
-            pane.addItem(new GuiButton(button.itemBuilder().clone()
-                            .addTagResolvers(tagResolvers)
-                            .builder()
-                            .hideFlags()
-                            .build(),
+            pane.addItem(GuiButton.of(button.itemBuilder().clone()
+                                    .addTagResolvers(tagResolvers)
+                                    .builder()
+                                    .hideFlags(),
                             consumer
                     ),
                     Slot.fromIndex(slot)
@@ -175,11 +174,10 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull Slot index,
                              int time) {
         final GUIConfig.GUIButton button = this.items.get(buttonName);
-        this.overridePane.addItem(new GuiButton(button.itemBuilder().clone()
+        this.overridePane.addItem(GuiButton.of(button.itemBuilder().clone()
                         .addTagResolvers(tagResolvers)
                         .builder()
                         .hideFlags()
-                        .build()
                 ),
                 index
         );
@@ -198,7 +196,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         for (int slotIndex : previousPage.slots()) {
             Slot slot = Slot.fromIndex(slotIndex);
             if (paginatedPane.getPage() > 0)
-                staticPane.addItem(new GuiButton(previousPage.itemBuilder().build(), event -> {
+                staticPane.addItem(GuiButton.of(previousPage.itemBuilder().builder(), event -> {
                     paginatedPane.setPage(paginatedPane.getPage() - 1);
                     this.drawPageButtons(paginatedPane, staticPane);
                     this.update();
@@ -211,7 +209,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         for (int slotIndex : nextPage.slots()) {
             Slot slot = Slot.fromIndex(slotIndex);
             if (paginatedPane.getPage() < (paginatedPane.getPages() - 1))
-                staticPane.addItem(new GuiButton(nextPage.itemBuilder().build(), event -> {
+                staticPane.addItem(GuiButton.of(nextPage.itemBuilder().builder(), event -> {
                     paginatedPane.setPage(paginatedPane.getPage() + 1);
                     this.drawPageButtons(paginatedPane, staticPane);
                     this.update();

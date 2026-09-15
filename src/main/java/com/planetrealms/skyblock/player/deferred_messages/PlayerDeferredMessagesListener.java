@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.deferred_messages;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.actions.CustomActionManager;
@@ -59,9 +59,9 @@ public class PlayerDeferredMessagesListener implements Listener {
                     sounds.get(message.getSound()).play(player);
 
                 if (message.getActions() != null && !message.getActions().isEmpty()) {
-                    final PRPlayer PRPlayer = this.playerManager.get(player);
+                    final PRPlayer prPlayer = this.playerManager.get(player);
                     this.actionManager.runAction(
-                            new PlayerActionContext(PRPlayer),
+                            new PlayerActionContext(prPlayer),
                             message.getActions(),
                             new HashMap<>()
                     );

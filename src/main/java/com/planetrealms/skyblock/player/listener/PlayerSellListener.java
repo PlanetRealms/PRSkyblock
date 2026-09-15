@@ -23,8 +23,8 @@ public class PlayerSellListener implements Listener {
 
     @EventHandler
     public void onSell(PlayerSellEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PRPlayer prPlayer = event.getPlayer();
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
         if (petInstance != null) {
             final var context = new SellBoostAbilityExecutionContext(event);
             final var execution = new PetAbilityExecution(context, petInstance);
@@ -32,7 +32,7 @@ public class PlayerSellListener implements Listener {
             PetAbilities.REGISTRY.SELL_BOOST.handle(execution);
         }
 
-        final float multiplier = this.boosterManager.getPlanetBooster(PRPlayer.getPlayerId(), BoosterType.SELL);
+        final float multiplier = this.boosterManager.getPlanetBooster(prPlayer.getPlayerId(), BoosterType.SELL);
         if (multiplier > 0.0f) {
             final Map<ItemStack, Integer> worthMap = event.getWorthMap();
             for (Map.Entry<ItemStack, Integer> entry : worthMap.entrySet())

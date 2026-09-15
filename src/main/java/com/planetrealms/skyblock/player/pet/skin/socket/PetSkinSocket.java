@@ -25,7 +25,7 @@ public final class PetSkinSocket {
     public static @NotNull CompletableFuture<@NotNull PetSkinSocket> createNew(@NotNull UUID originalOwner, @NotNull PetSkinSocketConfig config) {
         return CompletableFuture.supplyAsync(() -> {
             final var itemTracker = INSTANCE.getItemTracker();
-            final var trackedItemData = itemTracker.createNextTrackedItemData("pet_skin_socket_" + config.id(), originalOwner);
+            final var trackedItemData = itemTracker.createNextTrackedItemDataSync("pet_skin_socket_" + config.id(), originalOwner);
             return new PetSkinSocket(config, new ArrayList<>(), trackedItemData);
         });
     }

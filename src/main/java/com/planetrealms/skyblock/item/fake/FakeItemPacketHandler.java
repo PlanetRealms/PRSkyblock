@@ -38,15 +38,15 @@ public class FakeItemPacketHandler {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-                if (PRPlayer == null) return;
+                final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+                if (prPlayer == null) return;
 
                 final ItemStack item = event.getPacket().getItemModifier().read(0);
                 final FakeItemData data = new FakeItemData(item);
                 if (!data.isValid()) return;
 
                 // Quick pre-check: will any modification even apply?
-                FakeItemStackHandler.applyFakeData(PRPlayer, data);
+                FakeItemStackHandler.applyFakeData(prPlayer, data);
 
                 if (data.isDirty()) {
                     // Only clone and modify the packet if something actually changed
@@ -116,13 +116,13 @@ public class FakeItemPacketHandler {
     }
 
     private void replaceData(Player player, ItemStack item) {
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer == null) return;
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer == null) return;
 
         final FakeItemData data = new FakeItemData(item);
         if (!data.isValid()) return;
 
-        FakeItemStackHandler.applyFakeData(PRPlayer, data);
+        FakeItemStackHandler.applyFakeData(prPlayer, data);
         data.applyChanges(item); // set all changes to the packet ItemStack
     }
 

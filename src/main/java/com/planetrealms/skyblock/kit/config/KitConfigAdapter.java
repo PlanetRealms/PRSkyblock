@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.kit.config;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
@@ -57,8 +57,8 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
 
                 if (requirement == null) {
                     DEBUG_LOGGER.warn(
-                            DebugSourceImpl.KIT,
-                            "Unknown requirement type: " + requirementType
+                            DebugSourceImpl.CONFIG,
+                            "Unknown requirement type: " + requirementType + " for kit: " + displayName
                     );
                     continue;
                 }

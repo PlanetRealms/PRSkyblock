@@ -4,7 +4,7 @@ import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.cmd.arg.*;
@@ -17,7 +17,6 @@ import com.planetrealms.skyblock.player.pet.skin.shard.PetSkinShardItem;
 import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocket;
 import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketConfig;
 import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketItem;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -26,6 +25,7 @@ import net.kyori.adventure.identity.Identity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -58,7 +58,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                                 sender.sendMessage(ColorUtils.color("<green>Gave " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
                                             })))
                                             .exceptionally(throwable -> {
-                                                ErrorLog.unexpectedError(
+                                                DEBUG_LOGGER.error(
                                                         DebugSourceImpl.PET,
                                                         sender,
                                                         "Failed to create pet " + typeConfig.implConfig().id() + "of type " + typeConfig.typeId() + " for player " + player.getName(),
@@ -157,7 +157,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                                 }));
                                             })
                                             .exceptionally(throwable -> {
-                                                ErrorLog.unexpectedError(
+                                                DEBUG_LOGGER.error(
                                                         DebugSourceImpl.PET_SOCKET,
                                                         sender,
                                                         "Failed to create pet skin socket with id " + socketConfig.id() + " for player " + player.getName(),

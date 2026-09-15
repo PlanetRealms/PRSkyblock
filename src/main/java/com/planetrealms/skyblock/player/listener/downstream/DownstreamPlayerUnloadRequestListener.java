@@ -29,7 +29,7 @@ public class DownstreamPlayerUnloadRequestListener implements ProtocolRPCEventSu
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlayerUnloadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
 
-        final PRPlayer PRPlayer = this.playerManager.getAndRemove(playerId);
+        final PRPlayer prPlayer = this.playerManager.getAndRemove(playerId);
 
         final Player player = Bukkit.getPlayer(event.getPlayerId());
         final World world = player.getWorld();
@@ -39,9 +39,9 @@ public class DownstreamPlayerUnloadRequestListener implements ProtocolRPCEventSu
         if (instance != null)
             lastPlanet = instance.getPlanetId();
 
-        new PRPlayerQuitEvent(PRPlayer, event.isSwitchingServers()).callEvent();
+        new PRPlayerQuitEvent(prPlayer, event.isSwitchingServers()).callEvent();
 
-        this.playerManager.saveValue(PRPlayer);
+        this.playerManager.saveValue(prPlayer);
 
         return CompletableFuture.completedFuture(
                 RPCResponse.forEvent(

@@ -21,7 +21,7 @@ public class RanksCommand extends PaperUsageCommandTree {
     }
 
     private void onRanks(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        new RankGUI(PRPlayer).show(player);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        new RankGUI(prPlayer).show(player);
     }
 }

@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class PlayerNetworkJoinEvent extends PRPlayerEvent {
 
-    public PlayerNetworkJoinEvent(@NotNull PRPlayer PRPlayer) {
-        super(PRPlayer);
+    public PlayerNetworkJoinEvent(@NotNull PRPlayer prPlayer) {
+        super(prPlayer);
     }
 }

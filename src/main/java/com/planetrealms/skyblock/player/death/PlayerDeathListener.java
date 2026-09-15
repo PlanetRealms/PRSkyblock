@@ -23,10 +23,10 @@ public class PlayerDeathListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerDeath(PlayerDeathEvent event) {
         final Player player = event.getEntity();
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer == null) return;
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer == null) return;
 
-        PRPlayer.setLastDeathData(new PlayerDeath(
+        prPlayer.setLastDeathData(new PlayerDeath(
                 LocationDataParser.fromBukkitLocation(player.getLocation()),
                 System.currentTimeMillis()
         ));
@@ -35,8 +35,8 @@ public class PlayerDeathListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onRespawn(PlayerPostRespawnEvent event) {
         final var player = event.getPlayer();
-        final var PRPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer == null) return;
+        final var prPlayer = playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer == null) return;
 
         player.setFireTicks(0);
         teleportManager.teleportToServerSpawn(player, ProtocolServerType.LOBBY);

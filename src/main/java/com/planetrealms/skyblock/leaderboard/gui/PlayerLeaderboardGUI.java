@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.leaderboard.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.StaticPane;
@@ -18,10 +19,8 @@ import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import com.planetrealms.text.WordUtils;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.URL;
 import java.util.List;
 import java.util.UUID;
 
@@ -91,7 +90,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.outlinePane);
     }
 
-    private @NotNull GuiButton getEntry(@NotNull LeaderboardEntry entry, int place) {
+    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
         final UUID uuid = entry.getUniqueId();
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
@@ -101,15 +100,9 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
                         Placeholder.parsed("points", (int)entry.getValue() + ""),
                         Placeholder.parsed("place", place + "")
                 )
-                .builder();
+                .builder()
+                .setToSkull(uuid);
 
-        final URL url = this.playerManager.getPlayerTexture(uuid);
-        final ItemStack itemStack;
-        if (url == null)
-            itemStack = itemBuilder.build();
-        else
-            itemStack = itemBuilder.buildToSkull(url);
-
-        return new GuiButton(itemStack);
+        return GuiButton.of(itemBuilder);
     }
 }

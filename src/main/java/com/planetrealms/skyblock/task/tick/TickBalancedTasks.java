@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.task.tick;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
 import com.planetrealms.skyblock.item.db.task.ItemScannerTask;
@@ -25,7 +25,7 @@ public class TickBalancedTasks {
             INSTANCE,
             INSTANCE.getTaskScheduler(),
             PRSkyblock.DEBUG_LOGGER,
-            DebugSourceImpl.TICK_LOAD_DISTRIBUTOR
+            DebugSourceImpl.TICK_BALANCED_TASKS
     ), 1, 10);
 
     public static void scheduleAll() {

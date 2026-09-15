@@ -15,27 +15,27 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 @Getter
 public abstract class AbilityApplier<E extends AbilityExecution, S> {
-    protected final @NotNull PRPlayer PRPlayer;
+    protected final @NotNull PRPlayer prPlayer;
     protected final @NotNull AbilityRegistry<E> abilityRegistry;
 
     public void applyOnEquipAbilities(@NotNull S source) {
-        final var player = PRPlayer.getOnlinePlayer();
+        final var player = prPlayer.getOnlinePlayer();
         if (player == null) return;
 
 //        abilityRegistry.CUSTOM_ACTION.handle(new PetAbilityExecution(
 //                new CustomActionAbilityExecutionContext(
 //                        new ArrayList<>(),
-//                        new PlayerActionContext(PRPlayer)
+//                        new PlayerActionContext(prPlayer)
 //                )
 //        ));
 
         handleApply(abilityRegistry.ATTRIBUTE, new AttributeAbilityExecutionContext(player));
         handleApply(abilityRegistry.POTION, new PotionAbilityExecutionContext(player));
         handleApply(abilityRegistry.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityExecutionContext(
-                PRPlayer,
+                prPlayer,
                 source
         ));
-        handleApply(abilityRegistry.HOLD, new HoldAbilityExecutionContext(PRPlayer, player.getInventory().getItemInMainHand()));
+        handleApply(abilityRegistry.HOLD, new HoldAbilityExecutionContext(prPlayer, player.getInventory().getItemInMainHand()));
     }
 
     public void unApplyOnEquipAbilities() {

@@ -8,7 +8,6 @@ import com.planetrealms.commandapi.ExecutableCommand;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.file.FileLoader;
 import com.planetrealms.commons.logger.DebugLevel;
-import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.commons.mongo.MongoHandler;
 import com.planetrealms.customblockdata.CustomBlockData;
 import com.planetrealms.event.EventSubscriber;
@@ -21,7 +20,8 @@ import com.planetrealms.event.registry.SimpleEventRegistry;
 import com.planetrealms.glowingentities.GlowingBlocks;
 import com.planetrealms.glowingentities.GlowingEntities;
 import com.planetrealms.morphia.Datastore;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.AudienceDebugLogger;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.PRProtocolPlatform;
 import com.planetrealms.protocol.event.ProtocolEvent;
 import com.planetrealms.protocol.event.ProtocolEventBus;
@@ -43,7 +43,6 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
-import com.planetrealms.skyblock.item.db.TrackedItemsDB;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
@@ -102,7 +101,6 @@ import com.planetrealms.skyblock.setttings.type.AbstractSettingCodec;
 import com.planetrealms.skyblock.task.tick.TickBalancedTasks;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.request.TradeRequestManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
@@ -115,14 +113,12 @@ import com.planetrealms.toolkit.mongo.codec.ItemStackCodec;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
-import net.milkbowl.vault2.economy.Economy;
 import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.holoeasy.HoloEasy;
 import org.jetbrains.annotations.NotNull;
@@ -138,15 +134,13 @@ import java.util.stream.Collectors;
 @Getter
 public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     public static PRSkyblock INSTANCE;
-    public static DebugLogger DEBUG_LOGGER;
+    public static AudienceDebugLogger DEBUG_LOGGER;
 
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
     private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
-    //FIXME ADD add back when properly implemented
-    //private final PREconomy economy = new PREconomy();
     private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
@@ -222,7 +216,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetLevelConfigManager planetLevelConfigManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
-    private TrackedItemsDB trackedItemsDB;
     private ItemTracker itemTracker;
     private ServerStartupManager serverStartupManager;
     private PlayerChatManager playerChatManager;
@@ -232,7 +225,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "PRSkyblock", DebugLevel.INFO);
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO);
 
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.compactNumberFormat.setMaximumFractionDigits(3);
@@ -243,9 +236,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     public void onEnable() {
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.gson = gsonFactory.withAnnotations().create();
-
-        //FIXME ADD back when properly implemented
-        //Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
         this.registeredConfigs = PRAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
         this.serverId = PRToolkit.INSTANCE.getServerId();
@@ -258,6 +248,9 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
+        
+        DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
+        DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
 
         CommandAPI.unregister("msg");
 
@@ -285,10 +278,10 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-                    this.serverStartupManager.informServerStartup(0);
+                    this.serverStartupManager.informServerStartup();
                 }))
         ).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
+            DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
 
@@ -303,9 +296,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     @Override
     public void onDisable() {
-        //FIXME ADD back when properly implemented
-        //Bukkit.getServicesManager().unregister(Economy.class, economy);
-
         this.tradeManager.shutdown();
         this.planetManager.serverShutdown();
         this.saveData();
@@ -385,13 +375,13 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                 sounds.get("action-rate-limit")
         );
         this.customActionManager = new CustomActionManager();
+        this.playerManager = new PRPlayerManager(this, mongoDatastore);
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
-        this.planetWorldManager = new PlanetWorldManager(this);
+        this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
         this.planetDataManager = new PlanetDataManager(mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(mongoDatastore);
-        this.playerManager = new PRPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.forwardPlanetManager = new ForwardPlanetManager();
         this.planetManager = new PlanetManager(this);
@@ -434,8 +424,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
         this.fishHookInstanceManager = new FishHookInstanceManager();
-        this.trackedItemsDB = new TrackedItemsDB(mongoDatastore);
-        this.itemTracker = new ItemTracker(trackedItemsDB);
+        this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
         this.playerChatManager = new PlayerChatManager();
         this.playerCollisionManager = new PlayerCollisionManager();
@@ -459,7 +448,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E, ?> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
+                    DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -505,7 +494,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
                 future.complete(null);
             } catch (IOException e) {
-                ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
+                DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
             }
         }));

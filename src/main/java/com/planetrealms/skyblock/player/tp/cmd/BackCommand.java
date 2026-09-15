@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.tp.cmd;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -10,13 +10,13 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportCountdownTask;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.Task;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import java.util.Set;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -68,7 +68,7 @@ public class BackCommand extends PaperUsageCommandTree {
                                     sounds.get("player-back-success").play(sender);
                                 })
                                 .exceptionally(ex -> {
-                                    ErrorLog.unexpectedError(
+                                    DEBUG_LOGGER.error(
                                             DebugSourceImpl.PLAYER_TP,
                                             sender,
                                             "Failed exceptionally to teleport to last death location",

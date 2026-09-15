@@ -14,26 +14,26 @@ import java.util.Map;
 public class HoldAbilityApplier extends AbilityApplier<HoldAbilityExecution, String> {
     private final @NotNull HoldAbility holdAbility;
 
-    public HoldAbilityApplier(@NotNull PRPlayer PRPlayer,
+    public HoldAbilityApplier(@NotNull PRPlayer prPlayer,
                               @NotNull AbilityRegistry<HoldAbilityExecution> abilityRegistry,
                               @NotNull HoldAbility holdAbility) {
-        super(PRPlayer, abilityRegistry);
+        super(prPlayer, abilityRegistry);
         this.holdAbility = holdAbility;
     }
 
     @Override
     public <T extends Ability, C extends AbilityExecutionContext<T>>
     void handleApply(@NotNull AbilitiesHandler<T, C, HoldAbilityExecution> handler, @NotNull C context) {
-        ((HoldAbilitiesHandler<T, C>) handler).getAppliedAbilities(PRPlayer.getPlayerId())
+        ((HoldAbilitiesHandler<T, C>) handler).getAppliedAbilities(prPlayer.getPlayerId())
                 .forEach(handler::unHandleAll);
-        handler.handle(new HoldAbilityExecution(context, PRPlayer, holdAbility));
+        handler.handle(new HoldAbilityExecution(context, prPlayer, holdAbility));
     }
 
     @Override
     public <T extends Ability, C extends AbilityExecutionContext<T>>
     void handleUnApply(@NotNull AbilitiesHandler<T, C, HoldAbilityExecution> handler) {
         final Map<HoldAbilityExecution, List<T>> entries = Map.copyOf(
-                ((HoldAbilitiesHandler<T, C>) handler).getAppliedAbilities(PRPlayer.getPlayerId())
+                ((HoldAbilitiesHandler<T, C>) handler).getAppliedAbilities(prPlayer.getPlayerId())
         );
         entries.forEach(handler::unHandleAll);
     }

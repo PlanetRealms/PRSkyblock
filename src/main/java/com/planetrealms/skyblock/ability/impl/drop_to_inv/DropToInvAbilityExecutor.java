@@ -10,8 +10,8 @@ public class DropToInvAbilityExecutor extends AbilityExecutor<DropToInvAbility, 
 
     @Override
     public boolean apply(@NotNull DropToInvAbility ability, @NotNull DropToInvAbilityExecutionContext context) {
-        final PRPlayer PRPlayer = context.getPlayer();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = context.getPlayer();
+        final Player player = prPlayer.getOnlinePlayer();
         final Location location = context.getDropLocation();
 
         final var itemsToDrop = context.getItemsToDrop();

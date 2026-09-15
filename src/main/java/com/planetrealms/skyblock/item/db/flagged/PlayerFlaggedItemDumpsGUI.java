@@ -1,0 +1,155 @@
+package com.planetrealms.skyblock.item.db.flagged;
+
+import com.planetrealms.IF.adventuresupport.ComponentHolder;
+import com.planetrealms.IF.gui.GuiItem;
+import com.planetrealms.IF.pane.PaginatedPane;
+import com.planetrealms.IF.pane.StaticPane;
+import com.planetrealms.IF.pane.util.Slot;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.IF.gui.type.ChestGui;
+import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.item.db.TrackedItemStatus;
+import com.planetrealms.skyblock.item.db.TrackedItemsDB;
+import com.planetrealms.toolkit.builder.ItemBuilder;
+import com.planetrealms.toolkit.gui.button.GuiButton;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.toolkit.utils.InvUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A GUI that displays a player's flagged item dumps and allows an admin to return items to the player.
+ */
+// FIXME when having a big list here and removing a lot of items which get instantly flagged while still in the gui
+//    and then reopening the gui items are duped there
+public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
+    private final PaginatedPane paginatedPane;
+    private final StaticPane staticPane;
+
+    private final PRSkyblock plugin;
+    private final Player returnPlayer;
+    private final List<FlaggedItemDump> dumps;
+    private final FlaggedItemDumpsDB itemDumpsDB;
+    private final TrackedItemsDB trackedItemsDB;
+    private final TaskScheduler taskScheduler;
+
+    /**
+     * Creates a new GUI for the given player and their flagged item dumps.
+     *
+     * @param plugin       The plugin instance.
+     * @param returnPlayer The player to return items to.
+     * @param dumps        The list of flagged item dumps to display.
+     */
+    public PlayerFlaggedItemDumpsGUI(@NotNull PRSkyblock plugin, @NotNull Player returnPlayer, @NotNull List<@NotNull FlaggedItemDump> dumps) {
+        super(6, ComponentHolder.of(ColorUtils.color("Flagged for " + returnPlayer.getName())));
+
+        this.paginatedPane = new PaginatedPane(9, this.getRows() - 1);
+        this.staticPane = new StaticPane(9, 1);
+
+        this.plugin = plugin;
+        this.returnPlayer = returnPlayer;
+        this.dumps = new ArrayList<>(dumps);
+        this.itemDumpsDB = plugin.getItemTracker().getFlaggedItemDumpsDB();
+        this.trackedItemsDB = plugin.getItemTracker().getTrackedItemsDB();
+        this.taskScheduler = plugin.getTaskScheduler();
+        this.init();
+    }
+
+    private void init() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
+        this.paginatedPane.clear();
+        this.staticPane.clear();
+
+        this.paginatedPane.populateWithGuiItems(
+                this.dumps.stream()
+                        .map(dump -> new GuiItem(
+                                new ItemBuilder(dump.getItemStack())
+                                        .appendLoreLine(
+                                                Component.empty(),
+                                                Component.text("Dump ID: " + dump.getId(), NamedTextColor.GRAY),
+                                                Component.text("Created: " + DateFormat.getDateTimeInstance().format(dump.getRemovedAt()), NamedTextColor.GRAY),
+                                                Component.text("Reason: " + dump.getReason(), NamedTextColor.GRAY),
+                                                Component.empty(),
+                                                Component.text("Click to give this item back to the player", NamedTextColor.YELLOW)
+                                        )
+                                        .hideFlags()
+                                        .build(),
+                                event -> {
+                                    final HumanEntity viewer = event.getWhoClicked();
+                                    if (!InvUtils.canFit(returnPlayer.getInventory(), dump.getItemStack())) {
+                                        viewer.sendMessage(ColorUtils.color(
+                                                "<red>Player <player> does not have enough space in their inventory to receive this item.",
+                                                Placeholder.parsed("player", returnPlayer.getName())
+                                        ));
+                                        return;
+                                    }
+                                    taskScheduler.schedule(Tasks.async(plugin, _ -> {
+                                        
+                                        itemDumpsDB.deleteSync(dump);
+                                        trackedItemsDB.updateStatusSync(dump.getTrackedItemId(), TrackedItemStatus.ACTIVE);
+                                        
+                                        taskScheduler.schedule(Tasks.sync(plugin, _ -> {
+                                            returnPlayer.getInventory().addItem(dump.getItemStack());
+                                            viewer.sendMessage(ColorUtils.color(
+                                                    "<green>Item returned to player <player> and removed from the database.",
+                                                    Placeholder.parsed("player", returnPlayer.getName())
+                                            ));
+
+                                            this.dumps.remove(dump);
+                                            this.init();
+                                            this.update();
+                                        }));
+                                    }));
+                                }
+                        ))
+                        .toList()
+        );
+
+        if (this.paginatedPane.getPages() > 0 && this.paginatedPane.getPage() >= this.paginatedPane.getPages())
+            this.paginatedPane.setPage(this.paginatedPane.getPages() - 1);
+
+        this.staticPane.addItem(
+                GuiButton.of(
+                        new ItemBuilder(Material.ARROW)
+                                .displayName(Component.text("Previous page", NamedTextColor.RED))
+                                .hideFlags(),
+                        _ -> {
+                            if (this.paginatedPane.getPage() > 0) {
+                                this.paginatedPane.setPage(this.paginatedPane.getPage() - 1);
+                                this.update();
+                            }
+                        }
+                ),
+                Slot.fromXY(3, 0)
+        );
+
+        this.staticPane.addItem(
+                GuiButton.of(
+                        new ItemBuilder(Material.ARROW)
+                                .displayName(Component.text("Next page", NamedTextColor.GREEN))
+                                .hideFlags(),
+                        _ -> {
+                            if (this.paginatedPane.getPage() < this.paginatedPane.getPages() - 1) {
+                                this.paginatedPane.setPage(this.paginatedPane.getPage() + 1);
+                                this.update();
+                            }
+                        }
+                ),
+                Slot.fromXY(5, 0)
+        );
+
+        this.addPane(Slot.fromIndex(0), this.paginatedPane);
+        this.addPane(Slot.fromXY(0, this.getRows() - 1), this.staticPane);
+    }
+}

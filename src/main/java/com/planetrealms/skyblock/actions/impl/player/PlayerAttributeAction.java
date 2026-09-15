@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.actions.impl.player;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.CustomAction;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.toolkit.task.Tasks;

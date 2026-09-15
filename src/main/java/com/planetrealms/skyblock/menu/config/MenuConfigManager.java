@@ -12,10 +12,9 @@ import java.util.List;
 
 public class MenuConfigManager extends SavingDataFilesMapManager<String, MenuConfig> {
     private static final List<String> DEFAULT_FILES = List.of(
-            "example.json",
-            "planet_creation.json",
             "shops/xp_shop.json",
-            "shops/main_shop.json"
+            "planet_creation.json",
+            "example.json"
     );
 
     public MenuConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

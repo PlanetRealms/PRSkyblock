@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.remote;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCEvent;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCEventSubscriber;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;

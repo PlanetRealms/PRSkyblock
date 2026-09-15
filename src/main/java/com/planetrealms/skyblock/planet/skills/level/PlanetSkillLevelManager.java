@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.skills.level;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import oshi.annotation.concurrent.Immutable;
@@ -48,14 +48,14 @@ public class PlanetSkillLevelManager {
         final PlanetSkillLevel levelData = levels.get(level);
         if (levelData == null) {
             if (level < this.getFirstLevel()) {
-                DEBUG_LOGGER.warn(
-                        DebugSourceImpl.PLANET_SKILLS,
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_SKILLS_LEVEL,
                         "Level " + level + " is less than the first level. Returning first level amount."
                 );
                 return this.getFirstLevelAmount();
             } else if (level > this.getLastLevel()) {
-                DEBUG_LOGGER.warn(
-                        DebugSourceImpl.PLANET_SKILLS,
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_SKILLS_LEVEL,
                         "Level " + level + " is greater than the last level. Returning last level amount."
                 );
                 return this.getLastLevelAmount();

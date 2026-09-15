@@ -3,12 +3,11 @@ package com.planetrealms.skyblock.planet.cmd.admin.sub;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.commons.utils.PastesDevUtil;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class AdminPlanetTagSearchCmdExecutor extends PlanetCommandExecutor {
@@ -69,7 +69,7 @@ public class AdminPlanetTagSearchCmdExecutor extends PlanetCommandExecutor {
                         SOUNDS.get("admin-planet-tag-search").play(sender);
                     })
                     .exceptionally(ex -> {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLANET_TAG,
                                 "Failed to upload matching planets list to pastes.dev for regex: " + tagPattern.pattern(),
                                 ex

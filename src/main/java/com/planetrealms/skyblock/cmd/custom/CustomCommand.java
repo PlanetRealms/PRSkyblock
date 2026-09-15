@@ -33,14 +33,14 @@ public class CustomCommand extends CommandAPICommand {
         ))
             return;
 
-        final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        final PlayerRequirementContext context = new PlayerRequirementContext(PRPlayer);
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final PlayerRequirementContext context = new PlayerRequirementContext(prPlayer);
 
         final List<ActionRequirement> failedRequirements = this.customCommandData.requirements().stream()
                 .filter(requirement -> !requirement.isMet(context))
                 .toList();
 
-        final PlayerActionContext actionContext = new PlayerActionContext(PRPlayer);
+        final PlayerActionContext actionContext = new PlayerActionContext(prPlayer);
         if (!failedRequirements.isEmpty()) {
             failedRequirements.forEach(actionRequirement ->
                     INSTANCE.getCustomActionManager().runAction(
@@ -53,7 +53,7 @@ public class CustomCommand extends CommandAPICommand {
         }
 
         INSTANCE.getCustomActionManager().runAction(
-                new PlayerActionContext(PRPlayer),
+                new PlayerActionContext(prPlayer),
                 this.customCommandData.actions(),
                 new HashMap<>()
         );

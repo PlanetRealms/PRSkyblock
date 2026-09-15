@@ -137,8 +137,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      *
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
-    public void joinRemotePlanet(@NotNull PRPlayer PRPlayer, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
-        final Player player = PRPlayer.getOnlinePlayer();
+    public void joinRemotePlanet(@NotNull PRPlayer prPlayer, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
+        final Player player = prPlayer.getOnlinePlayer();
 
         final RemoteTeleportData<?> teleportData;
         if (teleportLocation != null)
@@ -149,7 +149,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServerAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
-                                PRPlayer.getPlayerId(),
+                                prPlayer.getPlayerId(),
                                 teleportData
                         ),
                         remoteServer
@@ -163,8 +163,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Sends an event to all remote servers while specifying the remote server to which should handle the player warp.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player warping.
      */
-    public void warpToRemotePlanet(@NotNull PRPlayer PRPlayer, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final Player player = PRPlayer.getOnlinePlayer();
+    public void warpToRemotePlanet(@NotNull PRPlayer prPlayer, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final Player player = prPlayer.getOnlinePlayer();
 
         final RemoteTeleportData<?> data = new RemoteTeleportPlanetData(
                 planetId,
@@ -174,7 +174,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServerAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
-                                PRPlayer.getPlayerId(),
+                                prPlayer.getPlayerId(),
                                 data
                         ),
                         remoteServer

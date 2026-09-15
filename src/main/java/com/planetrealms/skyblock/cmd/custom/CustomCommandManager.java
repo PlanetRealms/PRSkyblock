@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.cmd.custom;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataFilesMapManager;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import org.jetbrains.annotations.NotNull;
 

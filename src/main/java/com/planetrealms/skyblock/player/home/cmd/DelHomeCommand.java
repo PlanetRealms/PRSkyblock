@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.home.cmd;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -10,12 +10,12 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.home.PlayerHome;
 import com.planetrealms.skyblock.player.home.cmd.arg.PlayerHomeArgument;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -41,7 +41,7 @@ public class DelHomeCommand extends PaperUsageCommandTree {
                     final PRPlayer player = playerManager.getFromCache(playerId);
 
                     if (!player.getHomes().remove(planetHome)) {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_HOMES,
                                 sender,
                                 "Failed to remove home: " + planetHome.getName() + " for player: " + sender.getName()

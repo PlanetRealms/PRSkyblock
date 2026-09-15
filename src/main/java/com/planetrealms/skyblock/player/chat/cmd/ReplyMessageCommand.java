@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.chat.cmd;
 import com.planetrealms.commandapi.arguments.GreedyStringArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -30,8 +30,8 @@ public class ReplyMessageCommand extends PaperUsageCommandTree {
     }
 
     private void onMessage(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        final UUID uuid = PRPlayer.getLastMessageSender();
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final UUID uuid = prPlayer.getLastMessageSender();
         if (uuid == null) {
             player.sendMessage(ColorUtils.color(PRMessages.NO_PLAYER_TO_REPLY.get()));
             return;
@@ -39,8 +39,9 @@ public class ReplyMessageCommand extends PaperUsageCommandTree {
 
         final String targetName = this.playerManager.getPlayerNameById(uuid);
         if (targetName == null) {
-            DEBUG_LOGGER.warn(
-                    DebugSourceImpl.PLAYER_CHAT,
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                    player,
                     "Unable to find player name for ID " + uuid + " when trying to reply to a player."
             );
             return;

@@ -24,8 +24,8 @@ public class RemoteTeleportPlanetData extends RemoteTeleportData<UUID> {
     }
 
     @Override
-    public void handleTeleport(@NotNull PRPlayer PRPlayer) {
-        final Player player = PRPlayer.getOnlinePlayer();
+    public void handleTeleport(@NotNull PRPlayer prPlayer) {
+        final Player player = prPlayer.getOnlinePlayer();
         final PlanetInstance planet = this.planetManager.get(this.getTarget());
 
         if (warp)

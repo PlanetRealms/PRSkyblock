@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.member.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.StaticPane;
@@ -92,7 +93,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         );
 
         final GUIConfig.GUIButton button = this.items.get("owner");
-        final GuiButton guiItem = new GuiButton(button.itemBuilder().clone()
+        final GuiItem guiItem = GuiButton.of(button.itemBuilder().clone()
                 .setMaterial("PLAYER_HEAD")
                 .setTagResolvers(
                         Placeholder.parsed("owner_name", ownerName),
@@ -100,14 +101,14 @@ public class PlanetMembersGUI extends ConfigChestGUI {
                 )
                 .builder()
                 .hideFlags()
-                .buildToSkull(this.planetId)
+                .setToSkull(this.planetId)
         );
 
         for (int slot : button.slots())
             this.staticPane.addItem(guiItem, Slot.fromIndex(slot));
     }
 
-    private GuiButton getMemberButton(UUID memberId, RemotePlanetMember member) {
+    private GuiItem getMemberButton(UUID memberId, RemotePlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -134,7 +135,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         );
 
         final GUIConfig.GUIButton button = this.items.get("member");
-        return new GuiButton(button.itemBuilder().clone()
+        return GuiButton.of(button.itemBuilder().clone()
                 .setMaterial("PLAYER_HEAD")
                 .setTagResolvers(
                         Placeholder.parsed("member_name", memberName),
@@ -142,7 +143,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
                         lastSeenPlaceholder
                 )
                 .builder()
-                .buildToSkull(memberId),
+                .setToSkull(memberId),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity player = event.getWhoClicked();

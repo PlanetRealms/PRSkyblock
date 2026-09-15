@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.actions.impl.player;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.CustomAction;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
@@ -29,7 +29,7 @@ public class OpenLeaderboardAction extends CustomAction<PlayerActionContext> {
         final CustomLeaderboardType customLeaderboardType = INSTANCE.getCustomLeaderboardTypeManager().get(leaderboardName);
         if (customLeaderboardType == null) {
             bukkitPlayer.sendMessage("Invalid arguments! Check that the specified leaderboard is valid.");
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.CUSTOM_ACTION,
                     "Invalid leaderboard specified in an open leaderboard action"
             );

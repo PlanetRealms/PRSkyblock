@@ -35,8 +35,8 @@ public class AdminKitCommand extends PaperUsageCommandTree {
                         new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
-                                    final var PRPlayer = playerManager.getFromCache(target.getUniqueId());
-                                    PRPlayer.getLastKitUsage().clear();
+                                    final var prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    prPlayer.getLastKitUsage().clear();
 
                                     sender.sendMessage("Cleared all kit cooldowns for " + target.getName());
                                 })
@@ -50,8 +50,8 @@ public class AdminKitCommand extends PaperUsageCommandTree {
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final String kitId = args.getRaw(1);
-                                    final var PRPlayer = playerManager.getFromCache(target.getUniqueId());
-                                    PRPlayer.getLastKitUsage().remove(kitId);
+                                    final var prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    prPlayer.getLastKitUsage().remove(kitId);
 
                                     sender.sendMessage("Cleared kit cooldown for kit " + kitId + " for " + target.getName());
                                 })

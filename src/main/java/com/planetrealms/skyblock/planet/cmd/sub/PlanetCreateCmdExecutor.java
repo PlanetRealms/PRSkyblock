@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -16,7 +16,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -25,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
@@ -60,19 +60,19 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
             if (!INSTANCE.getServerType().isHostMode()) {
                 final Optional<ProtocolServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
-                    ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_COMMANDS,
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.SERVER_CONNECTION,
                             sender,
                             "Unable to find an available server for creating a planet."
                     );
                     return;
                 }
 
-                final PRPlayer PRPlayer = PLAYER_MANAGER.getFromCache(playerId);
+                final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(playerId);
                 final String serverId = server.get().serverId();
                 FORWARD_MANAGER.forwardPlanetCreate(playerId, serverId, template)
                         .thenAccept(remotePlanetData ->
-                                REMOTE_PLANET_MANAGER.joinRemotePlanet(PRPlayer, serverId, remotePlanetData.getPlanetId(), null)
+                                REMOTE_PLANET_MANAGER.joinRemotePlanet(prPlayer, serverId, remotePlanetData.getPlanetId(), null)
                         );
 
                 return;
@@ -84,8 +84,8 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
             PLANET_MANAGER.createNewPlanetInstanceAsync(newPlanetData).thenAccept(planet -> {
                 // something unexpected happened probably when creating the world
                 if (planet == null) {
-                    ErrorLog.unexpectedError(
-                            DebugSourceImpl.PLANET_COMMANDS,
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_INSTANCE,
                             sender,
                             "Error while creating new planet instance"
                     );
@@ -97,8 +97,8 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
 
                 planet.joinPlayer(sender, null);
             }).exceptionally(throwable -> {
-                ErrorLog.unexpectedError(
-                        DebugSourceImpl.PLANET_COMMANDS,
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_INSTANCE,
                         sender,
                         "Error while creating new planet instance",
                         throwable

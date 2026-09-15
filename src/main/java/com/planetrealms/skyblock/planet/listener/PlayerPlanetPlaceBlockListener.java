@@ -58,9 +58,9 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        final PRPlayer PRPlayer = playerManager.getFromCache(playerId);
+        final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
-        if (!new PlayerPlanetBlockPlaceEvent(planet, PRPlayer, block, blockAgainst).callEvent()) {
+        if (!new PlayerPlanetBlockPlaceEvent(planet, prPlayer, block, blockAgainst).callEvent()) {
             event.setCancelled(true);
             return;
         }

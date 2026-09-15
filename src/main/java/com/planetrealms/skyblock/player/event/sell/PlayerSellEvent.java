@@ -12,8 +12,8 @@ import java.util.Map;
 public class PlayerSellEvent extends PRPlayerEvent {
     private final @NotNull Map<@NotNull ItemStack, @NotNull Integer> worthMap;
 
-    public PlayerSellEvent(@NotNull PRPlayer PRPlayer, @NotNull Map<@NotNull ItemStack, @NotNull Integer> worthMap) {
-        super(PRPlayer);
+    public PlayerSellEvent(@NotNull PRPlayer prPlayer, @NotNull Map<@NotNull ItemStack, @NotNull Integer> worthMap) {
+        super(prPlayer);
         this.worthMap = worthMap;
     }
 }

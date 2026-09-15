@@ -53,7 +53,7 @@ public class PlayerPortalListener implements Listener {
 
         final UUID playerId = player.getUniqueId();
         final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
         final ProtocolServerType serverType = INSTANCE.getServerType();
         if (serverType == ProtocolServerType.LOBBY) {
@@ -62,15 +62,15 @@ public class PlayerPortalListener implements Listener {
                             "spawn_portal",
                             player,
                             playerPlanetId,
-                            planetInstance -> this.executePlanetGo(PRPlayer, INSTANCE.getServerId(), playerPlanetId),
-                            (server, remotePlanetData) -> this.executePlanetGo(PRPlayer, server, playerPlanetId),
+                            planetInstance -> this.executePlanetGo(prPlayer, INSTANCE.getServerId(), playerPlanetId),
+                            (server, remotePlanetData) -> this.executePlanetGo(prPlayer, server, playerPlanetId),
                             () -> {
                                 // No planet found, we can execute /planet create.
                                 final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
 
                                 player.setVelocity(player.getLocation().getDirection().multiply(-1.25));
                                 // can't immediately open a menu cuz of the portal
-                                this.taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx2 -> new MenuGUI(PRPlayer, menuConfig).show(player)));
+                                this.taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx2 -> new MenuGUI(prPlayer, menuConfig).show(player)));
                             },
                             true
                     )));

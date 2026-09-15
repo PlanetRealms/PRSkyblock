@@ -37,6 +37,10 @@ repositories {
 }
 
 dependencies {
+    // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
+    // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
+    implementation("net.kyori:adventure-text-serializer-ansi:4.26.1")
+    
     paperweight.paperDevBundle(paperVersion)
 
     compileOnly("com.infernalsuite.asp:api:4.1.0-SNAPSHOT")
@@ -46,7 +50,7 @@ dependencies {
         exclude(group = "org.bson", module = "bson")
     }
 
-    compileOnly("com.planetrealms:PRToolkit-shadow:0.3-SNAPSHOT")
+    compileOnly("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
@@ -57,15 +61,16 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.17")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT")
-    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.3")
+    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.20")
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.0")
+    compileOnly("com.github.ThomasWega:BlockTracker:775e8d3ab2")
 
     compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.8")
 }
 
 tasks {
     shadowJar {
-        archiveClassifier.set("")
+        archiveClassifier.set("all")
     }
 
     build {
@@ -105,7 +110,7 @@ publishing {
             from(components["shadow"])
             groupId = group.toString()
             // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
-            artifactId = rootProject.name + "-shadow"
+            artifactId = rootProject.name + "-all"
             version = version.toString()
         }
     }

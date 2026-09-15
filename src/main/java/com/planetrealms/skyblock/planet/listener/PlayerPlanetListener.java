@@ -44,8 +44,8 @@ public class PlayerPlanetListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPlayerJoin(PRPlayerJoinEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final UUID memberPlanet = PRPlayer.getMemberPlanet();
+        final PRPlayer prPlayer = event.getPlayer();
+        final UUID memberPlanet = prPlayer.getMemberPlanet();
         if (memberPlanet == null) return;
         final PlanetData data = this.planetDataManager.get(memberPlanet);
 
@@ -53,7 +53,7 @@ public class PlayerPlanetListener implements Listener {
                 data.getMembersUUIDs(true),
                 ColorUtils.color(
                         PRMessages.PLANET_PLAYER_NETWORK_JOIN.get(),
-                        Placeholder.parsed("player", PRPlayer.getPlayerName())
+                        Placeholder.parsed("player", prPlayer.getPlayerNameSafe())
                 )
         );
 
@@ -85,7 +85,7 @@ public class PlayerPlanetListener implements Listener {
                 data.getMembersUUIDs(true),
                 ColorUtils.color(
                         PRMessages.PLANET_PLAYER_NETWORK_QUIT.get(),
-                        Placeholder.parsed("player", player.getPlayerName())
+                        Placeholder.parsed("player", player.getPlayerNameSafe())
                 )
         );
 
@@ -101,7 +101,7 @@ public class PlayerPlanetListener implements Listener {
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
 
-        final PRPlayer PRPlayer = playerManager.getFromCache(playerId);
+        final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
         final World fromWorld = event.getFrom().getWorld();
         final World toWorld = event.getTo().getWorld();
@@ -110,7 +110,7 @@ public class PlayerPlanetListener implements Listener {
         if (planetWorldManager.isPlanetWorld(fromWorld.getName()) && !fromWorld.equals(toWorld)) {
             final PlanetInstance fromPlanet = planetManager.getInstanceFromWorld(fromWorld.getName());
             if (fromPlanet != null)
-                new PlayerPlanetLeaveEvent(fromPlanet, PRPlayer, LocationDataParser.fromBukkitLocation(event.getFrom())).callEvent();
+                new PlayerPlanetLeaveEvent(fromPlanet, prPlayer, LocationDataParser.fromBukkitLocation(event.getFrom())).callEvent();
         }
 
         // Player is joining a planet
@@ -118,7 +118,7 @@ public class PlayerPlanetListener implements Listener {
             final PlanetInstance toPlanet = planetManager.getInstanceFromWorld(toWorld.getName());
             if (toPlanet != null) {
                 final var wasAlreadyHere = fromWorld.equals(toWorld);
-                new PlayerPlanetEnterEvent(toPlanet, PRPlayer, wasAlreadyHere).callEvent();
+                new PlayerPlanetEnterEvent(toPlanet, prPlayer, wasAlreadyHere).callEvent();
             }
         }
     }

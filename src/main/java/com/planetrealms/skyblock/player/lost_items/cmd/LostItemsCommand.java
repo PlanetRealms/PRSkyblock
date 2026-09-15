@@ -21,8 +21,8 @@ public class LostItemsCommand extends PaperUsageCommandTree {
             if (!cooldownManager.addAndHandleActionCooldown(player, "player-lost-items-gui-open", 1000))
                 return;
 
-            final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-            new PlayerLostItemsGUI(PRPlayer).show(player);
+            final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+            new PlayerLostItemsGUI(prPlayer).show(player);
         });
     }
 }

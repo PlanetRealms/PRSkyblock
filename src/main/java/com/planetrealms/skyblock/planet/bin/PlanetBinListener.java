@@ -131,18 +131,18 @@ public class PlanetBinListener implements Listener {
     // notify player when he goes to his planet that he has items in the bin
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(PlayerPlanetEnterEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
+        final PRPlayer prPlayer = event.getPlayer();
         final PlanetInstance planetInstance = event.getPlanetInstance();
 
         // only notify if he joined his own planet
-        if (!playerManager.getPlanetIdForPlayer(PRPlayer.getPlayerId()).equals(planetInstance.getPlanetId())) return;
+        if (!playerManager.getPlanetIdForPlayer(prPlayer.getPlayerId()).equals(planetInstance.getPlanetId())) return;
         
         final PlanetData planetData = planetInstance.getPlanetData();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             planetData.filterBinnedItems();
             if (planetData.getBinnedItems().isEmpty()) return;
 
-            final var player = PRPlayer.getOnlinePlayer();
+            final var player = prPlayer.getOnlinePlayer();
 
             if (!PlanetMemberPermissionCheck.passPermissionCheck(
                     player,

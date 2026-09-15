@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.kit.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -98,8 +99,8 @@ public class KitsGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), outlinePane);
     }
 
-    private GuiButton getLockedButton(KitConfig kit, PlayerRequirementContext requirementContext, List<ActionRequirement> failedRequirements) {
-        return new GuiButton(this.items.get("locked").itemBuilder().clone()
+    private GuiItem getLockedButton(KitConfig kit, PlayerRequirementContext requirementContext, List<ActionRequirement> failedRequirements) {
+        return GuiButton.of(this.items.get("locked").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Stream.concat(
@@ -113,8 +114,7 @@ public class KitsGUI extends ConfigChestGUI {
                         ).toArray(TagResolver[]::new)
                 )
                 .builder()
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     event.setCancelled(true);
 
@@ -135,15 +135,14 @@ public class KitsGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiButton getUnlockedButton(String kitId, KitConfig kit) {
-        return new GuiButton(this.items.get("unlocked").itemBuilder().clone()
+    private GuiItem getUnlockedButton(String kitId, KitConfig kit) {
+        return GuiButton.of(this.items.get("unlocked").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName()))
                 )
                 .builder()
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     event.setCancelled(true);
 
@@ -187,19 +186,18 @@ public class KitsGUI extends ConfigChestGUI {
         }));
     }
 
-    private GuiButton getCooldownButton(String kitId, KitConfig kit) {
+    private GuiItem getCooldownButton(String kitId, KitConfig kit) {
         final long lastUsed = player.getLastKitUsage().getOrDefault(kitId, 0L);
         final long timeLeft = (lastUsed + kit.getCooldownMillis() - System.currentTimeMillis());
 
-        return new GuiButton(this.items.get("on_cooldown").itemBuilder().clone()
+        return GuiButton.of(this.items.get("on_cooldown").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName())),
                         Placeholder.parsed("cooldown_time", TimeUtils.formatTime(timeLeft / 1000))
                 )
                 .builder()
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();

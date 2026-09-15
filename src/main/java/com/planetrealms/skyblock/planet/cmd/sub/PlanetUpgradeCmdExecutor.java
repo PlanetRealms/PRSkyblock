@@ -53,9 +53,9 @@ public class PlanetUpgradeCmdExecutor extends PlanetCommandExecutor {
         }));
     }
 
-    private void openGui(PRPlayer PRPlayer, RemotePlanetData remotePlanetData, Player sender) {
+    private void openGui(PRPlayer prPlayer, RemotePlanetData remotePlanetData, Player sender) {
         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                    new PlanetUpgradeGUI(PRPlayer, remotePlanetData).show(sender);
+                    new PlanetUpgradeGUI(prPlayer, remotePlanetData).show(sender);
                     SOUNDS.get("planet-upgrade-gui-open").play(sender);
                 }
         ));

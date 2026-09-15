@@ -25,15 +25,15 @@ public class RemotePlayerCurrencyModifyListener implements SkyblockRemoteEventSu
     public void onEventInternal(@NotNull RemotePlayerCurrencyModifyEvent event) {
         final UUID playerId = event.getPlayerId();
         // the player should be online here for this server to receive the event
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(playerId);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
 
         final PREconomyType economyType = event.getEconomyType();
         final long value = event.getNewValue();
 
-        PRPlayer.setCurrency(economyType, value);
+        prPlayer.setCurrency(economyType, value);
 
         if (event.getContext() instanceof PaymentEconomyContext economyContext) {
-            final Player player = PRPlayer.getOnlinePlayer();
+            final Player player = prPlayer.getOnlinePlayer();
             if (player != null) {
                        player.sendMessage(ColorUtils.color(
                         PRMessages.PAYMENT_RECEIVED.get(),

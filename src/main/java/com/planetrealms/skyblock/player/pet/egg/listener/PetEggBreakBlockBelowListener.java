@@ -31,8 +31,8 @@ public class PetEggBreakBlockBelowListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onBlockBreak(PlayerPlanetBlockBreakEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = event.getPlayer();
+        final Player player = prPlayer.getOnlinePlayer();
         final Block block = event.getBlock();
 
         final PlanetInstance planetInstance = event.getPlanetInstance();

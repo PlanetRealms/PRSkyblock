@@ -22,8 +22,8 @@ public class RemoteAuctionListingExpireListener implements SkyblockRemoteEventSu
         final Player player = Bukkit.getPlayer(sellerId);
 
         if (player != null) {
-            final PRPlayer PRPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(sellerId);
-            PRPlayer.addExpiredItem(item);
+            final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(sellerId);
+            prPlayer.addExpiredItem(item);
         }
     }
 }

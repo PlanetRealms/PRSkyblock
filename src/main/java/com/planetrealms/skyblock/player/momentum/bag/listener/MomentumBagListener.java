@@ -47,9 +47,9 @@ public class MomentumBagListener implements Listener {
             return;
         }
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-        bag.redeem(PRPlayer);
+        bag.redeem(prPlayer);
 
         itemStack.setAmount(itemStack.getAmount() - 1);
     }

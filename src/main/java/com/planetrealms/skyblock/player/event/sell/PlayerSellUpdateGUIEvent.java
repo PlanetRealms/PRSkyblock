@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 public class PlayerSellUpdateGUIEvent extends PlayerSellEvent {
-    public PlayerSellUpdateGUIEvent(@NotNull PRPlayer PRPlayer, @NotNull Map<@NotNull ItemStack, @NotNull Integer> worthMap) {
-        super(PRPlayer, worthMap);
+    public PlayerSellUpdateGUIEvent(@NotNull PRPlayer prPlayer, @NotNull Map<@NotNull ItemStack, @NotNull Integer> worthMap) {
+        super(prPlayer, worthMap);
     }
 }

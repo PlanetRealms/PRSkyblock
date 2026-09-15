@@ -28,14 +28,14 @@ public class PlanetPlayerChatListener implements Listener {
     @EventHandler
     public void onChat(PRPlayerChatPreProcessEvent event) {
         final UUID playerId = event.getPlayer().getPlayerId();
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(playerId);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
 
-        if (!PRPlayer.isTeamChatEnabled()) return;
+        if (!prPlayer.isTeamChatEnabled()) return;
 
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
         final RemotePlanetData planetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
         if (planetData == null) {
-            PRPlayer.setTeamChatEnabled(false);
+            prPlayer.setTeamChatEnabled(false);
             return;
         }
 
@@ -55,10 +55,10 @@ public class PlanetPlayerChatListener implements Listener {
         );
 
         this.playerManager.getValues().stream()
-                .filter(PRPlayer -> !allowedViewers.contains(PRPlayer.getPlayerId()))
+                .filter(prPlayer -> !allowedViewers.contains(prPlayer.getPlayerId()))
                 .filter(chatPlayer -> chatPlayer.isSpying(event.getSender()))
-                .forEach(PRPlayer -> {
-                    final Player player = PRPlayer.getOnlinePlayer();
+                .forEach(prPlayer -> {
+                    final Player player = prPlayer.getOnlinePlayer();
                     if (player != null)
                         player.sendMessage(spyFormat);
                 });

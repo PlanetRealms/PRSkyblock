@@ -25,8 +25,8 @@ public class MomentumTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        INSTANCE.getPlayerManager().getValues().forEach(PRPlayer -> {
-            final MomentumData data = PRPlayer.getMomentumData();
+        INSTANCE.getPlayerManager().getValues().forEach(prPlayer -> {
+            final MomentumData data = prPlayer.getMomentumData();
             if (data.isExpired())
                 data.resetMomentumData();
         });

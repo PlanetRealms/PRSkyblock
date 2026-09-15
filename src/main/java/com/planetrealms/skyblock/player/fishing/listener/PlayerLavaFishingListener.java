@@ -26,8 +26,8 @@ public class PlayerLavaFishingListener implements Listener {
         hook.setWaitTime(Integer.MAX_VALUE);
 
         if (event.getLiquidType() == FishingLiquidType.LAVA) {
-            final PRPlayer PRPlayer = event.getPlayer();
-            final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+            final PRPlayer prPlayer = event.getPlayer();
+            final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
             if (petInstance != null) {
                 final var context = new LavaFishingAbilityExecutionContext(event);
                 final var execution = new PetAbilityExecution(context, petInstance);

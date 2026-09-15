@@ -55,10 +55,9 @@ public class KitContentsGUI extends ConfigChestGUI {
 
     private void setBackButton() {
         final GUIConfig.GUIButton backButton = this.items.get("back");
-        final GuiButton guiItem = new GuiButton(backButton.itemBuilder()
+        final GuiItem guiItem = GuiButton.of(backButton.itemBuilder()
                 .builder()
-                .hideFlags()
-                .build(),
+                .hideFlags(),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();

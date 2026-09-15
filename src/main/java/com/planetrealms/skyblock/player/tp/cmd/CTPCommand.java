@@ -1,14 +1,13 @@
 package com.planetrealms.skyblock.player.tp.cmd;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -17,6 +16,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -48,7 +48,7 @@ public class CTPCommand extends PaperUsageCommandTree {
                             if (INSTANCE.getServerId().equals(server)) {
                                 final var bukkitTarget = Bukkit.getPlayer(targetId);
                                 if (bukkitTarget == null) {
-                                    ErrorLog.unexpectedError(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
+                                    DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
                                     return;
                                 }
 
@@ -80,7 +80,7 @@ public class CTPCommand extends PaperUsageCommandTree {
                                     if (INSTANCE.getServerId().equals(sourceServer)) {
                                         final var bukkitTarget = Bukkit.getPlayer(targetId);
                                         if (bukkitTarget == null) {
-                                            ErrorLog.unexpectedError(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + sourceServer + "!");
+                                            DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + sourceServer + "!");
                                             return;
                                         }
 

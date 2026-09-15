@@ -26,9 +26,9 @@ public class AdminMenuCommand extends PaperUsageCommandTree {
                                     final MenuConfig menuConfig = args.getUnchecked(0);
                                     final Player player = args.getUnchecked(1);
 
-                                    final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+                                    final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-                                    new MenuGUI(PRPlayer, menuConfig).show(player);
+                                    new MenuGUI(prPlayer, menuConfig).show(player);
                                 }));
     }
 }

@@ -1,8 +1,7 @@
 package com.planetrealms.skyblock.item.worth;
 
 import com.google.common.collect.Maps;
-import com.planetrealms.protocol.DebugSourceImpl;
-import com.planetrealms.skyblock.utils.ErrorLog;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.bukkit.Material;
@@ -16,6 +15,7 @@ import java.io.File;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class ItemWorthConfig extends ConfigPropertyClass {
@@ -46,8 +46,8 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                 .map(str -> {
                     final NamespacedKey key = NamespacedKey.fromString(str);
                     if (key == null)
-                        ErrorLog.unexpectedError(
-                                DebugSourceImpl.ITEM_WORTH,
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.CONFIG,
                                 "Invalid NamespacedKey in item worth nbt-worth: " + str
                         );
 

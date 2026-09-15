@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.menu.gui;
 
 import com.planetrealms.IF.adventuresupport.ComponentHolder;
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.IF.pane.Pane;
@@ -62,10 +63,10 @@ public class MenuGUI extends ChestGui {
         this.config.buttonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
                         key,
-                        new GuiButton(
+                        GuiButton.of(
                                 value
                                         .parsePapiNow(this.player.getOfflinePlayer())
-                                        .build(),
+                                        .builder(),
                                 event -> event.setCancelled(true)
                         )
                 )
@@ -88,7 +89,7 @@ public class MenuGUI extends ChestGui {
         this.addPane(Slot.fromIndex(0), staticPane);
     }
 
-    private GuiButton getMenuItemButton(@NotNull MenuConfig.MenuItem item) {
+    private GuiItem getMenuItemButton(@NotNull MenuConfig.MenuItem item) {
         final PlayerRequirementContext context = new PlayerRequirementContext(player);
 
         final List<TagResolver> resolvers = new ArrayList<>(RequirementUtils.parseRequirementPlaceholders(
@@ -96,13 +97,13 @@ public class MenuGUI extends ChestGui {
                 context
         ));
 
-        return new GuiButton(
+        return GuiButton.of(
                 item.itemBuilder().clone()
                         .parsePapiNow(this.player.getOfflinePlayer())
                         .setTagResolvers(
                                 resolvers.toArray(TagResolver[]::new)
                         )
-                        .build(),
+                        .builder(),
                 event -> {
                     event.setCancelled(true);
 

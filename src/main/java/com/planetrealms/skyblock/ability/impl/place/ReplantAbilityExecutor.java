@@ -16,8 +16,8 @@ public class ReplantAbilityExecutor extends AbilityExecutor<ReplantAbility, Repl
 
     @Override
     public boolean apply(@NotNull ReplantAbility ability, @NotNull ReplantAbilityExecutionContext context) {
-        final var PRPlayer = context.getPlayer();
-        final var player = PRPlayer.getOnlinePlayer();
+        final var prPlayer = context.getPlayer();
+        final var player = prPlayer.getOnlinePlayer();
         final var tool = player.getInventory().getItemInMainHand();
         if (!tool.getType().name().endsWith("_HOE")) return false;
 

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.history;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.StaticPane;
@@ -76,18 +77,20 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
             this.pane.addItem(this.getEntryButton(entry));
 
         final GUIConfig.GUIButton item = this.items.get("change-skill");
-        final GuiButton changeGui = new GuiButton(item.itemBuilder().clone()
-                .build(), event ->
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
-                ))
+        final GuiItem changeGui = GuiButton.of(
+                item.itemBuilder().clone()
+                        .builder(),
+                event ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
+                        ))
         );
 
         for (int slot : item.slots())
             this.staticPane.addItem(changeGui, Slot.fromIndex(slot));
 
         final GUIConfig.GUIButton totalItem = this.items.get("total");
-        final GuiButton totalGuiItem = new GuiButton(totalItem.itemBuilder().clone().build());
+        final GuiItem totalGuiItem = GuiButton.of(totalItem.itemBuilder().builder());
         for (int slot : totalItem.slots())
             this.staticPane.addItem(totalGuiItem, Slot.fromIndex(slot));
 
@@ -95,15 +98,16 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
-    private GuiButton getEntryButton(@NotNull LeaderboardEntry entry) {
+    private GuiItem getEntryButton(@NotNull LeaderboardEntry entry) {
         final UUID uuid = entry.getUniqueId();
-        return new GuiButton(this.items.get("entry").itemBuilder().clone()
+        return GuiButton.of(this.items.get("entry").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("member", this.playerManager.getPlayerNameByIdSafe(uuid)),
                         Placeholder.parsed("points", entry.getValue() + "")
                 )
                 .builder()
                 .hideFlags()
-                .buildToSkull(uuid));
+                .setToSkull(uuid)
+        );
     }
 }

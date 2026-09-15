@@ -58,7 +58,7 @@ public class BlockBreakHandler {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
 
-        final PRPlayer PRPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
         final ItemStack tool = player.getInventory().getItemInMainHand();
 
         final boolean playerPlaced = !isValidForBonus(block);
@@ -70,13 +70,13 @@ public class BlockBreakHandler {
 
         final List<ItemStack> customDrops = new ArrayList<>();
 
-        final @Nullable var bonus = PRPlayer.getAttributes().getEnchantmentBonus().getValue()
+        final @Nullable var bonus = prPlayer.getAttributes().getEnchantmentBonus().getValue()
                 .runWithBonus(tool, Enchantment.FORTUNE);
 
         AtomicInteger lootLoops = new AtomicInteger(1);
         final List<ItemStack> drops = new ArrayList<>();
 
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
         // FIXME SAME ISSUE AS AE
         event.setDropItems(false);
 
@@ -128,7 +128,7 @@ public class BlockBreakHandler {
                     }
                 }
                 final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(finalTool, player));
-                new BlockLootDropEvent(PRPlayer, dropCause, loopDrops, block).callEvent();
+                new BlockLootDropEvent(prPlayer, dropCause, loopDrops, block).callEvent();
                 drops.addAll(loopDrops);
             }
 
@@ -173,7 +173,7 @@ public class BlockBreakHandler {
             final var mode = isCrop
                     ? GridMineAbility.Mode.FARMING
                     : GridMineAbility.Mode.MINING;
-            final var context = new GridMineAbilityExecutionContext(PRPlayer, mode, block, new HashSet<>());
+            final var context = new GridMineAbilityExecutionContext(prPlayer, mode, block, new HashSet<>());
             REGISTRY.GRID_MINE.handle(
                     new PetAbilityExecution(context, petInstance)
             );
@@ -227,7 +227,7 @@ public class BlockBreakHandler {
 
         if (petInstance != null && dropItems) {
             final var dropsToInvContext = new DropToInvAbilityExecutionContext(
-                    PRPlayer,
+                    prPlayer,
                     DropToInvAbility.Type.BLOCK,
                     block.getLocation(),
                     modifiedDrops
@@ -245,7 +245,7 @@ public class BlockBreakHandler {
         }
 
         if (petInstance != null && isCrop) {
-            final var placeContext = new ReplantAbilityExecutionContext(PRPlayer, block);
+            final var placeContext = new ReplantAbilityExecutionContext(prPlayer, block);
             final var placeRan = !REGISTRY.REPLANT.handle(new PetAbilityExecution(placeContext, petInstance)).isEmpty();
             System.out.println("PLACE RAN = " + placeRan);
         }

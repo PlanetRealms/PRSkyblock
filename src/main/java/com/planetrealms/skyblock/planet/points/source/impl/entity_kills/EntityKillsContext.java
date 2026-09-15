@@ -26,9 +26,9 @@ public class EntityKillsContext extends PlanetPlayerPointsContext {
     public EntityKillsContext(float points,
                               float amplifiedPoints,
                               int count,
-                              @NotNull PRPlayer PRPlayer,
+                              @NotNull PRPlayer prPlayer,
                               @NotNull EntityType entityType) {
-        super(points, amplifiedPoints, count, PRPlayer);
+        super(points, amplifiedPoints, count, prPlayer);
         this.entityType = entityType;
     }
 

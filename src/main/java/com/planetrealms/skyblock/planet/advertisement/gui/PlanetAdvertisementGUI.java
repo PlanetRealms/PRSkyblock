@@ -96,20 +96,20 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
         for (PlanetAdvertisementEntry entry : this.advertisementManager.getSet()) {
             final String planetName = entry.getPlanetName();
-            this.planetPane.addItem(new GuiButton(
+            this.planetPane.addItem(GuiButton.of(
                     button.itemBuilder().clone()
                             .setTagResolvers(
                                     Placeholder.parsed("name", planetName),
                                     Placeholder.parsed("bid", this.format.format(entry.getBid()))
                             )
-                            .build(),
+                            .builder(),
                     event -> {
                         final Player player = (Player) event.getWhoClicked();
-                        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+                        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                PlanetWarpCmdExecutor.warpToPlanet(PRPlayer, entry.getPlanetId(), planetName)
+                                PlanetWarpCmdExecutor.warpToPlanet(prPlayer, entry.getPlanetId(), planetName)
                         ));
                     }
             ));

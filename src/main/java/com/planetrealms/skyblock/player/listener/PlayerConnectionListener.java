@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.listener;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -26,7 +26,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.File;
-import java.net.URL;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -48,22 +47,28 @@ public class PlayerConnectionListener implements Listener {
         this.collisionManager.setCollisionRules(player);
 
         final UUID playerId = player.getUniqueId();
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(playerId);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
+        if (prPlayer == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    "PRPlayer not found in cache for player " + playerId + " on join event. "
+                            + "This should not happen, as the player should have been loaded by proxy request event before joining the server."
+            );
+            return;
+        }
         final String playerName = player.getName();
-        final String oldPlayerName = PRPlayer.getPlayerName();
+        final String oldPlayerName = prPlayer.getPlayerName();
 
-        this.playerManager.setPlayerName(PRPlayer, playerName);
-        final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
-        this.playerManager.setPlayerTexture(PRPlayer, skinUrl);
-        PRPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
-        PRPlayer.setLastServerType(this.serverType);
+        this.playerManager.setPlayerName(prPlayer, playerName);
+        prPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
+        prPlayer.setLastServerType(this.serverType);
 
-        new PRPlayerJoinEvent(PRPlayer).callEvent();
+        new PRPlayerJoinEvent(prPlayer).callEvent();
 
-        this.teleportManager.handleJoinLocation(PRPlayer);
+        this.teleportManager.handleJoinLocation(prPlayer);
 
-        final boolean initialJoin = PRPlayer.isInitialJoin();
-        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(PRPlayer), playerName, skinUrl, oldPlayerName, initialJoin));
+        final boolean initialJoin = prPlayer.isInitialJoin();
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(prPlayer), oldPlayerName, initialJoin));
 
         if (initialJoin) {
             PlayerConfig.getConnectionConfigData(player)
@@ -83,7 +88,7 @@ public class PlayerConnectionListener implements Listener {
     public void onPRQuit(PRPlayerQuitEvent event) {
         final Player player = event.getPlayer().getOnlinePlayer();
         if (event.isSwitchingServers()) return;
-        
+
         PlayerConfig.getConnectionConfigData(player)
                 .ifPresent(data ->
                         this.playerManager.broadcastProxyMessage(
@@ -93,7 +98,6 @@ public class PlayerConnectionListener implements Listener {
                                 )
                         ));
     }
-
 
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

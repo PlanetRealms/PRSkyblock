@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.cmd.impl;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
@@ -13,7 +13,6 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -22,6 +21,7 @@ import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -74,8 +74,8 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                             )
                                             .thenAccept(server -> {
                                                 if (server == null) {
-                                                    ErrorLog.unexpectedError(
-                                                            DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                                    DEBUG_LOGGER.error(
+                                                            DebugSourceImpl.PLAYER_TP,
                                                             sender,
                                                             "Unable to find an available server for teleporting."
                                                     );
@@ -86,8 +86,8 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                                 this.remotePlayerManager.teleportToRemoteLocation(sender.getUniqueId(), server, lastLoc);
                                             })
                                             .exceptionally(throwable -> {
-                                                ErrorLog.unexpectedError(
-                                                        DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                                DEBUG_LOGGER.error(
+                                                        DebugSourceImpl.PLAYER_TP,
                                                         sender,
                                                         "Unable to teleport player to an offline player",
                                                         throwable
@@ -104,8 +104,8 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                             this.sendMsg(sender, targetName);
                                         })
                                         .exceptionally(ex -> {
-                                            ErrorLog.unexpectedError(
-                                                    DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                            DEBUG_LOGGER.error(
+                                                    DebugSourceImpl.PLAYER_TP,
                                                     sender,
                                                     "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc,
                                                     ex

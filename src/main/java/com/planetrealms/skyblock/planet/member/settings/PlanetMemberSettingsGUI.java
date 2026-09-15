@@ -11,7 +11,6 @@ import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSetti
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -103,62 +102,63 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 
             final PlanetSettingState state = stateMap.get(itemState);
 
-            settingsPane.addItem(new GuiButton(state.builder().clone()
-                    .builder()
-                    .hideFlags()
-                    .build(), event -> {
-                event.setCancelled(true);
+            settingsPane.addItem(GuiButton.of(
+                    state.builder().clone()
+                            .builder()
+                            .hideFlags(),
+                    event -> {
+                        event.setCancelled(true);
 
-                final Player clicker = (Player) event.getWhoClicked();
-                setting.setNextValue();
+                        final Player clicker = (Player) event.getWhoClicked();
+                        setting.setNextValue();
 
-                final String memberName = playerManager.getPlayerNameByIdSafe(planetMemberId);
-                clicker.sendMessage(ColorUtils.color(
-                        PRMessages.PLANET_MEMBER_SETTING_CHANGED.get(),
-                        Placeholder.parsed("setting", settingImpl.name()),
-                        Placeholder.parsed("value", setting.getStringRepresentation()),
-                        Placeholder.parsed("player", memberName)
-                ));
-                final PRSound sound = state.clickSound();
-                sound.play(clicker);
+                        final String memberName = playerManager.getPlayerNameByIdSafe(planetMemberId);
+                        clicker.sendMessage(ColorUtils.color(
+                                PRMessages.PLANET_MEMBER_SETTING_CHANGED.get(),
+                                Placeholder.parsed("setting", settingImpl.name()),
+                                Placeholder.parsed("value", setting.getStringRepresentation()),
+                                Placeholder.parsed("player", memberName)
+                        ));
+                        final PRSound sound = state.clickSound();
+                        sound.play(clicker);
 
-                final UUID clickerId = clicker.getUniqueId();
-                final RemotePlanetData planetData = getPlanetData(planetId);
+                        final UUID clickerId = clicker.getUniqueId();
+                        final RemotePlanetData planetData = getPlanetData(planetId);
 
-                notifyMembers(
-                        planetData.getMembersUUIDs(true),
-                        clickerId,
-                        planetMemberId,
-                        sound,
-                        settingImpl,
-                        setting.getStringRepresentation()
-                );
+                        notifyMembers(
+                                planetData.getMembersUUIDs(true),
+                                clickerId,
+                                planetMemberId,
+                                sound,
+                                settingImpl,
+                                setting.getStringRepresentation()
+                        );
 
-                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
-                // FIXME HERE
-                // kind of a workaround, since if the planet is on a remote server but we are modifying it here
-                // we want to send the event as if it was sent from the server where the planet is located
+                        // FIXME HERE
+                        // kind of a workaround, since if the planet is on a remote server but we are modifying it here
+                        // we want to send the event as if it was sent from the server where the planet is located
 //                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
 //                if (targetServer == null)
 //                    targetServer = INSTANCE.getServerId();
 //                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
 
-                remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
-                        planetData.getPlanetId(),
-                        clickerId,
-                        planetMemberId,
-                        settingImpl,
-                        setting.getValue(),
-                        setting.getStringRepresentation(),
-                        planetData.getMembersUUIDs(true),
-                        sound
-                ));
+                        remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
+                                planetData.getPlanetId(),
+                                clickerId,
+                                planetMemberId,
+                                settingImpl,
+                                setting.getValue(),
+                                setting.getStringRepresentation(),
+                                planetData.getMembersUUIDs(true),
+                                sound
+                        ));
 
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                        updateGUIsFor(planetMemberId)
-                ));
-            }));
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                updateGUIsFor(planetMemberId)
+                        ));
+                    }));
         });
     }
 }

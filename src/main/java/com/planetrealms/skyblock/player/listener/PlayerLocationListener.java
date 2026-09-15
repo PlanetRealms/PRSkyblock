@@ -21,18 +21,18 @@ public class PlayerLocationListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerMove(PlayerMoveEvent event) {
-        final PRPlayer PRPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
-        if (PRPlayer == null) return;
+        final PRPlayer prPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
+        if (prPlayer == null) return;
 
-        PRPlayer.getLastSeenLocations().put(serverType, LocationDataParser.fromBukkitLocation(event.getTo()));
+        prPlayer.getLastSeenLocations().put(serverType, LocationDataParser.fromBukkitLocation(event.getTo()));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerChangedWorld(PlayerTeleportEvent event) {
         final Player player = event.getPlayer();
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer == null) return;
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer == null) return;
 
-        PRPlayer.getLastSeenLocations().put(serverType, LocationDataParser.fromBukkitLocation(player.getLocation()));
+        prPlayer.getLastSeenLocations().put(serverType, LocationDataParser.fromBukkitLocation(player.getLocation()));
     }
 }

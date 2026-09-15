@@ -3,8 +3,9 @@ package com.planetrealms.skyblock.cmd.impl;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.logger.DebugLevel;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.arg.EnumArgument;
@@ -26,6 +27,8 @@ public class AdminPRCommand extends PaperUsageCommandTree {
         this.withPermission("pr.admin.command.adminpr")
                 .then(new LiteralArgument("reload")
                         .executes((sender, args) -> {
+                            DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
+                            
                             // yaml files
                             INSTANCE.getRegisteredConfigs().values().forEach(ConfigPropertyClass::reload);
 
@@ -106,7 +109,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                 .then(new LiteralArgument("reconnect")
                         .executes((sender, args) -> {
                                     sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
-                                    INSTANCE.getServerStartupManager().informServerStartup(0);
+                                    INSTANCE.getServerStartupManager().informServerStartup();
                                 }
                         )
                 );

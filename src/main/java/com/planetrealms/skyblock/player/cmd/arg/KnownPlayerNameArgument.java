@@ -5,10 +5,9 @@ import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -18,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -59,7 +59,7 @@ public class KnownPlayerNameArgument extends CustomArgument<String, String> {
                             return INSTANCE.getPlayerManager().getAllDatabasePlayers().values();
                         })
                         .exceptionally(ex -> {
-                            ErrorLog.unexpectedError(
+                            DEBUG_LOGGER.error(
                                     DebugSourceImpl.COMMAND_ARGUMENTS,
                                     "Failed to replace suggestions for a command",
                                     ex

@@ -46,7 +46,7 @@ public class PlanetBaseSkillGUI extends ConfigChestGUI {
                     ? levelManager.get(nextLevel).amount()
                     : level.data().amount();
 
-            this.outlinePane.addItem(new GuiButton(entry.getValue().item().clone()
+            this.outlinePane.addItem(GuiButton.of(entry.getValue().item().clone()
                     .setTagResolvers(
                             Placeholder.parsed("count", blocks + ""),
                             Placeholder.parsed("points", (int)points + ""),
@@ -54,7 +54,7 @@ public class PlanetBaseSkillGUI extends ConfigChestGUI {
                             Placeholder.parsed("next_amount", nextAmount + ""),
                             Placeholder.parsed("bar", levelManager.getProgressBar(blocks))
                     )
-                    .build()
+                    .builder()
             ));
         }
 

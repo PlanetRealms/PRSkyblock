@@ -43,8 +43,8 @@ public class PlayerPetListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerQuit(PRPlayerQuitEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PRPlayer prPlayer = event.getPlayer();
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
         if (petInstance == null) return;
 
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
@@ -55,13 +55,13 @@ public class PlayerPetListener implements Listener {
 //    @EventHandler(priority = EventPriority.HIGHEST)
 //    private void onPetInteract(BaseEntityInteractEvent event) {
 //        final Player player = event.getPlayer();
-//        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-//        final PlayerPetInstance spawnedPet = PRPlayer.getSpawnedPet();
+//        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+//        final PlayerPetInstance spawnedPet = prPlayer.getSpawnedPet();
 //        if (spawnedPet == null || !spawnedPet.getActiveModel().equals(event.getModel()))
 //            return;
 //
 //        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-//                new PlayerPetManageGUI(PRPlayer, spawnedPet).show(player)
+//                new PlayerPetManageGUI(prPlayer, spawnedPet).show(player)
 //        ));
 //        sounds.get("pet-manage-gui-open").play(player);
 //    }
@@ -70,13 +70,13 @@ public class PlayerPetListener implements Listener {
     private void onPetInteract(PlayerInteractEvent event) {
         if (!event.getAction().isRightClick()) return;
         final Player player = event.getPlayer();
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
         final var item = event.getItem();
         if (item == null) return;
         final PlayerPet playerPet = PlayerPetFactory.fromItem(item);
         if (playerPet == null) return;
 
-        new PlayerPetManageGUI(PRPlayer, playerPet, player.getInventory().getHeldItemSlot()).show(player);
+        new PlayerPetManageGUI(prPlayer, playerPet, player.getInventory().getHeldItemSlot()).show(player);
         sounds.get("pet-manage-gui-open").play(player);
     }
 }

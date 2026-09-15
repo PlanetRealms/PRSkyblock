@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.trade;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
 import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -194,8 +194,8 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         this.playerTradeMap.values().forEach(trade -> {
             if (!trade.getInfo().playerServer().equals(INSTANCE.getServerId())) return;
 
-            final PRPlayer PRPlayer = INSTANCE.getPlayerManager().get(trade.getInfo().playerId());
-            PRPlayer.addLostItems(
+            final PRPlayer prPlayer = INSTANCE.getPlayerManager().get(trade.getInfo().playerId());
+            prPlayer.addLostItems(
                     trade.getItems().stream()
                             .map(RemoteItemStack::itemStack)
                             .toList()
@@ -216,8 +216,8 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
             final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
             if (!unAdded.isEmpty()) {
-                final PRPlayer PRPlayer = this.playerManager.get(player);
-                PRPlayer.addLostItems(unAdded);
+                final PRPlayer prPlayer = this.playerManager.get(player);
+                prPlayer.addLostItems(unAdded);
             }
         });
 

@@ -10,6 +10,7 @@ import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.Line;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.function.Function;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -25,7 +26,6 @@ public class LeaderboardHologram extends Hologram {
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
-        this.displayLines();
     }
 
     public void update() {
@@ -35,9 +35,11 @@ public class LeaderboardHologram extends Hologram {
     public void displayLines() {
         final @NotNull String leaderboardType = this.hologramData.leaderboardType();
         final LeaderboardHologramLinesManager linesManager = this.leaderboardHologramManager.getLinesManager();
-        for (int i = 0; i < linesManager.get(leaderboardType).size(); i++) {
+        
+        final List<String> lines = linesManager.getLines(leaderboardType);
+        for (int i = 0; i < lines.size(); i++) {
             int finalI = i;
-            this.createLine(player -> linesManager.get(leaderboardType).get(finalI));
+            this.createLine(player -> lines.get(finalI));
         }
 
         final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType);

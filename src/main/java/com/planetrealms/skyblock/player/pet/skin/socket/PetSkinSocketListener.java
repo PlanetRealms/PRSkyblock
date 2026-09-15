@@ -1,11 +1,10 @@
 package com.planetrealms.skyblock.player.pet.skin.socket;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,6 +12,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRListener
@@ -37,7 +37,7 @@ public class PetSkinSocketListener implements Listener {
 
         final var itemLoot = petSkinSocket.getRandomLoot();
         if (itemLoot == null) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PET_SOCKET,
                     "Failed to get loot for pet socket with id " + petSkinSocket.getConfig().id()
             );
@@ -46,7 +46,7 @@ public class PetSkinSocketListener implements Listener {
 
         final var playerInv = player.getInventory();
         if (!playerInv.removeItem(item).isEmpty()) {
-            ErrorLog.unexpectedError(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PET_SOCKET,
                     "Failed to remove pet socket item from player inventory for player " + player.getUniqueId()
             );

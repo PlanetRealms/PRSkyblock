@@ -51,10 +51,10 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
 
             // Item has changed
             if (!Objects.equals(currentItem, lastItem)) {
-                final PRPlayer PRPlayer = playerManager.getFromCache(playerId);
-                if (PRPlayer == null) continue; // Player can be null because of Velocity event timing
+                final PRPlayer prPlayer = playerManager.getFromCache(playerId);
+                if (prPlayer == null) continue; // Player can be null because of Velocity event timing
 
-                final var petInstance = PRPlayer.getSpawnedPet();
+                final var petInstance = prPlayer.getSpawnedPet();
                 if (petInstance == null) continue;
 
                 final var applied = ((PetAbilitiesHandler<HoldAbility, HoldAbilityExecutionContext>) PetAbilities.REGISTRY.HOLD)
@@ -63,8 +63,8 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
                         .stream()
                         .flatMap(Collection::stream)
                         .toList();
-                PetAbilities.REGISTRY.HOLD.unHandleAll(new PetAbilityExecution(new HoldAbilityExecutionContext(PRPlayer, lastItem), petInstance), applied);
-                PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(PRPlayer, currentItem), petInstance));
+                PetAbilities.REGISTRY.HOLD.unHandleAll(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, lastItem), petInstance), applied);
+                PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, currentItem), petInstance));
             }
 
             lastHeldItems.put(playerId, currentItem);

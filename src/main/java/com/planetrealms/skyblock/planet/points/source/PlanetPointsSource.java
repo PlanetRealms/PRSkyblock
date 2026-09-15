@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.points.source;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -51,7 +51,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                 final PlanetInstance instance = INSTANCE.getPlanetManager().get(data.getPlanetId());
 
                 DEBUG_LOGGER.debug(
-                        DebugSourceImpl.PLANET_DATA,
+                        DebugSourceImpl.PLANET_POINTS,
                         String.format(
                                 "Planet %s skill level up: %s (%s) %d -> %d",
                                 data.getPlanetId(),

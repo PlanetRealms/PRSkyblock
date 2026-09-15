@@ -1,9 +1,8 @@
 package com.planetrealms.skyblock.server;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.server.UpstreamServerStartupEvent;
 import com.planetrealms.protocol.server.ProtocolServerData;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 
@@ -17,20 +16,14 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class ServerStartupManager {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    public void informServerStartup(final int tries) {
+    public void informServerStartup() {
         final ProtocolServerData remoteServerData = ProtocolServerData.build();
         INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamServerStartupEvent(remoteServerData))
-                .thenAccept(result -> DEBUG_LOGGER.info(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Successfully established communication to upstream."))
+                .thenAccept(_ -> DEBUG_LOGGER.info(DebugSourceImpl.SERVER_CONNECTION, "Successfully established communication to upstream."))
                 .exceptionally(ex -> {
-                    if (tries >= 5) {
-                        ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Giving up after 5 tries to connect to upstream.");
-                        return null;
-                    }
+                    DEBUG_LOGGER.error(DebugSourceImpl.SERVER_CONNECTION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);
 
-                    ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.");
-
-                    final int nextTry = tries + 1;
-                    this.taskScheduler.schedule(Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup(nextTry)));
+                    this.taskScheduler.schedule(Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup()));
 
                     return null;
                 });

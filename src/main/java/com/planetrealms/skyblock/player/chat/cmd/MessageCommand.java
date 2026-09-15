@@ -39,8 +39,8 @@ public class MessageCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (PRPlayer.getBlockedPlayers().contains(uuid)) {
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (prPlayer.getBlockedPlayers().contains(uuid)) {
             player.sendMessage(ColorUtils.color(PRMessages.CANNOT_MESSAGE_BLOCKED_PLAYER.get()));
             return;
         }

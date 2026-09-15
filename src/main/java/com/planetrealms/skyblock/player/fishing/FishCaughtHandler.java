@@ -30,8 +30,8 @@ import static com.planetrealms.skyblock.player.pet.ability.PetAbilities.REGISTRY
 public class FishCaughtHandler {
 
     public static void handleFishCaught(@NotNull PlayerFishingSuccessEvent event) {
-        final var PRPlayer = event.getPlayer();
-        final var player = PRPlayer.getOnlinePlayer();
+        final var prPlayer = event.getPlayer();
+        final var player = prPlayer.getOnlinePlayer();
         final var fishHookInstance = event.getFishHookInstance();
         final var fishHook = fishHookInstance.getFishHook();
         final var tool = fishHookInstance.getRodItem();
@@ -41,13 +41,13 @@ public class FishCaughtHandler {
 
         final List<ItemStack> customDrops = new ArrayList<>();
 
-        final @Nullable var bonus = PRPlayer.getAttributes().getEnchantmentBonus().getValue()
+        final @Nullable var bonus = prPlayer.getAttributes().getEnchantmentBonus().getValue()
                 .runWithBonus(tool, Enchantment.LUCK_OF_THE_SEA);
 
         int lootLoops = 1;
         final List<ItemStack> drops = new ArrayList<>();
 
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
         if (petInstance != null) {
             final MultiLootAbility.LootType lootType = MultiLootAbility.LootType.FISH_CATCH;
 
@@ -62,7 +62,7 @@ public class FishCaughtHandler {
         for (int i = 0; i < lootLoops; i++) {
             final List<ItemStack> loopDrops = new ArrayList<>(NMSFishing.getDrops(player, tool, fishHook));
             final var dropCause = LootDropEvent.DropCause.FISHING;
-            new FishingLootDropEvent(PRPlayer, dropCause, loopDrops).callEvent();
+            new FishingLootDropEvent(prPlayer, dropCause, loopDrops).callEvent();
             drops.addAll(loopDrops);
         }
 
@@ -84,7 +84,7 @@ public class FishCaughtHandler {
 
 
             final var dropsToInvContext = new DropToInvAbilityExecutionContext(
-                    PRPlayer,
+                    prPlayer,
                     DropToInvAbility.Type.FISHING,
                     player.getLocation(),
                     smelted
@@ -105,7 +105,7 @@ public class FishCaughtHandler {
                 );
             }
             
-            final var gridingContext = new GrindingActionAbilityExecutionContext(PlanetSkillType.FISHING, new PlayerActionContext(PRPlayer));
+            final var gridingContext = new GrindingActionAbilityExecutionContext(PlanetSkillType.FISHING, new PlayerActionContext(prPlayer));
             final var gridingExecution = new PetAbilityExecution(gridingContext, petInstance);
             REGISTRY.GRINDING_ACTION.handle(gridingExecution);
         }

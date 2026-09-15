@@ -22,11 +22,11 @@ public class TogglePayCommand extends PaperUsageCommandTree {
     }
 
     private void onTogglePay(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        PRPlayer.setPaymentsEnabled(!PRPlayer.isPaymentsEnabled());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        prPlayer.setPaymentsEnabled(!prPlayer.isPaymentsEnabled());
 
         player.sendMessage(ColorUtils.color(
-                    PRPlayer.isPaymentsEnabled() ?
+                    prPlayer.isPaymentsEnabled() ?
                         PRMessages.PAYMENTS_ENABLED.get() :
                         PRMessages.PAYMENTS_DISABLED.get())
         );

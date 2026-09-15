@@ -23,9 +23,10 @@ public class PlayerFilterGUI extends ConfigChestGUI {
     private final @NotNull PlayerFilter playerFilter;
     private final @NotNull OutlinePane itemsPane;
     private final @NotNull StaticPane staticPane;
+
     public PlayerFilterGUI(@NotNull PlayerFilter playerFilter) {
         super("player_filter");
-        this.filterConfig = (PlayerFilterGUIConfig)super.config;
+        this.filterConfig = (PlayerFilterGUIConfig) super.config;
 
         this.playerFilter = playerFilter;
         this.itemsPane = new OutlinePane(9, this.getRows());
@@ -55,12 +56,13 @@ public class PlayerFilterGUI extends ConfigChestGUI {
         this.itemsPane.clear();
         for (Material material : new ArrayList<>(this.playerFilter.getFilteredMaterials())) {
             this.itemsPane.addItem(
-                    new GuiButton(new ItemBuilder(material)
-                            .lore(ColorUtils.color(this.filterConfig.getEntryLore()))
-                            .build(), event -> {
-                        this.playerFilter.getFilteredMaterials().remove(material);
-                        this.updateDefaults();
-                    })
+                    GuiButton.of(
+                            new ItemBuilder(material)
+                                    .lore(ColorUtils.color(this.filterConfig.getEntryLore())),
+                            event -> {
+                                this.playerFilter.getFilteredMaterials().remove(material);
+                                this.updateDefaults();
+                            })
             );
         }
 
@@ -68,7 +70,8 @@ public class PlayerFilterGUI extends ConfigChestGUI {
                 this.staticPane,
                 "info",
                 new TagResolver[0],
-                event -> {}
+                event -> {
+                }
         );
 
         this.addPane(Slot.fromIndex(0), this.itemsPane);

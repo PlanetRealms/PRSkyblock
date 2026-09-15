@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.points.source;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import lombok.Getter;
 import lombok.ToString;
@@ -52,7 +52,7 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
         final V updated = this.updateValue(current, context);
         statsMap.put(key, updated);
         DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLANET_DATA,
+                DebugSourceImpl.PLANET_POINTS,
                 String.format(
                         "Added points to source %s for planet %s: %s -> %s",
                         this.getType(),
@@ -61,6 +61,5 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
                         updated
                 )
         );
-        // Level up logic can also be abstracted into a hook
     }
 }

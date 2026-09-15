@@ -13,8 +13,8 @@ import org.jetbrains.annotations.NotNull;
 public class PRPlayerQuitEvent extends PRPlayerEvent {
     private final boolean switchingServers;
 
-    public PRPlayerQuitEvent(@NotNull PRPlayer PRPlayer, boolean switchingServers) {
-        super(PRPlayer);
+    public PRPlayerQuitEvent(@NotNull PRPlayer prPlayer, boolean switchingServers) {
+        super(prPlayer);
         this.switchingServers = switchingServers;
     }
 }

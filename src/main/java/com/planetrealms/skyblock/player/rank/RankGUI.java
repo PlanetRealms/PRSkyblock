@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.rank;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
@@ -11,7 +11,6 @@ import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LuckPermsUtils;
@@ -22,6 +21,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class RankGUI extends ConfigChestGUI {
@@ -55,8 +55,8 @@ public class RankGUI extends ConfigChestGUI {
             final String rankName = rank.rankName();
             if (this.isPartOf(rankName)) {
                 this.staticPane.addItem(
-                        new GuiButton(
-                                rank.bought().build()
+                        GuiButton.of(
+                                rank.bought().builder()
                         ),
                         Slot.fromIndex(rank.slot())
                 );
@@ -65,19 +65,19 @@ public class RankGUI extends ConfigChestGUI {
 
             final long price = rank.starsCost() - this.currentRankPrice;
             this.staticPane.addItem(
-                    new GuiButton(
+                    GuiButton.of(
                             this.currentRankPrice == 0
                                     ? rank.available()
                                     .setTagResolvers(
                                             Placeholder.parsed("price", String.valueOf(rank.starsCost()))
                                     )
-                                    .build()
+                                    .builder()
                                     : rank.discounted()
                                     .setTagResolvers(
                                             Placeholder.parsed("previous_price", String.valueOf(rank.starsCost())),
                                             Placeholder.parsed("new_price", String.valueOf(price))
                                     )
-                                    .build(),
+                                    .builder(),
                             event -> {
                                 final PREconomyType economyType = PREconomyType.STARS;
                                 if (economyType.getBalance(this.player.getPlayerId()) < price) {
@@ -88,29 +88,28 @@ public class RankGUI extends ConfigChestGUI {
                                     return;
                                 }
 
-                                if (economyType.withdraw(this.player.getPlayerId(), new EconomyContext(EconomyAction.RANK_PURCHASE), price)) {
-                                    INSTANCE.getCustomActionManager().runAction(
-                                            new PlayerActionContext(this.player),
-                                            rank.purchaseActions(),
-                                            new HashMap<>()
-                                    );
+                                economyType.withdraw(this.player.getPlayerId(), new EconomyContext(EconomyAction.RANK_PURCHASE), price)
+                                        .thenAccept(success -> {
+                                            if (!success) {
+                                                DEBUG_LOGGER.error(
+                                                        DebugSourceImpl.PLAYER_ECONOMY,
+                                                        this.player.getPlayerId(),
+                                                        "Unable to withdraw stars from player " + this.player.getPlayerId()
+                                                );
+                                                return;
+                                            }
 
-                                    LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
+                                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                                                INSTANCE.getCustomActionManager().runAction(
+                                                        new PlayerActionContext(this.player),
+                                                        rank.purchaseActions(),
+                                                        new HashMap<>()
+                                                );
 
-                                    INSTANCE.getTaskScheduler().schedule(
-                                            Tasks.sync(INSTANCE, ctx ->
-                                                    new RankGUI(this.player).show(player.getOnlinePlayer())
-                                            )
-                                    );
-
-                                    return;
-                                }
-
-                                ErrorLog.unexpectedError(
-                                        DebugSourceImpl.PLAYER_ECONOMY,
-                                        this.player,
-                                        "Unable to withdraw stars from player " + this.player.getPlayerId()
-                                );
+                                                LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
+                                                new RankGUI(this.player).show(player.getOnlinePlayer());
+                                            }));
+                                        });
                             }
                     ),
                     Slot.fromIndex(rank.slot())

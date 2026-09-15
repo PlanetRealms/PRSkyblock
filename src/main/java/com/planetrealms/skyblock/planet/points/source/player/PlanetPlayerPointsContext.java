@@ -20,12 +20,12 @@ public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
         this.multiplier = multiplier;
     }
 
-    public PlanetPlayerPointsContext(float points, float amplifiedPoints, int count, @NotNull PRPlayer PRPlayer) {
+    public PlanetPlayerPointsContext(float points, float amplifiedPoints, int count, @NotNull PRPlayer prPlayer) {
         super(points, amplifiedPoints, count);
 
-        this.playerId = PRPlayer.getPlayerId();
+        this.playerId = prPlayer.getPlayerId();
 
-        final MomentumData momentumData = PRPlayer.getMomentumData();
+        final MomentumData momentumData = prPlayer.getMomentumData();
         this.multiplier = (momentumData.hasBooster() ? momentumData.getMomentumBooster().multiplier() : 1.0f);
     }
 

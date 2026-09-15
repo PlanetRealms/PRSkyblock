@@ -22,8 +22,8 @@ public class PlayerDamageListener implements Listener {
     private void onDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
-        final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
         if (petInstance != null) {
             final var context = new CancelDamageAbilityExecutionContext(event);
             final var execution = new PetAbilityExecution(context, petInstance);

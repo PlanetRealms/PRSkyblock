@@ -26,8 +26,8 @@ public class PlayerCropTramplingListener implements Listener {
         if (!event.hasBlock() || event.getClickedBlock().getType() != Material.FARMLAND || event.getAction() != Action.PHYSICAL)
             return;
 
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 
         if (petInstance != null) {
             final var context = new CropTramplingAbilityExecutionContext(event);

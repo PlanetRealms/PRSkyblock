@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.home.cmd;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.commons.utils.NumberUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -14,7 +14,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.home.PlayerHome;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import com.planetrealms.toolkit.utils.PermissionUtils;
@@ -23,6 +22,7 @@ import org.bukkit.Location;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -136,7 +136,7 @@ public class SetHomeCommand extends PaperUsageCommandTree {
                         ));
                         sounds.get("player-home-set").play(sender);
                     }).exceptionally(throwable -> {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_HOMES,
                                 sender,
                                 "Failed to set home for player " + playerId,

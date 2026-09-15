@@ -61,8 +61,8 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         final UUID playerId = player.getUniqueId();
-        final PRPlayer PRPlayer = playerManager.get(playerId, false);
-        if (PRPlayer == null) return "";
+        final PRPlayer prPlayer = playerManager.get(playerId, false);
+        if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         if (params.startsWith("planet_next_level_progress_percentage_")) {
@@ -103,12 +103,12 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         }
 
         return switch (params) {
-            case "stars" -> String.valueOf(PRPlayer.getCurrency(PREconomyType.STARS));
-            case "stars_formatted" -> numberFormat.format(PRPlayer.getCurrency(PREconomyType.STARS));
-            case "money" -> String.valueOf(PRPlayer.getCurrency(PREconomyType.MONEY));
-            case "money_formatted" -> numberFormat.format(PRPlayer.getCurrency(PREconomyType.MONEY));
-            case "exp" -> String.valueOf(PRPlayer.getCurrency(PREconomyType.EXP));
-            case "exp_formatted" -> numberFormat.format(PRPlayer.getCurrency(PREconomyType.EXP));
+            case "stars" -> String.valueOf(prPlayer.getCurrency(PREconomyType.STARS));
+            case "stars_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.STARS));
+            case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
+            case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
+            case "exp" -> String.valueOf(prPlayer.getCurrency(PREconomyType.EXP));
+            case "exp_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.EXP));
             case "planet_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
@@ -154,9 +154,9 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
                 yield String.valueOf(RequirementUtils.getRequirementsProgress(requirements, context));
             }
             case "spawned_pet" -> {
-                if (PRPlayer.getSpawnedPet() == null)
+                if (prPlayer.getSpawnedPet() == null)
                     yield "null";
-                yield PRPlayer.getSpawnedPet().getPlayerPet().getDisplayName();
+                yield prPlayer.getSpawnedPet().getPlayerPet().getDisplayName();
             }
             case "planet_tag" -> {
                 final var planetTag = planetDataManager.getPlanetTagByPlanetId(planetId);

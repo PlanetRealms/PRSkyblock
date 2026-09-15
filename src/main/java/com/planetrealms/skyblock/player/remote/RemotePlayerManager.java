@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.remote;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerDirectConnectServerEvent;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import com.planetrealms.protocol.location.LocationData;
@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -17,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class RemotePlayerManager {
@@ -37,7 +37,7 @@ public class RemotePlayerManager {
                         true
                 ))
                 .exceptionally(throwable -> {
-                    ErrorLog.unexpectedError(
+                    DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_CONNECTION,
                             "Unable to request a remote server type",
                             throwable

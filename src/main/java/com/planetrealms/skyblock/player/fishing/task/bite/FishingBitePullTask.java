@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.fishing.task.bite;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.fishing.FishHookInstance;
 import com.planetrealms.skyblock.player.fishing.event.PlayerFishingReelInEvent;
 import com.planetrealms.skyblock.player.fishing.task.FishingFloatHookTask;
@@ -23,6 +24,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @Getter
@@ -49,6 +51,10 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("FishingBitePullTask started for player %s", fishHookInstance.getOwner().getPlayerNameSafe())
+        );
         Bukkit.getPluginManager().registerEvents(this, INSTANCE);
         floatHookTask.setFrozen(true);
         floatHookTask.resetHookLocation();
@@ -68,6 +74,10 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("FishingBitePullTask executing for player %s", fishHookInstance.getOwner().getPlayerNameSafe())
+        );
         // Pull the carrier (float) slightly down during bite
         final Location loc = floatHookTask.getCarrier().getLocation().clone();
         loc.setY(loc.getY() - PULL_DOWN_AMOUNT);
@@ -76,12 +86,16 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("FishingBitePullTask completed for player %s with reason: %s", fishHookInstance.getOwner().getPlayerNameSafe(), reason)
+        );
         HandlerList.unregisterAll(this);
 
         final var player = floatHookTask.getFishHookInstance().getOwner().getOnlinePlayer();
-        if (player != null && player.isOnline()) 
+        if (player != null && player.isOnline())
             player.sendActionBar(Component.empty());
-        
+
         if (this.reeledInTime) {
             fishHookInstance.getTaskScheduler().schedule(
                     new FishingReelMinigameTask(
@@ -91,13 +105,26 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
             );
             return;
         }
-        if (reason == CompletionReason.DURATION_REACHED)
+        if (reason == CompletionReason.DURATION_REACHED) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_FISHING,
+                    String.format("FishingBitePullTask duration reached for player %s, starting new cycle.", fishHookInstance.getOwner().getPlayerNameSafe())
+            );
             floatHookTask.startNewCycle();
+        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onReelIn(PlayerFishingReelInEvent event) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("PlayerFishingReelInEvent received for player %s", fishHookInstance.getOwner().getPlayerNameSafe())
+        );
         if (!event.getFishHookInstance().equals(fishHookInstance)) return;
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("PlayerFishingReelInEvent matches current fish hook instance for player %s", fishHookInstance.getOwner().getPlayerNameSafe())
+        );
 
         this.reeledInTime = true;
         event.setCancelled(true);

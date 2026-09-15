@@ -30,10 +30,10 @@ public class SellCommand extends PaperUsageCommandTree {
         super("sell");
 
         this.executesPlayer((player, args) -> {
-                    final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
+                    final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
 
                     INSTANCE.getSounds().get("sell-gui-open").play(player);
-                    new SellGUI(PRPlayer).show(player);
+                    new SellGUI(prPlayer).show(player);
                 })
                 .then(new LiteralArgument("hand")
                         .executesPlayer((player, args) -> {
@@ -57,15 +57,15 @@ public class SellCommand extends PaperUsageCommandTree {
                                             )
                                     );
 
-                            final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-                            new PlayerSellEvent(PRPlayer, worthMap).callEvent();
+                            final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+                            new PlayerSellEvent(prPlayer, worthMap).callEvent();
 
                             final int totalWorth = worthMap.values()
                                     .stream()
                                     .mapToInt(value -> value)
                                     .sum();
 
-                            PRPlayer.modifyCurrencySafely(PREconomyType.MONEY, totalWorth);
+                            prPlayer.modifyCurrencySafely(PREconomyType.MONEY, totalWorth);
 
                             player.sendMessage(ColorUtils.color(
                                     PRMessages.SELL_HAND_SOLD.get(),
@@ -100,15 +100,15 @@ public class SellCommand extends PaperUsageCommandTree {
                                             )
                                     );
 
-                            final PRPlayer PRPlayer = playerManager.getFromCache(player.getUniqueId());
-                            new PlayerSellEvent(PRPlayer, worthMap).callEvent();
+                            final PRPlayer prPlayer = playerManager.getFromCache(player.getUniqueId());
+                            new PlayerSellEvent(prPlayer, worthMap).callEvent();
 
                             final int totalWorth = worthMap.values()
                                     .stream()
                                     .mapToInt(value -> value)
                                     .sum();
 
-                            PRPlayer.modifyCurrencySafely(PREconomyType.MONEY, totalWorth);
+                            prPlayer.modifyCurrencySafely(PREconomyType.MONEY, totalWorth);
 
                             player.sendMessage(ColorUtils.color(
                                     PRMessages.SELL_ALL_SOLD.get(),

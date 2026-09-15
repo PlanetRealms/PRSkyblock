@@ -24,10 +24,10 @@
 // ============================================================
 package com.planetrealms.skyblock.item.db.task;
 
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.item.db.*;
-import com.planetrealms.skyblock.item.db.task.FlaggedItem.FlagReason;
+import com.planetrealms.skyblock.item.db.flagged.FlagReason;
 import com.planetrealms.skyblock.player.inventory.PlayerInventorySnapshot;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
@@ -49,19 +49,20 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * The PDC is part of the ItemMeta, which is deep-copied during ItemStack.clone().
  * <p>
  * Once verification is complete, any flagged items are handed off to a sync ItemRemovalTask for safe inventory modification.
+ *
  * @see FlagReason
  */
-public class ItemVerificationTask extends AbstractTask {
+class ItemVerificationTask extends AbstractTask {
     private final List<PlayerInventorySnapshot> snapshots;
     private final ItemTracker itemTracker;
     private final TrackedItemsDB trackedItemsDB;
 
-    public ItemVerificationTask(@NotNull PRSkyblock plugin,
-                                @NotNull List<@NotNull PlayerInventorySnapshot> snapshots) {
+    ItemVerificationTask(@NotNull PRSkyblock plugin,
+                         @NotNull List<@NotNull PlayerInventorySnapshot> snapshots) {
         super(plugin);
         this.snapshots = snapshots;
         this.itemTracker = plugin.getItemTracker();
-        this.trackedItemsDB = plugin.getTrackedItemsDB();
+        this.trackedItemsDB = plugin.getItemTracker().getTrackedItemsDB();
     }
 
     @Override
@@ -84,7 +85,7 @@ public class ItemVerificationTask extends AbstractTask {
          Maps each item ObjectId to every physical location it was found at.
          A legitimate item should appear in exactly one location server-wide.
         */
-        final Map<ObjectId, List<ItemLocation>> itemLocations = new HashMap<>();
+        final Map<ObjectId, List<ItemData>> trackedItems = new HashMap<>();
 
         for (PlayerInventorySnapshot snapshot : snapshots) {
             final UUID playerId = snapshot.playerId();
@@ -101,20 +102,20 @@ public class ItemVerificationTask extends AbstractTask {
                 if (data == null) continue;
 
                 final ObjectId itemId = data.getId();
-                itemLocations.computeIfAbsent(itemId, k -> new ArrayList<>())
-                        .add(new ItemLocation(playerId, slot));
+                trackedItems.computeIfAbsent(itemId, k -> new ArrayList<>())
+                        .add(new ItemData(playerId, slot, item));
             }
         }
 
-        if (itemLocations.isEmpty())
+        if (trackedItems.isEmpty())
             return;
 
         // Step 2: Check each tracked item for problems.
         final List<FlaggedItem> flagged = new ArrayList<>();
 
-        for (Map.Entry<ObjectId, List<ItemLocation>> entry : itemLocations.entrySet()) {
+        for (Map.Entry<ObjectId, List<ItemData>> entry : trackedItems.entrySet()) {
             final ObjectId itemId = entry.getKey();
-            final List<ItemLocation> locations = entry.getValue();
+            final List<ItemData> items = entry.getValue();
 
             /*
              Dupe check: same ObjectId in more than one slot across all inventories.
@@ -122,10 +123,10 @@ public class ItemVerificationTask extends AbstractTask {
              safest default since we can't reliably determine which copy is real.
              A softer policy (keep the DB owner's copy) can be added later.
             */
-            if (locations.size() > 1) {
-                for (ItemLocation location : locations) {
+            if (items.size() > 1) {
+                for (ItemData itemData : items) {
                     flagged.add(new FlaggedItem(
-                            location.playerId(), location.slot(), itemId,
+                            itemData.playerId, itemData.slot, itemId, itemData.itemStack,
                             FlagReason.DUPLICATE
                     ));
                 }
@@ -137,26 +138,21 @@ public class ItemVerificationTask extends AbstractTask {
              This is blocking I/O, which is why this task runs async.
             */
             final TrackedItem record = trackedItemsDB.findById(itemId);
-            final ItemLocation location = locations.getFirst();
+            final ItemData itemData = items.getFirst();
 
             if (record == null) {
-                // FIXME we should probably save this item somewhere, just in case the remove was a false positive. 
-                //  Some dump with all the item data (including NBT) if we decide to give it back to the player later.
-                //  We should also log the object id so the player can write those down and give them  to and admin who can give the item back with a command
                 flagged.add(new FlaggedItem(
-                        location.playerId(), location.slot(), itemId,
+                        itemData.playerId, itemData.slot, itemId, itemData.itemStack,
                         FlagReason.NOT_FOUND_ON_DB
                 ));
             } else if (record.getStatus() == TrackedItemStatus.BLACKLISTED) {
                 flagged.add(new FlaggedItem(
-                        location.playerId(), location.slot(), itemId,
+                        itemData.playerId, itemData.slot, itemId, itemData.itemStack,
                         FlagReason.BLACKLISTED
                 ));
-                // Mark as destroyed now — we're about to remove it in the next phase.
-                trackedItemsDB.updateStatus(itemId, TrackedItemStatus.DESTROYED);
             } else if (record.getStatus() == TrackedItemStatus.DESTROYED) {
                 flagged.add(new FlaggedItem(
-                        location.playerId(), location.slot(), itemId,
+                        itemData.playerId, itemData.slot, itemId, itemData.itemStack,
                         FlagReason.GHOST
                 ));
             }
@@ -178,6 +174,6 @@ public class ItemVerificationTask extends AbstractTask {
     /**
      * A tracked item's physical location within a snapshot
      */
-    private record ItemLocation(@NotNull UUID playerId, int slot) {
+    private record ItemData(@NotNull UUID playerId, int slot, @NotNull ItemStack itemStack) {
     }
 }

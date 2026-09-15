@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.leaderboard.gui;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.StaticPane;
@@ -20,11 +21,9 @@ import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import com.planetrealms.text.WordUtils;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.net.URL;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -86,8 +85,8 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
             place = this.leaderboard.getIndex(entry) + 1;
 
             this.staticPane.addItem(this.getEntry(entry, place), slot);
-        }else
-            this.staticPane.addItem(new GuiButton(this.items.get("no_planet").itemBuilder().build()), slot);
+        } else
+            this.staticPane.addItem(GuiButton.of(this.items.get("no_planet").itemBuilder().builder()), slot);
 
         this.setButton(
                 this.staticPane,
@@ -103,7 +102,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
-    private @NotNull GuiButton getEntry(@NotNull LeaderboardEntry entry, int place) {
+    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
         if (!(entry instanceof PlanetLeaderboardEntry planetEntry))
             throw new UnsupportedOperationException("Non-planet entry in planet leaderboard");
 
@@ -121,23 +120,17 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 .setTagResolvers(
                         Placeholder.parsed("color", this.leaderboardConfig.getEntryColors().getOrDefault(place, "")),
                         Placeholder.parsed("owner", this.playerManager.getPlayerNameByIdSafe(uuid)),
-                        Placeholder.parsed("points", (int)entry.getValue() + ""),
+                        Placeholder.parsed("points", (int) entry.getValue() + ""),
                         Placeholder.parsed("place", place + "")
                 )
                 .addListReplacement(
                         "<members>",
                         members
                 )
-                .builder();
+                .builder()
+                .setToSkull(uuid);
 
-        final URL url = this.playerManager.getPlayerTexture(uuid);
-        final ItemStack itemStack;
-        if (url == null)
-            itemStack = itemBuilder.build();
-        else
-            itemStack = itemBuilder.buildToSkull(url);
-
-        return new GuiButton(itemStack);
+        return GuiButton.of(itemBuilder);
     }
 
     private int getNextIndex() {

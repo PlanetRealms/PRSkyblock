@@ -55,27 +55,27 @@ public class AuctionHouseCommand extends PaperUsageCommandTree {
     }
 
     private void onHistory(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final String filter = args.getOptionalByClass(0, String.class).orElse(null);
 
-        new AuctionHistoryGUI(PRPlayer, filter).show(player);
+        new AuctionHistoryGUI(prPlayer, filter).show(player);
     }
 
     private void onFilter(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final String filter = args.getUnchecked(0);
 
-        new AuctionHouseGUI(PRPlayer, filter).show(player);
+        new AuctionHouseGUI(prPlayer, filter).show(player);
     }
 
     private void onBin(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        new AuctionCollectionBinGUI(PRPlayer).show(player);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        new AuctionCollectionBinGUI(prPlayer).show(player);
     }
 
     private void onMenu(Player player, CommandArguments args) {
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        new AuctionHouseGUI(PRPlayer, null).show(player);
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        new AuctionHouseGUI(prPlayer, null).show(player);
     }
 
     private void onSell(Player player, CommandArguments args) {
@@ -86,8 +86,8 @@ public class AuctionHouseCommand extends PaperUsageCommandTree {
         }
 
         final int max = this.getMaxAuctionSlots(player);
-        final PRPlayer PRPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (this.auctionHouseManager.getCurrentAuctions(PRPlayer) >= max) {
+        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (this.auctionHouseManager.getCurrentAuctions(prPlayer) >= max) {
             player.sendMessage(ColorUtils.color(
                     PRMessages.AUCTION_MAX_REACHED.get(),
                     Placeholder.parsed("max", max + "")

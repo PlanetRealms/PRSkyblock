@@ -4,19 +4,19 @@ import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.home.PlayerHome;
 import com.planetrealms.skyblock.player.home.cmd.ListHomesCommand;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
@@ -69,9 +69,9 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
             return CompletableFuture.<Collection<String>>supplyAsync(() -> {
                         final UUID playerId = player.getUniqueId();
-                        final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
+                        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
 
-                        final Set<PlayerHome> homes = PRPlayer.getHomes();
+                        final Set<PlayerHome> homes = prPlayer.getHomes();
                         if (homes.isEmpty())
                             return Collections.emptyList();
 
@@ -80,7 +80,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
                                 .toList();
                     })
                     .exceptionally(ex -> {
-                        ErrorLog.unexpectedError(
+                        DEBUG_LOGGER.error(
                                 DebugSourceImpl.COMMAND_ARGUMENTS,
                                 "Failed to replace suggestions for a command",
                                 ex

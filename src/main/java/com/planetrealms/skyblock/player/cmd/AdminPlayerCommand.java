@@ -3,19 +3,19 @@ package com.planetrealms.skyblock.player.cmd;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.LongArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import com.planetrealms.skyblock.utils.ErrorLog;
 import com.planetrealms.toolkit.command.arg.FormattedLongArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -45,14 +45,20 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.deposit(uuid, context, balanceToAdd))
-                                            sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
-                                        else
-                                            ErrorLog.unexpectedError(
-                                                    DebugSourceImpl.PLAYER_ECONOMY,
-                                                    sender,
-                                                    "An error has occurred while trying to set the balance."
-                                            );
+
+                                        economyType.deposit(uuid, context, balanceToAdd)
+                                                .thenAccept(success -> {
+                                                    if (!success) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                sender,
+                                                                "An error has occurred while trying to set the balance."
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
+                                                });
                                     })
                     )
                     .thenNestedWithUsage(
@@ -72,14 +78,19 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.withdraw(uuid, context, balanceToRemove))
-                                            sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
-                                        else
-                                            ErrorLog.unexpectedError(
-                                                    DebugSourceImpl.PLAYER_ECONOMY,
-                                                    sender,
-                                                    "An error has occurred while trying to set the balance."
-                                            );
+                                        economyType.withdraw(uuid, context, balanceToRemove)
+                                                .thenAccept(success -> {
+                                                    if (!success) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                sender,
+                                                                "An error has occurred while trying to set the balance."
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
+                                                });
                                     })
                     )
                     .thenNestedWithUsage(
@@ -99,14 +110,19 @@ public class AdminPlayerCommand extends PaperUsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.setBalance(uuid, context, balanceToSet))
-                                            sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
-                                        else
-                                            ErrorLog.unexpectedError(
-                                                    DebugSourceImpl.PLAYER_ECONOMY,
-                                                    sender,
-                                                    "An error has occurred while trying to set the balance."
-                                            );
+                                        economyType.setBalance(uuid, context, balanceToSet)
+                                                .thenAccept(success -> {
+                                                    if (!success) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                sender,
+                                                                "An error has occurred while trying to set the balance."
+                                                        );
+                                                        return;
+                                                    }
+
+                                                    sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
+                                                });
                                     })
                     )
                     .thenNestedWithUsage(

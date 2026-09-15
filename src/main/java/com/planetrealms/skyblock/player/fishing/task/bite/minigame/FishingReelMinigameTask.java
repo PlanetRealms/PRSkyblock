@@ -110,8 +110,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @Override
     public void execute(@NotNull TaskContext context) {
-        final PRPlayer PRPlayer = fishHookInstance.getOwner();
-        final Player player = PRPlayer.getOnlinePlayer();
+        final PRPlayer prPlayer = fishHookInstance.getOwner();
+        final Player player = prPlayer.getOnlinePlayer();
 
         if (player == null) {
             context.cancel();

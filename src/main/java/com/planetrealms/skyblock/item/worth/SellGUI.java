@@ -43,11 +43,11 @@ public class SellGUI extends ConfigChestGUI {
     private final OutlinePane outlinePane;
     private List<ItemStack> itemsToSell = new ArrayList<>();
 
-    private final @NotNull PRPlayer PRPlayer;
+    private final @NotNull PRPlayer prPlayer;
 
-    public SellGUI(@NotNull PRPlayer PRPlayer) {
+    public SellGUI(@NotNull PRPlayer prPlayer) {
         super("sell");
-        this.PRPlayer = PRPlayer;
+        this.prPlayer = prPlayer;
 
         this.outlinePane = new OutlinePane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
@@ -113,9 +113,9 @@ public class SellGUI extends ConfigChestGUI {
                 return;
             }
 
-            final int totalWorth = this.getTotalWorth(worthMap, PRPlayer);
+            final int totalWorth = this.getTotalWorth(worthMap, prPlayer);
 
-            PRPlayer.modifyCurrencySafely(PREconomyType.MONEY, totalWorth);
+            prPlayer.modifyCurrencySafely(PREconomyType.MONEY, totalWorth);
 
             clicker.sendMessage(ColorUtils.color(
                     PRMessages.SELL_GUI_SOLD.get(),
@@ -150,7 +150,7 @@ public class SellGUI extends ConfigChestGUI {
 
         final Map<ItemStack, Integer> worthMap = this.getWorthMap();
         final int base = this.getBaseTotalWorth(worthMap);
-        final int difference = this.getTotalWorth(worthMap, this.PRPlayer) - base;
+        final int difference = this.getTotalWorth(worthMap, this.prPlayer) - base;
 
         this.clearResolvers();
         this.addResolver(Placeholder.parsed("base_worth", this.numberFormat.format(base)));
@@ -215,8 +215,8 @@ public class SellGUI extends ConfigChestGUI {
                 );
     }
 
-    private int getTotalWorth(Map<ItemStack, Integer> worthMap, PRPlayer PRPlayer) {
-        new PlayerSellUpdateGUIEvent(PRPlayer, worthMap).callEvent();
+    private int getTotalWorth(Map<ItemStack, Integer> worthMap, PRPlayer prPlayer) {
+        new PlayerSellUpdateGUIEvent(prPlayer, worthMap).callEvent();
 
         return this.getBaseTotalWorth(worthMap);
     }

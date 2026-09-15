@@ -17,11 +17,11 @@ public class CollectionBinRemindListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onCollectionBin(PlayerNetworkJoinEvent event) {
-        final PRPlayer PRPlayer = event.getPlayer();
-        final Set<AuctionHouseItem> items = PRPlayer.getExpiredAuctionItems();
+        final PRPlayer prPlayer = event.getPlayer();
+        final Set<AuctionHouseItem> items = prPlayer.getExpiredAuctionItems();
 
         if (!items.isEmpty())
-            PRPlayer.getOnlinePlayer().sendMessage(ColorUtils.color(
+            prPlayer.getOnlinePlayer().sendMessage(ColorUtils.color(
                     PRMessages.COLLECTION_BIN_REMINDER.get(),
                     Placeholder.parsed("items", items.size() + "")
             ));

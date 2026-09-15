@@ -9,9 +9,9 @@ public class CustomAttributeAbilityExecutor extends AbilityExecutor<CustomAttrib
 
     @Override
     public boolean apply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityExecutionContext context) {
-        final PRPlayer PRPlayer = context.getPlayer();
+        final PRPlayer prPlayer = context.getPlayer();
         final var attributeName = ability.getAttribute();
-        final ModifiableAmount<?> amount = PRPlayer.getAttributes().getValue(attributeName);
+        final ModifiableAmount<?> amount = prPlayer.getAttributes().getValue(attributeName);
         final var operation = ability.getModifierType();
         final var abilityAmount = ability.getAmount();
 
@@ -29,9 +29,9 @@ public class CustomAttributeAbilityExecutor extends AbilityExecutor<CustomAttrib
         final var modifier = context.getAppliedValue(ability);
         if (modifier == null) return;
 
-        final PRPlayer PRPlayer = context.getPlayer();
+        final PRPlayer prPlayer = context.getPlayer();
         final var attributeName = ability.getAttribute();
-        final ModifiableAmount<?> amount = PRPlayer.getAttributes().getValue(attributeName);
+        final ModifiableAmount<?> amount = prPlayer.getAttributes().getValue(attributeName);
 
         amount.removeModifier(modifier);
         context.unTrackAppliedValue(ability);

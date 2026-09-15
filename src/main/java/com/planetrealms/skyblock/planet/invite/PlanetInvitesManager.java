@@ -4,7 +4,7 @@ import com.planetrealms.commons.mongo.MongoDataManager;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.DeleteOptions;
 import com.planetrealms.morphia.query.filters.Filters;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -70,24 +70,24 @@ public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForPlanet(@NotNull UUID planetId) {
-        return this.loadInvitesFor(planetId, "planetId");
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForPlanetSync(@NotNull UUID planetId) {
+        return this.loadInvitesForSync(planetId, "planetId");
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID recipientId) {
-        return this.loadInvitesFor(recipientId, "recipientId");
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForRecipientSync(@NotNull UUID recipientId) {
+        return this.loadInvitesForSync(recipientId, "recipientId");
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
-        return this.loadInvitesFor(senderId, "senderId");
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForSenderSync(@NotNull UUID senderId) {
+        return this.loadInvitesForSync(senderId, "senderId");
     }
 
     @Unmodifiable
-    private @NotNull Set<@NotNull PlanetInvite> loadInvitesFor(@NotNull UUID fieldId, @NotNull String fieldName) {
+    private @NotNull Set<@NotNull PlanetInvite> loadInvitesForSync(@NotNull UUID fieldId, @NotNull String fieldName) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_INVITE,
                     "WARNING: loadInvitesFor() method should not be called on the main thread! This can cause server lag. Field: " + fieldName + ", ID: " + fieldId
             );
@@ -107,9 +107,9 @@ public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
      * @param playerId The UUID of the player to load invites for
      * @return A set of PlanetInvite objects involving the specified player
      */
-    public @NotNull Set<@NotNull PlanetInvite> loadInvitesInvolving(@NotNull UUID playerId) {
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesInvolvingSync(@NotNull UUID playerId) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_INVITE,
                     "WARNING: loadInvitesInvolving() method should not be called on the main thread! This can cause server lag. Player ID: " + playerId
             );
@@ -154,9 +154,9 @@ public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
         }
     }
 
-    public int removeInvitesInvolving(@NotNull UUID playerId) {
+    public int removeInvitesInvolvingSync(@NotNull UUID playerId) {
         if (Bukkit.isPrimaryThread())
-            DEBUG_LOGGER.warn(
+            DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_INVITE,
                     "WARNING: removeInvitesInvolving() method should not be called on the main thread! This can cause server lag. Player ID: " + playerId
             );

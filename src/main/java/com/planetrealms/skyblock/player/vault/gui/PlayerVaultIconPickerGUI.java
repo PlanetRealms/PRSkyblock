@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.player.vault.gui;
 
 import com.planetrealms.IF.adventuresupport.ComponentHolder;
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.IF.pane.OutlinePane;
@@ -51,10 +52,10 @@ public class PlayerVaultIconPickerGUI extends ChestGui {
         this.addPane(Slot.fromIndex(0), pane);
     }
 
-    private GuiButton getIconButton(ConfigItemBuilder configBuilder) {
-        return new GuiButton(configBuilder.clone().builder()
-                .hideFlags()
-                .build(),
+    private GuiItem getIconButton(ConfigItemBuilder configBuilder) {
+        return GuiButton.of(
+                configBuilder.clone().builder()
+                        .hideFlags(),
                 event -> {
                     event.setCancelled(true);
 

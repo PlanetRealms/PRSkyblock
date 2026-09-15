@@ -15,5 +15,5 @@ public enum TrackedItemStatus {
     /**
      * item was removed from the game by the anti-dupe scanner
      */
-    DESTROYED
+    DESTROYED,
 }
