@@ -39,7 +39,7 @@ repositories {
 dependencies {
     // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
     // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
-    implementation("net.kyori:adventure-text-serializer-ansi:5.2.0")
+    implementation("net.kyori:adventure-text-serializer-ansi:4.26.1")
     
     paperweight.paperDevBundle(paperVersion)
 
