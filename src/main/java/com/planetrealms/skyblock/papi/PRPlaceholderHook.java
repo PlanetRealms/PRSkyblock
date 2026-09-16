@@ -107,8 +107,6 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
             case "stars_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.STARS));
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
             case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
-            case "exp" -> String.valueOf(prPlayer.getCurrency(PREconomyType.EXP));
-            case "exp_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.EXP));
             case "planet_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)

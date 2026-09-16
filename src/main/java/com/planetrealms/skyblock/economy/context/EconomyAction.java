@@ -10,6 +10,5 @@ public enum EconomyAction {
     BANK_WITHDRAW,
     POINTS_PURCHASE,
     PLAYER_TRADE,
-    RANK_PURCHASE,
-    EXPERIENCE_GAIN
+    RANK_PURCHASE
 }

@@ -4,7 +4,6 @@ import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.xp.pdc.XPBottlePDC;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
@@ -14,11 +13,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-
 @PRCommand
 public class XPBottleCommand extends PaperUsageCommandTree {
-    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public XPBottleCommand() {
         super("xpbottle");

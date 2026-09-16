@@ -1,5 +1,5 @@
 package com.planetrealms.skyblock.booster;
 
 public enum BoosterType {
-    SELL, EXP
+    SELL, EXP  // FIXME POINTS
 }

@@ -14,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
 public enum LeaderboardType {
     // Player Leaderboards
     PLAYER_MONEY(new PlayerCurrencyLeaderboard(PREconomyType.MONEY)),
-    PLAYER_EXP(new PlayerCurrencyLeaderboard(PREconomyType.EXP)),
     PLAYER_STARS(new PlayerCurrencyLeaderboard(PREconomyType.STARS)),
 
     // Planet Leaderboards
@@ -26,6 +25,7 @@ public enum LeaderboardType {
 
     private final @NotNull AbstractLeaderboard leaderboard;
 
+    // FIXME THIS SHOULD BE ONE LEADERBOARD WITH CLICKABLE OPTIONS
     private static final LeaderboardType[] PLANET_TYPES = {
             PLANET_TOTAL_POINTS,
             PLANET_MINING,
@@ -33,12 +33,14 @@ public enum LeaderboardType {
             PLANET_SLAYING
     };
 
+    // FIXME THIS SHOULD BE SECOND LEADERBOARD WITH CLICKABLE OPTIONS
     private static final LeaderboardType[] PLAYER_TYPES = {
             PLAYER_MONEY,
-            PLAYER_EXP,
             PLAYER_STARS
     };
-
+    
+    // FIXME NOT SURE WHAT THE 3RD ONE SHOULD BE?
+    
     public static @NotNull LeaderboardType[] getPlanetTypes() {
         return PLANET_TYPES;
     }
