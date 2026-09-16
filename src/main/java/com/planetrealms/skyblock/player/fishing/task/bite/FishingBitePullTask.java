@@ -88,7 +88,12 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLAYER_FISHING,
-                String.format("FishingBitePullTask completed for player %s with reason: %s", fishHookInstance.getOwner().getPlayerNameSafe(), reason)
+                String.format(
+                        "FishingBitePullTask completed for player %s with reason: %s , reeledInTime: %s",
+                        fishHookInstance.getOwner().getPlayerNameSafe(),
+                        reason,
+                        this.reeledInTime
+                )
         );
         HandlerList.unregisterAll(this);
 
@@ -97,6 +102,10 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
             player.sendActionBar(Component.empty());
 
         if (this.reeledInTime) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_FISHING,
+                    String.format("Player %s reeled in on time, starting minigame.", fishHookInstance.getOwner().getPlayerNameSafe())
+            );
             fishHookInstance.getTaskScheduler().schedule(
                     new FishingReelMinigameTask(
                             INSTANCE,

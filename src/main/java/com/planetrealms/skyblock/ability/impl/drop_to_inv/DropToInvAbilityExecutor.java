@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.ability.impl.drop_to_inv;
 
 import com.planetrealms.skyblock.ability.execution.AbilityExecutor;
 import com.planetrealms.skyblock.player.PRPlayer;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,15 +11,12 @@ public class DropToInvAbilityExecutor extends AbilityExecutor<DropToInvAbility, 
     public boolean apply(@NotNull DropToInvAbility ability, @NotNull DropToInvAbilityExecutionContext context) {
         final PRPlayer prPlayer = context.getPlayer();
         final Player player = prPlayer.getOnlinePlayer();
-        final Location location = context.getDropLocation();
 
         final var itemsToDrop = context.getItemsToDrop();
 
         itemsToDrop.forEach(drop ->
-                player.getInventory().addItem(drop).values().forEach(itemStack ->
-                        context.getDroppedItems().add(
-                                location.getWorld().dropItemNaturally(location, itemStack)
-                        )
+                context.getItemsThatDidntFit().addAll(
+                        player.getInventory().addItem(drop).values()
                 )
         );
         return true;

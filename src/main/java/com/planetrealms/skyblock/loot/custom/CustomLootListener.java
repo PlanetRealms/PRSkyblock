@@ -33,7 +33,6 @@ public class CustomLootListener implements Listener {
     public void onBreak(LootDropEvent event) {
         final PRPlayer player = event.getPlayer();
         final Player bukkitPlayer = player.getOnlinePlayer();
-        System.out.println("Testing");
 
         final var cause = event.getCause();
         switch (cause) {

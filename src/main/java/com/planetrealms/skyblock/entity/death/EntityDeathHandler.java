@@ -159,7 +159,6 @@ public class EntityDeathHandler {
                 final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                         PRKiller,
                         DropToInvAbility.Type.ENTITY,
-                        entity.getLocation(),
                         drops
                 );
                 final var dropsToInvExecution = new PetAbilityExecution(dropsToInvContext, petInstance);

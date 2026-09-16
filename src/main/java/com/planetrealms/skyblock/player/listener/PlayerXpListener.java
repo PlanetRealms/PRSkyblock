@@ -17,6 +17,7 @@ import org.bukkit.event.player.PlayerExpChangeEvent;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+// FIXME do we really want that though?? I think it would be better for exp to just be exp. And lose it when you die. No virtual currency at all
 /**
  * All XP gain is cancelled in skyblock and given as virtual currency.
  */
@@ -55,6 +56,5 @@ public class PlayerXpListener implements Listener {
          We handle it all using out own virtual currency, not XP bar
         */
         event.setAmount(0);
-
     }
 }

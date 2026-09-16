@@ -1,16 +1,12 @@
 package com.planetrealms.skyblock.player.fishing;
 
-import com.planetrealms.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
-import com.planetrealms.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
-import com.planetrealms.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutionContext;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import com.planetrealms.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
 import com.planetrealms.skyblock.ability.impl.smelt.SmeltAbility;
 import com.planetrealms.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
-import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.loot.event.FishingLootDropEvent;
 import com.planetrealms.skyblock.loot.event.LootDropEvent;
-import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import com.planetrealms.skyblock.player.fishing.nms.NMSFishing;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
@@ -22,20 +18,32 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.player.pet.ability.PetAbilities.REGISTRY;
 
 @UtilityClass
 public class FishCaughtHandler {
 
     public static void handleFishCaught(@NotNull PlayerFishingSuccessEvent event) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                "Handling fish caught event for player: " + event.getPlayer().getPlayerName()
+        );
         final var prPlayer = event.getPlayer();
         final var player = prPlayer.getOnlinePlayer();
+        if (player == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_FISHING,
+                    "Player is not online, cannot handle fish caught event for player: " + prPlayer.getPlayerName()
+            );
+            return;
+        }
         final var fishHookInstance = event.getFishHookInstance();
         final var fishHook = fishHookInstance.getFishHook();
         final var tool = fishHookInstance.getRodItem();
-        final var originalDrop = event.getCaughtItem();
 
         boolean smelted = false;
 
@@ -60,11 +68,24 @@ public class FishCaughtHandler {
         }
 
         for (int i = 0; i < lootLoops; i++) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_FISHING,
+                    "Processing fish catch loop: " + i
+            );
             final List<ItemStack> loopDrops = new ArrayList<>(NMSFishing.getDrops(player, tool, fishHook));
             final var dropCause = LootDropEvent.DropCause.FISHING;
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_FISHING,
+                    "Calling FishingLootDropEvent for player: " + prPlayer.getPlayerName() + " with drops: " + loopDrops
+            );
             new FishingLootDropEvent(prPlayer, dropCause, loopDrops).callEvent();
             drops.addAll(loopDrops);
         }
+
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                "Total drops after fishing loops: " + drops
+        );
 
         if (petInstance != null) {
             final var smeltContext = new SmeltAbilityExecutionContext(
@@ -82,42 +103,20 @@ public class FishCaughtHandler {
                 smelted = true;
             }
 
+            final List<ItemStack> finalDrops = smelted
+                    ? customDrops
+                    : drops;
 
-            final var dropsToInvContext = new DropToInvAbilityExecutionContext(
-                    prPlayer,
-                    DropToInvAbility.Type.FISHING,
-                    player.getLocation(),
-                    smelted
-                            ? customDrops
-                            : drops
-            );
-            final var dropExecution = new PetAbilityExecution(dropsToInvContext, petInstance);
+            final Collection<ItemStack> leftoverDrops = player.getInventory().addItem(finalDrops.toArray(ItemStack[]::new)).values();
 
-            // if not executed we need to drop the custom drops ourselves
-            if (REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
-                dropsToInvContext.getItemsToDrop().forEach(drop -> 
-                        // FIXME how come we don't set the velocity here but we do below? Maybe it's valid, but if it is, explain in comment why
-                        player.getWorld().dropItemNaturally(originalDrop.getLocation(), drop)
-                );
-            } else {
-                dropsToInvContext.getDroppedItems().forEach(item ->
-                        item.setVelocity(originalDrop.getVelocity())
-                );
-            }
-            
-            final var gridingContext = new GrindingActionAbilityExecutionContext(PlanetSkillType.FISHING, new PlayerActionContext(prPlayer));
-            final var gridingExecution = new PetAbilityExecution(gridingContext, petInstance);
-            REGISTRY.GRINDING_ACTION.handle(gridingExecution);
+            FishLootFullInvHandler.handleFullInventory(player, leftoverDrops);
         }
 
         if (bonus != null)
             bonus.remove();
 
         // Automatically give EXP to player instead of dropping it on ground
-        final var exp = event.getExpToDrop();
-        event.setExpToDrop(0);
+        final var exp = 0; // FIXME figure out exp to drop
         player.giveExp(exp, true);
-
-        originalDrop.remove();
     }
 }

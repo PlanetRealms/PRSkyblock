@@ -1,8 +1,10 @@
 package com.planetrealms.skyblock.player.fishing.task.bite.minigame;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.fishing.FishHookInstance;
 import com.planetrealms.skyblock.player.fishing.event.PlayerFishingReelInEvent;
+import com.planetrealms.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import com.planetrealms.skyblock.player.fishing.task.FishMovement;
 import com.planetrealms.skyblock.player.fishing.task.FishingFloatHookTask;
 import com.planetrealms.toolkit.date.CustomTimeUnit;
@@ -27,6 +29,7 @@ import java.time.Duration;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @Getter
@@ -36,8 +39,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private static final double START_PROGRESS_MAX = 0.30;
 
     private static final double PROGRESS_GAIN_PERFECT = 0.18;
-    private static final double PROGRESS_GAIN_NORMAL  = 0.10;
-    private static final double PROGRESS_LOSS_MISS    = 0.14;
+    private static final double PROGRESS_GAIN_NORMAL = 0.10;
+    private static final double PROGRESS_LOSS_MISS = 0.14;
 
     // passive drain when no click happens (per tick)
     private static final double PROGRESS_DRAIN_PER_TICK = 0.003;
@@ -53,7 +56,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private final FishingMinigameFeedback feedback;
     private final FishingComboTracker comboTracker;
     private final FishingMinigameBossBars bossBars;
-    
+
 
     private final AtomicBoolean clickDetected = new AtomicBoolean(false);
     private boolean fishCaught = false;
@@ -146,7 +149,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
             }
 
             // Clamp to [0..1]
-            catchProgress = Math.min(Math.max(catchProgress, 0.0), 1.0);
+            catchProgress = Math.clamp(catchProgress, 0.0, 1.0);
 
             // Keep your existing time extension behavior if you still want it
             maxDuration += result.getTimeExtension();
@@ -183,19 +186,45 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     }
 
     private void onFishCaught(@NotNull Player player) {
-        fishCaught = true;
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("Player %s caught a fish in minigame! Calling PlayerFishingSuccessEvent...", player.getName())
+        );
+        final var passed = new PlayerFishingSuccessEvent(
+                fishHookInstance.getOwner(),
+                fishHookInstance
+        ).callEvent();
+        if (!passed) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_FISHING,
+                    String.format("PlayerFishingSuccessEvent was cancelled for player %s, not giving loot.", player.getName())
+            );
+            return;
+        }
 
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("PlayerFishingSuccessEvent passed for player %s.", player.getName())
+        );
+        fishCaught = true;
         player.showTitle(Title.title(
                 Component.text("🎣 CAUGHT!", NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
                 Component.text("Excellent fishing!", NamedTextColor.YELLOW),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(2), Duration.ofMillis(500))
         ));
-
         feedback.playCatchSound(player);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     public void onReelIn(PlayerFishingReelInEvent event) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format(
+                        "Player %s attempted to reel in during minigame, hook instance matches: %s",
+                        event.getPlayer().getPlayerName(),
+                        event.getFishHookInstance().equals(fishHookInstance)
+                )
+        );
         if (!event.getFishHookInstance().equals(fishHookInstance)) return;
         clickDetected.set(true);
         event.setCancelled(true);
@@ -203,6 +232,15 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format(
+                        "FishingReelMinigameTask completed for player %s with reason: %s, fishCaught: %s",
+                        fishHookInstance.getOwner().getPlayerNameSafe(),
+                        reason,
+                        fishCaught
+                )
+        );
         HandlerList.unregisterAll(this);
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
@@ -221,6 +259,10 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
             }
         }
 
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_FISHING,
+                String.format("Cleaning up fish hook instance for player %s in minigame.", fishHookInstance.getOwner().getPlayerNameSafe())
+        );
         fishHookInstance.killHook();
         INSTANCE.getFishHookInstanceManager().remove(fishHookInstance.getFishHook().getUniqueId());
     }

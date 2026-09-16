@@ -28,8 +28,6 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.craftbukkit.block.CraftBlock;
-import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -229,7 +227,6 @@ public class BlockBreakHandler {
             final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                     prPlayer,
                     DropToInvAbility.Type.BLOCK,
-                    block.getLocation(),
                     modifiedDrops
                             ? customDrops
                             : drops
@@ -242,6 +239,11 @@ public class BlockBreakHandler {
                         block.getWorld().dropItemNaturally(block.getLocation(), drop)
                 );
             }
+
+            // drop any items that didn't fit in the player's inventory
+            dropsToInvContext.getItemsThatDidntFit().forEach(drop ->
+                    block.getWorld().dropItemNaturally(block.getLocation(), drop)
+            );
         }
 
         if (petInstance != null && isCrop) {
