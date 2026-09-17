@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
-// FIXME if player gets kicked or the planet just changes for him while he's offline, all deferred messages with that planetId need to be cleared for him
+// FIXME if player gets kicked as a member or the planet just changes for him while he's offline, all deferred messages with that planetId need to be cleared for him
 public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID, DeferredMessage> {
 
     public PlayerDeferredMessagesManager(@NotNull Datastore datastore) {
