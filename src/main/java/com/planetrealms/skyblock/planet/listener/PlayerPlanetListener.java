@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.planet.listener;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.annotation.PRListener;
-import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
@@ -25,9 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.UUID;
 
@@ -42,7 +39,6 @@ public class PlayerPlanetListener implements Listener {
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
-    // FIXME when the planet server shuts down and player is put into queue, when he joins back up he is in the empty void
     @EventHandler(ignoreCancelled = true)
     public void onPlayerJoin(PRPlayerJoinEvent event) {
         final PRPlayer prPlayer = event.getPlayer();

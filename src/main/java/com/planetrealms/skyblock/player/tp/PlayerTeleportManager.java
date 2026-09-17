@@ -106,7 +106,7 @@ public class PlayerTeleportManager {
             this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
             return;
         }
-        
+
         if (serverType == ProtocolServerType.PROXY) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
@@ -139,10 +139,8 @@ public class PlayerTeleportManager {
      * <p><b>Logic overview:</b></p>
      * <ul>
      *     <li>If the player has remote teleport data, it is used to directly teleport the player.</li>
-     *     <li>If this is the player’s initial join on a Planet server, and they have a saved last location,
-     *         the method attempts to restore them to that world and position.</li>
-     *     <li>If the corresponding planet instance is located on another server,
-     *     the player is sent to the server spawn as a fallback.
+     *     <li>If the player has a saved last location the method attempts to restore them to that world and position.</li>
+     *     <li>If the corresponding planet instance is located on another server, the player is sent to the server spawn as a fallback.
      *     This is something that should not happen though and indicated a failure in the proxy logic</li>
      *     <li>If the planet instance is not currently loaded anywhere, it attempts to load it locally
      *     and teleport the player there.</li>
@@ -152,28 +150,61 @@ public class PlayerTeleportManager {
      * <p>Error conditions and unusual cases (such as missing planet instances or inconsistent proxy bindings)
      * are logged through the debug and error logging systems for diagnostics.</p>
      *
-     * @param prPlayer   the {@link PRPlayer} object representing the player being handled; provides access to
-     *                    both in-game and persisted player data
+     * @param prPlayer the {@link PRPlayer} object representing the player being handled; provides access to
+     *                 both in-game and persisted player data
      */
     public void handleJoinLocation(PRPlayer prPlayer) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_TP,
+                String.format(
+                        "Handling join location for player %s. Is initial join: %s",
+                        prPlayer.getPlayerId(),
+                        prPlayer.isInitialJoin()
+                )
+        );
         final var player = prPlayer.getOnlinePlayer();
         final var teleportData = this.pendingTeleports.remove(prPlayer.getPlayerId());
 
         // player is supposed to go somewhere specific here
         if (teleportData != null) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_TP,
+                    "Teleport data found for player " + prPlayer.getPlayerId() + ", handling teleport."
+            );
             teleportData.handleTeleport(prPlayer);
             return;
-            // it's an initial join to a planet server, meaning we should move him to his last location
-        } else if (prPlayer.isInitialJoin() && serverType == ProtocolServerType.PLANETS) {
+            // we should move him to his last location on the planet
+        } else if (serverType == ProtocolServerType.PLANETS) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_TP,
+                    "Player " + prPlayer.getPlayerId() + " is on initial join to a PLANETS server, checking last known location."
+            );
             final LocationData lastLoc = prPlayer.getLastSeenLocations().get(serverType);
             if (lastLoc != null) {
+                DEBUG_LOGGER.debug(
+                        DebugSourceImpl.PLAYER_TP,
+                        "Last known location found for player " + prPlayer.getPlayerId() + ": " + lastLoc +
+                                ". Attempting to resolve planet instance and teleport."
+                );
                 final var worldName = lastLoc.worldName();
                 final var planetInstance = this.planetManager.getInstanceFromWorld(worldName);
                 if (planetInstance != null) {
+                    DEBUG_LOGGER.debug(
+                            DebugSourceImpl.PLAYER_TP,
+                            "Planet instance found for world " + worldName + ". Teleporting player " + prPlayer.getPlayerId() + " to last known location."
+                    );
                     planetInstance.joinPlayer(player, LocationDataParser.toBukkitLocation(lastLoc));
                 } else {
+                    DEBUG_LOGGER.debug(
+                            DebugSourceImpl.PLAYER_TP,
+                            "No planet instance found for world " + worldName + ". Attempting to resolve planet ID and load instance."
+                    );
                     final UUID planetId = planetWorldManager.getPlanetOwnerId(worldName);
                     if (planetId == null) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_TP,
+                                "Failed to resolve planet ID for world " + worldName + " when attempting to teleport player " + prPlayer.getPlayerId() + " to last known location."
+                        );
                         // should be impossible
                         this.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
                         return;
@@ -182,16 +213,25 @@ public class PlayerTeleportManager {
                     if (remotePlanetManager.getServerByPlanetId(planetId) != null) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
-                                "Planet the player (" + player.getUniqueId() + ") was supposted to be teleported to on his first join is loaded on a different server." +
+                                "Planet the player (" + player.getUniqueId() + ") was supposed to be teleported to on his first join is loaded on a different server." +
                                         " This means there is a flaw within the proxy backend server binding system."
                         );
                         this.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
                         return;
                     }
+
+                    DEBUG_LOGGER.debug(
+                            DebugSourceImpl.PLAYER_TP,
+                            "Planet instance for planet ID " + planetId + " is not loaded on this server. Attempting to load it locally and teleport player " + prPlayer.getPlayerId() + "."
+                    );
                     // the planet should be loaded, and it's not loaded anywhere else
                     planetManager.resolveLocalPlanetInstanceAsync(player, planetId).
                             thenAccept(newPlanetInstance -> {
                                 if (newPlanetInstance != null) {
+                                    DEBUG_LOGGER.debug(
+                                            DebugSourceImpl.PLAYER_TP,
+                                            "Successfully loaded planet instance for planet ID " + planetId + ". Teleporting player " + prPlayer.getPlayerId() + " to last known location."
+                                    );
                                     newPlanetInstance.joinPlayer(player, LocationDataParser.toBukkitLocation(lastLoc));
                                 } else {
                                     // should not happen
@@ -215,8 +255,18 @@ public class PlayerTeleportManager {
             }
         }
 
-        if (!serverType.isHostMode())
+
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_TP,
+                "No teleport data or last known location found for player " + prPlayer.getPlayerId() + ". Teleporting to server spawn."
+        );
+        if (!serverType.isHostMode()) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_TP,
+                    "Server type is not a host mode, teleporting player " + prPlayer.getPlayerId() + " to server spawn."
+            );
             this.teleportToServerSpawn(player, serverType);
+        }
     }
 
     public void teleportWithCountdown(@NotNull Player player, @NotNull PlayerTeleportCountdownTask tpTask) {
@@ -287,8 +337,8 @@ public class PlayerTeleportManager {
      * Teleports a player to a specified location safely, ensuring that if the location
      * is on a planet world, the planet is loaded and the player has permission to warp there.
      *
-     * @param player       The player to teleport.
-     * @param locationData The target location data to teleport to.
+     * @param player                 The player to teleport.
+     * @param locationData           The target location data to teleport to.
      * @param bypassPlanetWarpChecks If true, skips the planet warp access checks.
      * @return A CompletableFuture that resolves to true if the teleportation was successful,
      * or false if it failed for any reason (e.g., planet couldn't be loaded, no permission).

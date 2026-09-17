@@ -6,6 +6,7 @@ import com.planetrealms.morphia.annotations.Id;
 import com.planetrealms.morphia.annotations.PostLoad;
 import com.planetrealms.morphia.annotations.Transient;
 import com.planetrealms.protocol.location.LocationData;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.booster.Booster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
@@ -44,6 +45,7 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -144,11 +146,28 @@ public class PlanetData {
     }
 
     public void savePlayerLocation(@NotNull UUID playerId, @NotNull LocationData locationData) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_DATA,
+                String.format(
+                        "Saving player %s location on planet %s, location: %s",
+                        playerId,
+                        this.planetId,
+                        locationData
+                )
+        );
         this.savedPlayerLocations.put(playerId, locationData);
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
     public void removeSavedPlayerLocation(@NotNull UUID playerId) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_DATA,
+                String.format(
+                        "Removing saved player %s location on planet %s",
+                        playerId,
+                        this.planetId
+                )
+        );
         this.savedPlayerLocations.remove(playerId);
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }

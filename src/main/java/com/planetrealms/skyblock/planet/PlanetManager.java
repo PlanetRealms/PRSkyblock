@@ -393,9 +393,19 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     public void serverShutdown() {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
-                "Shutting down all planet instances due to server shutdown."
+                String.format(
+                        "Shutting down all %s planet instances due to server shutdown.",
+                        this.getValues().size()
+                )
         );
         for (PlanetInstance instance : this.getValues()) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLANET_INSTANCE,
+                    "Handling %s players on planet with ID: %s before shutdown.".formatted(
+                            instance.getWorldInstance().getBukkitWorld().getPlayers().size(),
+                            instance.getPlanetId()
+                    )
+            );
             instance.getWorldInstance().getBukkitWorld().getPlayers().forEach(player ->
                     PlanetDataListener.handlePlanetLeave(player, instance.getPlanetData(), LocationDataParser.fromBukkitLocation(player.getLocation()))
             );
@@ -408,7 +418,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             // PlanetWorldManager will handle the final shutdown
             this.planetDataManager.add(instance.getPlanetId(), planetData);
         }
-        
+
         this.clear();
     }
 

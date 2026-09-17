@@ -380,6 +380,10 @@ public class PlanetInstance {
     }
 
     public void shutdown() {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_INSTANCE,
+                "Shutting down planet instance: " + this.planetId
+        );
         this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
@@ -391,6 +395,10 @@ public class PlanetInstance {
 
         // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
         if (!Bukkit.isStopping()) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLANET_INSTANCE,
+                    "Server is not shutting down, scheduling planet shutdown tasks for planet: " + this.planetId
+            );
             planetScheduler.schedule(
                     "tp_members_to_spawn",
                     Tasks.sync(INSTANCE, ctx -> {
@@ -425,8 +433,13 @@ public class PlanetInstance {
             return;
         }
 
+
         // If we're here, server is shutting down therefore we can't schedule anything, so just cancel everything
         // and kill all spawned pet eggs
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_INSTANCE,
+                "Server is shutting down, cancelling all planet tasks and killing spawned pet eggs for planet: " + this.planetId
+        );
         this.planetScheduler.cancelAllTasks();
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
     }

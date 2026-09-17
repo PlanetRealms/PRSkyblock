@@ -30,9 +30,6 @@ public class PlanetDataListener implements Listener {
     }
 
     public static void handlePlanetLeave(@NotNull Player bukkitPlayer, @NotNull PlanetData planetData, @NotNull LocationData lastLocation) {
-        final var playerId = bukkitPlayer.getUniqueId();
-        planetData.removePlayerFromWorld(bukkitPlayer);
-
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,
                 String.format(
@@ -41,6 +38,9 @@ public class PlanetDataListener implements Listener {
                         planetData.getPlanetId()
                 )
         );
+        
+        final var playerId = bukkitPlayer.getUniqueId();
+        planetData.removePlayerFromWorld(bukkitPlayer);
         // Save the player's location when they leave the planet
         planetData.savePlayerLocation(
                 playerId,

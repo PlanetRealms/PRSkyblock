@@ -162,7 +162,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private RemoteEventBus remoteEventBus;
     private ProtocolEventBus proxyEventBus;
     private PluginMessageBroker pluginMessageBroker;
-    
+
     private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
     private CustomActionManager customActionManager;
@@ -221,8 +221,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlayerChatManager playerChatManager;
     private PlayerCollisionManager playerCollisionManager;
     private BoosterItemManager boosterItemManager;
-    
-    
+
+
     // FIXME MAKE IT POSSIBLE TO MAKE /spawn /nether and /planet go permissable and server type (LOBBY, NETHER, PLANETS) limited!
     //  so for example only a player with certain perm and only on planets can do /planet go
 
@@ -252,7 +252,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
-        
+
         DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
         DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
 
@@ -277,7 +277,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     PRAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
                     CustomBlockData.registerListener(this);
-                    
+
                     this.loadDataAfterMessageQueueIsInitiated();
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
@@ -304,10 +304,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetManager.serverShutdown();
         this.saveData();
 
-        playerManager.getValues().forEach(player -> {
-            if (player.getSpawnedPet() != null)
-                player.getSpawnedPet().removeMob();
-        });
+        this.playerManager.serverShutdown();
 
         final Set<UUID> players = Bukkit.getOnlinePlayers().stream()
                 .map(Entity::getUniqueId)
@@ -558,7 +555,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             this.petSkinManager.loadFilesAction();
         }));
     }
-    
+
     private void loadDataAfterMessageQueueIsInitiated() {
         this.playerManager.loadAllBasicPlayerData();
         this.playerManager.loadPlayerToPlanetMap();

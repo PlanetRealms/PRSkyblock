@@ -559,4 +559,12 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     public @Nullable PRPlayer createNew(@NotNull UUID key) {
         return new PRPlayer(key);
     }
+    
+    
+    public void serverShutdown() {
+        this.getValues().forEach(player -> {
+            if (player.getSpawnedPet() != null)
+                player.getSpawnedPet().removeMob();
+        });
+    }
 }
