@@ -87,7 +87,7 @@ public class PRPlayer {
     @Indexed
     @Setter
     private @Nullable String playerName;
-    // A set of planets this player is a member of
+    // The planet the player is a member of, if any. This is used to determine which planet's boosters and other perks apply to the player.
     private @Nullable UUID memberPlanet;
     private @NotNull ConcurrentHashMap<@NotNull PREconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;

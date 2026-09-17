@@ -1,5 +1,5 @@
 {
-  "title": "<bold><green>XP Shop</green></bold>",
+  "title": "<bold><green>MONEY Shop</green></bold>",
   "pattern": [
     "232323232",
     "111111111",
@@ -37,12 +37,12 @@
       "globalRequirements": [
         {
           "type": "PLAYER_ECONOMY",
-          "economyType": "EXP",
+          "economyType": "MONEY",
           "amount": 1000,
-          "metDescription": "<green>✔ 1000 XP",
-          "notMetDescription": "<red>✘ 1000 XP",
+          "metDescription": "<green>✔ 1000 MONEY",
+          "notMetDescription": "<red>✘ 1000 MONEY",
           "notMetActions": [
-            "MESSAGE:<player>:<red>You need 1000 XP to buy this item."
+            "MESSAGE:<player>:<red>You need 1000 MONEY to buy this item."
           ]
         }
       ],
@@ -50,7 +50,7 @@
         {
           "actions": [
             "COMMAND:give <player> diamond 1",
-            "COMMAND:adminplayer exp remove <player> 1000"
+            "COMMAND:adminplayer MONEY remove <player> 1000"
           ]
         }
       ]

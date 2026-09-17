@@ -26,8 +26,7 @@ public class PlanetPlayerDeathListener implements Listener {
         if (prPlayer == null) return;
 
         final var worldName = player.getWorld().getName();
-
-        if (!planetManager.isPlanetWorldOfPlayer(playerId, worldName)) return;
+        
         final var planetInstance = planetManager.getInstanceFromWorld(worldName);
         if (planetInstance == null) return;
 

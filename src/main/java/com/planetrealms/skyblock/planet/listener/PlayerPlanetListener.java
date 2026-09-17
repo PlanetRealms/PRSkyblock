@@ -123,23 +123,4 @@ public class PlayerPlanetListener implements Listener {
             }
         }
     }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerMove(PlayerMoveEvent event) {
-        if (!event.hasChangedPosition()) return;
-
-        final Player player = event.getPlayer();
-
-        final World playerWorld = player.getWorld();
-        final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
-        if (planet != null) {
-            // FIXME Just let him die and make him loose XP. Rank perk can be less XP lost
-            // FIXME ALSO ON DEATH IT SHOULD TP HIM TO PLANET SPAWN, NOT LOBBY
-            if (event.getTo().getY() > planet.getRegionBox().getMinY()) return;
-
-            player.setMetadata("planet-saved-location-reset", new FixedMetadataValue(INSTANCE, true));
-            player.setFallDistance(0);
-            teleportManager.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
-        }
-    }
 }

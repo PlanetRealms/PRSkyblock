@@ -13,7 +13,6 @@ import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRListener
 public class PlanetDataListener implements Listener {
@@ -33,13 +32,6 @@ public class PlanetDataListener implements Listener {
     public static void handlePlanetLeave(@NotNull Player bukkitPlayer, @NotNull PlanetData planetData, @NotNull LocationData lastLocation) {
         final var playerId = bukkitPlayer.getUniqueId();
         planetData.removePlayerFromWorld(bukkitPlayer);
-
-        // If the player has the metadata set, we do not save their location
-        if (bukkitPlayer.hasMetadata("planet-saved-location-reset")) {
-            bukkitPlayer.removeMetadata("planet-saved-location-reset", INSTANCE);
-            planetData.removeSavedPlayerLocation(playerId);
-            return;
-        }
 
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,

@@ -210,6 +210,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
             INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
+            // FIXME is called sync! Maybe make this method async?
             INSTANCE.getPlanetInvitesManager().removeInvitesInvolvingSync(playerId);
         }
 

@@ -12,7 +12,7 @@ import java.util.List;
 
 public class MenuConfigManager extends SavingDataFilesMapManager<String, MenuConfig> {
     private static final List<String> DEFAULT_FILES = List.of(
-            "shops/xp_shop.json",
+            "shops/test_shop.json",
             "planet_creation.json",
             "example.json"
     );
