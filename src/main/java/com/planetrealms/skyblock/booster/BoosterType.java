@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.booster;
 
 public enum BoosterType {
-    SELL, EXP  // FIXME POINTS
+    SELL, // FIXME won't this allow dupe
+    EXP  
+    // FIXME POINTS
 }
