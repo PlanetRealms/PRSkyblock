@@ -73,9 +73,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
     @Override
     public boolean add(@NotNull UUID key, @NotNull PRPlayer value) {
-        if (value.getPlayerName() == null)
-            throw new IllegalArgumentException("Player name cannot be null when adding to PRPlayerManager.");
-        allDatabasePlayers.forcePut(key, value.getPlayerName());
+        if (value.getPlayerName() != null)
+            allDatabasePlayers.forcePut(key, value.getPlayerName());
         return super.add(key, value);
     }
 
@@ -430,7 +429,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
             if (name == null) {
                 DEBUG_LOGGER.warn(
-                        DebugSourceImpl.PLAYER_DATA, 
+                        DebugSourceImpl.PLAYER_DATA,
                         "Player " + uuid + " has null name; skipping."
                 );
                 continue;
@@ -559,8 +558,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     public @Nullable PRPlayer createNew(@NotNull UUID key) {
         return new PRPlayer(key);
     }
-    
-    
+
+
     public void serverShutdown() {
         this.getValues().forEach(player -> {
             if (player.getSpawnedPet() != null)
