@@ -21,7 +21,8 @@ public class FakeItemPacketHandler {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public FakeItemPacketHandler() {
-        this.registerPacketListener();
+        // FIXME fix it and then bring it back!!
+       // this.registerPacketListener();
     }
 
     private void registerPacketListener() {
