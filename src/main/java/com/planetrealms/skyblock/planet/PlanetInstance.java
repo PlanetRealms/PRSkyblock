@@ -52,6 +52,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -186,9 +187,13 @@ public class PlanetInstance {
         this.spawnPetEgg(petEgg);
     }
 
+    /**
+     * Returns an unmodifiable view of spawned pet eggs.
+     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull PetEggInstance> getSpawnedPetEggs() {
-        return Set.copyOf(this.spawnedPetEggs);
+        return Collections.unmodifiableSet(this.spawnedPetEggs);
     }
 
     /**
@@ -220,9 +225,13 @@ public class PlanetInstance {
         this.activeOreGenerators.remove(generator);
     }
 
+    /**
+     * Returns an unmodifiable view of active ore generators.
+     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetOreGeneratorInstance> getActiveOreGenerators() {
-        return Set.copyOf(this.activeOreGenerators);
+        return Collections.unmodifiableSet(this.activeOreGenerators);
     }
 
     /**
@@ -254,9 +263,13 @@ public class PlanetInstance {
         this.activeSpawners.remove(spawner);
     }
 
+    /**
+     * Returns an unmodifiable view of active spawners.
+     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetSpawnerInstance> getActiveSpawners() {
-        return Set.copyOf(this.activeSpawners);
+        return Collections.unmodifiableSet(this.activeSpawners);
     }
 
     /**
@@ -296,9 +309,13 @@ public class PlanetInstance {
         this.activeCrops.remove(crop);
     }
 
+    /**
+     * Returns an unmodifiable view of active crops.
+     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetCropInstance> getActiveCrops() {
-        return Set.copyOf(this.activeCrops);
+        return Collections.unmodifiableSet(this.activeCrops);
     }
 
     public void addPlayerOwnedBlock(@NotNull Block block) {
@@ -313,9 +330,13 @@ public class PlanetInstance {
         this.playerOwnedBlocks.remove(block);
     }
 
+    /**
+     * Returns an unmodifiable view of player-owned blocks.
+     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during block break checks.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull Block> getPlayerOwnedBlocks() {
-        return Set.copyOf(this.playerOwnedBlocks);
+        return Collections.unmodifiableSet(this.playerOwnedBlocks);
     }
 
     public void setRegionBox() {
@@ -584,9 +605,13 @@ public class PlanetInstance {
         this.onlineMembers.remove(memberId);
     }
 
+    /**
+     * Returns an unmodifiable view of online members.
+     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getOnlineMembers() {
-        return Set.copyOf(this.onlineMembers);
+        return Collections.unmodifiableSet(this.onlineMembers);
     }
 
     @Unmodifiable
