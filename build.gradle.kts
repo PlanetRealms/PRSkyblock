@@ -1,6 +1,7 @@
 plugins {
     `java-library`
     `maven-publish`
+    id("com.planetrealms.java-conventions") version "1.0.0"
     id("io.freefair.lombok") version "9.5.0"
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
     id("com.gradleup.shadow") version "9.6.0"
@@ -40,7 +41,7 @@ dependencies {
     // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
     // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
     implementation("net.kyori:adventure-text-serializer-ansi:4.26.1")
-    
+
     paperweight.paperDevBundle(paperVersion)
 
     compileOnly("com.infernalsuite.asp:api:4.1.0-SNAPSHOT")
