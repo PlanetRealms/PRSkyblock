@@ -12,6 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.cmd.sub.PlanetDeInviteCmdExecutor.handleDeInvite;
 
@@ -25,7 +28,24 @@ public class RemotePlanetPlayerInviteRemoveListener implements PlanetEventRPCSub
         final UUID planetId = event.getPlanetId();
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        handleDeInvite(planetData, invite);
-        return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_INVITE,
+                    "Failed to process remote invite remove: planet " + planetId + " not found in cache"
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
+
+        try {
+            final boolean success = handleDeInvite(planetData, invite);
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, success));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_INVITE,
+                    "Error handling remote invite remove for planet " + planetId,
+                    ex
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
     }
 }

@@ -133,15 +133,26 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                         if (!this.passPreInviteAcceptChecks(
                                 RemotePlanetData.of(planetData),
                                 sender
-                        )) return;
+                        )) {
+                            player.setMemberPlanet(null);
+                            PLAYER_MANAGER.saveValue(player);
+                            return;
+                        }
 
-                        handleInviteAccept(planetData, planetInvite);
+                        if (!handleInviteAccept(planetData, planetInvite)) {
+                            player.setMemberPlanet(null);
+                            PLAYER_MANAGER.saveValue(player);
+                        }
                     },
                     (server, remotePlanetData) -> {
                         if (!this.passPreInviteAcceptChecks(
                                 remotePlanetData,
                                 sender
-                        )) return;
+                        )) {
+                            player.setMemberPlanet(null);
+                            PLAYER_MANAGER.saveValue(player);
+                            return;
+                        }
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServerAndWaitForResponse(
@@ -152,12 +163,25 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                                         ),
                                         targetServer
                                 )
-                                .thenAccept(result -> {
-                                    if (result)
+                                .whenComplete((result, throwable) -> {
+                                    if (throwable == null && Boolean.TRUE.equals(result)) {
                                         PLANET_INVITES_MANAGER.removeFromCache(planetInvite);
+                                    } else {
+                                        if (throwable != null) {
+                                            DEBUG_LOGGER.error(
+                                                    DebugSourceImpl.PLANET_INVITE,
+                                                    "Failed to receive remote invite accept RPC response",
+                                                    throwable
+                                            );
+                                        }
+                                        player.setMemberPlanet(null);
+                                        PLAYER_MANAGER.saveValue(player);
+                                    }
                                 });
                     },
                     () -> {
+                        player.setMemberPlanet(null);
+                        PLAYER_MANAGER.saveValue(player);
                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-join", 3000);
                         // FIXME figure out if we still use this message or the other new one
                         //sender.sendMessage(ColorUtils.color(PRMessages.UNKNOWN_PLANET.get()));

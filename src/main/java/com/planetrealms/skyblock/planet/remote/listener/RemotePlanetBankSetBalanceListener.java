@@ -11,6 +11,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlanetBankSetBalanceEvent.class)
@@ -23,8 +26,24 @@ public class RemotePlanetBankSetBalanceListener implements PlanetEventRPCSubscri
         final long amount = event.getAmount();
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.setBankBalance(amount);
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_DATA,
+                    "Failed to process remote bank set balance: planet " + planetId + " not found in cache"
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
 
-        return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        try {
+            planetData.setBankBalance(amount);
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_DATA,
+                    "Error handling remote bank set balance for planet " + planetId,
+                    ex
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
     }
 }
