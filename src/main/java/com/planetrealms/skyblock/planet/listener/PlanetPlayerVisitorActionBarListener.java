@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.PRToolkit;
+import com.planetrealms.toolkit.actionbar.ActionBar;
 import com.planetrealms.toolkit.actionbar.ActionBarManager;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -27,7 +28,7 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     private void onPlayerPlanetJoin(PlayerPlanetEnterEvent event) {
         if (!event.isAlreadyOnThePlanet()) return;
-        
+
         final PRPlayer player = event.getPlayer();
         final var bukkitPlayer = player.getOnlinePlayer();
         if (bukkitPlayer == null) return;
@@ -44,30 +45,30 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
         final World world = planetInstance.getWorldInstance().getBukkitWorld();
         final String ownerName = playerManager.getPlayerNameByIdSafe(planetInstance.getPlanetId());
 
-        actionBarManager.sendActionBar(
+        actionBarManager.addActionBar(
                 player.getOnlinePlayer(),
-                10,
-                p -> {
-                    final PlanetPVPMode pvpMode = ((PlanetPVPMode) planetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue());
+                ActionBar.builder()
+                        .condition(p -> p.getWorld().equals(world))
+                        .textProvider(_ -> {
+                            final PlanetPVPMode pvpMode = ((PlanetPVPMode) planetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue());
 
-                    final TagResolver.Single placeholder = Placeholder.parsed("planet_owner", ownerName);
-                    return switch (pvpMode) {
-                        case DISABLED -> ColorUtils.color(
-                                PRMessages.PLANET_PVP_MODE_DISABLED_ACTIONBAR.get(),
-                                placeholder
-                        );
-                        case MEMBERS_ONLY -> ColorUtils.color(
-                                PRMessages.PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR.get(),
-                                placeholder
-                        );
-                        case EVERYONE -> ColorUtils.color(
-                                PRMessages.PLANET_PVP_MODE_EVERYONE_ACTIONBAR.get(),
-                                placeholder
-                        );
-                    };
-                },
-                p -> p.getWorld().equals(world),
-                false
+                            final TagResolver.Single placeholder = Placeholder.parsed("planet_owner", ownerName);
+                            return switch (pvpMode) {
+                                case DISABLED -> ColorUtils.color(
+                                        PRMessages.PLANET_PVP_MODE_DISABLED_ACTIONBAR.get(),
+                                        placeholder
+                                );
+                                case MEMBERS_ONLY -> ColorUtils.color(
+                                        PRMessages.PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR.get(),
+                                        placeholder
+                                );
+                                case EVERYONE -> ColorUtils.color(
+                                        PRMessages.PLANET_PVP_MODE_EVERYONE_ACTIONBAR.get(),
+                                        placeholder
+                                );
+                            };
+                        })
+                        .build()
         );
     }
 
