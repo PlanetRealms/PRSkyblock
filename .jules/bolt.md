@@ -1,3 +1,7 @@
 ## 2025-05-18 - Avoid `Set.copyOf` on High-Frequency Hotspot Getters
 **Learning:** Returning `Set.copyOf(concurrentSet)` in getter methods invoked inside 1-second scheduled tasks or frequent event listeners (e.g., `PlanetSpawnerTask`, `PlanetOreGeneratorTask`, `PlanetCropsGrowthTask`, `BlockBreakHandler`) causes continuous O(N) allocation churn and garbage collection pressure.
 **Action:** Prefer `Collections.unmodifiableSet(set)` for `ConcurrentHashMap`-backed fields in runtime instances to provide thread-safe, read-only set views with O(1) getter complexity.
+
+## 2026-10-01 - Cache Put Placement in High-Frequency Delta Tasks
+**Learning:** When eliminating redundant `cache.put(...)` calls in high-frequency delta-checking tasks (e.g., 2-tick `PlayerHeldItemCheckTask`), `cache.put` must be placed inside the `if (itemChanged)` block *after* any early-continue retry checks (such as `prPlayer == null`). Placing `cache.put` before early-continue checks records the new state immediately while skipping handlers, causing subsequent ticks to evaluate `itemChanged` as false and permanently miss processing the state change.
+**Action:** Always place state/cache updates at the end of the change processing block after all required entity validity checks pass.

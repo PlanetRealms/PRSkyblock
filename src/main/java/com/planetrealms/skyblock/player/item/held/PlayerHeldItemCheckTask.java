@@ -52,22 +52,24 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
             // Item has changed
             if (!Objects.equals(currentItem, lastItem)) {
                 final PRPlayer prPlayer = playerManager.getFromCache(playerId);
-                if (prPlayer == null) continue; // Player can be null because of Velocity event timing
+                if (prPlayer == null) continue; // Player can be null because of Velocity event timing; retry next tick
 
                 final var petInstance = prPlayer.getSpawnedPet();
-                if (petInstance == null) continue;
+                if (petInstance != null) {
+                    final var applied = ((PetAbilitiesHandler<HoldAbility, HoldAbilityExecutionContext>) PetAbilities.REGISTRY.HOLD)
+                            .getAppliedAbilities(playerId)
+                            .values()
+                            .stream()
+                            .flatMap(Collection::stream)
+                            .toList();
+                    PetAbilities.REGISTRY.HOLD.unHandleAll(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, lastItem), petInstance), applied);
+                    PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, currentItem), petInstance));
+                }
 
-                final var applied = ((PetAbilitiesHandler<HoldAbility, HoldAbilityExecutionContext>) PetAbilities.REGISTRY.HOLD)
-                        .getAppliedAbilities(playerId)
-                        .values()
-                        .stream()
-                        .flatMap(Collection::stream)
-                        .toList();
-                PetAbilities.REGISTRY.HOLD.unHandleAll(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, lastItem), petInstance), applied);
-                PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, currentItem), petInstance));
+                // Performance optimization: Only write to cache when the held item actually changes.
+                // Avoids redundant Guava cache write-lock and queue overhead on every 2-tick task iteration.
+                lastHeldItems.put(playerId, currentItem);
             }
-
-            lastHeldItems.put(playerId, currentItem);
         }
     }
 }
