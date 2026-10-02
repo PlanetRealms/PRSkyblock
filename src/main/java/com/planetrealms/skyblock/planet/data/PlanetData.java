@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.data;
 
+import com.google.common.collect.Sets;
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Id;
@@ -43,6 +44,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -97,19 +99,19 @@ public class PlanetData {
     private long bankBalance;
     @Getter
     private PlanetUpgrades upgrades;
-    private HashSet<@NotNull Booster> boosters;
+    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
-    private HashSet<@NotNull PetEgg> petEggs;
-    private HashSet<@NotNull PlanetOreGenerator> oreGenerators;
+    private @NotNull Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
     @Getter
     private int oreGeneratorSlots;
     @Getter
     private int purchasedPointsToday;
     @Getter
     private long purchasePointTimestamp;
-    private HashSet<@NotNull LocationData> playerOwnedBlocks;
-    private HashSet<@NotNull PlanetSpawner> spawners;
-    private HashSet<@NotNull PlanetCrop> crops;
+    private @NotNull Set<@NotNull LocationData> playerOwnedBlocks = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PlanetSpawner> spawners = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PlanetCrop> crops = Sets.newConcurrentHashSet();
     @Getter
     private @Nullable String planetTag;
     /*
@@ -120,8 +122,8 @@ public class PlanetData {
     @Getter
     private long lastMemberActivityTimestamp;
     private final @Transient
-    @NotNull HashSet<@NotNull Player> playersInWorld = new HashSet<>();
-    private @NotNull HashSet<@NotNull UUID> bannedVisitors = new HashSet<>();
+    @NotNull Set<@NotNull Player> playersInWorld = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull UUID> bannedVisitors = Sets.newConcurrentHashSet();
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -134,15 +136,8 @@ public class PlanetData {
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
         this.upgrades = new PlanetUpgrades(templateName);
-        this.boosters = new HashSet<>();
-        this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
-        this.petEggs = new HashSet<>();
-        this.oreGenerators = new HashSet<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
-        this.playerOwnedBlocks = new HashSet<>();
-        this.spawners = new HashSet<>();
-        this.crops = new HashSet<>();
     }
 
     public void savePlayerLocation(@NotNull UUID playerId, @NotNull LocationData locationData) {
@@ -290,7 +285,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull Player> getPlayersInWorld() {
-        return Set.copyOf(this.playersInWorld);
+        return Collections.unmodifiableSet(this.playersInWorld);
     }
 
     public void banVisitor(@NotNull UUID visitorId) {
@@ -305,7 +300,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getBannedVisitors() {
-        return Set.copyOf(this.bannedVisitors);
+        return Collections.unmodifiableSet(this.bannedVisitors);
     }
 
     /**
@@ -345,7 +340,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull Booster> getBoosters() {
-        return Set.copyOf(boosters);
+        return Collections.unmodifiableSet(boosters);
     }
 
     public void addSeasonalData(int seasonNumber, @NotNull SeasonalPlanetData data) {
@@ -370,7 +365,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull PetEgg> getPetEggs() {
-        return Set.copyOf(petEggs);
+        return Collections.unmodifiableSet(petEggs);
     }
 
     public void addOreGenerator(@NotNull PlanetOreGenerator oreGenerator) {
@@ -385,7 +380,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetOreGenerator> getOreGenerators() {
-        return Set.copyOf(oreGenerators);
+        return Collections.unmodifiableSet(oreGenerators);
     }
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
@@ -534,7 +529,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull LocationData> getPlayerOwnedBlocks() {
-        return Set.copyOf(playerOwnedBlocks);
+        return Collections.unmodifiableSet(playerOwnedBlocks);
     }
 
     public void addSpawner(@NotNull PlanetSpawner spawner) {
@@ -549,7 +544,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetSpawner> getSpawners() {
-        return Set.copyOf(spawners);
+        return Collections.unmodifiableSet(spawners);
     }
 
     public void addCrop(@NotNull PlanetCrop crop) {
@@ -564,7 +559,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetCrop> getCrops() {
-        return Set.copyOf(crops);
+        return Collections.unmodifiableSet(crops);
     }
 
     public void setLastMemberActivityTimestamp(long lastMemberActivityTimestamp) {

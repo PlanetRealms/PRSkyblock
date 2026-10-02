@@ -206,7 +206,7 @@ public class PRPlayer {
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getBlockedPlayers() {
-        return Set.copyOf(this.blockedPlayers);
+        return Collections.unmodifiableSet(this.blockedPlayers);
     }
 
     public boolean isSpying(@NotNull UUID playerId) {
