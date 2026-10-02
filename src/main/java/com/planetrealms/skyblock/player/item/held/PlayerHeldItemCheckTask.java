@@ -52,7 +52,7 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
             // Item has changed
             if (!Objects.equals(currentItem, lastItem)) {
                 final PRPlayer prPlayer = playerManager.getFromCache(playerId);
-                if (prPlayer == null) continue; // Player can be null because of Velocity event timing; retry next tick
+                if (prPlayer == null) continue; // Player can be null because of Velocity event timing
 
                 final var petInstance = prPlayer.getSpawnedPet();
                 if (petInstance != null) {
