@@ -30,7 +30,6 @@ public class PlanetSpawnerTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        // Optimize: Avoid allocating Stream, Map, FlatMap, and Consumer instances on every 1-second task tick
         for (PlanetInstance planetInstance : this.planetManager.getValues()) {
             for (PlanetSpawnerInstance spawnerInstance : planetInstance.getActiveSpawners()) {
                 spawnerInstance.tick();
