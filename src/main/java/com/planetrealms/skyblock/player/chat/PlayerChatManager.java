@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
+import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
@@ -18,7 +19,6 @@ import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -93,7 +93,11 @@ public class PlayerChatManager {
         if (processedMessage.isEmpty()) return;
         processedMessage = PlaceholderAPI.setPlaceholders(player, processedMessage);
 
-        final Component messageComponent = getItemHover(itemStack, processedMessage);
+        final ChatProcessor.ProcessedChatMessage processed = ChatProcessor.processMessage(
+                player,
+                itemStack,
+                processedMessage
+        );
 
         final String logPrefix = chatEvent.getLogPrefix();
 
@@ -102,7 +106,7 @@ public class PlayerChatManager {
 
         final Component format = ColorUtils.color(
                 chatFormat,
-                Placeholder.component("message", messageComponent),
+                Placeholder.component("message", processed.finalMessageComponent()),
                 Placeholder.parsed("player", player.getName()),
                 Placeholder.parsed("server", INSTANCE.getServerId())
         );
@@ -115,7 +119,8 @@ public class PlayerChatManager {
                 player.getUniqueId(),
                 logPrefix,
                 allowedViewers,
-                MiniMessage.miniMessage().serialize(format)
+                MiniMessage.miniMessage().serialize(format),
+                processed.mentionedPlayerNames()
         );
         INSTANCE.getRemoteEventBus().post(event);
         handleRemoteMessage(event);
@@ -132,6 +137,8 @@ public class PlayerChatManager {
         final Set<UUID> allowedViewers = event.getAllowedViewers();
         final Component message = MiniMessage.miniMessage().deserialize(event.getMessage());
         final UUID senderId = event.getSourcePlayerId();
+        final Set<String> mentionedPlayerNames = event.getMentionedPlayerNames();
+
         for (Player other : Bukkit.getOnlinePlayers()) {
             final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
             if (prPlayer == null) continue;
@@ -140,6 +147,10 @@ public class PlayerChatManager {
             if (!allowedViewers.isEmpty() && !allowedViewers.contains(other.getUniqueId())) continue;
 
             other.sendMessage(message);
+
+            if (mentionedPlayerNames.stream().anyMatch(name -> name.equalsIgnoreCase(other.getName()))) {
+                ChatProcessor.playMentionSound(other);
+            }
         }
 
         final String logPrefix = event.getLogPrefix() == null ? "" : event.getLogPrefix();
@@ -190,7 +201,12 @@ public class PlayerChatManager {
             return;
         }
 
-        final Component messageComponent = getItemHover(itemStack, message);
+        final ChatProcessor.ProcessedChatMessage processed = ChatProcessor.processMessage(
+                player,
+                itemStack,
+                message
+        );
+        final Component messageComponent = processed.finalMessageComponent();
         final String targetName = this.playerManager.getPlayerNameByIdSafe(targetId);
 
         String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
@@ -277,6 +293,10 @@ public class PlayerChatManager {
         player.sendMessage(ColorUtils.color(event.getFormattedMessage()));
         prPlayer.setLastMessageSender(sourceId);
 
+        if (event.getRawMessage().toLowerCase().contains("@" + player.getName().toLowerCase())) {
+            ChatProcessor.playMentionSound(player);
+        }
+
         String targetFormatString = ChatConfig.MSG_SOURCE_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
 
@@ -312,15 +332,5 @@ public class PlayerChatManager {
         player.sendMessage(ColorUtils.color(event.getMessage()));
     }
 
-    private static @NotNull Component getItemHover(@NotNull ItemStack itemStack, @NotNull String source) {
-        final Component name = itemStack.displayName();
-
-        return Component.text(source)
-                .replaceText(text -> text.matchLiteral("[item]")
-                        .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())
-                                .append(Component.text(" x" + itemStack.getAmount()))
-                        )
-                );
-    }
 }
 

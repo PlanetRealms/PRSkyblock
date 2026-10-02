@@ -18,3 +18,29 @@ regex-filters: ["fuck", "shit"]
 planet-chat:
   format: "<green>[PC] %luckperms_prefix%<yellow><player>: <white><message>"
   spy-prefix: "<blue>[Planet Spy] <message>"
+
+mentions:
+  enabled: true
+  permission: "pr.chat.mentions"
+  highlight-format: "<yellow><b>@<player></b></yellow>"
+  sound:
+    enabled: true
+    name: "entity.experience_orb.pickup"
+    volume: 1.0
+    pitch: 1.0
+
+transformations:
+  enabled: true
+  groups:
+    default:
+      permission: "pr.chat.transformations.default"
+      mappings:
+        ":heart:": "❤"
+        ":star:": "⭐"
+        ":smile:": "😊"
+
+links:
+  enabled: true
+  permission: "pr.chat.links"
+  format: "<blue><underlined>{url}</underlined></blue>"
+  hover: "<gray>Click to open <underlined>{url}</underlined></gray>"

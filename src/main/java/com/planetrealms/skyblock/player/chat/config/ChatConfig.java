@@ -35,4 +35,19 @@ public class ChatConfig extends ConfigPropertyClass {
 
     public static final ConfigProperty<String> PLANET_CHAT_FORMAT = new ConfigProperty<>("planet-chat.format");
     public static final ConfigProperty<String> PLANET_CHAT_SPY_PREFIX = new ConfigProperty<>("planet-chat.spy-prefix");
+
+    public static final ConfigProperty<Boolean> MENTIONS_ENABLED = new ConfigProperty<>("mentions.enabled");
+    public static final ConfigProperty<String> MENTIONS_PERMISSION = new ConfigProperty<>("mentions.permission");
+    public static final ConfigProperty<String> MENTIONS_HIGHLIGHT_FORMAT = new ConfigProperty<>("mentions.highlight-format");
+    public static final ConfigProperty<Boolean> MENTIONS_SOUND_ENABLED = new ConfigProperty<>("mentions.sound.enabled");
+    public static final ConfigProperty<String> MENTIONS_SOUND_NAME = new ConfigProperty<>("mentions.sound.name");
+    public static final ConfigProperty<Double> MENTIONS_SOUND_VOLUME = new ConfigProperty<>("mentions.sound.volume");
+    public static final ConfigProperty<Double> MENTIONS_SOUND_PITCH = new ConfigProperty<>("mentions.sound.pitch");
+
+    public static final ConfigProperty<Boolean> TRANSFORMATIONS_ENABLED = new ConfigProperty<>("transformations.enabled");
+
+    public static final ConfigProperty<Boolean> LINKS_ENABLED = new ConfigProperty<>("links.enabled");
+    public static final ConfigProperty<String> LINKS_PERMISSION = new ConfigProperty<>("links.permission");
+    public static final ConfigProperty<String> LINKS_FORMAT = new ConfigProperty<>("links.format");
+    public static final ConfigProperty<String> LINKS_HOVER = new ConfigProperty<>("links.hover");
 }
