@@ -55,19 +55,19 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
                 if (prPlayer == null) continue; // Player can be null because of Velocity event timing
 
                 final var petInstance = prPlayer.getSpawnedPet();
-                if (petInstance == null) continue;
+                if (petInstance != null) {
+                    final var applied = ((PetAbilitiesHandler<HoldAbility, HoldAbilityExecutionContext>) PetAbilities.REGISTRY.HOLD)
+                            .getAppliedAbilities(playerId)
+                            .values()
+                            .stream()
+                            .flatMap(Collection::stream)
+                            .toList();
+                    PetAbilities.REGISTRY.HOLD.unHandleAll(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, lastItem), petInstance), applied);
+                    PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, currentItem), petInstance));
+                }
 
-                final var applied = ((PetAbilitiesHandler<HoldAbility, HoldAbilityExecutionContext>) PetAbilities.REGISTRY.HOLD)
-                        .getAppliedAbilities(playerId)
-                        .values()
-                        .stream()
-                        .flatMap(Collection::stream)
-                        .toList();
-                PetAbilities.REGISTRY.HOLD.unHandleAll(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, lastItem), petInstance), applied);
-                PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, currentItem), petInstance));
+                lastHeldItems.put(playerId, currentItem);
             }
-
-            lastHeldItems.put(playerId, currentItem);
         }
     }
 }
