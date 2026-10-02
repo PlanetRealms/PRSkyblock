@@ -99,19 +99,19 @@ public class PlanetData {
     private long bankBalance;
     @Getter
     private PlanetUpgrades upgrades;
-    private Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
-    private Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
-    private Set<@NotNull PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
     @Getter
     private int oreGeneratorSlots;
     @Getter
     private int purchasedPointsToday;
     @Getter
     private long purchasePointTimestamp;
-    private Set<@NotNull LocationData> playerOwnedBlocks = Sets.newConcurrentHashSet();
-    private Set<@NotNull PlanetSpawner> spawners = Sets.newConcurrentHashSet();
-    private Set<@NotNull PlanetCrop> crops = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull LocationData> playerOwnedBlocks = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PlanetSpawner> spawners = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull PlanetCrop> crops = Sets.newConcurrentHashSet();
     @Getter
     private @Nullable String planetTag;
     /*
