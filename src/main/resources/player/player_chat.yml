@@ -42,5 +42,5 @@ transformations:
 links:
   enabled: true
   permission: "pr.chat.links"
-  format: "<blue><underlined>{url}</underlined></blue>"
+  format: "<blue><underlined>{domain}</underlined></blue>"
   hover: "<gray>Click to open <underlined>{url}</underlined></gray>"

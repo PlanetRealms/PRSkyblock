@@ -169,7 +169,7 @@ public class ChatProcessor {
             } else if ("URL".equals(matchType) && matchedUrl != null) {
                 String linkFormat = ChatConfig.LINKS_FORMAT.get();
                 if (linkFormat == null || linkFormat.isEmpty()) {
-                    linkFormat = "<blue><underlined>{url}</underlined></blue>";
+                    linkFormat = "<blue><underlined>{domain}</underlined></blue>";
                 }
                 String linkHover = ChatConfig.LINKS_HOVER.get();
                 if (linkHover == null || linkHover.isEmpty()) {
@@ -181,9 +181,14 @@ public class ChatProcessor {
                     urlWithProtocol = "https://" + urlWithProtocol;
                 }
 
-                Component urlComponent = ColorUtils.color(linkFormat.replace("{url}", matchedUrl))
+                String domain = extractDomain(matchedUrl);
+
+                String formattedLink = linkFormat.replace("{domain}", domain).replace("{url}", matchedUrl);
+                String formattedHover = linkHover.replace("{domain}", domain).replace("{url}", matchedUrl);
+
+                Component urlComponent = ColorUtils.color(formattedLink)
                         .clickEvent(ClickEvent.openUrl(urlWithProtocol))
-                        .hoverEvent(HoverEvent.showText(ColorUtils.color(linkHover.replace("{url}", matchedUrl))));
+                        .hoverEvent(HoverEvent.showText(ColorUtils.color(formattedHover)));
 
                 root = root.append(urlComponent);
                 index = firstMatch + matchedUrl.length();
@@ -191,6 +196,24 @@ public class ChatProcessor {
         }
 
         return root;
+    }
+
+    private static @NotNull String extractDomain(@NotNull String url) {
+        String cleanUrl = url;
+        if (cleanUrl.startsWith("http://")) cleanUrl = cleanUrl.substring(7);
+        else if (cleanUrl.startsWith("https://")) cleanUrl = cleanUrl.substring(8);
+
+        int slashIndex = cleanUrl.indexOf('/');
+        if (slashIndex != -1) {
+            cleanUrl = cleanUrl.substring(0, slashIndex);
+        }
+
+        int colonIndex = cleanUrl.indexOf(':');
+        if (colonIndex != -1) {
+            cleanUrl = cleanUrl.substring(0, colonIndex);
+        }
+
+        return cleanUrl;
     }
 
     public static void playMentionSound(@NotNull Player target) {
