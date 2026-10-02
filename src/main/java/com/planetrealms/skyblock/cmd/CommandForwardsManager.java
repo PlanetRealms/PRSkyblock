@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.Map;
 
+// FIXME can probably be moved to proxy?
 public class CommandForwardsManager extends SavingDataMapManager<String, String> {
 
     public CommandForwardsManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
