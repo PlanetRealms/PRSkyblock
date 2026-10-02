@@ -136,14 +136,8 @@ public class PlanetData {
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
         this.upgrades = new PlanetUpgrades(templateName);
-        this.boosters = Sets.newConcurrentHashSet();
-        this.crops = Sets.newConcurrentHashSet();
         this.seasonalData = new HashMap<>();
-        this.petEggs = Sets.newConcurrentHashSet();
-        this.oreGenerators = Sets.newConcurrentHashSet();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
-        this.playerOwnedBlocks = Sets.newConcurrentHashSet();
-        this.spawners = Sets.newConcurrentHashSet();
     }
 
     public void savePlayerLocation(@NotNull UUID playerId, @NotNull LocationData locationData) {
@@ -289,10 +283,6 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
-    /**
-     * Returns an unmodifiable view of players in world.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull Player> getPlayersInWorld() {
         return Collections.unmodifiableSet(this.playersInWorld);
@@ -308,10 +298,6 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
-    /**
-     * Returns an unmodifiable view of banned visitors.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during checks.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getBannedVisitors() {
         return Collections.unmodifiableSet(this.bannedVisitors);
@@ -352,10 +338,6 @@ public class PlanetData {
             this.postRemoteChange();
     }
 
-    /**
-     * Returns an unmodifiable view of boosters.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull Booster> getBoosters() {
         return Collections.unmodifiableSet(boosters);
@@ -381,10 +363,6 @@ public class PlanetData {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    /**
-     * Returns an unmodifiable view of pet eggs.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull PetEgg> getPetEggs() {
         return Collections.unmodifiableSet(petEggs);
@@ -400,10 +378,6 @@ public class PlanetData {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    /**
-     * Returns an unmodifiable view of ore generators.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetOreGenerator> getOreGenerators() {
         return Collections.unmodifiableSet(oreGenerators);
@@ -525,15 +499,6 @@ public class PlanetData {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
-        // Ensure collections loaded by Morphia/MongoDB are non-null
-        if (this.boosters == null) this.boosters = Sets.newConcurrentHashSet();
-        if (this.petEggs == null) this.petEggs = Sets.newConcurrentHashSet();
-        if (this.oreGenerators == null) this.oreGenerators = Sets.newConcurrentHashSet();
-        if (this.playerOwnedBlocks == null) this.playerOwnedBlocks = Sets.newConcurrentHashSet();
-        if (this.spawners == null) this.spawners = Sets.newConcurrentHashSet();
-        if (this.crops == null) this.crops = Sets.newConcurrentHashSet();
-        if (this.bannedVisitors == null) this.bannedVisitors = Sets.newConcurrentHashSet();
-
         // if this is a projection, upgrades can be null
         if (this.templateName != null)
             this.upgrades.setTemplateName(templateName);
@@ -562,10 +527,6 @@ public class PlanetData {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    /**
-     * Returns an unmodifiable view of player-owned blocks.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull LocationData> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(playerOwnedBlocks);
@@ -581,10 +542,6 @@ public class PlanetData {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    /**
-     * Returns an unmodifiable view of spawners.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetSpawner> getSpawners() {
         return Collections.unmodifiableSet(spawners);
@@ -600,10 +557,6 @@ public class PlanetData {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    /**
-     * Returns an unmodifiable view of crops.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetCrop> getCrops() {
         return Collections.unmodifiableSet(crops);

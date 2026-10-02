@@ -204,10 +204,6 @@ public class PRPlayer {
         return Map.copyOf(this.customLeaderboardValues);
     }
 
-    /**
-     * Returns an unmodifiable view of blocked players.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
-     */
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getBlockedPlayers() {
         return Collections.unmodifiableSet(this.blockedPlayers);
