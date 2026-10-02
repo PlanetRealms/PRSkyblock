@@ -66,8 +66,6 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
                     PetAbilities.REGISTRY.HOLD.handle(new PetAbilityExecution(new HoldAbilityExecutionContext(prPlayer, currentItem), petInstance));
                 }
 
-                // Performance optimization: Only write to cache when the held item actually changes.
-                // Avoids redundant Guava cache write-lock and queue overhead on every 2-tick task iteration.
                 lastHeldItems.put(playerId, currentItem);
             }
         }
