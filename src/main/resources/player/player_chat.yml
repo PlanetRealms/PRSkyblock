@@ -44,3 +44,46 @@ links:
   permission: "pr.chat.links"
   format: "<blue><underlined>{domain}</underlined></blue>"
   hover: "<gray>Click to open <underlined>{url}</underlined></gray>"
+
+anti-spam:
+  enabled: true
+  cooldown-ms: 3000
+  similarity-threshold: 0.8
+  similarity-message: "<red>Your message is too similar to your previous message!"
+  cooldown-message: "<red>Please wait before sending another message!"
+
+caps-filter:
+  enabled: true
+  min-length: 5
+  percentage-threshold: 0.6
+  message: "<red>Please do not speak in excessive capital letters!"
+  sound:
+    enabled: true
+    name: "entity.villager.no"
+    volume: 1.0
+    pitch: 1.0
+
+profanity-mask:
+  enabled: true
+  replacement: "***"
+  words: ["fuck", "shit", "bitch", "asshole"]
+  message: "<red>Please watch your language!"
+  sound:
+    enabled: true
+    name: "entity.villager.no"
+    volume: 1.0
+    pitch: 1.0
+
+anti-advertising:
+  enabled: true
+  replacement: "***"
+  whitelist:
+    - "planetrealms.com"
+    - "store.planetrealms.com"
+    - "discord.gg/planetrealms"
+  message: "<red>Advertising other servers/links is not allowed!"
+  sound:
+    enabled: true
+    name: "entity.villager.no"
+    volume: 1.0
+    pitch: 1.0

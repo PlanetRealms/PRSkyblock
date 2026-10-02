@@ -50,4 +50,36 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> LINKS_PERMISSION = new ConfigProperty<>("links.permission");
     public static final ConfigProperty<String> LINKS_FORMAT = new ConfigProperty<>("links.format");
     public static final ConfigProperty<String> LINKS_HOVER = new ConfigProperty<>("links.hover");
+
+    public static final ConfigProperty<Boolean> ANTI_SPAM_ENABLED = new ConfigProperty<>("anti-spam.enabled");
+    public static final ConfigProperty<Double> ANTI_SPAM_SIMILARITY_THRESHOLD = new ConfigProperty<>("anti-spam.similarity-threshold");
+    public static final ConfigProperty<String> ANTI_SPAM_SIMILARITY_MESSAGE = new ConfigProperty<>("anti-spam.similarity-message");
+    public static final ConfigProperty<String> ANTI_SPAM_COOLDOWN_MESSAGE = new ConfigProperty<>("anti-spam.cooldown-message");
+
+    public static final ConfigProperty<Boolean> CAPS_FILTER_ENABLED = new ConfigProperty<>("caps-filter.enabled");
+    public static final ConfigProperty<Integer> CAPS_FILTER_MIN_LENGTH = new ConfigProperty<>("caps-filter.min-length");
+    public static final ConfigProperty<Double> CAPS_FILTER_PERCENTAGE_THRESHOLD = new ConfigProperty<>("caps-filter.percentage-threshold");
+    public static final ConfigProperty<String> CAPS_FILTER_MESSAGE = new ConfigProperty<>("caps-filter.message");
+    public static final ConfigProperty<Boolean> CAPS_FILTER_SOUND_ENABLED = new ConfigProperty<>("caps-filter.sound.enabled");
+    public static final ConfigProperty<String> CAPS_FILTER_SOUND_NAME = new ConfigProperty<>("caps-filter.sound.name");
+    public static final ConfigProperty<Double> CAPS_FILTER_SOUND_VOLUME = new ConfigProperty<>("caps-filter.sound.volume");
+    public static final ConfigProperty<Double> CAPS_FILTER_SOUND_PITCH = new ConfigProperty<>("caps-filter.sound.pitch");
+
+    public static final ConfigProperty<Boolean> PROFANITY_MASK_ENABLED = new ConfigProperty<>("profanity-mask.enabled");
+    public static final ConfigProperty<String> PROFANITY_MASK_REPLACEMENT = new ConfigProperty<>("profanity-mask.replacement");
+    public static final ConfigProperty<List<String>> PROFANITY_MASK_WORDS = new ConfigProperty<>("profanity-mask.words");
+    public static final ConfigProperty<String> PROFANITY_MASK_MESSAGE = new ConfigProperty<>("profanity-mask.message");
+    public static final ConfigProperty<Boolean> PROFANITY_MASK_SOUND_ENABLED = new ConfigProperty<>("profanity-mask.sound.enabled");
+    public static final ConfigProperty<String> PROFANITY_MASK_SOUND_NAME = new ConfigProperty<>("profanity-mask.sound.name");
+    public static final ConfigProperty<Double> PROFANITY_MASK_SOUND_VOLUME = new ConfigProperty<>("profanity-mask.sound.volume");
+    public static final ConfigProperty<Double> PROFANITY_MASK_SOUND_PITCH = new ConfigProperty<>("profanity-mask.sound.pitch");
+
+    public static final ConfigProperty<Boolean> ANTI_ADVERTISING_ENABLED = new ConfigProperty<>("anti-advertising.enabled");
+    public static final ConfigProperty<String> ANTI_ADVERTISING_REPLACEMENT = new ConfigProperty<>("anti-advertising.replacement");
+    public static final ConfigProperty<List<String>> ANTI_ADVERTISING_WHITELIST = new ConfigProperty<>("anti-advertising.whitelist");
+    public static final ConfigProperty<String> ANTI_ADVERTISING_MESSAGE = new ConfigProperty<>("anti-advertising.message");
+    public static final ConfigProperty<Boolean> ANTI_ADVERTISING_SOUND_ENABLED = new ConfigProperty<>("anti-advertising.sound.enabled");
+    public static final ConfigProperty<String> ANTI_ADVERTISING_SOUND_NAME = new ConfigProperty<>("anti-advertising.sound.name");
+    public static final ConfigProperty<Double> ANTI_ADVERTISING_SOUND_VOLUME = new ConfigProperty<>("anti-advertising.sound.volume");
+    public static final ConfigProperty<Double> ANTI_ADVERTISING_SOUND_PITCH = new ConfigProperty<>("anti-advertising.sound.pitch");
 }

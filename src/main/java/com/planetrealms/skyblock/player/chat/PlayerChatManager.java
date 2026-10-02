@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
+import com.planetrealms.skyblock.player.chat.filter.ChatFilter;
 import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
@@ -61,9 +62,13 @@ public class PlayerChatManager {
 
         if (!player.hasPermission("pr.admin.chat.bypass")) {
             final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
-            if (message.equalsIgnoreCase(previousMessage)) {
-                player.sendMessage(ColorUtils.color(PRMessages.DO_NOT_SPAM.get()));
-                return;
+            if (previousMessage != null) {
+                double threshold = ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get() != null ? ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get() : 0.8;
+                if (ChatFilter.calculateSimilarity(message, previousMessage) >= threshold) {
+                    String simMsg = ChatConfig.ANTI_SPAM_SIMILARITY_MESSAGE.get();
+                    player.sendMessage(ColorUtils.color(simMsg != null && !simMsg.isEmpty() ? simMsg : PRMessages.DO_NOT_SPAM.get()));
+                    return;
+                }
             }
         }
 
@@ -75,7 +80,18 @@ public class PlayerChatManager {
 
         if (!player.hasPermission("pr.admin.chat.bypass")
                 && this.cooldownManager.handleActionCooldown(player, "chat-message")
-        ) return;
+        ) {
+            String cdMsg = ChatConfig.ANTI_SPAM_COOLDOWN_MESSAGE.get();
+            if (cdMsg != null && !cdMsg.isEmpty()) {
+                player.sendMessage(ColorUtils.color(cdMsg));
+            }
+            return;
+        }
+
+        // Apply filters (caps, profanity mask, anti-advertising)
+        message = ChatFilter.applyCapsFilter(player, message);
+        message = ChatFilter.applyProfanityMask(player, message);
+        message = ChatFilter.applyAntiAdvertising(player, message);
 
         final PRPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
 
@@ -194,6 +210,10 @@ public class PlayerChatManager {
             player.sendMessage(ColorUtils.color(PRMessages.MESSAGE_FILTERED.get()));
             return;
         }
+
+        message = ChatFilter.applyCapsFilter(player, message);
+        message = ChatFilter.applyProfanityMask(player, message);
+        message = ChatFilter.applyAntiAdvertising(player, message);
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
         if (message.contains("[item]") && itemStack.getType().isAir()) {
