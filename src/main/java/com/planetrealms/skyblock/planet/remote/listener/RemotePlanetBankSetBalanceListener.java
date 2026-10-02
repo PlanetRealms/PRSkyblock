@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.remote.listener;
 
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlanetBankSetBalanceEvent.class)
@@ -23,8 +25,24 @@ public class RemotePlanetBankSetBalanceListener implements PlanetEventRPCSubscri
         final long amount = event.getAmount();
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.setBankBalance(amount);
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not set bank balance for planet " + planetId + " because planet data is null in cache"
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
 
-        return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        try {
+            planetData.setBankBalance(amount);
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Failed to set bank balance for planet " + planetId,
+                    ex
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
     }
 }
