@@ -30,7 +30,7 @@ public class PlayerChatListener implements Listener {
     public void onTabComplete(AsyncTabCompleteEvent event) {
         System.out.println("TAB COMPLETE EVENT: " + event.getBuffer());
         if (event.isCommand() || !(event.getSender() instanceof Player player)) return;
-         
+
         final String buffer = event.getBuffer();
         final int lastSpace = buffer.lastIndexOf(' ');
         final String lastToken = lastSpace == -1 ? buffer : buffer.substring(lastSpace + 1);
@@ -39,7 +39,10 @@ public class PlayerChatListener implements Listener {
 
         // Emoji / Transformation tab completion
         for (final TransformationGroup group : ChatConfig.TRANSFORMATIONS_GROUPS.get()) {
-            if (!group.permission().isEmpty() && !player.hasPermission(group.permission())) continue;
+            final var groupPerm = group.permission();
+            if (groupPerm != null && groupPerm.isEmpty() && !player.hasPermission(groupPerm))
+                continue;
+            
             for (final String shortcut : group.mappings().keySet()) {
                 if (!shortcut.toLowerCase().startsWith(lastToken.toLowerCase())) continue;
 
@@ -60,7 +63,7 @@ public class PlayerChatListener implements Listener {
                             .map(RemotePlayerData::getPlayerName)
                             .filter(Objects::nonNull)
                             .collect(Collectors.toUnmodifiableSet());
-                    
+
                     for (final String name : onlinePlayerNames) {
                         if (!name.toLowerCase().startsWith(namePrefix)) continue;
                         // FIXME configurable char
