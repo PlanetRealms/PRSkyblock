@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.player.chat.task;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
 import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
@@ -12,13 +14,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -28,7 +29,10 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * and the players currently online across the network.
  */
 public final class ChatCompletionTask extends AbstractTask {
-    private final Map<UUID, Set<String>> sentCompletions = new HashMap<>();
+    private final Cache<Player, Set<String>> sentCompletions = CacheBuilder.newBuilder()
+            .weakKeys()
+            .expireAfterAccess(Duration.ofSeconds(10))
+            .build();
 
     public ChatCompletionTask(@NotNull final JavaPlugin plugin) {
         super(plugin);
@@ -49,29 +53,24 @@ public final class ChatCompletionTask extends AbstractTask {
                 .map(RemotePlayerData::getPlayerName)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toUnmodifiableSet());
-        final Set<UUID> onlinePlayerIds = new HashSet<>();
 
         for (final Player player : Bukkit.getOnlinePlayers()) {
-            final UUID playerId = player.getUniqueId();
-            onlinePlayerIds.add(playerId);
-
             final Set<String> current = this.createCompletions(player, onlinePlayerNames);
-            final Set<String> previous = this.sentCompletions.getOrDefault(playerId, Set.of());
+            final Set<String> previous = this.sentCompletions.getIfPresent(player);
+            final Set<String> previousCompletions = previous == null ? Set.of() : previous;
 
-            final Set<String> removed = new HashSet<>(previous);
+            final Set<String> removed = new HashSet<>(previousCompletions);
             removed.removeAll(current);
             if (!removed.isEmpty())
                 player.removeCustomChatCompletions(removed);
 
             final Set<String> added = new HashSet<>(current);
-            added.removeAll(previous);
+            added.removeAll(previousCompletions);
             if (!added.isEmpty())
                 player.addCustomChatCompletions(added);
 
-            this.sentCompletions.put(playerId, Set.copyOf(current));
+            this.sentCompletions.put(player, Set.copyOf(current));
         }
-
-        this.sentCompletions.keySet().removeIf(playerId -> !onlinePlayerIds.contains(playerId));
     }
 
     private @NotNull Set<String> createCompletions(
