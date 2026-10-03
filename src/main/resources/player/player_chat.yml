@@ -65,6 +65,7 @@ ai-filter:
   replacement-character: "*"
   ## Repeated offences inside this window increase the action level.
   offence-window-ms: 60000
+  ## Runtime placeholders available in actions: <player>, <offence> and <filter>.
   ## The highest configured level not exceeding the current offence count is used.
   ## Counts above the highest configured level keep using the highest level.
   actions:
