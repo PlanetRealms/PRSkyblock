@@ -1,5 +1,5 @@
 ## 2026-10-01 - Planet Upgrades Remote State Synchronization
 
-**Learning:** When non-level planet upgrades (such as member limit, bank limit, generator cooldown, crop growth speed, spawner time/amount, and fishing time) are applied via `RemotePlanetPlayerUpgradeEvent`, `PlanetData.postRemoteChange()` must be explicitly called upon success. Without calling `planetData.postRemoteChange()`, `RemotePlanetDataUpdateEvent` is never published over RabbitMQ, causing `RemotePlanetManager` caches on non-hosting backend servers to hold stale upgrade levels while the hosting server holds the updated state.
+**Learning:** Planet upgrades must be initiated via `PlanetData.upgrade(upgrade)` rather than `planetData.getUpgrades().upgrade(upgrade)`. `PlanetData.upgrade(upgrade)` encapsulates the call to `this.upgrades.upgrade(upgrade)` and automatically triggers `this.postRemoteChange()` when the upgrade succeeds. This guarantees `RemotePlanetDataUpdateEvent` is published over RabbitMQ to keep `RemotePlanetManager` caches across all backend servers in sync.
 
-**Action:** Whenever mutating `PlanetData` field objects directly (like `planetData.getUpgrades()`) inside remote listeners or RPC handlers, ensure `planetData.postRemoteChange()` is called so the update is broadcast to all `RemotePlanetManager` caches across the network.
+**Action:** Never call `planetData.getUpgrades().upgrade(upgrade)` directly when applying a planet upgrade. Always call `planetData.upgrade(upgrade)` on `PlanetData` so `postRemoteChange()` is automatically invoked.

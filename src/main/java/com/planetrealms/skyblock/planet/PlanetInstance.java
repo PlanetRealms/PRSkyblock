@@ -694,10 +694,8 @@ public class PlanetInstance {
                 }
             }
 
-            final boolean result = planetData.getUpgrades().upgrade(PlanetUpgrade.LEVEL);
+            final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
             this.setRegionBox();
-
-            planetData.postRemoteChange();
 
             future.complete(result);
         }));
