@@ -5,6 +5,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
+import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -16,12 +17,15 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -141,7 +145,19 @@ public final class ChatProcessor {
         }
 
         final Set<String> mentionedPlayerNames = new HashSet<>();
-        final Set<String> onlinePlayerNames = INSTANCE.getPlayerManager().getOnlinePlayers(true).keySet();
+        final Set<String> onlinePlayerNames = INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
+                .map(Map::values)
+                .flatMap(Collection::stream)
+                .map(RemotePlayerData::getPlayerName)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toUnmodifiableSet());
+
+        debug(
+                DebugSourceImpl.PLAYER_CHAT_MENTION,
+                "Scanning chat mentions: sender=" + sender.getName()
+                        + ", onlinePlayers=" + onlinePlayerNames
+                        + ", message=\"" + text + "\""
+        );
 
         for (final String playerName : onlinePlayerNames) {
             final Pattern mentionPattern = createMentionPattern(playerName);
