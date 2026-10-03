@@ -30,7 +30,6 @@ mentions:
     pitch: 1.0
 
 transformations:
-  enabled: true
   groups:
     default:
       permission: "pr.chat.transformations.default"
@@ -66,6 +65,7 @@ caps-filter:
 profanity-mask:
   enabled: true
   replacement: "***"
+  # FIXME Forget this and just hook up an AI
   words: ["fuck", "shit", "bitch", "asshole"]
   message: "<red>Please watch your language!"
   sound:
@@ -76,6 +76,7 @@ profanity-mask:
 
 anti-advertising:
   enabled: true
+  # FIXME make this a replace chat
   replacement: "***"
   whitelist:
     - "planetrealms.com"

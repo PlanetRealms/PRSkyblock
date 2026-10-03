@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.listener;
 import com.destroystokyo.paper.event.server.AsyncTabCompleteEvent;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
-import com.planetrealms.skyblock.player.chat.transformations.ChatTransformationManager;
+import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -27,44 +27,40 @@ public class PlayerChatListener implements Listener {
 
     @EventHandler
     public void onTabComplete(AsyncTabCompleteEvent event) {
-        if (!event.isCommand() && event.getSender() instanceof Player player) {
-            final String buffer = event.getBuffer();
-            final int lastSpace = buffer.lastIndexOf(' ');
-            final String lastToken = lastSpace == -1 ? buffer : buffer.substring(lastSpace + 1);
+        if (event.isCommand() || !(event.getSender() instanceof Player player)) return;
+         
+        final String buffer = event.getBuffer();
+        final int lastSpace = buffer.lastIndexOf(' ');
+        final String lastToken = lastSpace == -1 ? buffer : buffer.substring(lastSpace + 1);
 
-            List<String> completions = new ArrayList<>();
+        final List<String> completions = new ArrayList<>();
 
-            // Emoji / Transformation tab completion
-            if (Boolean.TRUE.equals(ChatConfig.TRANSFORMATIONS_ENABLED.get())) {
-                for (ChatTransformationManager.TransformationGroup group : ChatTransformationManager.getGroups()) {
-                    if (group.permission().isEmpty() || player.hasPermission(group.permission())) {
-                        for (String shortcut : group.mappings().keySet()) {
-                            if (shortcut.toLowerCase().startsWith(lastToken.toLowerCase())) {
-                                completions.add(shortcut);
-                            }
-                        }
-                    }
-                }
-            }
+        // Emoji / Transformation tab completion
+        for (final TransformationGroup group : ChatConfig.TRANSFORMATIONS_GROUPS.get()) {
+            if (!group.permission().isEmpty() && !player.hasPermission(group.permission())) continue;
+            for (final String shortcut : group.mappings().keySet()) {
+                if (!shortcut.toLowerCase().startsWith(lastToken.toLowerCase())) continue;
 
-            // Mentions tab completion
-            if (Boolean.TRUE.equals(ChatConfig.MENTIONS_ENABLED.get())) {
-                String mentionPerm = ChatConfig.MENTIONS_PERMISSION.get();
-                if (mentionPerm == null || mentionPerm.isEmpty() || player.hasPermission(mentionPerm)) {
-                    if (lastToken.startsWith("@")) {
-                        String namePrefix = lastToken.substring(1).toLowerCase();
-                        for (String name : INSTANCE.getPlayerManager().getAllOnlinePlayerNames()) {
-                            if (name.toLowerCase().startsWith(namePrefix)) {
-                                completions.add("@" + name);
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!completions.isEmpty()) {
-                completions.forEach(event::addCompletions);
+                completions.add(shortcut);
             }
         }
+
+        // Mentions tab completion
+        if (ChatConfig.MENTIONS_ENABLED.get()) {
+            final String mentionPerm = ChatConfig.MENTIONS_PERMISSION.get();
+            if (mentionPerm == null || mentionPerm.isEmpty() || player.hasPermission(mentionPerm)) {
+                if (lastToken.startsWith("@")) {
+                    final String namePrefix = lastToken.substring(1).toLowerCase();
+                    for (final String name : INSTANCE.getPlayerManager().getOnlinePlayers(true).keySet()) {
+                        if (!name.toLowerCase().startsWith(namePrefix)) continue;
+                        // FIXME configurable chat
+                        completions.add("@" + name);
+                    }
+                }
+            }
+        }
+
+        if (!completions.isEmpty())
+            event.getCompletions().addAll(completions);
     }
 }

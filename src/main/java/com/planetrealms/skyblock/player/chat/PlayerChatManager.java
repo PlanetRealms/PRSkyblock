@@ -48,23 +48,25 @@ public class PlayerChatManager {
      *
      * @param player         Player who is sending this message
      * @param allowedViewers Viewers who are allowed to see this message. If empty, all players can see this message.
-     * @param message        Message to send
+     * @param orgMessage     Original message to send
      */
-    public void sendMessage(@NotNull Player player,
-                                   @NotNull Set<@NotNull UUID> allowedViewers,
-                                   @NotNull String message) {
+    public void sendMessage(final @NotNull Player player,
+                            final @NotNull Set<@NotNull UUID> allowedViewers,
+                            final @NotNull String orgMessage) {
         if (ChatConfig.REGEX_PATTERNS.get().stream()
-                .anyMatch(pattern -> pattern.matcher(message).find())
+                .anyMatch(pattern -> pattern.matcher(orgMessage).find())
         ) {
             player.sendMessage(ColorUtils.color(PRMessages.MESSAGE_FILTERED.get()));
             return;
         }
 
+        String parsedMsg = orgMessage;
+
         if (!player.hasPermission("pr.admin.chat.bypass")) {
             final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
             if (previousMessage != null) {
                 double threshold = ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get() != null ? ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get() : 0.8;
-                if (ChatFilter.calculateSimilarity(message, previousMessage) >= threshold) {
+                if (ChatFilter.calculateSimilarity(parsedMsg, previousMessage) >= threshold) {
                     String simMsg = ChatConfig.ANTI_SPAM_SIMILARITY_MESSAGE.get();
                     player.sendMessage(ColorUtils.color(simMsg != null && !simMsg.isEmpty() ? simMsg : PRMessages.DO_NOT_SPAM.get()));
                     return;
@@ -73,7 +75,7 @@ public class PlayerChatManager {
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (message.contains("[item]") && itemStack.getType().isAir()) {
+        if (parsedMsg.contains("[item]") && itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(PRMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
@@ -89,15 +91,15 @@ public class PlayerChatManager {
         }
 
         // Apply filters (caps, profanity mask, anti-advertising)
-        message = ChatFilter.applyCapsFilter(player, message);
-        message = ChatFilter.applyProfanityMask(player, message);
-        message = ChatFilter.applyAntiAdvertising(player, message);
+        parsedMsg = ChatFilter.applyCapsFilter(player, parsedMsg);
+        parsedMsg = ChatFilter.applyProfanityMask(player, parsedMsg);
+        parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
         final PRPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
 
         final PRPlayerChatPreProcessEvent chatEvent = new PRPlayerChatPreProcessEvent(
                 sendingPlayer,
-                message,
+                parsedMsg,
                 allowedViewers,
                 null,
                 ChatConfig.CHAT_FORMAT.get()
@@ -129,7 +131,7 @@ public class PlayerChatManager {
 
         final int cooldownMillis = PermissionUtils.getAmount(player, "pr.chat.cooldown", 0);
         this.cooldownManager.addActionCooldown(player, "chat-message", cooldownMillis);
-        this.messageCache.put(player.getUniqueId(), message);
+        this.messageCache.put(player.getUniqueId(), parsedMsg);
 
         final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
                 player.getUniqueId(),
@@ -173,7 +175,7 @@ public class PlayerChatManager {
         DEBUG_LOGGER.info(
                 DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                 logPrefix
-                + INSTANCE.getPlayerManager().getPlayerNameByIdSafe(senderId)
+                        + INSTANCE.getPlayerManager().getPlayerNameByIdSafe(senderId)
                         + ": "
                         + PlainTextComponentSerializer.plainText().serialize(message)
         );
@@ -185,13 +187,13 @@ public class PlayerChatManager {
      * Send a private message from a local player to a possibly remote player.
      * This method also parses PlaceholderAPI placeholders + [item].
      *
-     * @param player   Player who sent the message
-     * @param targetId Player UUID of the target - must be online, either locally or remotely.
-     * @param message  Message to send.
+     * @param player     Player who sent the message
+     * @param targetId   Player UUID of the target - must be online, either locally or remotely.
+     * @param orgMessage Original message to send
      */
-    public void sendPrivateMessage(@NotNull Player player,
-                                          @NotNull UUID targetId,
-                                          @NotNull String message) {
+    public void sendPrivateMessage(final @NotNull Player player,
+                                   final @NotNull UUID targetId,
+                                   final @NotNull String orgMessage) {
         if (!this.playerManager.isOnline(targetId)) {
             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_OFFLINE.get()));
             return;
@@ -205,18 +207,19 @@ public class PlayerChatManager {
         }
 
         if (ChatConfig.REGEX_PATTERNS.get().stream()
-                .anyMatch(pattern -> pattern.matcher(message).find())
+                .anyMatch(pattern -> pattern.matcher(orgMessage).find())
         ) {
             player.sendMessage(ColorUtils.color(PRMessages.MESSAGE_FILTERED.get()));
             return;
         }
-
-        message = ChatFilter.applyCapsFilter(player, message);
-        message = ChatFilter.applyProfanityMask(player, message);
-        message = ChatFilter.applyAntiAdvertising(player, message);
+        String parsedMsg = orgMessage;
+        
+        parsedMsg = ChatFilter.applyCapsFilter(player, parsedMsg);
+        parsedMsg = ChatFilter.applyProfanityMask(player, parsedMsg);
+        parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (message.contains("[item]") && itemStack.getType().isAir()) {
+        if (parsedMsg.contains("[item]") && itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(PRMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
@@ -224,7 +227,7 @@ public class PlayerChatManager {
         final ChatProcessor.ProcessedChatMessage processed = ChatProcessor.processMessage(
                 player,
                 itemStack,
-                message
+                parsedMsg
         );
         final Component messageComponent = processed.finalMessageComponent();
         final String targetName = this.playerManager.getPlayerNameByIdSafe(targetId);

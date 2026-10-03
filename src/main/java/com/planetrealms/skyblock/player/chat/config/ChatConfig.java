@@ -2,10 +2,10 @@ package com.planetrealms.skyblock.player.chat.config;
 
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
+import org.bukkit.configuration.ConfigurationSection;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Pattern;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -30,7 +30,7 @@ public class ChatConfig extends ConfigPropertyClass {
         List<Pattern> patterns = new ArrayList<>();
         for (String regex : config.getStringList("regex-filters"))
             patterns.add(Pattern.compile(regex));
-        return patterns;
+        return Collections.unmodifiableList(patterns);
     });
 
     public static final ConfigProperty<String> PLANET_CHAT_FORMAT = new ConfigProperty<>("planet-chat.format");
@@ -44,13 +44,37 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Double> MENTIONS_SOUND_VOLUME = new ConfigProperty<>("mentions.sound.volume");
     public static final ConfigProperty<Double> MENTIONS_SOUND_PITCH = new ConfigProperty<>("mentions.sound.pitch");
 
-    public static final ConfigProperty<Boolean> TRANSFORMATIONS_ENABLED = new ConfigProperty<>("transformations.enabled");
+    public static final ConfigProperty<List<TransformationGroup>> TRANSFORMATIONS_GROUPS = new ConfigProperty<>("transformations.groups", config -> {
+        final List<TransformationGroup> groups = new ArrayList<>();
+        final ConfigurationSection section = config.getConfigurationSection("transformations.groups");
+        for (final String groupKey : section.getKeys(false)) {
+            final ConfigurationSection groupSec = section.getConfigurationSection(groupKey);
+            if (groupSec == null) continue;
+
+            final String permission = groupSec.getString("permission", "");
+            final Map<String, String> mappings = new HashMap<>();
+
+            final ConfigurationSection mappingsSec = groupSec.getConfigurationSection("mappings");
+            for (String shortcut : mappingsSec.getKeys(false)) {
+                final String value = mappingsSec.getString(shortcut);
+                if (value == null) 
+                    throw new IllegalArgumentException("Mapping value for shortcut '" + shortcut + "' in group '" + groupKey + "' is null.");
+                
+                mappings.put(shortcut, value);
+            }
+
+            groups.add(new TransformationGroup(groupKey, permission, mappings));
+        }
+
+        return Collections.unmodifiableList(groups);
+    });
 
     public static final ConfigProperty<Boolean> LINKS_ENABLED = new ConfigProperty<>("links.enabled");
     public static final ConfigProperty<String> LINKS_PERMISSION = new ConfigProperty<>("links.permission");
     public static final ConfigProperty<String> LINKS_FORMAT = new ConfigProperty<>("links.format");
     public static final ConfigProperty<String> LINKS_HOVER = new ConfigProperty<>("links.hover");
 
+    // FIXME not used!
     public static final ConfigProperty<Boolean> ANTI_SPAM_ENABLED = new ConfigProperty<>("anti-spam.enabled");
     public static final ConfigProperty<Double> ANTI_SPAM_SIMILARITY_THRESHOLD = new ConfigProperty<>("anti-spam.similarity-threshold");
     public static final ConfigProperty<String> ANTI_SPAM_SIMILARITY_MESSAGE = new ConfigProperty<>("anti-spam.similarity-message");
