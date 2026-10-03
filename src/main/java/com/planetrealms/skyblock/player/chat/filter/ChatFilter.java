@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
 public class ChatFilter {
     private static final Pattern IP_PATTERN = Pattern.compile("\\b(?:[0-9]{1,3}\\.){3}[0-9]{1,3}\\b");
     private static final Pattern AD_URL_PATTERN = Pattern.compile("(?:https?://)?(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(?:/\\S*)?", Pattern.CASE_INSENSITIVE);
@@ -77,47 +79,10 @@ public class ChatFilter {
     }
 
     /**
-     * Apply Profanity mask to message. Returns masked string.
+     * Applies already learned AI filters synchronously and queues unknown messages for asynchronous classification.
      */
-    public static String applyProfanityMask(@NotNull Player player, @NotNull String message) {
-        if (ChatConfig.PROFANITY_MASK_ENABLED.get())
-            return message;
-
-        if (player.hasPermission("pr.chat.bypass.profanity"))
-            return message;
-
-        final List<String> words = ChatConfig.PROFANITY_MASK_WORDS.get();
-        if (words.isEmpty())
-            return message;
-
-        final String replacement = ChatConfig.PROFANITY_MASK_REPLACEMENT.get();
-
-        String result = message;
-        boolean masked = false;
-
-        for (final String word : words) {
-            final Pattern pattern = Pattern.compile("(?i)\\b" + Pattern.quote(word) + "\\b");
-            final Matcher matcher = pattern.matcher(result);
-            if (matcher.find()) {
-                result = matcher.replaceAll(replacement);
-                masked = true;
-            }
-        }
-
-        if (masked) {
-            final String warningMsg = ChatConfig.PROFANITY_MASK_MESSAGE.get();
-            if (!warningMsg.isEmpty())
-                player.sendMessage(ColorUtils.color(warningMsg));
-
-            if (ChatConfig.PROFANITY_MASK_SOUND_ENABLED.get())
-                new PRSound(
-                        Key.key(ChatConfig.PROFANITY_MASK_SOUND_NAME.get()),
-                        ChatConfig.PROFANITY_MASK_SOUND_VOLUME.get().floatValue(),
-                        ChatConfig.PROFANITY_MASK_SOUND_PITCH.get().floatValue()
-                ).play(player);
-        }
-
-        return result;
+    public static @NotNull String applyAiFilter(final @NotNull Player player, final @NotNull String message) {
+        return INSTANCE.getPlayerChatManager().getAiChatFilterManager().filter(player, message);
     }
 
     /**
@@ -153,7 +118,7 @@ public class ChatFilter {
             if (warningMsg != null && !warningMsg.isEmpty())
                 player.sendMessage(ColorUtils.color(warningMsg));
 
-            if (Boolean.TRUE.equals(ChatConfig.ANTI_ADVERTISING_SOUND_ENABLED.get()))
+            if (ChatConfig.ANTI_ADVERTISING_SOUND_ENABLED.get())
                 new PRSound(
                         Key.key(ChatConfig.ANTI_ADVERTISING_SOUND_NAME.get()),
                         ChatConfig.ANTI_ADVERTISING_SOUND_VOLUME.get().floatValue(),

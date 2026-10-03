@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.filter.ChatFilter;
+import com.planetrealms.skyblock.player.chat.filter.ai.AiChatFilterManager;
 import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
@@ -41,6 +42,16 @@ public class PlayerChatManager {
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
             .expireAfterWrite(ChatConfig.CHAT_SPAM_COOLDOWN.get(), TimeUnit.MILLISECONDS)
             .build();
+    private final AiChatFilterManager aiChatFilterManager;
+
+    public PlayerChatManager() {
+        this.aiChatFilterManager = new AiChatFilterManager(INSTANCE.getMongoDatastore());
+        this.aiChatFilterManager.loadFilters();
+    }
+
+    public @NotNull AiChatFilterManager getAiChatFilterManager() {
+        return this.aiChatFilterManager;
+    }
 
     /**
      * Send a message from a player to all servers.
@@ -53,13 +64,6 @@ public class PlayerChatManager {
     public void sendMessage(final @NotNull Player player,
                             final @NotNull Set<@NotNull UUID> allowedViewers,
                             final @NotNull String orgMessage) {
-        if (ChatConfig.REGEX_PATTERNS.get().stream()
-                .anyMatch(pattern -> pattern.matcher(orgMessage).find())
-        ) {
-            player.sendMessage(ColorUtils.color(PRMessages.MESSAGE_FILTERED.get()));
-            return;
-        }
-
         String parsedMsg = orgMessage;
 
         if (!player.hasPermission("pr.admin.chat.bypass")) {
@@ -90,9 +94,8 @@ public class PlayerChatManager {
             return;
         }
 
-        // Apply filters (caps, profanity mask, anti-advertising)
         parsedMsg = ChatFilter.applyCapsFilter(player, parsedMsg);
-        parsedMsg = ChatFilter.applyProfanityMask(player, parsedMsg);
+        parsedMsg = ChatFilter.applyAiFilter(player, parsedMsg);
         parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
         final PRPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
@@ -206,16 +209,10 @@ public class PlayerChatManager {
             return;
         }
 
-        if (ChatConfig.REGEX_PATTERNS.get().stream()
-                .anyMatch(pattern -> pattern.matcher(orgMessage).find())
-        ) {
-            player.sendMessage(ColorUtils.color(PRMessages.MESSAGE_FILTERED.get()));
-            return;
-        }
         String parsedMsg = orgMessage;
-        
+
         parsedMsg = ChatFilter.applyCapsFilter(player, parsedMsg);
-        parsedMsg = ChatFilter.applyProfanityMask(player, parsedMsg);
+        parsedMsg = ChatFilter.applyAiFilter(player, parsedMsg);
         parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
@@ -332,14 +329,13 @@ public class PlayerChatManager {
                 Placeholder.parsed("target_server", targetServer)
         );
 
-        // Send an acknowledgement event, that returns the parsed message from this side.
         final RemotePlayerPrivateMessageAcknowledgeEvent acknowledgeEvent = new RemotePlayerPrivateMessageAcknowledgeEvent(
                 sourceId,
                 MiniMessage.miniMessage().serialize(returnFormat)
         );
 
         INSTANCE.getRemoteEventBus().postToServer(acknowledgeEvent, sourceServer);
-        acknowledgeReplyEvent(acknowledgeEvent); // in case player is here
+        acknowledgeReplyEvent(acknowledgeEvent);
     }
 
     /**
@@ -354,6 +350,4 @@ public class PlayerChatManager {
 
         player.sendMessage(ColorUtils.color(event.getMessage()));
     }
-
 }
-

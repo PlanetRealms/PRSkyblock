@@ -6,7 +6,6 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import java.io.File;
 import java.util.*;
-import java.util.regex.Pattern;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -25,13 +24,6 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> MSG_TARGET_FORMAT = new ConfigProperty<>("msg-format.target");
     public static final ConfigProperty<String> MSG_SPY_FORMAT = new ConfigProperty<>("msg-format.spy");
     public static final ConfigProperty<Integer> CHAT_SPAM_COOLDOWN = new ConfigProperty<>("chat-spam-cooldown");
-
-    public static final ConfigProperty<List<Pattern>> REGEX_PATTERNS = new ConfigProperty<>("regex-filters", config -> {
-        List<Pattern> patterns = new ArrayList<>();
-        for (String regex : config.getStringList("regex-filters"))
-            patterns.add(Pattern.compile(regex));
-        return Collections.unmodifiableList(patterns);
-    });
 
     public static final ConfigProperty<String> PLANET_CHAT_FORMAT = new ConfigProperty<>("planet-chat.format");
     public static final ConfigProperty<String> PLANET_CHAT_SPY_PREFIX = new ConfigProperty<>("planet-chat.spy-prefix");
@@ -57,9 +49,9 @@ public class ChatConfig extends ConfigPropertyClass {
             final ConfigurationSection mappingsSec = groupSec.getConfigurationSection("mappings");
             for (String shortcut : mappingsSec.getKeys(false)) {
                 final String value = mappingsSec.getString(shortcut);
-                if (value == null) 
+                if (value == null)
                     throw new IllegalArgumentException("Mapping value for shortcut '" + shortcut + "' in group '" + groupKey + "' is null.");
-                
+
                 mappings.put(shortcut, value);
             }
 
@@ -89,14 +81,14 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Double> CAPS_FILTER_SOUND_VOLUME = new ConfigProperty<>("caps-filter.sound.volume");
     public static final ConfigProperty<Double> CAPS_FILTER_SOUND_PITCH = new ConfigProperty<>("caps-filter.sound.pitch");
 
-    public static final ConfigProperty<Boolean> PROFANITY_MASK_ENABLED = new ConfigProperty<>("profanity-mask.enabled");
-    public static final ConfigProperty<String> PROFANITY_MASK_REPLACEMENT = new ConfigProperty<>("profanity-mask.replacement");
-    public static final ConfigProperty<List<String>> PROFANITY_MASK_WORDS = new ConfigProperty<>("profanity-mask.words");
-    public static final ConfigProperty<String> PROFANITY_MASK_MESSAGE = new ConfigProperty<>("profanity-mask.message");
-    public static final ConfigProperty<Boolean> PROFANITY_MASK_SOUND_ENABLED = new ConfigProperty<>("profanity-mask.sound.enabled");
-    public static final ConfigProperty<String> PROFANITY_MASK_SOUND_NAME = new ConfigProperty<>("profanity-mask.sound.name");
-    public static final ConfigProperty<Double> PROFANITY_MASK_SOUND_VOLUME = new ConfigProperty<>("profanity-mask.sound.volume");
-    public static final ConfigProperty<Double> PROFANITY_MASK_SOUND_PITCH = new ConfigProperty<>("profanity-mask.sound.pitch");
+    public static final ConfigProperty<Boolean> AI_FILTER_ENABLED = new ConfigProperty<>("ai-filter.enabled");
+    public static final ConfigProperty<String> AI_FILTER_MODEL = new ConfigProperty<>("ai-filter.model");
+    public static final ConfigProperty<String> AI_FILTER_REPLACEMENT_CHARACTER = new ConfigProperty<>("ai-filter.replacement-character");
+    public static final ConfigProperty<String> AI_FILTER_MESSAGE = new ConfigProperty<>("ai-filter.message");
+    public static final ConfigProperty<Boolean> AI_FILTER_SOUND_ENABLED = new ConfigProperty<>("ai-filter.sound.enabled");
+    public static final ConfigProperty<String> AI_FILTER_SOUND_NAME = new ConfigProperty<>("ai-filter.sound.name");
+    public static final ConfigProperty<Double> AI_FILTER_SOUND_VOLUME = new ConfigProperty<>("ai-filter.sound.volume");
+    public static final ConfigProperty<Double> AI_FILTER_SOUND_PITCH = new ConfigProperty<>("ai-filter.sound.pitch");
 
     public static final ConfigProperty<Boolean> ANTI_ADVERTISING_ENABLED = new ConfigProperty<>("anti-advertising.enabled");
     public static final ConfigProperty<String> ANTI_ADVERTISING_REPLACEMENT = new ConfigProperty<>("anti-advertising.replacement");

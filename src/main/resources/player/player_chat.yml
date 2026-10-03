@@ -13,8 +13,6 @@ msg-format:
   ## Default placeholders: <message>, <source_player>, <source_server>, <target> and <target_server>.
   spy: "<blue>[Social Spy] <gold><source_player> to <target_player>: <gray><message>"
 
-regex-filters: ["fuck", "shit"]
-
 planet-chat:
   format: "<green>[PC] %luckperms_prefix%<yellow><player>: <white><message>"
   spy-prefix: "<blue>[Planet Spy] <message>"
@@ -62,11 +60,12 @@ caps-filter:
     volume: 1.0
     pitch: 1.0
 
-profanity-mask:
+ai-filter:
   enabled: true
-  replacement: "***"
-  # FIXME Forget this and just hook up an AI
-  words: ["fuck", "shit", "bitch", "asshole"]
+  ## API key is read from the GROQ_API_KEY environment variable.
+  model: "openai/gpt-oss-safeguard-20b"
+  ## Already learned filters are masked immediately. Unknown messages are checked asynchronously and are not delayed.
+  replacement-character: "*"
   message: "<red>Please watch your language!"
   sound:
     enabled: true
