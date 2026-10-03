@@ -19,6 +19,7 @@ import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMes
 import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
+import lombok.Getter;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -42,15 +43,12 @@ public class PlayerChatManager {
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
             .expireAfterWrite(ChatConfig.CHAT_SPAM_COOLDOWN.get(), TimeUnit.MILLISECONDS)
             .build();
+    @Getter
     private final AiChatFilterManager aiChatFilterManager;
 
     public PlayerChatManager() {
         this.aiChatFilterManager = new AiChatFilterManager(INSTANCE.getMongoDatastore());
         this.aiChatFilterManager.loadFilters();
-    }
-
-    public @NotNull AiChatFilterManager getAiChatFilterManager() {
-        return this.aiChatFilterManager;
     }
 
     /**
