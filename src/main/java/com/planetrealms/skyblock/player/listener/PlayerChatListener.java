@@ -49,8 +49,8 @@ public class PlayerChatListener implements Listener {
 
         // Mentions tab completion
         if (ChatConfig.MENTIONS_ENABLED.get()) {
-            final String mentionPerm = ChatConfig.MENTIONS_PERMISSION.get();
-            if (mentionPerm == null || mentionPerm.isEmpty() || player.hasPermission(mentionPerm)) {
+            if (player.hasPermission("pr.chat.mentions")) {
+                // FIXME configurable char
                 if (lastToken.startsWith("@")) {
                     final String namePrefix = lastToken.substring(1).toLowerCase();
 
@@ -63,7 +63,7 @@ public class PlayerChatListener implements Listener {
                     
                     for (final String name : onlinePlayerNames) {
                         if (!name.toLowerCase().startsWith(namePrefix)) continue;
-                        // FIXME configurable chat
+                        // FIXME configurable char
                         completions.add("@" + name);
                     }
                 }
