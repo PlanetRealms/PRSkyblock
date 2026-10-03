@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.chat.filter.ai;
 
+import com.planetrealms.protocol.ai.chat.ProtocolAiChatUsageData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.atomic.LongAdder;
@@ -47,33 +48,18 @@ public final class AiChatFilterStatistics {
         this.apiErrors.increment();
     }
 
-    public @NotNull Snapshot snapshot() {
-        final long completed = this.completedRequests.sum();
-        final long latency = this.totalLatencyMillis.sum();
-
-        return new Snapshot(
+    public @NotNull ProtocolAiChatUsageData snapshot(final int learnedFilterCount) {
+        return new ProtocolAiChatUsageData(
                 this.aiRequests.sum(),
-                completed,
+                this.completedRequests.sum(),
                 this.localMatches.sum(),
                 this.aiViolations.sum(),
                 this.apiErrors.sum(),
                 this.inputTokens.sum(),
                 this.cachedInputTokens.sum(),
                 this.outputTokens.sum(),
-                completed == 0 ? 0 : latency / completed
+                this.totalLatencyMillis.sum(),
+                learnedFilterCount
         );
-    }
-
-    public record Snapshot(
-            long aiRequests,
-            long completedRequests,
-            long localMatches,
-            long aiViolations,
-            long apiErrors,
-            long inputTokens,
-            long cachedInputTokens,
-            long outputTokens,
-            long averageLatencyMillis
-    ) {
     }
 }
