@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.query.MorphiaCursor;
 import com.planetrealms.morphia.query.filters.Filters;
+import com.planetrealms.protocol.ai.chat.ProtocolAiChatUsageData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -212,8 +213,8 @@ public final class AiChatFilterManager {
         return this.filters.size();
     }
 
-    public @NotNull AiChatFilterStatistics.Snapshot getStatistics() {
-        return this.statistics.snapshot();
+    public @NotNull ProtocolAiChatUsageData getStatistics() {
+        return this.statistics.snapshot(this.getLearnedFilterCount());
     }
 
     private void classifyAsync(@NotNull final UUID playerId, @NotNull final String message) {
