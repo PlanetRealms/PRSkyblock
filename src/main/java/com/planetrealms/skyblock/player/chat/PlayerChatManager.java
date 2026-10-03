@@ -66,11 +66,30 @@ public class PlayerChatManager {
         final boolean antiSpamEnabled = ChatConfig.ANTI_SPAM_ENABLED.get();
         final boolean bypassesChatLimits = player.hasPermission("pr.admin.chat.bypass");
 
+        if (!antiSpamEnabled)
+            this.debugAntiSpam("Anti-spam disabled. player=" + player.getName());
+        else if (bypassesChatLimits)
+            this.debugAntiSpam("Skipping anti-spam for bypassed player=" + player.getName());
+
         if (antiSpamEnabled && !bypassesChatLimits) {
             final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
             if (previousMessage != null) {
                 final double threshold = ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get();
-                if (ChatFilter.calculateSimilarity(parsedMsg, previousMessage) >= threshold) {
+                final double similarity = ChatFilter.calculateSimilarity(parsedMsg, previousMessage);
+                this.debugAntiSpam(
+                        "Anti-spam similarity check: player=" + player.getName()
+                                + ", previous=\"" + previousMessage + "\""
+                                + ", current=\"" + parsedMsg + "\""
+                                + ", similarity=" + similarity
+                                + ", threshold=" + threshold
+                );
+
+                if (similarity >= threshold) {
+                    this.debugAntiSpam(
+                            "Blocked similar chat message: player=" + player.getName()
+                                    + ", similarity=" + similarity
+                                    + ", threshold=" + threshold
+                    );
                     final String similarityMessage = ChatConfig.ANTI_SPAM_SIMILARITY_MESSAGE.get();
                     player.sendMessage(ColorUtils.color(
                             similarityMessage != null && !similarityMessage.isEmpty()
@@ -79,6 +98,11 @@ public class PlayerChatManager {
                     ));
                     return;
                 }
+            } else {
+                this.debugAntiSpam(
+                        "No previous message cached for similarity check: player=" + player.getName()
+                                + ", current=\"" + parsedMsg + "\""
+                );
             }
         }
 
@@ -92,6 +116,10 @@ public class PlayerChatManager {
                 && !bypassesChatLimits
                 && this.cooldownManager.isOnCooldown(player, "chat-message")
         ) {
+            this.debugAntiSpam(
+                    "Blocked chat message due to cooldown: player=" + player.getName()
+                            + ", message=\"" + parsedMsg + "\""
+            );
             final String cooldownMessage = ChatConfig.ANTI_SPAM_COOLDOWN_MESSAGE.get();
             if (cooldownMessage != null && !cooldownMessage.isEmpty())
                 player.sendMessage(ColorUtils.color(cooldownMessage));
@@ -144,6 +172,11 @@ public class PlayerChatManager {
             );
             this.cooldownManager.addActionCooldown(player, "chat-message", cooldownMillis);
             this.messageCache.put(player.getUniqueId(), parsedMsg);
+            this.debugAntiSpam(
+                    "Accepted chat message and updated anti-spam state: player=" + player.getName()
+                            + ", cooldownMillis=" + cooldownMillis
+                            + ", cachedMessage=\"" + parsedMsg + "\""
+            );
         }
 
         final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
@@ -359,5 +392,9 @@ public class PlayerChatManager {
         if (player == null) return;
 
         player.sendMessage(ColorUtils.color(event.getMessage()));
+    }
+
+    private void debugAntiSpam(@NotNull final String message) {
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_ANTI_SPAM, message);
     }
 }
