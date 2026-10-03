@@ -20,14 +20,6 @@ public class RemotePlayerTeleportHandleListener implements SkyblockRPCRequestSub
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull RemotePlayerTeleportHandleEvent event) {
         try {
-            if (event.getPlayerId() == null || event.getTeleportData() == null) {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLAYER_TP,
-                        "Received RemotePlayerTeleportHandleEvent with null playerId or teleportData"
-                );
-                return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
-            }
-
             this.teleportManager.addTeleportData(event.getPlayerId(), event.getTeleportData());
             return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
         } catch (Exception ex) {
