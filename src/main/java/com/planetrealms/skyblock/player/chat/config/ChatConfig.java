@@ -23,7 +23,6 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> MSG_SOURCE_FORMAT = new ConfigProperty<>("msg-format.source");
     public static final ConfigProperty<String> MSG_TARGET_FORMAT = new ConfigProperty<>("msg-format.target");
     public static final ConfigProperty<String> MSG_SPY_FORMAT = new ConfigProperty<>("msg-format.spy");
-    public static final ConfigProperty<Integer> CHAT_SPAM_COOLDOWN = new ConfigProperty<>("chat-spam-cooldown");
 
     public static final ConfigProperty<String> PLANET_CHAT_FORMAT = new ConfigProperty<>("planet-chat.format");
     public static final ConfigProperty<String> PLANET_CHAT_SPY_PREFIX = new ConfigProperty<>("planet-chat.spy-prefix");
@@ -66,8 +65,8 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> LINKS_FORMAT = new ConfigProperty<>("links.format");
     public static final ConfigProperty<String> LINKS_HOVER = new ConfigProperty<>("links.hover");
 
-    // FIXME not used!
     public static final ConfigProperty<Boolean> ANTI_SPAM_ENABLED = new ConfigProperty<>("anti-spam.enabled");
+    public static final ConfigProperty<Integer> ANTI_SPAM_COOLDOWN_MS = new ConfigProperty<>("anti-spam.cooldown-ms");
     public static final ConfigProperty<Double> ANTI_SPAM_SIMILARITY_THRESHOLD = new ConfigProperty<>("anti-spam.similarity-threshold");
     public static final ConfigProperty<String> ANTI_SPAM_SIMILARITY_MESSAGE = new ConfigProperty<>("anti-spam.similarity-message");
     public static final ConfigProperty<String> ANTI_SPAM_COOLDOWN_MESSAGE = new ConfigProperty<>("anti-spam.cooldown-message");
@@ -84,14 +83,32 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Boolean> AI_FILTER_ENABLED = new ConfigProperty<>("ai-filter.enabled");
     public static final ConfigProperty<String> AI_FILTER_MODEL = new ConfigProperty<>("ai-filter.model");
     public static final ConfigProperty<String> AI_FILTER_REPLACEMENT_CHARACTER = new ConfigProperty<>("ai-filter.replacement-character");
-    public static final ConfigProperty<String> AI_FILTER_MESSAGE = new ConfigProperty<>("ai-filter.message");
-    public static final ConfigProperty<Boolean> AI_FILTER_SOUND_ENABLED = new ConfigProperty<>("ai-filter.sound.enabled");
-    public static final ConfigProperty<String> AI_FILTER_SOUND_NAME = new ConfigProperty<>("ai-filter.sound.name");
-    public static final ConfigProperty<Double> AI_FILTER_SOUND_VOLUME = new ConfigProperty<>("ai-filter.sound.volume");
-    public static final ConfigProperty<Double> AI_FILTER_SOUND_PITCH = new ConfigProperty<>("ai-filter.sound.pitch");
+    public static final ConfigProperty<Integer> AI_FILTER_OFFENCE_WINDOW_MS = new ConfigProperty<>("ai-filter.offence-window-ms");
+    public static final ConfigProperty<Map<Integer, List<String>>> AI_FILTER_ACTIONS = new ConfigProperty<>("ai-filter.actions", config -> {
+        final ConfigurationSection section = config.getConfigurationSection("ai-filter.actions");
+        if (section == null)
+            return Map.of();
+
+        final Map<Integer, List<String>> actions = new TreeMap<>();
+        for (final String levelKey : section.getKeys(false)) {
+            final int level;
+            try {
+                level = Integer.parseInt(levelKey);
+            } catch (NumberFormatException exception) {
+                throw new IllegalArgumentException("Invalid AI filter offence action level: " + levelKey, exception);
+            }
+
+            if (level < 1)
+                throw new IllegalArgumentException("AI filter offence action levels must be at least 1: " + level);
+
+            actions.put(level, List.copyOf(section.getStringList(levelKey)));
+        }
+
+        return Collections.unmodifiableMap(actions);
+    });
 
     public static final ConfigProperty<Boolean> ANTI_ADVERTISING_ENABLED = new ConfigProperty<>("anti-advertising.enabled");
-    public static final ConfigProperty<String> ANTI_ADVERTISING_REPLACEMENT = new ConfigProperty<>("anti-advertising.replacement");
+    public static final ConfigProperty<String> ANTI_ADVERTISING_REPLACEMENT_CHARACTER = new ConfigProperty<>("anti-advertising.replacement-character");
     public static final ConfigProperty<List<String>> ANTI_ADVERTISING_WHITELIST = new ConfigProperty<>("anti-advertising.whitelist");
     public static final ConfigProperty<String> ANTI_ADVERTISING_MESSAGE = new ConfigProperty<>("anti-advertising.message");
     public static final ConfigProperty<Boolean> ANTI_ADVERTISING_SOUND_ENABLED = new ConfigProperty<>("anti-advertising.sound.enabled");

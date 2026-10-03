@@ -41,7 +41,7 @@ public class PlayerChatManager {
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(ChatConfig.CHAT_SPAM_COOLDOWN.get(), TimeUnit.MILLISECONDS)
+            .expireAfterWrite(ChatConfig.ANTI_SPAM_COOLDOWN_MS.get(), TimeUnit.MILLISECONDS)
             .build();
     @Getter
     private final AiChatFilterManager aiChatFilterManager;
@@ -63,14 +63,20 @@ public class PlayerChatManager {
                             final @NotNull Set<@NotNull UUID> allowedViewers,
                             final @NotNull String orgMessage) {
         String parsedMsg = orgMessage;
+        final boolean antiSpamEnabled = ChatConfig.ANTI_SPAM_ENABLED.get();
+        final boolean bypassesChatLimits = player.hasPermission("pr.admin.chat.bypass");
 
-        if (!player.hasPermission("pr.admin.chat.bypass")) {
+        if (antiSpamEnabled && !bypassesChatLimits) {
             final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
             if (previousMessage != null) {
-                double threshold = ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get() != null ? ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get() : 0.8;
+                final double threshold = ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get();
                 if (ChatFilter.calculateSimilarity(parsedMsg, previousMessage) >= threshold) {
-                    String simMsg = ChatConfig.ANTI_SPAM_SIMILARITY_MESSAGE.get();
-                    player.sendMessage(ColorUtils.color(simMsg != null && !simMsg.isEmpty() ? simMsg : PRMessages.DO_NOT_SPAM.get()));
+                    final String similarityMessage = ChatConfig.ANTI_SPAM_SIMILARITY_MESSAGE.get();
+                    player.sendMessage(ColorUtils.color(
+                            similarityMessage != null && !similarityMessage.isEmpty()
+                                    ? similarityMessage
+                                    : PRMessages.DO_NOT_SPAM.get()
+                    ));
                     return;
                 }
             }
@@ -82,13 +88,13 @@ public class PlayerChatManager {
             return;
         }
 
-        if (!player.hasPermission("pr.admin.chat.bypass")
+        if (antiSpamEnabled
+                && !bypassesChatLimits
                 && this.cooldownManager.handleActionCooldown(player, "chat-message")
         ) {
-            String cdMsg = ChatConfig.ANTI_SPAM_COOLDOWN_MESSAGE.get();
-            if (cdMsg != null && !cdMsg.isEmpty()) {
-                player.sendMessage(ColorUtils.color(cdMsg));
-            }
+            final String cooldownMessage = ChatConfig.ANTI_SPAM_COOLDOWN_MESSAGE.get();
+            if (cooldownMessage != null && !cooldownMessage.isEmpty())
+                player.sendMessage(ColorUtils.color(cooldownMessage));
             return;
         }
 
@@ -130,9 +136,15 @@ public class PlayerChatManager {
                 Placeholder.parsed("server", INSTANCE.getServerId())
         );
 
-        final int cooldownMillis = PermissionUtils.getAmount(player, "pr.chat.cooldown", 0);
-        this.cooldownManager.addActionCooldown(player, "chat-message", cooldownMillis);
-        this.messageCache.put(player.getUniqueId(), parsedMsg);
+        if (antiSpamEnabled) {
+            final int cooldownMillis = PermissionUtils.getAmount(
+                    player,
+                    "pr.chat.cooldown",
+                    ChatConfig.ANTI_SPAM_COOLDOWN_MS.get()
+            );
+            this.cooldownManager.addActionCooldown(player, "chat-message", cooldownMillis);
+            this.messageCache.put(player.getUniqueId(), parsedMsg);
+        }
 
         final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
                 player.getUniqueId(),

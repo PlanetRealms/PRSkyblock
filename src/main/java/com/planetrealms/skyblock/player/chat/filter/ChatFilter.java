@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -96,20 +97,18 @@ public class ChatFilter {
             return message;
 
         final List<String> whitelist = ChatConfig.ANTI_ADVERTISING_WHITELIST.get();
-        final String replacement = ChatConfig.ANTI_ADVERTISING_REPLACEMENT.get();
+        final char replacementCharacter = getReplacementCharacter(ChatConfig.ANTI_ADVERTISING_REPLACEMENT_CHARACTER.get());
 
         String result = message;
         boolean masked;
 
-        // Check IPs
         final Matcher ipMatcher = IP_PATTERN.matcher(result);
-        final var matchResult = handleMatching(ipMatcher, replacement, whitelist);
+        final var matchResult = handleMatching(ipMatcher, replacementCharacter, whitelist);
         result = matchResult.result();
         masked = matchResult.masked();
 
-        // Check Domains/URLs
         final Matcher urlMatcher = AD_URL_PATTERN.matcher(result);
-        final var urlMatchResult = handleMatching(urlMatcher, replacement, whitelist);
+        final var urlMatchResult = handleMatching(urlMatcher, replacementCharacter, whitelist);
         result = urlMatchResult.result();
         masked = masked || urlMatchResult.masked();
 
@@ -129,33 +128,72 @@ public class ChatFilter {
         return result;
     }
 
-    private static MatchResult handleMatching(@NotNull Matcher matcher, @NotNull String replacement, @Nullable List<String> whitelist) {
+    private static MatchResult handleMatching(
+            @NotNull Matcher matcher,
+            final char replacementCharacter,
+            @Nullable List<String> whitelist
+    ) {
         boolean masked = false;
-        final StringBuilder sb = new StringBuilder();
+        final StringBuilder result = new StringBuilder();
         while (matcher.find()) {
             final String match = matcher.group();
-            if (!isWhitelisted(match, whitelist)) {
-                matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
-                masked = true;
-            } else {
-                matcher.appendReplacement(sb, Matcher.quoteReplacement(match));
+            if (isWhitelisted(match, whitelist)) {
+                matcher.appendReplacement(result, Matcher.quoteReplacement(match));
+                continue;
             }
+
+            matcher.appendReplacement(
+                    result,
+                    Matcher.quoteReplacement(maskAdvertisingMatch(match, replacementCharacter))
+            );
+            masked = true;
         }
-        matcher.appendTail(sb);
-        return new MatchResult(sb.toString(), masked);
+        matcher.appendTail(result);
+        return new MatchResult(result.toString(), masked);
     }
 
-    private record MatchResult(String result, boolean masked) {
+    private static @NotNull String maskAdvertisingMatch(
+            @NotNull final String match,
+            final char replacementCharacter
+    ) {
+        final StringBuilder masked = new StringBuilder(match.length());
+        for (int index = 0; index < match.length(); index++) {
+            final char character = match.charAt(index);
+            masked.append(character == '.' ? '.' : replacementCharacter);
+        }
+        return masked.toString();
     }
 
     private static boolean isWhitelisted(@NotNull String text, @Nullable List<String> whitelist) {
-        if (whitelist == null || whitelist.isEmpty()) return false;
-        final String lowerText = text.toLowerCase();
+        if (whitelist == null || whitelist.isEmpty())
+            return false;
+
+        final String normalizedText = normalizeAdvertTarget(text);
         for (final String item : whitelist) {
-            final String lowerItem = item.toLowerCase();
-            if (lowerText.contains(lowerItem))
+            final String normalizedItem = normalizeAdvertTarget(item);
+            if (normalizedText.equals(normalizedItem) || normalizedText.startsWith(normalizedItem + "/"))
                 return true;
         }
         return false;
+    }
+
+    private static @NotNull String normalizeAdvertTarget(@NotNull final String text) {
+        String normalized = text.toLowerCase(Locale.ROOT).trim();
+        if (normalized.startsWith("https://"))
+            normalized = normalized.substring("https://".length());
+        else if (normalized.startsWith("http://"))
+            normalized = normalized.substring("http://".length());
+
+        while (normalized.endsWith("/"))
+            normalized = normalized.substring(0, normalized.length() - 1);
+
+        return normalized;
+    }
+
+    private static char getReplacementCharacter(@Nullable final String configured) {
+        return configured == null || configured.isEmpty() ? '*' : configured.charAt(0);
+    }
+
+    private record MatchResult(String result, boolean masked) {
     }
 }
