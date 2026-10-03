@@ -60,6 +60,7 @@ public final class AiChatFilterStatistics {
                 this.inputTokens.sum(),
                 this.cachedInputTokens.sum(),
                 this.outputTokens.sum(),
+                latency,
                 completed == 0 ? 0 : latency / completed
         );
     }
@@ -73,6 +74,7 @@ public final class AiChatFilterStatistics {
             long inputTokens,
             long cachedInputTokens,
             long outputTokens,
+            long totalLatencyMillis,
             long averageLatencyMillis
     ) {
     }
