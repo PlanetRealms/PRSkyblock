@@ -65,12 +65,14 @@ final class AiChatFilterMatcher {
 
     private static @NotNull String characterPattern(final char character) {
         return switch (Character.toLowerCase(character)) {
-            case 'a' -> "[a@4]";
-            case 'e' -> "[e3]";
-            case 'i' -> "[i1!]";
-            case 'o' -> "[o0]";
-            case 's' -> "[s$5]";
-            case 't' -> "[t7]";
+            case 'a' -> "[aàáâãäå@4]";
+            case 'c' -> "[cç]";
+            case 'e' -> "[eèéêë3]";
+            case 'i' -> "[iìíîï1!]";
+            case 'o' -> "[oòóôõö0]";
+            case 's' -> "[sš$5]";
+            case 't' -> "[tť7]";
+            case 'u' -> "[uùúûü]";
             default -> Pattern.quote(String.valueOf(character));
         };
     }
