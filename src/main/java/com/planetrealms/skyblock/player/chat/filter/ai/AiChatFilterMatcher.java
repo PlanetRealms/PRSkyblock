@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Builds deterministic, obfuscation-aware matchers from canonical learned filters.
@@ -66,8 +67,7 @@ final class AiChatFilterMatcher {
             @NotNull final String canonical,
             @NotNull final List<@NotNull String> aliases
     ) {
-        final String alternatives = java.util.stream.Stream
-                .concat(java.util.stream.Stream.of(canonical), aliases.stream())
+        final String alternatives = Stream.concat(Stream.of(canonical), aliases.stream())
                 .map(AiChatFilterMatcher::buildCoreRegex)
                 .collect(Collectors.joining("|"));
 
