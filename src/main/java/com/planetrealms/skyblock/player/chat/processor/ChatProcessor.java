@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -77,6 +78,34 @@ public final class ChatProcessor {
         );
 
         return new ProcessedChatMessage(component, mentionedPlayerNames);
+    }
+
+    /**
+     * Applies the configured mention highlight to one viewer's own mention only.
+     * The shared chat component intentionally keeps mentions unformatted so every
+     * recipient can receive a viewer-specific rendering.
+     */
+    public static @NotNull Component highlightMentionForViewer(
+            @NotNull final Component message,
+            @NotNull final String playerName
+    ) {
+        final TextReplacementConfig replacement = TextReplacementConfig.builder()
+                .match(createMentionPattern(playerName))
+                .replacement(createMentionComponent(playerName, ChatConfig.MENTIONS_HIGHLIGHT_FORMAT.get()))
+                .build();
+
+        debug(
+                DebugSourceImpl.PLAYER_CHAT_MENTION,
+                "Applying viewer-specific mention highlight: target=" + playerName
+        );
+        return message.replaceText(replacement);
+    }
+
+    public static boolean containsMention(
+            @NotNull final String text,
+            @NotNull final String playerName
+    ) {
+        return createMentionPattern(playerName).matcher(text).find();
     }
 
     private static @NotNull String applyTransformations(
@@ -234,7 +263,15 @@ public final class ChatProcessor {
             final Component matchedComponent = switch (match.type()) {
                 case ITEM -> createItemComponent(itemStack);
 
-                case MENTION -> createMentionComponent(match.value(), ChatConfig.MENTIONS_HIGHLIGHT_FORMAT.get());
+                case MENTION -> {
+                    final String mentionText = text.substring(match.start(), match.end());
+                    debug(
+                            DebugSourceImpl.PLAYER_CHAT_MENTION,
+                            "Keeping mention plain in shared component: target=" + match.value()
+                                    + ", text=\"" + mentionText + "\""
+                    );
+                    yield Component.text(mentionText);
+                }
 
                 case URL -> {
                     linkMatched = true;
@@ -328,7 +365,7 @@ public final class ChatProcessor {
     ) {
         debug(
                 DebugSourceImpl.PLAYER_CHAT_MENTION,
-                "Rendering chat mention: target=" + playerName
+                "Rendering viewer-specific chat mention: target=" + playerName
                         + ", format=\"" + format + "\""
         );
         return ColorUtils.color(
