@@ -210,11 +210,16 @@ public class PlayerChatManager {
             if (prPlayer.getBlockedPlayers().contains(senderId)) continue;
             if (!allowedViewers.isEmpty() && !allowedViewers.contains(other.getUniqueId())) continue;
 
-            other.sendMessage(message);
+            final boolean mentioned = mentionedPlayerNames.stream()
+                    .anyMatch(name -> name.equalsIgnoreCase(other.getName()));
+            final Component viewerMessage = mentioned
+                    ? ChatProcessor.highlightMentionForViewer(message, other.getName())
+                    : message;
 
-            if (mentionedPlayerNames.stream().anyMatch(name -> name.equalsIgnoreCase(other.getName()))) {
+            other.sendMessage(viewerMessage);
+
+            if (mentioned)
                 ChatProcessor.playMentionSound(other);
-            }
         }
 
         final String logPrefix = event.getLogPrefix() == null ? "" : event.getLogPrefix();
@@ -353,12 +358,18 @@ public class PlayerChatManager {
         final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (prPlayer.getBlockedPlayers().contains(sourceId)) return;
 
-        player.sendMessage(ColorUtils.color(event.getFormattedMessage()));
+        final String plainMessage = PlainTextComponentSerializer.plainText().serialize(deserializedMessage);
+        final boolean mentioned = ChatProcessor.containsMention(plainMessage, player.getName());
+        final Component formattedMessage = ColorUtils.color(event.getFormattedMessage());
+        final Component viewerMessage = mentioned
+                ? ChatProcessor.highlightMentionForViewer(formattedMessage, player.getName())
+                : formattedMessage;
+
+        player.sendMessage(viewerMessage);
         prPlayer.setLastMessageSender(sourceId);
 
-        if (event.getRawMessage().toLowerCase().contains("@" + player.getName().toLowerCase())) {
+        if (mentioned)
             ChatProcessor.playMentionSound(player);
-        }
 
         String targetFormatString = ChatConfig.MSG_SOURCE_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
