@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.chat.filter.ai;
 
+import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -9,12 +10,10 @@ import java.util.regex.Pattern;
 /**
  * Builds deterministic, obfuscation-aware matchers from canonical learned filters.
  */
+@UtilityClass
 final class AiChatFilterMatcher {
     private static final String INLINE_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]*";
     private static final String WORD_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]+";
-
-    private AiChatFilterMatcher() {
-    }
 
     static @NotNull Pattern compile(@NotNull final String filter) {
         final String canonical = filter.toLowerCase(Locale.ROOT).trim();
