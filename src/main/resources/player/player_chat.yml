@@ -59,8 +59,8 @@ caps-filter:
 
 ai-filter:
   enabled: true
-  ## API key is read from the GROQ_API_KEY environment variable.
   model: "openai/gpt-oss-safeguard-20b"
+  api-key: ""
   ## Already learned filters are masked immediately. Unknown messages are checked asynchronously and are not delayed.
   replacement-character: "*"
   ## Repeated offences inside this window increase the action level.
