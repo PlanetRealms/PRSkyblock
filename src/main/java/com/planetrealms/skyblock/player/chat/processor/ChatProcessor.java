@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.player.chat.processor;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
@@ -22,6 +23,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public final class ChatProcessor {
@@ -78,14 +80,44 @@ public final class ChatProcessor {
             final @NotNull String rawMessage
     ) {
         String transformedText = rawMessage;
+        boolean transformed = false;
 
         for (final TransformationGroup group : ChatConfig.TRANSFORMATIONS_GROUPS.get()) {
-            if (!hasPermission(sender, group.permission()))
+            if (!hasPermission(sender, group.permission())) {
+                debug(
+                        DebugSourceImpl.PLAYER_CHAT_TRANSFORMATIONS,
+                        "Skipping transformation group without permission: player=" + sender.getName()
+                                + ", group=" + group.name()
+                                + ", permission=" + group.permission()
+                );
                 continue;
+            }
 
-            for (final Map.Entry<String, String> entry : group.mappings().entrySet())
+            for (final Map.Entry<String, String> entry : group.mappings().entrySet()) {
+                if (!transformedText.contains(entry.getKey()))
+                    continue;
+
+                final String before = transformedText;
                 transformedText = transformedText.replace(entry.getKey(), entry.getValue());
+                transformed = true;
+
+                debug(
+                        DebugSourceImpl.PLAYER_CHAT_TRANSFORMATIONS,
+                        "Applied chat transformation: player=" + sender.getName()
+                                + ", group=" + group.name()
+                                + ", mapping=\"" + entry.getKey() + "\" -> \"" + entry.getValue() + "\""
+                                + ", before=\"" + before + "\""
+                                + ", after=\"" + transformedText + "\""
+                );
+            }
         }
+
+        if (!transformed)
+            debug(
+                    DebugSourceImpl.PLAYER_CHAT_TRANSFORMATIONS,
+                    "No chat transformations matched: player=" + sender.getName()
+                            + ", message=\"" + rawMessage + "\""
+            );
 
         return transformedText;
     }
@@ -94,22 +126,49 @@ public final class ChatProcessor {
             final @NotNull Player sender,
             final @NotNull String text
     ) {
-        if (!ChatConfig.MENTIONS_ENABLED.get())
+        if (!ChatConfig.MENTIONS_ENABLED.get()) {
+            debug(DebugSourceImpl.PLAYER_CHAT_MENTION, "Mentions disabled. player=" + sender.getName());
             return Set.of();
+        }
 
-        if (!hasPermission(sender, ChatConfig.MENTIONS_PERMISSION.get()))
+        if (!hasPermission(sender, ChatConfig.MENTIONS_PERMISSION.get())) {
+            debug(
+                    DebugSourceImpl.PLAYER_CHAT_MENTION,
+                    "Skipping mentions without permission: player=" + sender.getName()
+                            + ", permission=" + ChatConfig.MENTIONS_PERMISSION.get()
+            );
             return Set.of();
+        }
 
         final Set<String> mentionedPlayerNames = new HashSet<>();
         final Set<String> onlinePlayerNames = INSTANCE.getPlayerManager().getOnlinePlayers(true).keySet();
-        
 
         for (final String playerName : onlinePlayerNames) {
             final Pattern mentionPattern = createMentionPattern(playerName);
 
-            if (mentionPattern.matcher(text).find())
+            if (mentionPattern.matcher(text).find()) {
                 mentionedPlayerNames.add(playerName);
+                debug(
+                        DebugSourceImpl.PLAYER_CHAT_MENTION,
+                        "Detected chat mention: sender=" + sender.getName()
+                                + ", target=" + playerName
+                                + ", message=\"" + text + "\""
+                );
+            }
         }
+
+        if (mentionedPlayerNames.isEmpty())
+            debug(
+                    DebugSourceImpl.PLAYER_CHAT_MENTION,
+                    "No mentions detected: sender=" + sender.getName()
+                            + ", message=\"" + text + "\""
+            );
+        else
+            debug(
+                    DebugSourceImpl.PLAYER_CHAT_MENTION,
+                    "Finished mention detection: sender=" + sender.getName()
+                            + ", mentionedPlayers=" + mentionedPlayerNames
+            );
 
         return Set.copyOf(mentionedPlayerNames);
     }
@@ -124,10 +183,20 @@ public final class ChatProcessor {
 
         final Map<String, Pattern> mentionPatterns = createMentionPatterns(mentionedPlayerNames);
 
-        final boolean linksEnabled = ChatConfig.LINKS_ENABLED.get()
-                && hasPermission(sender, ChatConfig.LINKS_PERMISSION.get());
+        final boolean linksConfigured = ChatConfig.LINKS_ENABLED.get();
+        final boolean hasLinksPermission = hasPermission(sender, ChatConfig.LINKS_PERMISSION.get());
+        final boolean linksEnabled = linksConfigured && hasLinksPermission;
 
+        if (!linksConfigured)
+            debug(DebugSourceImpl.PLAYER_CHAT_LINKS_FILTER, "Chat links disabled. player=" + sender.getName());
+        else if (!hasLinksPermission)
+            debug(
+                    DebugSourceImpl.PLAYER_CHAT_LINKS_FILTER,
+                    "Chat links unavailable without permission: player=" + sender.getName()
+                            + ", permission=" + ChatConfig.LINKS_PERMISSION.get()
+            );
 
+        boolean linkMatched = false;
         int index = 0;
 
         while (index < text.length()) {
@@ -151,13 +220,27 @@ public final class ChatProcessor {
 
                 case MENTION -> createMentionComponent(match.value(), ChatConfig.MENTIONS_HIGHLIGHT_FORMAT.get());
 
-                case URL ->
-                        createUrlComponent(match.value(), ChatConfig.LINKS_FORMAT.get(), ChatConfig.LINKS_HOVER.get());
+                case URL -> {
+                    linkMatched = true;
+                    debug(
+                            DebugSourceImpl.PLAYER_CHAT_LINKS_FILTER,
+                            "Detected chat link: player=" + sender.getName()
+                                    + ", url=\"" + match.value() + "\""
+                    );
+                    yield createUrlComponent(match.value(), ChatConfig.LINKS_FORMAT.get(), ChatConfig.LINKS_HOVER.get());
+                }
             };
 
             root = root.append(matchedComponent);
             index = match.end();
         }
+
+        if (linksEnabled && !linkMatched)
+            debug(
+                    DebugSourceImpl.PLAYER_CHAT_LINKS_FILTER,
+                    "No chat links detected: player=" + sender.getName()
+                            + ", message=\"" + text + "\""
+            );
 
         return root;
     }
@@ -227,6 +310,11 @@ public final class ChatProcessor {
             final @NotNull String playerName,
             final @NotNull String format
     ) {
+        debug(
+                DebugSourceImpl.PLAYER_CHAT_MENTION,
+                "Rendering chat mention: target=" + playerName
+                        + ", format=\"" + format + "\""
+        );
         return ColorUtils.color(
                 format,
                 Placeholder.unparsed("player", playerName)
@@ -248,6 +336,13 @@ public final class ChatProcessor {
         final String formattedHover = hoverFormat
                 .replace("{domain}", domain)
                 .replace("{url}", url);
+
+        debug(
+                DebugSourceImpl.PLAYER_CHAT_LINKS_FILTER,
+                "Rendering chat link: url=\"" + url
+                        + "\", destination=\"" + urlWithProtocol
+                        + "\", domain=\"" + domain + "\""
+        );
 
         return ColorUtils.color(formattedLink)
                 .clickEvent(ClickEvent.openUrl(urlWithProtocol))
@@ -326,14 +421,31 @@ public final class ChatProcessor {
     }
 
     public static void playMentionSound(final @NotNull Player target) {
-        if (!ChatConfig.MENTIONS_ENABLED.get()
-                || !ChatConfig.MENTIONS_SOUND_ENABLED.get())
+        if (!ChatConfig.MENTIONS_ENABLED.get()) {
+            debug(DebugSourceImpl.PLAYER_CHAT_MENTION, "Skipping mention sound because mentions are disabled: target=" + target.getName());
             return;
+        }
 
+        if (!ChatConfig.MENTIONS_SOUND_ENABLED.get()) {
+            debug(DebugSourceImpl.PLAYER_CHAT_MENTION, "Skipping mention sound because mention sounds are disabled: target=" + target.getName());
+            return;
+        }
+
+        debug(
+                DebugSourceImpl.PLAYER_CHAT_MENTION,
+                "Playing mention sound: target=" + target.getName()
+                        + ", sound=" + ChatConfig.MENTIONS_SOUND_NAME.get()
+                        + ", volume=" + ChatConfig.MENTIONS_SOUND_VOLUME.get()
+                        + ", pitch=" + ChatConfig.MENTIONS_SOUND_PITCH.get()
+        );
         new PRSound(
                 Key.key(ChatConfig.MENTIONS_SOUND_NAME.get()),
                 ChatConfig.MENTIONS_SOUND_VOLUME.get().floatValue(),
                 ChatConfig.MENTIONS_SOUND_PITCH.get().floatValue()
         ).play(target);
+    }
+
+    private static void debug(@NotNull final DebugSourceImpl source, @NotNull final String message) {
+        DEBUG_LOGGER.debug(source, message);
     }
 }
