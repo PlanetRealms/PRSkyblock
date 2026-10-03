@@ -255,7 +255,7 @@ public final class AiChatFilterManager {
         request.addProperty("model", ChatConfig.AI_FILTER_MODEL.get());
         request.addProperty("reasoning_effort", "low");
         request.addProperty("include_reasoning", false);
-        request.addProperty("max_completion_tokens", 128);
+        request.addProperty("max_completion_tokens", 256);
 
         final JsonArray messages = new JsonArray();
         messages.add(this.message("system", POLICY));
@@ -306,7 +306,7 @@ public final class AiChatFilterManager {
     private @NotNull ParsedResponse parseResponse(@NotNull final String responseBody) {
         final JsonObject response = JsonParser.parseString(responseBody).getAsJsonObject();
         final JsonArray choices = response.getAsJsonArray("choices");
-        if (choices == null || choices.isEmpty())
+        if (choices == null || choices.size() == 0)
             throw new IllegalStateException("AI response contained no choices.");
 
         final JsonObject choice = choices.get(0).getAsJsonObject();
