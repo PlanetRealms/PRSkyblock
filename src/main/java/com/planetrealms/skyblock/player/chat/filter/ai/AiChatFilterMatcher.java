@@ -1,11 +1,11 @@
 package com.planetrealms.skyblock.player.chat.filter.ai;
 
+import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -20,17 +20,9 @@ final class AiChatFilterMatcher {
     private static final String WORD_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]+";
     private static final String DIRECT_MESSAGE_PADDING = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]*";
 
-    /**
-     * Context-sensitive filters are only matched locally when the complete message is the phrase or one of its aliases.
-     * Messages with surrounding context are deliberately left for the AI to classify.
-     */
-    private static final Map<String, List<String>> CONTEXTUAL_ALIASES = Map.of(
-            "kill yourself", List.of("kys")
-    );
-
     static @NotNull Pattern compile(@NotNull final String filter) {
         final String canonical = filter.toLowerCase(Locale.ROOT).trim();
-        final List<String> aliases = CONTEXTUAL_ALIASES.get(canonical);
+        final List<String> aliases = AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().get(canonical);
 
         if (aliases != null)
             return compileContextual(canonical, aliases);
@@ -63,6 +55,11 @@ final class AiChatFilterMatcher {
         return new MaskResult(result.toString(), true);
     }
 
+    /**
+     * Compiles a context-sensitive filter so local matching only handles the complete
+     * canonical phrase or an explicitly configured alias. Any additional message context
+     * is intentionally left for the AI classifier to interpret.
+     */
     private static @NotNull Pattern compileContextual(
             @NotNull final String canonical,
             @NotNull final List<@NotNull String> aliases
