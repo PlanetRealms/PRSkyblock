@@ -14,10 +14,16 @@ planet-chat:
   format: "<green>[PC] %luckperms_prefix%<yellow><player>: <white><message>"
   spy-prefix: "<blue>[Planet Spy] <message>"
 
+# Permission = pr.chat.item
+item:
+  token: "[item]"
+
 # Permission = pr.chat.mentions
 mentions:
   enabled: true
-  highlight-format: "<yellow><b>@<player></b></yellow>"
+  character: "@"
+  ## Default placeholders: <mention> and <player>.
+  highlight-format: "<yellow><b><mention><player></b></yellow>"
   sound:
     enabled: true
     name: "entity.experience_orb.pickup"
