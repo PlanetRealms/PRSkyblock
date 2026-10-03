@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.query.MorphiaCursor;
 import com.planetrealms.morphia.query.filters.Filters;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
@@ -30,6 +31,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -74,6 +76,12 @@ public final class AiChatFilterManager {
                 .build();
         this.apiKey = ChatConfig.AI_FILTER_API_KEY.get();
 
+        this.debug(
+                "Initialized AI chat filter manager: enabled=" + ChatConfig.AI_FILTER_ENABLED.get()
+                        + ", model=" + ChatConfig.AI_FILTER_MODEL.get()
+                        + ", apiKeyConfigured=" + (this.apiKey != null && !this.apiKey.isBlank())
+        );
+
         if (ChatConfig.AI_FILTER_ENABLED.get() && (this.apiKey == null || this.apiKey.isBlank()))
             INSTANCE.getLogger().warning("AI chat filter is enabled but ai-filter.api-key is empty. Learned local filters will still work, but unknown messages cannot be classified.");
     }
@@ -82,10 +90,14 @@ public final class AiChatFilterManager {
      * Loads the persistent filter list into memory. MongoDB is not queried again during message filtering.
      */
     public void loadFilters() {
-        try (MorphiaCursor<AiChatFilterEntry> filters = this.datastore.find(AiChatFilterEntry.class).iterator()) {
-            while (filters.hasNext())
-                this.addLocalFilter(filters.next().getFilter());
+        this.debug("Loading learned AI chat filters from MongoDB.");
+
+        try (MorphiaCursor<AiChatFilterEntry> filterCursor = this.datastore.find(AiChatFilterEntry.class).iterator()) {
+            while (filterCursor.hasNext())
+                this.addLocalFilter(filterCursor.next().getFilter());
         }
+
+        this.debug("Finished loading learned AI chat filters. loaded=" + this.filters.size());
     }
 
     /**
@@ -95,8 +107,16 @@ public final class AiChatFilterManager {
         if (!ChatConfig.AI_FILTER_ENABLED.get())
             return message;
 
-        if (player.hasPermission("pr.chat.bypass.profanity"))
+        if (player.hasPermission("pr.chat.bypass.profanity")) {
+            this.debug(
+                    "Skipping AI chat filter for bypassed player "
+                            + player.getName()
+                            + " ("
+                            + player.getUniqueId()
+                            + ")."
+            );
             return message;
+        }
 
         final char replacementCharacter = this.getReplacementCharacter();
         String filteredMessage = message;
@@ -119,10 +139,32 @@ public final class AiChatFilterManager {
 
         if (matched) {
             this.statistics.recordLocalMatch();
+            this.debug(
+                    "Matched learned AI filter for "
+                            + player.getName()
+                            + " ("
+                            + player.getUniqueId()
+                            + "): filter=\""
+                            + matchedFilter
+                            + "\", original=\""
+                            + message
+                            + "\", filtered=\""
+                            + filteredMessage
+                            + "\""
+            );
             this.recordOffenceAsync(player.getUniqueId(), matchedFilter);
             return filteredMessage;
         }
 
+        this.debug(
+                "No learned AI filter matched for "
+                        + player.getName()
+                        + " ("
+                        + player.getUniqueId()
+                        + "). Queueing AI classification for: \""
+                        + message
+                        + "\""
+        );
         this.classifyAsync(player.getUniqueId(), message);
         return message;
     }
@@ -131,13 +173,29 @@ public final class AiChatFilterManager {
      * Applies a learned filter received from another server without persisting or rebroadcasting it.
      */
     public void addRemoteFilter(@NotNull final String filter) {
-        this.addLocalFilter(normalizeFilter(filter));
+        final String normalizedFilter = normalizeFilter(filter);
+        final boolean added = this.addLocalFilter(normalizedFilter);
+        this.debug(
+                "Received learned AI filter from remote server: filter=\""
+                        + normalizedFilter
+                        + "\", added="
+                        + added
+        );
     }
 
     /**
      * Executes offence actions requested by another server after the player moved here.
      */
     public void handleRemoteAction(@NotNull final RemoteAiChatFilterActionEvent event) {
+        this.debug(
+                "Received remote AI filter action: player="
+                        + event.getPlayerId()
+                        + ", offenceCount="
+                        + event.getOffenceCount()
+                        + ", filter=\""
+                        + Objects.toString(event.getFilter(), "")
+                        + "\""
+        );
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                 this.runOffenceActions(event.getPlayerId(), event.getOffenceCount(), event.getFilter())
         ));
@@ -152,8 +210,10 @@ public final class AiChatFilterManager {
     }
 
     private void classifyAsync(@NotNull final UUID playerId, @NotNull final String message) {
-        if (this.apiKey == null || this.apiKey.isBlank())
+        if (this.apiKey == null || this.apiKey.isBlank()) {
+            this.debug("Skipping AI classification for player=" + playerId + " because the API key is empty.");
             return;
+        }
 
         final HttpRequest request = HttpRequest.newBuilder(GROQ_ENDPOINT)
                 .timeout(Duration.ofSeconds(8))
@@ -164,6 +224,15 @@ public final class AiChatFilterManager {
 
         this.statistics.recordRequest();
         final long startedAt = System.nanoTime();
+        this.debug(
+                "Sending AI classification request: player="
+                        + playerId
+                        + ", model="
+                        + ChatConfig.AI_FILTER_MODEL.get()
+                        + ", message=\""
+                        + message
+                        + "\""
+        );
 
         this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .whenComplete((response, throwable) -> {
@@ -171,9 +240,29 @@ public final class AiChatFilterManager {
 
                     if (throwable != null) {
                         this.statistics.recordApiError();
+                        this.debug(
+                                "AI classification request failed: player="
+                                        + playerId
+                                        + ", latency="
+                                        + latencyMillis
+                                        + "ms, error="
+                                        + throwable.getClass().getSimpleName()
+                                        + ": "
+                                        + throwable.getMessage()
+                        );
                         INSTANCE.getLogger().log(Level.WARNING, "AI chat filter request failed.", throwable);
                         return;
                     }
+
+                    this.debug(
+                            "Received AI classification HTTP response: player="
+                                    + playerId
+                                    + ", status="
+                                    + response.statusCode()
+                                    + ", latency="
+                                    + latencyMillis
+                                    + "ms"
+                    );
 
                     if (response.statusCode() < 200 || response.statusCode() >= 300) {
                         this.statistics.recordApiError();
@@ -190,32 +279,91 @@ public final class AiChatFilterManager {
                                 parsed.outputTokens(),
                                 parsed.result().violation()
                         );
+                        this.debug(
+                                "AI classification result: player="
+                                        + playerId
+                                        + ", violation="
+                                        + parsed.result().violation()
+                                        + ", filter=\""
+                                        + Objects.toString(parsed.result().filter(), "")
+                                        + "\", inputTokens="
+                                        + parsed.inputTokens()
+                                        + ", cachedInputTokens="
+                                        + parsed.cachedInputTokens()
+                                        + ", outputTokens="
+                                        + parsed.outputTokens()
+                                        + ", latency="
+                                        + latencyMillis
+                                        + "ms"
+                        );
 
-                        if (!parsed.result().violation())
+                        if (!parsed.result().violation()) {
+                            this.debug("AI classified message as clean: player=" + playerId + ", message=\"" + message + "\"");
                             return;
+                        }
 
                         String learnedFilter = parsed.result().filter();
                         if (learnedFilter != null && !learnedFilter.isBlank()) {
                             learnedFilter = normalizeFilter(learnedFilter);
                             this.learnFilter(learnedFilter);
+                        } else {
+                            this.debug(
+                                    "AI violation has no safe reusable filter to learn: player="
+                                            + playerId
+                                            + ", message=\""
+                                            + message
+                                            + "\""
+                            );
                         }
 
                         this.recordOffenceAsync(playerId, learnedFilter);
                     } catch (RuntimeException exception) {
                         this.statistics.recordApiError();
+                        this.debug(
+                                "Failed to parse AI classification response: player="
+                                        + playerId
+                                        + ", error="
+                                        + exception.getClass().getSimpleName()
+                                        + ": "
+                                        + exception.getMessage()
+                        );
                         INSTANCE.getLogger().log(Level.WARNING, "Failed to parse AI chat filter response.", exception);
                     }
                 });
     }
 
     private void recordOffenceAsync(@NotNull final UUID playerId, @Nullable final String filter) {
+        this.debug(
+                "Queueing AI chat offence persistence: player="
+                        + playerId
+                        + ", filter=\""
+                        + Objects.toString(filter, "")
+                        + "\""
+        );
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
             try {
                 final int offenceCount = this.persistAndCountRecentOffences(playerId);
+                this.debug(
+                        "Recorded AI chat offence: player="
+                                + playerId
+                                + ", offenceCount="
+                                + offenceCount
+                                + ", filter=\""
+                                + Objects.toString(filter, "")
+                                + "\""
+                );
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, syncCtx ->
                         this.routeOffenceActions(playerId, offenceCount, filter)
                 ));
             } catch (RuntimeException exception) {
+                this.debug(
+                        "Failed to persist AI chat offence: player="
+                                + playerId
+                                + ", error="
+                                + exception.getClass().getSimpleName()
+                                + ": "
+                                + exception.getMessage()
+                );
                 INSTANCE.getLogger().log(Level.WARNING, "Failed to persist AI chat filter offence for " + playerId + ".", exception);
             }
         }));
@@ -234,6 +382,14 @@ public final class AiChatFilterManager {
                 .timestamp(now)
                 .expiresAt(expiresAt)
                 .build());
+        this.debug(
+                "Persisted AI chat offence in MongoDB: player="
+                        + playerId
+                        + ", windowMillis="
+                        + windowMillis
+                        + ", expiresAt="
+                        + expiresAt.getTime()
+        );
 
         int offenceCount = 0;
         try (MorphiaCursor<AiChatFilterOffence> offences = this.datastore
@@ -247,6 +403,7 @@ public final class AiChatFilterManager {
             }
         }
 
+        this.debug("Counted recent AI chat offences: player=" + playerId + ", count=" + offenceCount);
         return offenceCount;
     }
 
@@ -256,10 +413,25 @@ public final class AiChatFilterManager {
             @Nullable final String filter
     ) {
         final String targetServer = INSTANCE.getPlayerManager().getServerByPlayerId(playerId);
-        if (targetServer == null)
+        if (targetServer == null) {
+            this.debug(
+                    "Skipping AI offence actions because player is no longer online: player="
+                            + playerId
+                            + ", offenceCount="
+                            + offenceCount
+            );
             return;
+        }
 
         if (!targetServer.equals(INSTANCE.getServerId())) {
+            this.debug(
+                    "Routing AI offence actions to remote server: player="
+                            + playerId
+                            + ", targetServer="
+                            + targetServer
+                            + ", offenceCount="
+                            + offenceCount
+            );
             INSTANCE.getRemoteEventBus().postToServer(
                     new RemoteAiChatFilterActionEvent(playerId, offenceCount, filter),
                     targetServer
@@ -267,6 +439,12 @@ public final class AiChatFilterManager {
             return;
         }
 
+        this.debug(
+                "Running AI offence actions locally: player="
+                        + playerId
+                        + ", offenceCount="
+                        + offenceCount
+        );
         this.runOffenceActions(playerId, offenceCount, filter);
     }
 
@@ -276,29 +454,56 @@ public final class AiChatFilterManager {
             @Nullable final String filter
     ) {
         final Player player = Bukkit.getPlayer(playerId);
-        if (player == null)
+        if (player == null) {
+            this.debug("Cannot run AI offence actions because Bukkit player is unavailable: player=" + playerId);
             return;
+        }
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
-        if (prPlayer == null)
+        if (prPlayer == null) {
+            this.debug("Cannot run AI offence actions because PRPlayer is unavailable: player=" + playerId);
             return;
+        }
 
         final Map<Integer, List<String>> configuredActions = ChatConfig.AI_FILTER_ACTIONS.get();
         final int actionLevel = configuredActions.keySet().stream()
                 .filter(level -> level <= offenceCount)
                 .max(Integer::compareTo)
                 .orElse(-1);
-        if (actionLevel < 1)
+        if (actionLevel < 1) {
+            this.debug(
+                    "No AI offence action level configured for player="
+                            + playerId
+                            + ", offenceCount="
+                            + offenceCount
+            );
             return;
+        }
 
         final List<String> actions = configuredActions.get(actionLevel);
-        if (actions == null || actions.isEmpty())
+        if (actions == null || actions.isEmpty()) {
+            this.debug("AI offence action level " + actionLevel + " has no actions configured.");
             return;
+        }
 
         final Map<String, String> placeholders = new HashMap<>();
         placeholders.put("<offence>", Integer.toString(offenceCount));
         placeholders.put("<filter>", filter == null ? "" : filter);
 
+        this.debug(
+                "Executing AI offence actions: player="
+                        + player.getName()
+                        + " ("
+                        + playerId
+                        + "), offenceCount="
+                        + offenceCount
+                        + ", actionLevel="
+                        + actionLevel
+                        + ", filter=\""
+                        + Objects.toString(filter, "")
+                        + "\", actions="
+                        + actions
+        );
         INSTANCE.getCustomActionManager().runAction(
                 new PlayerActionContext(prPlayer),
                 actions,
@@ -308,18 +513,37 @@ public final class AiChatFilterManager {
 
     private void learnFilter(@NotNull final String rawFilter) {
         final String filter = normalizeFilter(rawFilter);
-        if (filter.isBlank() || filter.length() > MAX_LEARNED_FILTER_LENGTH)
+        if (filter.isBlank() || filter.length() > MAX_LEARNED_FILTER_LENGTH) {
+            this.debug(
+                    "Rejected learned AI filter: filter=\""
+                            + filter
+                            + "\", length="
+                            + filter.length()
+            );
             return;
+        }
 
-        if (!this.addLocalFilter(filter))
+        if (!this.addLocalFilter(filter)) {
+            this.debug("AI filter is already learned locally: filter=\"" + filter + "\"");
             return;
+        }
 
         try {
             this.datastore.save(new AiChatFilterEntry(filter));
+            this.debug("Persisted learned AI filter to MongoDB: filter=\"" + filter + "\"");
         } catch (RuntimeException exception) {
+            this.debug(
+                    "Failed to persist learned AI filter: filter=\""
+                            + filter
+                            + "\", error="
+                            + exception.getClass().getSimpleName()
+                            + ": "
+                            + exception.getMessage()
+            );
             INSTANCE.getLogger().log(Level.WARNING, "Failed to persist learned AI chat filter: " + filter, exception);
         }
 
+        this.debug("Broadcasting learned AI filter to remote servers: filter=\"" + filter + "\"");
         INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter));
     }
 
@@ -329,6 +553,12 @@ public final class AiChatFilterManager {
 
         this.filters.add(new LearnedFilter(filter, AiChatFilterMatcher.compile(filter)));
         this.filters.sort(Comparator.comparingInt((LearnedFilter learned) -> learned.filter().length()).reversed());
+        this.debug(
+                "Added learned AI filter to local cache: filter=\""
+                        + filter
+                        + "\", totalFilters="
+                        + this.filters.size()
+        );
         return true;
     }
 
@@ -429,6 +659,10 @@ public final class AiChatFilterManager {
                 cachedInputTokens,
                 outputTokens
         );
+    }
+
+    private void debug(@NotNull final String message) {
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, message);
     }
 
     private static long getLong(@NotNull final JsonObject object, @NotNull final String property) {
