@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.player.chat.task;
 
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
+import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
@@ -87,25 +88,14 @@ public final class ChatCompletionTask extends AbstractTask {
             completions.addAll(group.mappings().keySet());
         }
 
-        if (ChatConfig.MENTIONS_ENABLED.get() && player.hasPermission("pr.chat.mentions")) {
-            final String mentionCharacter = getConfiguredValue(ChatConfig.MENTIONS_CHARACTER.get(), "@");
+        if (ChatConfig.MENTIONS_ENABLED.get() && player.hasPermission("pr.chat.mentions"))
             onlinePlayerNames.stream()
-                    .map(playerName -> mentionCharacter + playerName)
+                    .map(playerName -> ChatProcessor.getMentionCharacter() + playerName)
                     .forEach(completions::add);
-        }
 
-        if (player.hasPermission("pr.chat.item")) {
-            final String itemToken = getConfiguredValue(ChatConfig.ITEM_TOKEN.get(), "[item]");
-            completions.add(itemToken);
-        }
+        if (player.hasPermission("pr.chat.item"))
+            completions.add(ChatProcessor.getItemToken());
 
         return completions;
-    }
-
-    private static @NotNull String getConfiguredValue(
-            final String configured,
-            @NotNull final String fallback
-    ) {
-        return configured == null || configured.isEmpty() ? fallback : configured;
     }
 }
