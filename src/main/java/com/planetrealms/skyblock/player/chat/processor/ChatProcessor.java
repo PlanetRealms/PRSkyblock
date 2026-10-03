@@ -34,9 +34,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @UtilityClass
 public final class ChatProcessor {
-    // FIXME configurable and with a permission check
-    private static final String ITEM_TOKEN = "[item]";
-
     private static final Pattern URL_PATTERN = Pattern.compile(
             "https?://\\S+|www\\.\\S+",
             Pattern.CASE_INSENSITIVE
@@ -107,6 +104,21 @@ public final class ChatProcessor {
         return createMentionPattern(playerName).matcher(text).find();
     }
 
+    public static boolean containsItemToken(
+            @NotNull final Player player,
+            @NotNull final String text
+    ) {
+        return player.hasPermission("pr.chat.item") && text.contains(getItemToken());
+    }
+
+    public static @NotNull String getItemToken() {
+        return getConfiguredValue(ChatConfig.ITEM_TOKEN.get(), "[item]");
+    }
+
+    public static @NotNull String getMentionCharacter() {
+        return getConfiguredValue(ChatConfig.MENTIONS_CHARACTER.get(), "@");
+    }
+
     private static @NotNull String applyTransformations(
             final @NotNull Player sender,
             final @NotNull String rawMessage
@@ -116,7 +128,7 @@ public final class ChatProcessor {
 
         for (final TransformationGroup group : ChatConfig.TRANSFORMATIONS_GROUPS.get()) {
             final var groupPerm = group.permission();
-            if (groupPerm != null && !groupPerm.isEmpty() && !sender.hasPermission(group.permission())) {
+            if (groupPerm != null && !groupPerm.isEmpty() && !sender.hasPermission(groupPerm)) {
                 DEBUG_LOGGER.debug(
                         DebugSourceImpl.PLAYER_CHAT_TRANSFORMATIONS,
                         "Skipping transformation group without permission: player=" + sender.getName()
@@ -226,7 +238,8 @@ public final class ChatProcessor {
         Component root = Component.empty();
 
         final Map<String, Pattern> mentionPatterns = createMentionPatterns(mentionedPlayerNames);
-
+        final String itemToken = getItemToken();
+        final boolean itemEnabled = sender.hasPermission("pr.chat.item");
         final boolean linksConfigured = ChatConfig.LINKS_ENABLED.get();
         final boolean hasLinksPermission = sender.hasPermission("pr.chat.links");
         final boolean linksEnabled = linksConfigured && hasLinksPermission;
@@ -246,6 +259,8 @@ public final class ChatProcessor {
             final TokenMatch match = findNextMatch(
                     text,
                     index,
+                    itemToken,
+                    itemEnabled,
                     mentionPatterns,
                     linksEnabled
             );
@@ -299,20 +314,23 @@ public final class ChatProcessor {
     private static @Nullable TokenMatch findNextMatch(
             final @NotNull String text,
             final int startIndex,
+            @NotNull final String itemToken,
+            final boolean itemEnabled,
             final @NotNull Map<String, Pattern> mentionPatterns,
             final boolean linksEnabled
     ) {
         TokenMatch nextMatch = null;
 
-        final int itemIndex = text.indexOf(ITEM_TOKEN, startIndex);
-
-        if (itemIndex != -1) {
-            nextMatch = new TokenMatch(
-                    MatchType.ITEM,
-                    itemIndex,
-                    itemIndex + ITEM_TOKEN.length(),
-                    null
-            );
+        if (itemEnabled && !itemToken.isEmpty()) {
+            final int itemIndex = text.indexOf(itemToken, startIndex);
+            if (itemIndex != -1) {
+                nextMatch = new TokenMatch(
+                        MatchType.ITEM,
+                        itemIndex,
+                        itemIndex + itemToken.length(),
+                        null
+                );
+            }
         }
 
         for (final Map.Entry<String, Pattern> entry : mentionPatterns.entrySet()) {
@@ -368,6 +386,7 @@ public final class ChatProcessor {
         );
         return ColorUtils.color(
                 format,
+                Placeholder.unparsed("mention", getMentionCharacter()),
                 Placeholder.unparsed("player", playerName)
         );
     }
@@ -415,7 +434,7 @@ public final class ChatProcessor {
             final @NotNull String playerName
     ) {
         return Pattern.compile(
-                "(?i)@" + Pattern.quote(playerName) + "\\b"
+                "(?i)" + Pattern.quote(getMentionCharacter()) + Pattern.quote(playerName) + "\\b"
         );
     }
 
@@ -460,6 +479,13 @@ public final class ChatProcessor {
             final @NotNull String prefix
     ) {
         return value.regionMatches(true, 0, prefix, 0, prefix.length());
+    }
+
+    private static @NotNull String getConfiguredValue(
+            final String configured,
+            @NotNull final String fallback
+    ) {
+        return configured == null || configured.isEmpty() ? fallback : configured;
     }
 
     public static void playMentionSound(final @NotNull Player target) {
