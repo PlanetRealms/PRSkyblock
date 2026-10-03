@@ -4,15 +4,15 @@ import com.destroystokyo.paper.event.server.AsyncTabCompleteEvent;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.config.TransformationGroup;
+import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -25,8 +25,10 @@ public class PlayerChatListener implements Listener {
         event.viewers().clear();
     }
 
+    // FIXME doesn't seem to work
     @EventHandler
     public void onTabComplete(AsyncTabCompleteEvent event) {
+        System.out.println("TAB COMPLETE EVENT: " + event.getBuffer());
         if (event.isCommand() || !(event.getSender() instanceof Player player)) return;
          
         final String buffer = event.getBuffer();
@@ -51,7 +53,15 @@ public class PlayerChatListener implements Listener {
             if (mentionPerm == null || mentionPerm.isEmpty() || player.hasPermission(mentionPerm)) {
                 if (lastToken.startsWith("@")) {
                     final String namePrefix = lastToken.substring(1).toLowerCase();
-                    for (final String name : INSTANCE.getPlayerManager().getOnlinePlayers(true).keySet()) {
+
+                    final Set<String> onlinePlayerNames = INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
+                            .map(Map::values)
+                            .flatMap(Collection::stream)
+                            .map(RemotePlayerData::getPlayerName)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toUnmodifiableSet());
+                    
+                    for (final String name : onlinePlayerNames) {
                         if (!name.toLowerCase().startsWith(namePrefix)) continue;
                         // FIXME configurable chat
                         completions.add("@" + name);
