@@ -65,19 +65,20 @@ public class RemotePlayerManager {
                         targetServer
                 )
                 .thenAccept(response -> {
-                    if (Boolean.TRUE.equals(response)) {
-                        INSTANCE.getProxyEventBus().postToUpstream(
-                                new UpstreamPlayerDirectConnectServerEvent(
-                                        playerId,
-                                        targetServer
-                                )
-                        );
-                    } else {
+                    if (response == null || !response) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
                                 String.format("Failed to set remote teleport data for player %s on target server %s (response: %s)", playerId, targetServer, response)
                         );
+                        return;
                     }
+
+                    INSTANCE.getProxyEventBus().postToUpstream(
+                            new UpstreamPlayerDirectConnectServerEvent(
+                                    playerId,
+                                    targetServer
+                            )
+                    );
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -120,19 +121,20 @@ public class RemotePlayerManager {
                         targetServer
                 )
                 .thenAccept(response -> {
-                    if (Boolean.TRUE.equals(response)) {
-                        INSTANCE.getProxyEventBus().postToUpstream(
-                                new UpstreamPlayerDirectConnectServerEvent(
-                                        playerToSendId,
-                                        targetServer
-                                )
-                        );
-                    } else {
+                    if (response == null || !response) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
                                 String.format("Failed to set remote teleport data for player %s to target player %s on server %s (response: %s)", playerToSendId, targetPlayerId, targetServer, response)
                         );
+                        return;
                     }
+
+                    INSTANCE.getProxyEventBus().postToUpstream(
+                            new UpstreamPlayerDirectConnectServerEvent(
+                                    playerToSendId,
+                                    targetServer
+                            )
+                    );
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(

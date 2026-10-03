@@ -157,14 +157,15 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                         remoteServer
                 )
                 .thenAccept(response -> {
-                    if (Boolean.TRUE.equals(response)) {
-                        messenger.sendToServer(player, remoteServer);
-                    } else {
+                    if (response == null || !response) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
                                 String.format("Failed to handle remote join teleport data for player %s to planet %s on server %s (response: %s)", prPlayer.getPlayerId(), planetId, remoteServer, response)
                         );
+                        return;
                     }
+
+                    messenger.sendToServer(player, remoteServer);
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -197,14 +198,15 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                         remoteServer
                 )
                 .thenAccept(response -> {
-                    if (Boolean.TRUE.equals(response)) {
-                        messenger.sendToServer(player, remoteServer);
-                    } else {
+                    if (response == null || !response) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
                                 String.format("Failed to handle remote warp teleport data for player %s to planet %s on server %s (response: %s)", prPlayer.getPlayerId(), planetId, remoteServer, response)
                         );
+                        return;
                     }
+
+                    messenger.sendToServer(player, remoteServer);
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
