@@ -5,6 +5,8 @@ import com.planetrealms.morphia.annotations.Id;
 import com.planetrealms.morphia.annotations.IndexOptions;
 import com.planetrealms.morphia.annotations.Indexed;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.bson.types.ObjectId;
@@ -17,12 +19,15 @@ import java.util.UUID;
  * One AI chat-filter offence. MongoDB removes the record automatically when its offence window expires.
  */
 @Entity(value = "chat.ai_filter_offences", useDiscriminator = false)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder
 @Getter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 public final class AiChatFilterOffence {
 
     @Id
-    private @NotNull ObjectId objectId;
+    @Builder.Default
+    private @NotNull ObjectId objectId = new ObjectId();
 
     @Indexed
     private @NotNull UUID playerId;
@@ -31,15 +36,4 @@ public final class AiChatFilterOffence {
 
     @Indexed(options = @IndexOptions(expireAfterSeconds = 0))
     private @NotNull Date expiresAt;
-
-    public AiChatFilterOffence(
-            @NotNull final UUID playerId,
-            final long timestamp,
-            @NotNull final Date expiresAt
-    ) {
-        this.objectId = new ObjectId();
-        this.playerId = playerId;
-        this.timestamp = timestamp;
-        this.expiresAt = expiresAt;
-    }
 }
