@@ -37,7 +37,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 public final class AiChatFilterManager {
     private static final URI GROQ_ENDPOINT = URI.create("https://api.groq.com/openai/v1/chat/completions");
-    private static final String GROQ_API_KEY_ENVIRONMENT_VARIABLE = "GROQ_API_KEY";
     private static final int MAX_LEARNED_FILTER_LENGTH = 128;
     private static final int DEFAULT_OFFENCE_WINDOW_MILLIS = 60_000;
     private static final String POLICY = """
@@ -73,10 +72,10 @@ public final class AiChatFilterManager {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(3))
                 .build();
-        this.apiKey = System.getenv(GROQ_API_KEY_ENVIRONMENT_VARIABLE);
+        this.apiKey = ChatConfig.AI_FILTER_API_KEY.get();
 
         if (ChatConfig.AI_FILTER_ENABLED.get() && (this.apiKey == null || this.apiKey.isBlank()))
-            INSTANCE.getLogger().warning("AI chat filter is enabled but GROQ_API_KEY is not set. Learned local filters will still work, but unknown messages cannot be classified.");
+            INSTANCE.getLogger().warning("AI chat filter is enabled but ai-filter.api-key is empty. Learned local filters will still work, but unknown messages cannot be classified.");
     }
 
     /**
@@ -230,7 +229,11 @@ public final class AiChatFilterManager {
         final long now = System.currentTimeMillis();
         final Date expiresAt = new Date(now + windowMillis);
 
-        this.datastore.save(new AiChatFilterOffence(playerId, now, expiresAt));
+        this.datastore.save(AiChatFilterOffence.builder()
+                .playerId(playerId)
+                .timestamp(now)
+                .expiresAt(expiresAt)
+                .build());
 
         int offenceCount = 0;
         try (MorphiaCursor<AiChatFilterOffence> offences = this.datastore
