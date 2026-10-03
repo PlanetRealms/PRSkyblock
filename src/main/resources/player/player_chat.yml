@@ -14,9 +14,9 @@ planet-chat:
   format: "<green>[PC] %luckperms_prefix%<yellow><player>: <white><message>"
   spy-prefix: "<blue>[Planet Spy] <message>"
 
+# Permission = pr.chat.mentions
 mentions:
   enabled: true
-  permission: "pr.chat.mentions"
   highlight-format: "<yellow><b>@<player></b></yellow>"
   sound:
     enabled: true
@@ -33,12 +33,13 @@ transformations:
         ":star:": "⭐"
         ":smile:": "😊"
 
+# Permission = pr.chat.links
 links:
   enabled: true
-  permission: "pr.chat.links"
   format: "<blue><underlined>{domain}</underlined></blue>"
   hover: "<gray>Click to open <underlined>{url}</underlined></gray>"
 
+# Permission = pr.admin.chat.bypass
 anti-spam:
   enabled: true
   cooldown-ms: 3000
@@ -46,6 +47,7 @@ anti-spam:
   similarity-message: "<red>Your message is too similar to your previous message!"
   cooldown-message: "<red>Please wait before sending another message!"
 
+# Permission = pr.chat.bypass.caps
 caps-filter:
   enabled: true
   min-length: 5
@@ -57,6 +59,7 @@ caps-filter:
     volume: 1.0
     pitch: 1.0
 
+# Permission = pr.chat.bypass.ai
 ai-filter:
   enabled: false
   model: "openai/gpt-oss-safeguard-20b"
@@ -77,6 +80,7 @@ ai-filter:
     3:
       - "COMMAND:mute <player> 10m Inappropriate language"
 
+# Permission = pr.chat.bypass.advertising
 anti-advertising:
   enabled: true
   ## Each non-dot character in detected IPs and URLs is replaced with this character.

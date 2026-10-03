@@ -114,7 +114,7 @@ public final class AiChatFilterManager {
         if (!ChatConfig.AI_FILTER_ENABLED.get())
             return message;
 
-        if (player.hasPermission("pr.chat.bypass.profanity")) {
+        if (player.hasPermission("pr.chat.bypass.ai")) {
             this.debug(
                     "Skipping AI chat filter for bypassed player "
                             + player.getName()

@@ -116,7 +116,8 @@ public final class ChatProcessor {
         boolean transformed = false;
 
         for (final TransformationGroup group : ChatConfig.TRANSFORMATIONS_GROUPS.get()) {
-            if (!hasPermission(sender, group.permission())) {
+            final var groupPerm = group.permission();
+            if (groupPerm != null && !groupPerm.isEmpty() && !sender.hasPermission(group.permission())) {
                 debug(
                         DebugSourceImpl.PLAYER_CHAT_TRANSFORMATIONS,
                         "Skipping transformation group without permission: player=" + sender.getName()
@@ -164,11 +165,10 @@ public final class ChatProcessor {
             return Set.of();
         }
 
-        if (!hasPermission(sender, ChatConfig.MENTIONS_PERMISSION.get())) {
+        if (!sender.hasPermission("pr.chat.mentions")) {
             debug(
                     DebugSourceImpl.PLAYER_CHAT_MENTION,
                     "Skipping mentions without permission: player=" + sender.getName()
-                            + ", permission=" + ChatConfig.MENTIONS_PERMISSION.get()
             );
             return Set.of();
         }
@@ -229,7 +229,7 @@ public final class ChatProcessor {
         final Map<String, Pattern> mentionPatterns = createMentionPatterns(mentionedPlayerNames);
 
         final boolean linksConfigured = ChatConfig.LINKS_ENABLED.get();
-        final boolean hasLinksPermission = hasPermission(sender, ChatConfig.LINKS_PERMISSION.get());
+        final boolean hasLinksPermission = sender.hasPermission("pr.chat.links");
         final boolean linksEnabled = linksConfigured && hasLinksPermission;
 
         if (!linksConfigured)
@@ -238,7 +238,6 @@ public final class ChatProcessor {
             debug(
                     DebugSourceImpl.PLAYER_CHAT_LINKS_FILTER,
                     "Chat links unavailable without permission: player=" + sender.getName()
-                            + ", permission=" + ChatConfig.LINKS_PERMISSION.get()
             );
 
         boolean linkMatched = false;
@@ -419,15 +418,6 @@ public final class ChatProcessor {
         return Pattern.compile(
                 "(?i)@" + Pattern.quote(playerName) + "\\b"
         );
-    }
-
-    private static boolean hasPermission(
-            final @NotNull Player player,
-            final @Nullable String permission
-    ) {
-        return permission == null
-                || permission.isBlank()
-                || player.hasPermission(permission);
     }
 
     private static @NotNull String addProtocolIfMissing(

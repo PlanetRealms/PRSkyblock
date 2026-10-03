@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.player.chat.config;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.bukkit.configuration.ConfigurationSection;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.*;
@@ -28,7 +29,6 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_CHAT_SPY_PREFIX = new ConfigProperty<>("planet-chat.spy-prefix");
 
     public static final ConfigProperty<Boolean> MENTIONS_ENABLED = new ConfigProperty<>("mentions.enabled");
-    public static final ConfigProperty<String> MENTIONS_PERMISSION = new ConfigProperty<>("mentions.permission");
     public static final ConfigProperty<String> MENTIONS_HIGHLIGHT_FORMAT = new ConfigProperty<>("mentions.highlight-format");
     public static final ConfigProperty<Boolean> MENTIONS_SOUND_ENABLED = new ConfigProperty<>("mentions.sound.enabled");
     public static final ConfigProperty<String> MENTIONS_SOUND_NAME = new ConfigProperty<>("mentions.sound.name");
@@ -42,7 +42,7 @@ public class ChatConfig extends ConfigPropertyClass {
             final ConfigurationSection groupSec = section.getConfigurationSection(groupKey);
             if (groupSec == null) continue;
 
-            final String permission = groupSec.getString("permission", "");
+            final @Nullable String permission = groupSec.getString("permission");
             final Map<String, String> mappings = new HashMap<>();
 
             final ConfigurationSection mappingsSec = groupSec.getConfigurationSection("mappings");
@@ -61,7 +61,6 @@ public class ChatConfig extends ConfigPropertyClass {
     });
 
     public static final ConfigProperty<Boolean> LINKS_ENABLED = new ConfigProperty<>("links.enabled");
-    public static final ConfigProperty<String> LINKS_PERMISSION = new ConfigProperty<>("links.permission");
     public static final ConfigProperty<String> LINKS_FORMAT = new ConfigProperty<>("links.format");
     public static final ConfigProperty<String> LINKS_HOVER = new ConfigProperty<>("links.hover");
 
