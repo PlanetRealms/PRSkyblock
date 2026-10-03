@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.commons.data.DataMapManager;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -22,6 +23,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -155,7 +157,23 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                         remoteServer
                 )
                 .thenAccept(response -> {
+                    if (response == null || !response) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_TP,
+                                String.format("Failed to handle remote join teleport data for player %s to planet %s on server %s (response: %s)", prPlayer.getPlayerId(), planetId, remoteServer, response)
+                        );
+                        return;
+                    }
+
                     messenger.sendToServer(player, remoteServer);
+                })
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_TP,
+                            String.format("Error sending RemotePlayerTeleportHandleEvent for join of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
+                            ex
+                    );
+                    return null;
                 });
     }
 
@@ -179,9 +197,25 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                         ),
                         remoteServer
                 )
-                .thenAccept(response ->
-                        messenger.sendToServer(player, remoteServer)
-                );
+                .thenAccept(response -> {
+                    if (response == null || !response) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_TP,
+                                String.format("Failed to handle remote warp teleport data for player %s to planet %s on server %s (response: %s)", prPlayer.getPlayerId(), planetId, remoteServer, response)
+                        );
+                        return;
+                    }
+
+                    messenger.sendToServer(player, remoteServer);
+                })
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_TP,
+                            String.format("Error sending RemotePlayerTeleportHandleEvent for warp of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
+                            ex
+                    );
+                    return null;
+                });
     }
 
     /**
