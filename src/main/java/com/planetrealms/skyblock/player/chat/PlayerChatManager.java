@@ -53,7 +53,7 @@ public class PlayerChatManager {
 
     /**
      * Send a message from a player to all servers.
-     * This method also parses PlaceholderAPI placeholders + [item].
+     * This method also parses PlaceholderAPI placeholders and the configured item token.
      *
      * @param player         Player who is sending this message
      * @param allowedViewers Viewers who are allowed to see this message. If empty, all players can see this message.
@@ -107,7 +107,7 @@ public class PlayerChatManager {
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (parsedMsg.contains("[item]") && itemStack.getType().isAir()) {
+        if (ChatProcessor.containsItemToken(player, parsedMsg) && itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(PRMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
@@ -236,7 +236,7 @@ public class PlayerChatManager {
 
     /**
      * Send a private message from a local player to a possibly remote player.
-     * This method also parses PlaceholderAPI placeholders + [item].
+     * This method also parses PlaceholderAPI placeholders and the configured item token.
      *
      * @param player     Player who sent the message
      * @param targetId   Player UUID of the target - must be online, either locally or remotely.
@@ -264,7 +264,7 @@ public class PlayerChatManager {
         parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (parsedMsg.contains("[item]") && itemStack.getType().isAir()) {
+        if (ChatProcessor.containsItemToken(player, parsedMsg) && itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(PRMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
