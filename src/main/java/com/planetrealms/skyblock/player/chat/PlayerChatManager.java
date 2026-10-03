@@ -90,7 +90,7 @@ public class PlayerChatManager {
 
         if (antiSpamEnabled
                 && !bypassesChatLimits
-                && this.cooldownManager.handleActionCooldown(player, "chat-message")
+                && this.cooldownManager.isOnCooldown(player, "chat-message")
         ) {
             final String cooldownMessage = ChatConfig.ANTI_SPAM_COOLDOWN_MESSAGE.get();
             if (cooldownMessage != null && !cooldownMessage.isEmpty())

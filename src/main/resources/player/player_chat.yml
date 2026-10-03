@@ -58,9 +58,9 @@ caps-filter:
     pitch: 1.0
 
 ai-filter:
-  enabled: true
+  enabled: false
   model: "openai/gpt-oss-safeguard-20b"
-  api-key: ""
+  api-key: "<YOUR_GROQ_API_KEY>"
   ## Already learned filters are masked immediately. Unknown messages are checked asynchronously and are not delayed.
   replacement-character: "*"
   ## Repeated offences inside this window increase the action level.
