@@ -48,7 +48,7 @@ public final class AiChatFilterStatistics {
         this.apiErrors.increment();
     }
 
-    public @NotNull ProtocolAiChatUsageData getUsageData(final int learnedFilterCount) {
+    public @NotNull ProtocolAiChatUsageData snapshot(final int learnedFilterCount) {
         return new ProtocolAiChatUsageData(
                 this.aiRequests.sum(),
                 this.completedRequests.sum(),
