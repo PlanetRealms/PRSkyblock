@@ -82,6 +82,7 @@ public class ChatConfig extends ConfigPropertyClass {
 
     public static final ConfigProperty<Boolean> AI_FILTER_ENABLED = new ConfigProperty<>("ai-filter.enabled");
     public static final ConfigProperty<String> AI_FILTER_MODEL = new ConfigProperty<>("ai-filter.model");
+    public static final ConfigProperty<String> AI_FILTER_API_KEY = new ConfigProperty<>("ai-filter.api-key");
     public static final ConfigProperty<String> AI_FILTER_REPLACEMENT_CHARACTER = new ConfigProperty<>("ai-filter.replacement-character");
     public static final ConfigProperty<Integer> AI_FILTER_OFFENCE_WINDOW_MS = new ConfigProperty<>("ai-filter.offence-window-ms");
     public static final ConfigProperty<Map<Integer, List<String>>> AI_FILTER_ACTIONS = new ConfigProperty<>("ai-filter.actions", config -> {
