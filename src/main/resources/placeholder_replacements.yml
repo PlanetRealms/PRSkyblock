@@ -1,0 +1,5 @@
+placeholder-replacements:
+  planet_level:
+    "1": "I"
+    "2": "?"
+    "3": "III"

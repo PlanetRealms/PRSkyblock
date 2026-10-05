@@ -221,6 +221,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlayerChatManager playerChatManager;
     private PlayerCollisionManager playerCollisionManager;
     private BoosterItemManager boosterItemManager;
+    private com.planetrealms.skyblock.papi.PlaceholderReplacementsConfig placeholderReplacementsConfig;
 
 
     // FIXME MAKE IT POSSIBLE TO MAKE /spawn /nether and /planet go permissable and server type (LOBBY, NETHER, PLANETS) limited!
@@ -430,6 +431,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.playerChatManager = new PlayerChatManager();
         this.playerCollisionManager = new PlayerCollisionManager();
         this.boosterItemManager = new BoosterItemManager(this, dataSavingManager, gson);
+        this.placeholderReplacementsConfig = new com.planetrealms.skyblock.papi.PlaceholderReplacementsConfig();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
