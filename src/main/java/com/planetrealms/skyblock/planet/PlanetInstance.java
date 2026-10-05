@@ -340,7 +340,7 @@ public class PlanetInstance {
     }
 
     public void setRegionBox() {
-        this.regionBox = this.getPlanetData().getUpgrades().getPlanetBoundary();
+        this.regionBox = this.getPlanetData().getPlanetBoundary();
     }
 
     /**
@@ -467,7 +467,7 @@ public class PlanetInstance {
 
     private void resetCropTickTimer() {
         this.remainingCropTicks = Math.min(
-                this.getPlanetData().getUpgrades().getCropsGrowthTickSpeed(),
+                this.getPlanetData().getCropsGrowthTickSpeed(),
                 this.remainingCropTicks
         );
     }
@@ -650,7 +650,7 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
-        final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
+        final int nextUpgrade = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
             DEBUG_LOGGER.error(

@@ -74,7 +74,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
             if (planetData == null)
                 return "0";
 
-            final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+            final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
             final int nextLevel = currentLevel + 1;
             final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
             if (nextLevel > levelUpgrades.getMaxUpgrade())
@@ -111,14 +111,14 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield PlanetUpgrade.LEVEL.getStartingLevel() + "";
-                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+                final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
                 yield String.valueOf(currentLevel);
             }
             case "planet_next_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield PlanetUpgrade.LEVEL.getStartingLevel() + 1 + "";
-                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+                final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
                 final int nextLevel = currentLevel + 1;
                 if (nextLevel > planetData.getPlanetConfig().upgrades().levelUpgrades().getMaxUpgrade())
                     yield "MAX";
@@ -129,7 +129,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
                 if (planetData == null)
                     yield "0";
 
-                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+                final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
                 final int nextLevel = currentLevel + 1;
                 final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
                 if (nextLevel > levelUpgrades.getMaxUpgrade())

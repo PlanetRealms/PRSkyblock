@@ -162,7 +162,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         )) return false;
 
         // warn the sender about member limit reached
-        if (remotePlanetData.getMembers().size() >= remotePlanetData.getUpgrades().getMemberLimit()) {
+        if (remotePlanetData.getMembers().size() >= remotePlanetData.getMemberLimit()) {
             sender.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_INVITE_MEMBER_LIMIT.get()
             ));

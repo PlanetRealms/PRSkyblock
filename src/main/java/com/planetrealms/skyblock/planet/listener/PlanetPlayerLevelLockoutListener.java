@@ -38,7 +38,7 @@ public class PlanetPlayerLevelLockoutListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(world.getName());
         final int currentLevel = planet == null ?
                 1 :
-                planet.getPlanetData().getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+                planet.getPlanetData().getUpgradeLevel(PlanetUpgrade.LEVEL);
 
         final ItemStack itemStack = event.getItem();
         if (!itemStack.hasItemMeta()) return;

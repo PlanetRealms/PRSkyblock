@@ -37,7 +37,7 @@ public class PlanetBankGUI extends ConfigChestGUI {
         super("planet_bank");
 
         this.planetBalance = remotePlanetData.getBankBalance();
-        this.planetBankLimit = remotePlanetData.getUpgrades().getBankLimit();
+        this.planetBankLimit = remotePlanetData.getBankLimit();
 
         this.addResolver(Placeholder.parsed("bank_balance", numberFormat.format(planetBalance)));
         this.addResolver(Placeholder.parsed("bank_limit", numberFormat.format(planetBankLimit)));

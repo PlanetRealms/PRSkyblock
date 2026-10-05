@@ -43,14 +43,12 @@ public class PlayerStartFishingListener implements Listener {
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
         if (remotePlanetData == null) return;
 
-        final PlanetUpgrades upgrades = remotePlanetData.getUpgrades();
-
         final FishHook fishHook = event.getBukkitEvent().getHook();
 
         final var attribute = prPlayer.getAttributes().getFishTimeMultiplier().getValue();
         final double fishingSpeedBonus = attribute.getFinalAmount();
-        final int minWait = (int) (upgrades.getFishingMinWaitTicks() / fishingSpeedBonus);
-        final int maxWait = (int) (upgrades.getFishingMaxWaitTicks() / fishingSpeedBonus);
+        final int minWait = (int) (remotePlanetData.getFishingMinWaitTicks() / fishingSpeedBonus);
+        final int maxWait = (int) (remotePlanetData.getFishingMaxWaitTicks() / fishingSpeedBonus);
 
         fishHook.setWaitTime(minWait, maxWait);
 

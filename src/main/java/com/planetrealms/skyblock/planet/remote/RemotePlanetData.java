@@ -71,7 +71,7 @@ public final class RemotePlanetData {
                                 entry -> RemotePlanetMember.of(entry.getValue())
                         )),
                 planetData.getBankBalance(),
-                planetData.getUpgrades(),
+                planetData.getUpgradesForRemote(),
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 planetData.getSeasonalData(),

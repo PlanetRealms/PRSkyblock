@@ -64,7 +64,7 @@ public class PlanetSpawnerPlaceListener implements Listener {
         }
 
         final int currentSpawners = planet.getActiveSpawners().size();
-        final int maxSpawners = planet.getPlanetData().getUpgrades().getMaxSpawners();
+        final int maxSpawners = planet.getPlanetData().getMaxSpawners();
         if (currentSpawners >= maxSpawners) {
             player.sendMessage(ColorUtils.color(
                     PRMessages.MAX_SPAWNERS_REACHED.get(),

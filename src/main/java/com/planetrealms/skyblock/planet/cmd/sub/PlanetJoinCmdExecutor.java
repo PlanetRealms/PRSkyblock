@@ -184,7 +184,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
             @NotNull RemotePlanetData remotePlanetData,
             @NotNull Player sender
     ) {
-        final int memberLimit = remotePlanetData.getUpgrades().getMemberLimit();
+        final int memberLimit = remotePlanetData.getMemberLimit();
         if (memberLimit <= remotePlanetData.getMembers().size()) {
             sender.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_MEMBER_LIMIT_REACHED.get(),
