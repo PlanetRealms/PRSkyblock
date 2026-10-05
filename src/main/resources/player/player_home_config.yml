@@ -1,4 +1,5 @@
 max-homes: 10 # including all the vip ranks. Just the highest possible amount of slots that a player can have.
+# FIXME maybe convert to gui config?
 pick-icon-gui:
   title: "<blue>Pick Icon for Home <home_name>"
   icons:

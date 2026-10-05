@@ -11,8 +11,6 @@ import com.planetrealms.toolkit.task.TaskContext;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-
 public class PlanetSpawnerTask extends AbstractTask {
     private final PlanetManager planetManager = PRSkyblock.INSTANCE.getPlanetManager();
 
@@ -30,9 +28,10 @@ public class PlanetSpawnerTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        this.planetManager.getValues().stream()
-                .map(PlanetInstance::getActiveSpawners)
-                .flatMap(Collection::stream)
-                .forEach(PlanetSpawnerInstance::tick);
+        for (PlanetInstance planetInstance : this.planetManager.getValues()) {
+            for (PlanetSpawnerInstance spawner : planetInstance.getActiveSpawners()) {
+                spawner.tick();
+            }
+        }
     }
 }

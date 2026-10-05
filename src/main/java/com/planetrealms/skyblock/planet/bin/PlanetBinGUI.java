@@ -167,7 +167,11 @@ public class PlanetBinGUI extends ConfigChestGUI {
                                 PLANET_DATA_MANAGER.saveValue(planetData);
 
                                 player.getInventory().addItem(binnedItem.itemStack());
-                                player.sendMessage(ColorUtils.color(PRMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.get()));
+                                player.sendMessage(ColorUtils.color(
+                                        PRMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.get(),
+                                        Placeholder.parsed("item_count", String.valueOf(binnedItem.itemStack().getAmount())),
+                                        Placeholder.parsed("item", binnedItem.itemStack().getType().name())
+                                ));
                                 SOUNDS.get("planet-bin-item-take-success").play(player);
                             }
 

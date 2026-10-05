@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.trade.remote.RemoteItemStack;
 import com.planetrealms.skyblock.trade.remote.event.*;
+import com.planetrealms.toolkit.utils.ItemStackUtils;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -209,7 +210,9 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             if (notify) {
                 player.sendMessage(ColorUtils.color(
                         PRMessages.TRADE_SUMMARY_RECEIVED_ENTRY.get(),
-                        Placeholder.component("item", itemStack.displayName()),
+                        Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
+                                .hoverEvent(itemStack)
+                        ),
                         Placeholder.parsed("amount", itemStack.getAmount() + "")
                 ));
             }

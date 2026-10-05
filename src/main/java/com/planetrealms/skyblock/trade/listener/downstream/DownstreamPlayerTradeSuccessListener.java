@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -42,7 +43,9 @@ public class DownstreamPlayerTradeSuccessListener implements ProtocolEventSubscr
                 final ItemStack itemStack = remoteItemStack.itemStack();
                 player.sendMessage(ColorUtils.color(
                         PRMessages.TRADE_SUMMARY_GIVEN_ENTRY.get(),
-                        Placeholder.component("item", itemStack.displayName()),
+                        Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
+                                .hoverEvent(itemStack)
+                        ),
                         Placeholder.parsed("amount", itemStack.getAmount() + ""))
                 );
             });

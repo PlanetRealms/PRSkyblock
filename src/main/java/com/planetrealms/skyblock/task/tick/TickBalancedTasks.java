@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.planet.crops.task.PlanetCropsGrowthTask;
 import com.planetrealms.skyblock.planet.data.task.PlanetDataTimeCheckTask;
 import com.planetrealms.skyblock.planet.ore_generator.task.PlanetOreGeneratorTask;
 import com.planetrealms.skyblock.planet.spawners.tasks.PlanetSpawnerTask;
+import com.planetrealms.skyblock.player.chat.task.ChatCompletionTask;
 import com.planetrealms.skyblock.player.momentum.task.MomentumTask;
 import com.planetrealms.skyblock.player.pet.egg.task.PetEggHatchingTask;
 import com.planetrealms.toolkit.task.tick.TickBalancedScheduler;
@@ -40,6 +41,7 @@ public class TickBalancedTasks {
         scheduler.schedule(new MeteorTickTask(), 3);
         scheduler.schedule(new PlanetAdvertisementBidTask(), 1);
         scheduler.schedule(new ItemScannerTask(INSTANCE));
+        scheduler.schedule(new ChatCompletionTask(INSTANCE), 1);
     }
 
     public static void cancelAll() {

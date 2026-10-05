@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.remote.listener.player.tag;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
@@ -37,6 +39,14 @@ public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubs
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not handle steal tag for planet " + planetId + " because planet data is null in cache"
+            );
+            return;
+        }
+
         planetDataManager.setPlanetTag(planetData, null);
         notifyMembersAboutTagSteal(
                 planetId,

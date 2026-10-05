@@ -2,9 +2,6 @@
 ## Default placeholders: <message>, <player> and <server>.
 chat-format: "%parsley_ifempty_{luckperms_prefix}__<dark_gray><b>[</b></dark_gray>{luckperms_prefix}<dark_gray><b>]</b></dark_gray>%<reset> %luckperms_meta_groupcolor%<player><reset>%parsley_ifempty_{pr_planet_tag}__ <dark_gray><b>[</b></dark_gray>{pr_planet_tag}<dark_gray><b>]</b></dark_gray>%<reset><white>: <message>"
 
-## In milliseconds.
-chat-spam-cooldown: 3000
-
 msg-format:
   ## Default placeholders: <message>, <player>, <server>, <target> and <target_server>.
   source: "<gold>You to <target>: <gray><message>"
@@ -13,8 +10,94 @@ msg-format:
   ## Default placeholders: <message>, <source_player>, <source_server>, <target> and <target_server>.
   spy: "<blue>[Social Spy] <gold><source_player> to <target_player>: <gray><message>"
 
-regex-filters: ["fuck", "shit"]
-
 planet-chat:
   format: "<green>[PC] %luckperms_prefix%<yellow><player>: <white><message>"
   spy-prefix: "<blue>[Planet Spy] <message>"
+
+# Permission = pr.chat.item
+item:
+  token: "[item]"
+
+# Permission = pr.chat.mentions
+mentions:
+  enabled: true
+  character: "@"
+  ## Default placeholders: <mention> and <player>.
+  highlight-format: "<yellow><b><mention><player></b></yellow>"
+  sound:
+    enabled: true
+    name: "entity.experience_orb.pickup"
+    volume: 1.0
+    pitch: 1.0
+
+transformations:
+  groups:
+    default:
+      permission: "pr.chat.transformations.default"
+      mappings:
+        ":heart:": "❤"
+        ":star:": "⭐"
+        ":smile:": "😊"
+
+# Permission = pr.chat.links
+links:
+  enabled: true
+  format: "<blue><underlined>{domain}</underlined></blue>"
+  hover: "<gray>Click to open <underlined>{url}</underlined></gray>"
+
+# Permission = pr.admin.chat.bypass
+anti-spam:
+  enabled: true
+  cooldown-ms: 3000
+  similarity-threshold: 0.8
+  similarity-message: "<red>Your message is too similar to your previous message!"
+  cooldown-message: "<red>Please wait before sending another message!"
+
+# Permission = pr.chat.bypass.caps
+caps-filter:
+  enabled: true
+  min-length: 5
+  percentage-threshold: 0.6
+  message: "<red>Please do not speak in excessive capital letters!"
+  sound:
+    enabled: true
+    name: "entity.villager.no"
+    volume: 1.0
+    pitch: 1.0
+
+# Permission = pr.chat.bypass.ai
+ai-filter:
+  enabled: false
+  model: "openai/gpt-oss-safeguard-20b"
+  api-key: "<YOUR_GROQ_API_KEY>"
+  ## Already learned filters are masked immediately. Unknown messages are checked asynchronously and are not delayed.
+  replacement-character: "*"
+  ## Repeated offences inside this window increase the action level.
+  offence-window-ms: 60000
+  ## Runtime placeholders available in actions: <player>, <offence> and <filter>.
+  ## The highest configured level not exceeding the current offence count is used.
+  ## Counts above the highest configured level keep using the highest level.
+  actions:
+    1:
+      - "MESSAGE:<player>:<red>Please watch your language!"
+      - "SOUND:false:1.0:1.0:entity.villager.no"
+    2:
+      - "COMMAND:warn <player> Inappropriate language"
+    3:
+      - "COMMAND:mute <player> 10m Inappropriate language"
+
+# Permission = pr.chat.bypass.advertising
+anti-advertising:
+  enabled: true
+  ## Each non-dot character in detected IPs and URLs is replaced with this character.
+  replacement-character: "*"
+  whitelist:
+    - "planetrealms.com"
+    - "store.planetrealms.com"
+    - "discord.gg/planetrealms"
+  message: "<red>Advertising other servers/links is not allowed!"
+  sound:
+    enabled: true
+    name: "entity.villager.no"
+    volume: 1.0
+    pitch: 1.0

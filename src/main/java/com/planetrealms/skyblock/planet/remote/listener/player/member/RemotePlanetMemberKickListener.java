@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.member;
 
 import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.removePlanetFromPlayerData;
 import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlanetData;
@@ -31,6 +33,13 @@ public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<Rem
         switch (event.getHandlingType()) {
             case PLAYER -> {
                 final PRPlayer targetPlayer = playerManager.getFromCache(targetId);
+                if (targetPlayer == null) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_EVENTS,
+                            "Could not remove planet " + planetId + " from player " + targetId + " because player data is null in cache"
+                    );
+                    return;
+                }
                 removePlanetFromPlayerData(
                         targetPlayer,
                         planetId
@@ -38,6 +47,13 @@ public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<Rem
             }
             case PLANET -> {
                 final PlanetData planetData = planetDataManager.getFromCache(planetId);
+                if (planetData == null) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_EVENTS,
+                            "Could not kick player " + targetId + " from planet " + planetId + " because planet data is null in cache"
+                    );
+                    return;
+                }
                 // if the planet instance is handled here, we can remove the player from the planet data here
                 removePlayerFromPlanetData(
                         targetId,

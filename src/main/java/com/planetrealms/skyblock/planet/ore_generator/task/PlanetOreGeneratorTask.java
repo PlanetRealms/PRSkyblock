@@ -11,8 +11,6 @@ import com.planetrealms.toolkit.task.TaskContext;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-
 public class PlanetOreGeneratorTask extends AbstractTask {
     private final PlanetManager planetManager = PRSkyblock.INSTANCE.getPlanetManager();
 
@@ -30,9 +28,10 @@ public class PlanetOreGeneratorTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        this.planetManager.getValues().stream()
-                .map(PlanetInstance::getActiveOreGenerators)
-                .flatMap(Collection::stream)
-                .forEach(PlanetOreGeneratorInstance::update);
+        for (PlanetInstance planetInstance : this.planetManager.getValues()) {
+            for (PlanetOreGeneratorInstance generator : planetInstance.getActiveOreGenerators()) {
+                generator.update();
+            }
+        }
     }
 }
