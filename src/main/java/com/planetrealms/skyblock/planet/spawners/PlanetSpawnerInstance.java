@@ -72,6 +72,10 @@ public class PlanetSpawnerInstance {
     public void spawn() {
         if (this.location.getWorld().getPlayers().isEmpty()) return;
 
+        // Optimization: Perform cheap local block/location lookup before executing expensive spatial entity search in nearby chunks
+        Location spawnLocation = this.getSpawnLocation();
+        if (spawnLocation == null) return;
+
         final EntityType entityType = this.planetSpawnerType.entityType();
         final Collection<LivingEntity> nearbyEntities = this.location.getNearbyLivingEntities(
                 this.planetSpawnerType.spawnRadius(),
@@ -79,9 +83,6 @@ public class PlanetSpawnerInstance {
         );
 
         if (nearbyEntities.size() >= this.planetSpawnerType.maxNearbyMobs()) return;
-
-        Location spawnLocation = this.getSpawnLocation();
-        if (spawnLocation == null) return;
 
         spawnLocation = spawnLocation.add(0.5, 0, 0.5);
 
