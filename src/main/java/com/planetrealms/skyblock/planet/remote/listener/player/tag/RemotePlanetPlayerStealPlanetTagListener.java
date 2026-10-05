@@ -37,6 +37,14 @@ public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubs
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not handle steal tag for planet " + planetId + " because planet data is null in cache"
+            );
+            return;
+        }
+
         planetDataManager.setPlanetTag(planetData, null);
         notifyMembersAboutTagSteal(
                 planetId,
