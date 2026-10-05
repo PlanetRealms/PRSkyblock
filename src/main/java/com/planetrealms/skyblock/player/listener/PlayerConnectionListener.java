@@ -15,6 +15,7 @@ import com.planetrealms.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -76,7 +77,7 @@ public class PlayerConnectionListener implements Listener {
                         final String message = data.joinMessage();
                         this.playerManager.broadcastProxyMessage(
                                 ColorUtils.color(
-                                        message,
+                                        PlaceholderAPI.setPlaceholders(player, message),
                                         Placeholder.parsed("player", playerName)
                                 )
                         );
@@ -93,7 +94,7 @@ public class PlayerConnectionListener implements Listener {
                 .ifPresent(data ->
                         this.playerManager.broadcastProxyMessage(
                                 ColorUtils.color(
-                                        data.quitMessage(),
+                                        PlaceholderAPI.setPlaceholders(player, data.quitMessage()),
                                         Placeholder.parsed("player", player.getName())
                                 )
                         ));
