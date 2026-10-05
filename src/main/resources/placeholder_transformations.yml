@@ -1,4 +1,4 @@
-placeholder-replacements:
+placeholder-transformations:
   planet_level:
     "1": "I"
     "2": "?"

@@ -9,13 +9,13 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
-public class PlaceholderReplacementsConfig extends ConfigPropertyClass {
+public class PlaceholderTransformationsConfig extends ConfigPropertyClass {
 
-    public PlaceholderReplacementsConfig() {
-        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "placeholder_replacements.yml")));
+    public PlaceholderTransformationsConfig() {
+        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "placeholder_transformations.yml")));
     }
 
-    public static final ConfigProperty<Map<String, Map<String, String>>> REPLACEMENTS = new ConfigProperty<>("placeholder-replacements", config -> {
+    public static final ConfigProperty<Map<String, Map<String, String>>> TRANSFORMATIONS = new ConfigProperty<>("placeholder-transformations", config -> {
         final Map<String, Map<String, String>> result = new HashMap<>();
         if (config == null) return result;
 
@@ -25,9 +25,9 @@ public class PlaceholderReplacementsConfig extends ConfigPropertyClass {
 
             final Map<String, String> valueMap = new HashMap<>();
             for (String valKey : section.getKeys(false)) {
-                final String replacedVal = section.getString(valKey);
-                if (replacedVal != null) {
-                    valueMap.put(valKey, replacedVal);
+                final String transformedVal = section.getString(valKey);
+                if (transformedVal != null) {
+                    valueMap.put(valKey, transformedVal);
                 }
             }
             result.put(placeholderKey.toLowerCase(), valueMap);
@@ -36,12 +36,12 @@ public class PlaceholderReplacementsConfig extends ConfigPropertyClass {
     });
 
     /**
-     * Finds replacement for a given placeholder key and raw output value.
-     * Returns null if no replacement is specified.
+     * Finds transformation for a given placeholder key and raw output value.
+     * Returns null if no transformation is specified.
      */
-    public static String getReplacement(String placeholderKey, String rawValue) {
+    public static String getTransformation(String placeholderKey, String rawValue) {
         if (placeholderKey == null || rawValue == null) return null;
-        final Map<String, Map<String, String>> map = REPLACEMENTS.get();
+        final Map<String, Map<String, String>> map = TRANSFORMATIONS.get();
         if (map == null) return null;
 
         final Map<String, String> valueMap = map.get(placeholderKey.toLowerCase());

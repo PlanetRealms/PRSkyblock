@@ -66,18 +66,18 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
-        if (params.startsWith("replacement_") || params.startsWith("replace_")) {
-            final String innerPlaceholder = params.startsWith("replacement_") ? params.substring(12) : params.substring(8);
-            if (innerPlaceholder.startsWith("replacement_") || innerPlaceholder.startsWith("replace_")) {
+        if (params.startsWith("transform_")) {
+            final String innerPlaceholder = params.substring(10);
+            if (innerPlaceholder.startsWith("transform_")) {
                 return null;
             }
 
             final String rawPlaceholder;
             final String configKey;
 
-            if (innerPlaceholder.startsWith("%") && innerPlaceholder.endsWith("%")) {
-                rawPlaceholder = innerPlaceholder;
+            if (innerPlaceholder.startsWith(";") && innerPlaceholder.endsWith(";") && innerPlaceholder.length() > 1) {
                 final String stripped = innerPlaceholder.substring(1, innerPlaceholder.length() - 1);
+                rawPlaceholder = "%" + stripped + "%";
                 configKey = stripped.startsWith("pr_") ? stripped.substring(3) : stripped;
             } else if (innerPlaceholder.startsWith("pr_")) {
                 rawPlaceholder = "%" + innerPlaceholder + "%";
@@ -86,17 +86,17 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
                 // Try direct pr expansion first if applicable
                 final String prAttempt = onRequest(player, innerPlaceholder);
                 if (prAttempt != null) {
-                    final String replacement = PlaceholderReplacementsConfig.getReplacement(innerPlaceholder, prAttempt);
-                    return replacement != null ? replacement : prAttempt;
+                    final String transformation = PlaceholderTransformationsConfig.getTransformation(innerPlaceholder, prAttempt);
+                    return transformation != null ? transformation : prAttempt;
                 }
                 rawPlaceholder = "%" + innerPlaceholder + "%";
                 configKey = innerPlaceholder;
             }
 
             final String evaluated = PlaceholderAPI.setPlaceholders(player, rawPlaceholder);
-            final String replacement = PlaceholderReplacementsConfig.getReplacement(configKey, evaluated);
+            final String transformation = PlaceholderTransformationsConfig.getTransformation(configKey, evaluated);
 
-            return replacement != null ? replacement : evaluated;
+            return transformation != null ? transformation : evaluated;
         }
 
         if (params.startsWith("planet_next_level_progress_percentage_")) {
