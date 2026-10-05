@@ -67,19 +67,20 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         if (params.startsWith("transform_")) {
-            final String innerPlaceholder = params.substring(10);
+            String innerPlaceholder = params.substring(10);
             if (innerPlaceholder.startsWith("transform_")) {
                 return null;
+            }
+
+            // Trim optional ; delimiters if user included them
+            if (innerPlaceholder.startsWith(";") && innerPlaceholder.endsWith(";") && innerPlaceholder.length() > 1) {
+                innerPlaceholder = innerPlaceholder.substring(1, innerPlaceholder.length() - 1);
             }
 
             final String rawPlaceholder;
             final String configKey;
 
-            if (innerPlaceholder.startsWith(";") && innerPlaceholder.endsWith(";") && innerPlaceholder.length() > 1) {
-                final String stripped = innerPlaceholder.substring(1, innerPlaceholder.length() - 1);
-                rawPlaceholder = "%" + stripped + "%";
-                configKey = stripped.startsWith("pr_") ? stripped.substring(3) : stripped;
-            } else if (innerPlaceholder.startsWith("pr_")) {
+            if (innerPlaceholder.startsWith("pr_")) {
                 rawPlaceholder = "%" + innerPlaceholder + "%";
                 configKey = innerPlaceholder.substring(3);
             } else {
