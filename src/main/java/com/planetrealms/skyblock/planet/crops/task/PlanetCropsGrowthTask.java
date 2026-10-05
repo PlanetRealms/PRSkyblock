@@ -43,7 +43,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
             if (!planetInstance.tickCrops()) continue;
 
             final PlanetData planetData = planetInstance.getPlanetData();
-            final float growthMultiplier = planetData.getUpgrades().getCropsGrowthMultiplier();
+            final float growthMultiplier = planetData.getCropsGrowthMultiplier();
             final Set<PlanetCropInstance> toRemove = new HashSet<>();
 
             for (PlanetCropInstance entry : planetInstance.getActiveCrops()) {

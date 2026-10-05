@@ -22,7 +22,7 @@ public record PlanetOreGeneratorType(@NotNull String id,
     }
 
     public int getCooldown(@NotNull PlanetData planetData, @NotNull PRPlayer player) {
-        final float multiplier = planetData.getUpgrades().getGeneratorCooldownMultiplier();
+        final float multiplier = planetData.getGeneratorCooldownMultiplier();
         final double playerMultiplier = player.getAttributes().getGeneratorTimeMultiplier().getValue().getFinalAmount();
 
         return (int) (this.cooldown * multiplier * playerMultiplier);

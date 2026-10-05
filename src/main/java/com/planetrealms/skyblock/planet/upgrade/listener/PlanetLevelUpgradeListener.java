@@ -33,13 +33,12 @@ public class PlanetLevelUpgradeListener implements Listener {
     public void onUpdate(PlanetDataUpdateEvent event) {
         final PlanetData planetData = event.getPlanetData();
 
-        final PlanetUpgrades upgrades = planetData.getUpgrades();
-        final PlanetLevelUpgrade levelUpgrade = upgrades.getNextUpgradeInstance(PlanetUpgrade.LEVEL);
+        final PlanetLevelUpgrade levelUpgrade = planetData.getNextUpgradeInstance(PlanetUpgrade.LEVEL);
         if (levelUpgrade == null) return;
 
         for (int index : levelUpgrade.progressRequirements()) {
             final PlanetLevelRequirement requirement = levelUpgrade.requirements().get(index - 1);
-            final float lastProgress = upgrades.getLastLevelProgress().computeIfAbsent(index, k -> 0.0f);
+            final float lastProgress = planetData.getLastLevelProgress().computeIfAbsent(index, k -> 0.0f);
 
             final float progress = RequirementUtils.getRequirementsProgress(List.of(requirement.requirement()),
                     new RemotePlanetRequirementContext(RemotePlanetData.of(planetData))

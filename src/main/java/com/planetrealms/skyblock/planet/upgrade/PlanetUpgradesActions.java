@@ -27,8 +27,7 @@ public class PlanetUpgradesActions {
     public static void runInitiatorActionsAfterUpgrade(@NotNull PRPlayer player,
                                                        @NotNull RemotePlanetData planetData,
                                                        @NotNull PlanetUpgrade planetUpgrade) {
-        final PlanetUpgrades planetUpgrades = planetData.getUpgrades();
-        final Object upgradeInstance = planetUpgrades.getCurrentUpgradeInstance(planetUpgrade);
+        final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
             case LEVEL -> ((PlanetLevelUpgrade) upgradeInstance).actionsForInitiator();
@@ -52,8 +51,7 @@ public class PlanetUpgradesActions {
     public static void runMemberActionsAfterUpgrade(@NotNull UUID playerId,
                                                     @NotNull RemotePlanetData planetData,
                                                     @NotNull PlanetUpgrade planetUpgrade) {
-        final PlanetUpgrades planetUpgrades = planetData.getUpgrades();
-        final Object upgradeInstance = planetUpgrades.getCurrentUpgradeInstance(planetUpgrade);
+        final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
             case LEVEL -> ((PlanetLevelUpgrade) upgradeInstance).actionsForMembers();

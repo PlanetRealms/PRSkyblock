@@ -66,7 +66,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final PRPlayer player;
     private final UUID playerId;
     private final UUID planetId;
-    private final PlanetUpgrades planetUpgrades;
+    private final RemotePlanetData remotePlanetData;
 
     public PlanetUpgradeGUI(@NotNull PRPlayer player,
                             @NotNull RemotePlanetData remotePlanetData
@@ -76,7 +76,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.player = player;
         this.playerId = player.getPlayerId();
         this.planetId = remotePlanetData.getPlanetId();
-        this.planetUpgrades = remotePlanetData.getUpgrades();
+        this.remotePlanetData = remotePlanetData;
 
         this.staticPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
         this.levelsPane = new OutlinePane(9, this.getRows());
@@ -94,7 +94,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
         int index = 1;
-        for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
+        for (Map.Entry<@NotNull Integer, ?> entry : this.remotePlanetData.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
             final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
 
             this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));
@@ -119,7 +119,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {
-        final int level = this.planetUpgrades.getUpgradeLevel(PlanetUpgrade.LEVEL);
+        final int level = this.remotePlanetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
         final PlanetLevelUpgradeStatus status;
         if (index == level)
             status = PlanetLevelUpgradeStatus.IN_PROGRESS;
@@ -168,7 +168,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
 
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetMemberLimitUpgrade nextMemberUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.MEMBER_LIMIT);
+        final PlanetMemberLimitUpgrade nextMemberUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.MEMBER_LIMIT);
         return GuiButton.of(
                 nextMemberUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -194,7 +194,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetBankLimitUpgrade nextBankUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.BANK_LIMIT);
+        final PlanetBankLimitUpgrade nextBankUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.BANK_LIMIT);
         return GuiButton.of(
                 nextBankUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -220,7 +220,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getCropsGrowthUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetCropsGrowthUpgrade nextCropsGrowthUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.CROPS_GROWTH_SPEED);
+        final PlanetCropsGrowthUpgrade nextCropsGrowthUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.CROPS_GROWTH_SPEED);
         return GuiButton.of(
                 nextCropsGrowthUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -246,7 +246,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getGeneratorCooldownUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetGeneratorCooldownUpgrade nextGeneratorCooldownUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.GENERATOR_COOLDOWN);
+        final PlanetGeneratorCooldownUpgrade nextGeneratorCooldownUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.GENERATOR_COOLDOWN);
         return GuiButton.of(
                 nextGeneratorCooldownUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -272,7 +272,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSpawnerTimeUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetSpawnerTimeUpgrade nextSpawnerTimeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_TIME);
+        final PlanetSpawnerTimeUpgrade nextSpawnerTimeUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_TIME);
         return GuiButton.of(
                 nextSpawnerTimeUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -298,7 +298,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSpawnerAmountUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetSpawnerAmountUpgrade nextSpawnerAmountUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_AMOUNT);
+        final PlanetSpawnerAmountUpgrade nextSpawnerAmountUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_AMOUNT);
         return GuiButton.of(
                 nextSpawnerAmountUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -324,7 +324,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getFishingTimeUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetFishingTimeUpgrade nextFishingTimeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.FISHING_TIME);
+        final PlanetFishingTimeUpgrade nextFishingTimeUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.FISHING_TIME);
         return GuiButton.of(
                 nextFishingTimeUpgrade.itemBuilder().clone()
                         .setTagResolvers(

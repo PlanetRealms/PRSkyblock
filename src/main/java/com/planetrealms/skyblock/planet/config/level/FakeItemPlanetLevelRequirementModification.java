@@ -29,7 +29,7 @@ public class FakeItemPlanetLevelRequirementModification extends FakeItemModifica
     public void apply(@NotNull PRPlayer player, @NotNull FakeItemData data) {
         final UUID planetId = playerManager.getPlanetIdForPlayer(player.getPlayerId());
         final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-        final int currentLevel = planetData == null ? 1 : planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+        final int currentLevel = planetData == null ? 1 : planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
 
         final int requiredLevel = levelConfigManager.getData().getRequiredLevel(data.getMaterial(), data.getItemMeta());
         if (requiredLevel == -1 || currentLevel >= requiredLevel) return;

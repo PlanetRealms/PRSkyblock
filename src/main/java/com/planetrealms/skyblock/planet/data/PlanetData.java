@@ -28,6 +28,7 @@ import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGener
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
@@ -502,6 +503,12 @@ public class PlanetData {
         // if this is a projection, upgrades can be null
         if (this.templateName != null)
             this.upgrades.setTemplateName(templateName);
+    }
+
+    public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
+        final boolean upgraded = this.upgrades.upgrade(upgrade);
+        if (upgraded) this.postRemoteChange();
+        return upgraded;
     }
 
     public void purchasePoint(int points) {

@@ -21,7 +21,7 @@ public record PlanetSpawnerType(@NotNull EntityType entityType,
     }
 
     public int getSpawnCooldown(@NotNull PlanetData planetData) {
-        final float multiplier = planetData.getUpgrades().getSpawnerTimeMultiplier();
+        final float multiplier = planetData.getSpawnerTimeMultiplier();
         return (int) (this.spawnCooldown * multiplier);
     }
 }

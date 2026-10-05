@@ -123,7 +123,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         )) return false;
 
         final long newBankBalance = remotePlanetData.getBankBalance() + amount;
-        final long bankLimit = remotePlanetData.getUpgrades().getBankLimit();
+        final long bankLimit = remotePlanetData.getBankLimit();
 
         return !handleBankLimitExceeded(sender, bankLimit, newBankBalance);
     }
