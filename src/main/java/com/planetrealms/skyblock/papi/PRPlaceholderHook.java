@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +65,36 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final PRPlayer prPlayer = playerManager.get(playerId, false);
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+
+        // Handle universal placeholder output transformations (%pr_transform_<placeholder>%)
+        if (params.startsWith("transform_")) {
+            String innerPlaceholder = params.substring(10);
+            // Prevent infinite recursive transform calls
+            if (innerPlaceholder.startsWith("transform_")) return null;
+
+            final String rawPlaceholder;
+            final String configKey;
+
+            if (innerPlaceholder.startsWith("pr_")) {
+                rawPlaceholder = "%" + innerPlaceholder + "%";
+                configKey = innerPlaceholder.substring(3);
+            } else {
+                // Try direct pr expansion first if applicable
+                final String prAttempt = onRequest(player, innerPlaceholder);
+                if (prAttempt != null) {
+                    final String transformation = PlaceholderTransformationsConfig.getTransformation(innerPlaceholder, prAttempt);
+                    return transformation != null ? transformation : prAttempt;
+                }
+                rawPlaceholder = "%" + innerPlaceholder + "%";
+                configKey = innerPlaceholder;
+            }
+
+            // Evaluate placeholder value and look up transformation
+            final String evaluated = PlaceholderAPI.setPlaceholders(player, rawPlaceholder);
+            final String transformation = PlaceholderTransformationsConfig.getTransformation(configKey, evaluated);
+
+            return transformation != null ? transformation : evaluated;
+        }
 
         if (params.startsWith("planet_next_level_progress_percentage_")) {
             final String decimals = params.replace("planet_next_level_progress_percentage_", "");
