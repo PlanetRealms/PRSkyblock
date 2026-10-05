@@ -4,8 +4,11 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.bukkit.configuration.ConfigurationSection;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,22 +35,21 @@ public class PlaceholderTransformationsConfig extends ConfigPropertyClass {
      */
     public static final ConfigProperty<Map<String, Map<String, String>>> TRANSFORMATIONS = new ConfigProperty<>("placeholder-transformations", config -> {
         final Map<String, Map<String, String>> result = new HashMap<>();
-        if (config == null) return result;
+        final var configSec = config.getConfigurationSection("placeholder-transformations");
 
-        for (String placeholderKey : config.getKeys(false)) {
-            final ConfigurationSection section = config.getConfigurationSection(placeholderKey);
+        for (String placeholderKey : configSec.getKeys(false)) {
+            final ConfigurationSection section = configSec.getConfigurationSection(placeholderKey);
             if (section == null) continue;
 
             final Map<String, String> valueMap = new HashMap<>();
             for (String valKey : section.getKeys(false)) {
                 final String transformedVal = section.getString(valKey);
-                if (transformedVal != null) {
+                if (transformedVal != null)
                     valueMap.put(valKey, transformedVal);
-                }
             }
-            result.put(placeholderKey.toLowerCase(), valueMap);
+            result.put(placeholderKey.toLowerCase(), Collections.unmodifiableMap(valueMap));
         }
-        return result;
+        return Collections.unmodifiableMap(result);
     });
 
     /**
@@ -57,11 +59,10 @@ public class PlaceholderTransformationsConfig extends ConfigPropertyClass {
      * @param rawValue       The evaluated raw string output of the placeholder (e.g. "2")
      * @return The configured transformed string value, or {@code null} if no replacement exists.
      */
-    public static String getTransformation(String placeholderKey, String rawValue) {
-        if (placeholderKey == null || rawValue == null) return null;
-        final Map<String, Map<String, String>> map = TRANSFORMATIONS.get();
-        if (map == null) return null;
+    public static @Nullable String getTransformation(@NotNull String placeholderKey, @Nullable String rawValue) {
+        if (rawValue == null) return null;
 
+        final Map<String, Map<String, String>> map = TRANSFORMATIONS.get();
         final Map<String, String> valueMap = map.get(placeholderKey.toLowerCase());
         if (valueMap == null) return null;
 

@@ -69,16 +69,8 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         // Handle universal placeholder output transformations (%pr_transform_<placeholder>%)
         if (params.startsWith("transform_")) {
             String innerPlaceholder = params.substring(10);
-
             // Prevent infinite recursive transform calls
-            if (innerPlaceholder.startsWith("transform_")) {
-                return null;
-            }
-
-            // Trim optional ; delimiters if specified
-            if (innerPlaceholder.startsWith(";") && innerPlaceholder.endsWith(";") && innerPlaceholder.length() > 1) {
-                innerPlaceholder = innerPlaceholder.substring(1, innerPlaceholder.length() - 1);
-            }
+            if (innerPlaceholder.startsWith("transform_")) return null;
 
             final String rawPlaceholder;
             final String configKey;
