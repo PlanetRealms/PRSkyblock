@@ -66,13 +66,16 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
+        // Handle universal placeholder output transformations (%pr_transform_<placeholder>%)
         if (params.startsWith("transform_")) {
             String innerPlaceholder = params.substring(10);
+
+            // Prevent infinite recursive transform calls
             if (innerPlaceholder.startsWith("transform_")) {
                 return null;
             }
 
-            // Trim optional ; delimiters if user included them
+            // Trim optional ; delimiters if specified
             if (innerPlaceholder.startsWith(";") && innerPlaceholder.endsWith(";") && innerPlaceholder.length() > 1) {
                 innerPlaceholder = innerPlaceholder.substring(1, innerPlaceholder.length() - 1);
             }
@@ -94,6 +97,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
                 configKey = innerPlaceholder;
             }
 
+            // Evaluate placeholder value and look up transformation
             final String evaluated = PlaceholderAPI.setPlaceholders(player, rawPlaceholder);
             final String transformation = PlaceholderTransformationsConfig.getTransformation(configKey, evaluated);
 
