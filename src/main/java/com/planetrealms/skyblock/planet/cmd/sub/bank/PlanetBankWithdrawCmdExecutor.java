@@ -86,28 +86,47 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
                         final long planetBankBalance = remotePlanetData.getBankBalance();
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetPlayerBankWithdrawEvent(planetId, sender.getUniqueId(), amount), server);
+                        remoteEventBus.postToServerAndWaitForResponse(
+                                new RemotePlanetPlayerBankWithdrawEvent(planetId, sender.getUniqueId(), amount),
+                                server
+                        ).thenAccept(success -> {
+                            if (!Boolean.TRUE.equals(success)) {
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PLANET_EVENTS,
+                                        sender,
+                                        "Failed to withdraw " + amount + " from remote planet bank for planet " + planetId
+                                );
+                                return;
+                            }
 
-                        final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
-                        PREconomyType.MONEY.deposit(
-                                playerId,
-                                context,
-                                amount
-                        );
+                            final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
+                            PREconomyType.MONEY.deposit(
+                                    playerId,
+                                    context,
+                                    amount
+                            );
 
-                        notifyMembersAboutPlanetBankWithdraw(
-                                planetId,
-                                remotePlanetData.getMembersUUIDs(true),
-                                playerId,
-                                amount,
-                                planetBankBalance - amount
-                        );
+                            notifyMembersAboutPlanetBankWithdraw(
+                                    planetId,
+                                    remotePlanetData.getMembersUUIDs(true),
+                                    playerId,
+                                    amount,
+                                    planetBankBalance - amount
+                            );
 
-                        notifySenderAboutPlanetBankWithdraw(
-                                sender,
-                                planetBankBalance - amount,
-                                amount
-                        );
+                            notifySenderAboutPlanetBankWithdraw(
+                                    sender,
+                                    planetBankBalance - amount,
+                                    amount
+                            );
+                        }).exceptionally(ex -> {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLANET_EVENTS,
+                                    "Exception encountered during remote planet bank withdraw for player " + playerId,
+                                    ex
+                            );
+                            return null;
+                        });
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank-withdraw", 3000),
                     true
