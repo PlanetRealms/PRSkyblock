@@ -5,3 +5,7 @@
 ## 2026-10-01 - Cache Put Placement in High-Frequency Delta Tasks
 **Learning:** When eliminating redundant `cache.put(...)` calls in high-frequency delta-checking tasks (e.g., 2-tick `PlayerHeldItemCheckTask`), `cache.put` must be placed inside the `if (itemChanged)` block *after* any early-continue retry checks (such as `prPlayer == null`). Placing `cache.put` before early-continue checks records the new state immediately while skipping handlers, causing subsequent ticks to evaluate `itemChanged` as false and permanently miss processing the state change.
 **Action:** Always place state/cache updates at the end of the change processing block after all required entity validity checks pass.
+
+## 2026-10-02 - Prefer `Bukkit.getOnlinePlayers()` over `playerManager.getValues()` in Periodic Tasks
+**Learning:** Iterating `PRPlayerManager.getValues()` in high-frequency (tick or second-level) tasks scans every cached player in memory (including offline players). This causes unnecessary O(cached_players) stream processing, GC allocation churn, and redundant player lookups.
+**Action:** In periodic tasks targeting active player state (e.g., `MomentumTask`, `PlayerPlaytimeTask`), iterate over `Bukkit.getOnlinePlayers()` directly and look up active instances via `playerManager.getFromCache(uuid)` to keep tick time complexity O(online_players).
