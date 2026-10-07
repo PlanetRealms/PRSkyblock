@@ -13,8 +13,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Configuration for the baseline AI chat filter word list.
  *
  * <p>These filters are loaded into memory on startup before filters learned by the AI.
- * They are not persisted to MongoDB unless the AI later learns an additional spelling
- * variant for the same canonical filter.</p>
+ * They are not persisted to MongoDB merely because they are configured here. AI-learned
+ * obfuscation formats are stored separately and applied to every configured and learned filter.</p>
  */
 public class AiChatFilterWordsConfig extends ConfigPropertyClass {
 
