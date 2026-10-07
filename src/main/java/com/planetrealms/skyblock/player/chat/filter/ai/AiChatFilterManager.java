@@ -115,7 +115,7 @@ public final class AiChatFilterManager {
                 final AiChatFilterFormatEntry entry = formatCursor.next();
                 this.addLocalFormat(
                         new AiChatFilterMatcher.LearnedFormat(
-                                Set.copyOf(entry.getSeparators()),
+                                Set.copyOf(Objects.requireNonNullElse(entry.getSeparators(), List.of())),
                                 entry.isRepeatedCharacters(),
                                 toSubstitutionSets(Objects.requireNonNullElse(entry.getSubstitutions(), Map.of()))
                         ),
