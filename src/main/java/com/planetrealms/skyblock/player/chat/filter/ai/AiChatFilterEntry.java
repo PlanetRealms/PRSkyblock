@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 @Entity(value = "chat.ai_filters", useDiscriminator = false)
 @AllArgsConstructor
 @Getter
@@ -16,4 +18,6 @@ public class AiChatFilterEntry {
 
     @Id
     private @NotNull String filter;
+
+    private @NotNull List<@NotNull String> variants = List.of();
 }
