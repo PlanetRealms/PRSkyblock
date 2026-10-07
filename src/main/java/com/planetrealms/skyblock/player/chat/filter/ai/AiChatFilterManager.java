@@ -97,6 +97,8 @@ public final class AiChatFilterManager {
     /**
      * Loads the persistent filter list into memory. MongoDB is not queried again during message filtering.
      */
+    // FIXME ADD A WORD FILE ON TOP OF THIS FROM THE CONFIG
+    // FIXME MAKE THE AI GIVE BACK THE FORMAT OF THE SWEAR WORD. MAYBE IN REGEX? SO WE CAN APPLY THAT TRANSFORMATION TO THE WORDS AND FLAG MORE STUFF AUTOMATICALLY
     public void loadFilters() {
         this.debug("Loading learned AI chat filters from MongoDB.");
 
