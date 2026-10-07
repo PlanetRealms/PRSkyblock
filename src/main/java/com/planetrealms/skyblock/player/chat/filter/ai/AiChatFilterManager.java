@@ -673,7 +673,7 @@ public final class AiChatFilterManager {
                 .toList();
     }
 
-    private void persistFilter(@NotNull final String filter) {
+    private synchronized void persistFilter(@NotNull final String filter) {
         final List<String> aliases = this.learnedAliases
                 .getOrDefault(filter, Set.of())
                 .stream()
@@ -713,9 +713,16 @@ public final class AiChatFilterManager {
             return null;
 
         final String canonicalAlias = AiChatFilterMatcher.normalizeAlias(filter);
-        return alias.equals(canonicalAlias)
-                ? null
-                : alias;
+        if (alias.equals(canonicalAlias))
+            return null;
+
+        final List<String> configuredAliases = AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().get(filter);
+        if (configuredAliases != null && configuredAliases.stream()
+                .map(AiChatFilterMatcher::normalizeAlias)
+                .anyMatch(alias::equals))
+            return null;
+
+        return alias;
     }
 
     private char getReplacementCharacter() {
