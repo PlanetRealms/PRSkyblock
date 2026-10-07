@@ -5,11 +5,7 @@ import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -36,11 +32,14 @@ final class AiChatFilterMatcher {
                         .distinct()
                         .toList();
 
+        final LearnedFormat mergedFormat = mergeFormats(learnedFormats);
         final String alternatives = matchSources.stream()
-                .flatMap(source -> Stream.concat(
-                        Stream.of(buildCoreRegex(source, null)),
-                        learnedFormats.stream().map(format -> buildCoreRegex(source, format))
-                ))
+                .flatMap(source -> mergedFormat == null
+                        ? Stream.of(buildCoreRegex(source, null))
+                        : Stream.of(
+                                buildCoreRegex(source, null),
+                                buildCoreRegex(source, mergedFormat)
+                        ))
                 .distinct()
                 .collect(Collectors.joining("|"));
 
@@ -52,11 +51,11 @@ final class AiChatFilterMatcher {
     }
 
     /**
-     * Derives a reusable formatting rule from the exact offending text returned by the AI.
+     * Derives reusable formatting rules from the exact offending text returned by the AI.
      *
-     * <p>Only safe structural formats are learned: non-alphanumeric separators inserted between
-     * letters and repeated canonical characters. Changed or inserted alphanumeric characters are
-     * intentionally rejected instead of being generalized globally.</p>
+     * <p>Supported learned features are separators inserted between canonical characters,
+     * repeated canonical characters and character substitutions such as {@code i -> ?} or
+     * {@code e -> €}. Ordinary ASCII alphanumeric typos are not generalized globally.</p>
      */
     static @Nullable LearnedFormat inferFormat(
             @NotNull final String filter,
@@ -71,25 +70,40 @@ final class AiChatFilterMatcher {
             return null;
 
         final Set<String> separators = new LinkedHashSet<>();
+        final Map<String, Set<String>> substitutions = new LinkedHashMap<>();
         boolean repeatedCharacters = false;
         int observedIndex = 0;
 
         for (int canonicalIndex = 0; canonicalIndex < canonical.length(); canonicalIndex++) {
             final char canonicalCharacter = canonical.charAt(canonicalIndex);
 
-            while (observedIndex < observed.length()
-                    && !charactersEquivalent(canonicalCharacter, observed.charAt(observedIndex))) {
+            if (observedIndex >= observed.length())
+                return null;
+
+            if (!charactersEquivalent(canonicalCharacter, observed.charAt(observedIndex))) {
                 final char observedCharacter = observed.charAt(observedIndex);
-                if (Character.isLetterOrDigit(observedCharacter))
-                    return null;
 
-                if (canonicalIndex > 0)
+                if (isLearnableSeparator(observedCharacter)
+                        && observedIndex + 1 < observed.length()
+                        && charactersEquivalent(canonicalCharacter, observed.charAt(observedIndex + 1))) {
                     separators.add(String.valueOf(observedCharacter));
-
-                observedIndex++;
+                    observedIndex++;
+                } else if (isLearnableSubstitution(observedCharacter)) {
+                    substitutions
+                            .computeIfAbsent(
+                                    String.valueOf(Character.toLowerCase(canonicalCharacter)),
+                                    ignored -> new LinkedHashSet<>()
+                            )
+                            .add(String.valueOf(observedCharacter));
+                    observedIndex++;
+                    continue;
+                } else {
+                    return null;
+                }
             }
 
-            if (observedIndex >= observed.length())
+            if (observedIndex >= observed.length()
+                    || !charactersEquivalent(canonicalCharacter, observed.charAt(observedIndex)))
                 return null;
 
             observedIndex++;
@@ -108,15 +122,26 @@ final class AiChatFilterMatcher {
         }
 
         while (observedIndex < observed.length()) {
-            if (Character.isLetterOrDigit(observed.charAt(observedIndex)))
+            final char observedCharacter = observed.charAt(observedIndex);
+            if (Character.isLetterOrDigit(observedCharacter))
                 return null;
             observedIndex++;
         }
 
-        if (separators.isEmpty() && !repeatedCharacters)
+        if (separators.isEmpty() && !repeatedCharacters && substitutions.isEmpty())
             return null;
 
-        return new LearnedFormat(Set.copyOf(separators), repeatedCharacters);
+        final Map<String, Set<String>> immutableSubstitutions = substitutions.entrySet().stream()
+                .collect(Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey,
+                        entry -> Set.copyOf(entry.getValue())
+                ));
+
+        return new LearnedFormat(
+                Set.copyOf(separators),
+                repeatedCharacters,
+                immutableSubstitutions
+        );
     }
 
     static @NotNull MaskResult mask(
@@ -141,6 +166,40 @@ final class AiChatFilterMatcher {
         return new MaskResult(result.toString(), true);
     }
 
+    private static @Nullable LearnedFormat mergeFormats(
+            @NotNull final Collection<@NotNull LearnedFormat> learnedFormats
+    ) {
+        if (learnedFormats.isEmpty())
+            return null;
+
+        final Set<String> separators = new LinkedHashSet<>();
+        final Map<String, Set<String>> substitutions = new LinkedHashMap<>();
+        boolean repeatedCharacters = false;
+
+        for (final LearnedFormat format : learnedFormats) {
+            separators.addAll(format.separators());
+            repeatedCharacters |= format.repeatedCharacters();
+
+            format.substitutions().forEach((canonicalCharacter, replacements) ->
+                    substitutions
+                            .computeIfAbsent(canonicalCharacter, ignored -> new LinkedHashSet<>())
+                            .addAll(replacements)
+            );
+        }
+
+        final Map<String, Set<String>> immutableSubstitutions = substitutions.entrySet().stream()
+                .collect(Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey,
+                        entry -> Set.copyOf(entry.getValue())
+                ));
+
+        return new LearnedFormat(
+                Set.copyOf(separators),
+                repeatedCharacters,
+                immutableSubstitutions
+        );
+    }
+
     private static @NotNull String buildCoreRegex(
             @NotNull final String filter,
             @Nullable final LearnedFormat format
@@ -160,7 +219,7 @@ final class AiChatFilterMatcher {
             if (previousWasLetterOrDigit && format != null && !format.separators().isEmpty())
                 regex.append(optionalSeparatorRegex(format.separators()));
 
-            final String characterPattern = characterPattern(character);
+            final String characterPattern = characterPattern(character, format);
             if (format != null && format.repeatedCharacters())
                 regex.append("(?:").append(characterPattern).append(")+");
             else
@@ -201,12 +260,49 @@ final class AiChatFilterMatcher {
 
     private static boolean charactersEquivalent(final char canonical, final char observed) {
         return Pattern.compile(
-                "^(?:" + characterPattern(canonical) + ")$",
+                "^(?:" + baseCharacterPattern(canonical) + ")$",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
         ).matcher(String.valueOf(observed)).matches();
     }
 
-    private static @NotNull String characterPattern(final char character) {
+    private static boolean isLearnableSeparator(final char character) {
+        return !Character.isLetterOrDigit(character) && !Character.isWhitespace(character);
+    }
+
+    private static boolean isLearnableSubstitution(final char character) {
+        if (Character.isWhitespace(character))
+            return false;
+
+        if (!Character.isLetterOrDigit(character))
+            return true;
+
+        return character > 127;
+    }
+
+    private static @NotNull String characterPattern(
+            final char character,
+            @Nullable final LearnedFormat format
+    ) {
+        final String basePattern = baseCharacterPattern(character);
+        if (format == null)
+            return basePattern;
+
+        final Set<String> learnedSubstitutions = format.substitutions().get(
+                String.valueOf(Character.toLowerCase(character))
+        );
+        if (learnedSubstitutions == null || learnedSubstitutions.isEmpty())
+            return basePattern;
+
+        return "(?:"
+                + basePattern
+                + "|"
+                + learnedSubstitutions.stream()
+                        .map(Pattern::quote)
+                        .collect(Collectors.joining("|"))
+                + ")";
+    }
+
+    private static @NotNull String baseCharacterPattern(final char character) {
         return switch (Character.toLowerCase(character)) {
             case 'a' -> "[aàáâãäå@4]";
             case 'c' -> "[cç]";
@@ -231,7 +327,8 @@ final class AiChatFilterMatcher {
 
     record LearnedFormat(
             @NotNull Set<@NotNull String> separators,
-            boolean repeatedCharacters
+            boolean repeatedCharacters,
+            @NotNull Map<@NotNull String, @NotNull Set<@NotNull String>> substitutions
     ) {
 
         @NotNull String id() {
@@ -240,8 +337,23 @@ final class AiChatFilterMatcher {
                     .sorted()
                     .mapToObj(codePoint -> Integer.toHexString(codePoint).toUpperCase(Locale.ROOT))
                     .collect(Collectors.joining("-"));
+            final String substitutionId = this.substitutions.entrySet().stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .map(entry -> entry.getKey()
+                            + "="
+                            + entry.getValue().stream()
+                                    .flatMapToInt(String::codePoints)
+                                    .sorted()
+                                    .mapToObj(codePoint -> Integer.toHexString(codePoint).toUpperCase(Locale.ROOT))
+                                    .collect(Collectors.joining("-")))
+                    .collect(Collectors.joining(","));
 
-            return "separators=" + separatorId + ";repeated=" + this.repeatedCharacters;
+            return "separators="
+                    + separatorId
+                    + ";repeated="
+                    + this.repeatedCharacters
+                    + ";substitutions="
+                    + substitutionId;
         }
     }
 
