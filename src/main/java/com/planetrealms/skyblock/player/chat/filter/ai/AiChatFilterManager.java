@@ -195,7 +195,8 @@ public final class AiChatFilterManager {
     }
 
     /**
-     * Applies a learned filter received from another server without persisting or rebroadcasting it.
+     * Applies a learned filter received from another server and persists the merged variant set
+     * without rebroadcasting it.
      */
     public void addRemoteFilter(
             @NotNull final String filter,
