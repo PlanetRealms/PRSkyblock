@@ -12,9 +12,6 @@ public class RemoteAiChatFilterLearnedListener implements SkyblockRemoteEventSub
 
     @Override
     public void onEventInternal(@NotNull final RemoteAiChatFilterLearnedEvent event) {
-        INSTANCE.getPlayerChatManager().getAiChatFilterManager().addRemoteFilter(
-                event.getFilter(),
-                event.getVariant()
-        );
+        INSTANCE.getPlayerChatManager().getAiChatFilterManager().addRemoteFilter(event.getFilter());
     }
 }
