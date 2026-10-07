@@ -13,6 +13,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
+import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterWordsConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterActionEvent;
 import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterLearnedEvent;
 import com.planetrealms.toolkit.task.Tasks;
@@ -56,22 +57,26 @@ public final class AiChatFilterManager {
 
             Context-sensitive phrases may still be returned in canonical form when the current message is a violation; PlanetRealms applies conservative local matching to those phrases and sends messages with surrounding context back to the AI. If there is no useful reusable word or phrase, return `filter` as null. Never return the whole message merely to provide a filter.
 
+            # Learned spelling variant
+            If the violating message uses a reusable spelling of the canonical filter that cannot already be derived from simple case changes, decorative separators, accents, or common leetspeak, return that spelling in `variant`. Return a clean lowercase spelling with decorative punctuation/separators removed, while preserving meaningful changed or extra letters, digits, and repetitions. For example, `ph_u-c-k` should return filter `fuck` and variant `phuck`; `fuuuck` should return filter `fuck` and variant `fuuuck`. If the message only uses separators/case/common substitutions already handled locally, return variant as null. If filter is null, variant must also be null.
+
             # Examples
-            `what the f_U-cK` -> violation true, filter `fuck`
-            `kys` -> violation true, filter `kill yourself`
-            `go kys` -> violation true, filter `kill yourself`
-            `you should K1ll yourself` -> violation true, filter `kill yourself`
-            `no I wont kys` -> violation false, filter null
-            `he told me to kys` -> violation false, filter null
-            `why did he say kys to me?` -> violation false, filter null
-            `class starts in five minutes` -> violation false, filter null
-            `I fell off the island again lol` -> violation false, filter null
+            `what the f_U-cK` -> violation true, filter `fuck`, variant null
+            `what the ph_u-c-k` -> violation true, filter `fuck`, variant `phuck`
+            `you fuuuck` -> violation true, filter `fuck`, variant `fuuuck`
+            `kys` -> violation true, filter `kill yourself`, variant null
+            `go kys` -> violation true, filter `kill yourself`, variant null
+            `you should K1ll yourself` -> violation true, filter `kill yourself`, variant null
+            `no I wont kys` -> violation false, filter null, variant null
+            `he told me to kys` -> violation false, filter null, variant null
+            `why did he say kys to me?` -> violation false, filter null, variant null
+            `class starts in five minutes` -> violation false, filter null, variant null
+            `I fell off the island again lol` -> violation false, filter null, variant null
             """;
 
     private final @NotNull Datastore datastore;
     private final @NotNull Gson gson;
     private final @NotNull HttpClient httpClient;
-    private final @NotNull Set<@NotNull String> filterNames = ConcurrentHashMap.newKeySet();
     private final @NotNull CopyOnWriteArrayList<@NotNull LearnedFilter> filters = new CopyOnWriteArrayList<>();
     private final @NotNull AiChatFilterStatistics statistics = new AiChatFilterStatistics();
     private final @Nullable String apiKey;
@@ -100,14 +105,23 @@ public final class AiChatFilterManager {
     // FIXME ADD A WORD FILE ON TOP OF THIS FROM THE CONFIG
     // FIXME MAKE THE AI GIVE BACK THE FORMAT OF THE SWEAR WORD. MAYBE IN REGEX? SO WE CAN APPLY THAT TRANSFORMATION TO THE WORDS AND FLAG MORE STUFF AUTOMATICALLY
     public void loadFilters() {
-        this.debug("Loading learned AI chat filters from MongoDB.");
+        this.debug("Loading baseline AI chat filters from config.");
 
+        for (final String filter : AiChatFilterWordsConfig.WORDS.get())
+            this.addLocalFilter(filter, List.of());
+
+        this.debug("Loading learned AI chat filters from MongoDB.");
         try (MorphiaCursor<AiChatFilterEntry> filterCursor = this.datastore.find(AiChatFilterEntry.class).iterator()) {
-            while (filterCursor.hasNext())
-                this.addLocalFilter(filterCursor.next().getFilter());
+            while (filterCursor.hasNext()) {
+                final AiChatFilterEntry entry = filterCursor.next();
+                this.addLocalFilter(
+                        entry.getFilter(),
+                        Objects.requireNonNullElse(entry.getVariants(), List.of())
+                );
+            }
         }
 
-        this.debug("Finished loading learned AI chat filters. loaded=" + this.filters.size());
+        this.debug("Finished loading AI chat filters. loaded=" + this.filters.size());
     }
 
     /**
@@ -182,12 +196,21 @@ public final class AiChatFilterManager {
     /**
      * Applies a learned filter received from another server without persisting or rebroadcasting it.
      */
-    public void addRemoteFilter(@NotNull final String filter) {
+    public void addRemoteFilter(
+            @NotNull final String filter,
+            @Nullable final String variant
+    ) {
         final String normalizedFilter = normalizeFilter(filter);
-        final boolean added = this.addLocalFilter(normalizedFilter);
+        final String normalizedVariant = normalizeVariant(variant);
+        final boolean added = this.addLocalFilter(
+                normalizedFilter,
+                normalizedVariant == null ? List.of() : List.of(normalizedVariant)
+        );
         this.debug(
                 "Received learned AI filter from remote server: filter=\""
                         + normalizedFilter
+                        + "\", variant=\""
+                        + Objects.toString(normalizedVariant, "")
                         + "\", added="
                         + added
         );
@@ -296,6 +319,8 @@ public final class AiChatFilterManager {
                                         + parsed.result().violation()
                                         + ", filter=\""
                                         + Objects.toString(parsed.result().filter(), "")
+                                        + "\", variant=\""
+                                        + Objects.toString(parsed.result().variant(), "")
                                         + "\", inputTokens="
                                         + parsed.inputTokens()
                                         + ", cachedInputTokens="
@@ -315,7 +340,7 @@ public final class AiChatFilterManager {
                         String learnedFilter = parsed.result().filter();
                         if (learnedFilter != null && !learnedFilter.isBlank()) {
                             learnedFilter = normalizeFilter(learnedFilter);
-                            this.learnFilter(learnedFilter);
+                            this.learnFilter(learnedFilter, parsed.result().variant());
                         } else {
                             this.debug(
                                     "AI violation has no safe reusable filter to learn: player="
@@ -521,8 +546,13 @@ public final class AiChatFilterManager {
         );
     }
 
-    private void learnFilter(@NotNull final String rawFilter) {
+    private void learnFilter(
+            @NotNull final String rawFilter,
+            @Nullable final String rawVariant
+    ) {
         final String filter = normalizeFilter(rawFilter);
+        final String variant = normalizeVariant(rawVariant);
+
         if (filter.isBlank() || filter.length() > MAX_LEARNED_FILTER_LENGTH) {
             this.debug(
                     "Rejected learned AI filter: filter=\""
@@ -533,14 +563,34 @@ public final class AiChatFilterManager {
             return;
         }
 
-        if (!this.addLocalFilter(filter)) {
-            this.debug("AI filter is already learned locally: filter=\"" + filter + "\"");
+        final List<String> variants = variant == null || variant.equals(filter)
+                ? List.of()
+                : List.of(variant);
+
+        if (!this.addLocalFilter(filter, variants)) {
+            this.debug(
+                    "AI filter information is already learned locally: filter=\""
+                            + filter
+                            + "\", variant=\""
+                            + Objects.toString(variant, "")
+                            + "\""
+            );
             return;
         }
 
+        final LearnedFilter learnedFilter = this.filters.stream()
+                .filter(learned -> learned.filter().equals(filter))
+                .findFirst()
+                .orElseThrow();
+
         try {
-            this.datastore.save(new AiChatFilterEntry(filter));
-            this.debug("Persisted learned AI filter to MongoDB: filter=\"" + filter + "\"");
+            this.datastore.save(new AiChatFilterEntry(filter, List.copyOf(learnedFilter.variants())));
+            this.debug(
+                    "Persisted learned AI filter to MongoDB: filter=\""
+                            + filter
+                            + "\", variants="
+                            + learnedFilter.variants()
+            );
         } catch (RuntimeException exception) {
             this.debug(
                     "Failed to persist learned AI filter: filter=\""
@@ -553,20 +603,62 @@ public final class AiChatFilterManager {
             INSTANCE.getLogger().log(Level.WARNING, "Failed to persist learned AI chat filter: " + filter, exception);
         }
 
-        this.debug("Broadcasting learned AI filter to remote servers: filter=\"" + filter + "\"");
-        INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter));
+        this.debug(
+                "Broadcasting learned AI filter to remote servers: filter=\""
+                        + filter
+                        + "\", variant=\""
+                        + Objects.toString(variant, "")
+                        + "\""
+        );
+        INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter, variant));
     }
 
-    private boolean addLocalFilter(@NotNull final String filter) {
-        if (filter.isBlank() || !this.filterNames.add(filter))
+    private synchronized boolean addLocalFilter(
+            @NotNull final String rawFilter,
+            @NotNull final Collection<@NotNull String> rawVariants
+    ) {
+        final String filter = normalizeFilter(rawFilter);
+        if (filter.isBlank())
             return false;
 
-        this.filters.add(new LearnedFilter(filter, AiChatFilterMatcher.compile(filter)));
+        final LearnedFilter existing = this.filters.stream()
+                .filter(learned -> learned.filter().equals(filter))
+                .findFirst()
+                .orElse(null);
+
+        final Set<String> variants = new LinkedHashSet<>();
+        if (existing != null)
+            variants.addAll(existing.variants());
+
+        boolean changed = existing == null;
+        for (final String rawVariant : rawVariants) {
+            final String variant = normalizeVariant(rawVariant);
+            if (variant == null || variant.equals(filter))
+                continue;
+
+            changed |= variants.add(variant);
+        }
+
+        if (!changed)
+            return false;
+
+        final LearnedFilter updated = new LearnedFilter(
+                filter,
+                Set.copyOf(variants),
+                AiChatFilterMatcher.compile(filter, variants)
+        );
+
+        if (existing != null)
+            this.filters.remove(existing);
+
+        this.filters.add(updated);
         this.filters.sort(Comparator.comparingInt((LearnedFilter learned) -> learned.filter().length()).reversed());
         this.debug(
-                "Added learned AI filter to local cache: filter=\""
+                "Added/updated AI filter in local cache: filter=\""
                         + filter
-                        + "\", totalFilters="
+                        + "\", variants="
+                        + variants
+                        + ", totalFilters="
                         + this.filters.size()
         );
         return true;
@@ -597,11 +689,18 @@ public final class AiChatFilterManager {
         filterTypes.add("null");
         filterType.add("type", filterTypes);
 
+        final JsonObject variantType = new JsonObject();
+        final JsonArray variantTypes = new JsonArray();
+        variantTypes.add("string");
+        variantTypes.add("null");
+        variantType.add("type", variantTypes);
+
         final JsonObject properties = new JsonObject();
         final JsonObject violation = new JsonObject();
         violation.addProperty("type", "boolean");
         properties.add("violation", violation);
         properties.add("filter", filterType);
+        properties.add("variant", variantType);
 
         final JsonObject schema = new JsonObject();
         schema.addProperty("type", "object");
@@ -609,6 +708,7 @@ public final class AiChatFilterManager {
         final JsonArray required = new JsonArray();
         required.add("violation");
         required.add("filter");
+        required.add("variant");
         schema.add("required", required);
         schema.addProperty("additionalProperties", false);
 
@@ -648,6 +748,10 @@ public final class AiChatFilterManager {
         final String filter = filterElement == null || filterElement.isJsonNull()
                 ? null
                 : filterElement.getAsString();
+        final JsonElement variantElement = resultObject.get("variant");
+        final String variant = variantElement == null || variantElement.isJsonNull()
+                ? null
+                : variantElement.getAsString();
 
         long inputTokens = 0;
         long cachedInputTokens = 0;
@@ -664,7 +768,7 @@ public final class AiChatFilterManager {
         }
 
         return new ParsedResponse(
-                new AiResult(violation, filter),
+                new AiResult(violation, filter, variant),
                 inputTokens,
                 cachedInputTokens,
                 outputTokens
@@ -687,10 +791,31 @@ public final class AiChatFilterManager {
                 .replaceAll("\\s+", " ");
     }
 
-    private record LearnedFilter(@NotNull String filter, @NotNull Pattern pattern) {
+    private static @Nullable String normalizeVariant(@Nullable final String variant) {
+        if (variant == null)
+            return null;
+
+        final String normalized = normalizeFilter(variant);
+        if (normalized.isBlank() || normalized.length() > MAX_LEARNED_FILTER_LENGTH)
+            return null;
+
+        return normalized.matches("[\\p{L}\\p{N} ]+")
+                ? normalized
+                : null;
     }
 
-    private record AiResult(boolean violation, @Nullable String filter) {
+    private record LearnedFilter(
+            @NotNull String filter,
+            @NotNull Set<@NotNull String> variants,
+            @NotNull Pattern pattern
+    ) {
+    }
+
+    private record AiResult(
+            boolean violation,
+            @Nullable String filter,
+            @Nullable String variant
+    ) {
     }
 
     private record ParsedResponse(
