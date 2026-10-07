@@ -4,6 +4,7 @@ import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliase
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -20,15 +21,30 @@ final class AiChatFilterMatcher {
     private static final String WORD_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]+";
     private static final String DIRECT_MESSAGE_PADDING = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]*";
 
-    static @NotNull Pattern compile(@NotNull final String filter) {
+    static @NotNull Pattern compile(
+            @NotNull final String filter,
+            @NotNull final Collection<@NotNull String> learnedVariants
+    ) {
         final String canonical = filter.toLowerCase(Locale.ROOT).trim();
-        final List<String> aliases = AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().get(canonical);
+        final List<String> configuredAliases = AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().get(canonical);
 
-        if (aliases != null)
-            return compileContextual(canonical, aliases);
+        final List<String> matchSources = Stream.concat(
+                        Stream.of(canonical),
+                        Stream.concat(
+                                configuredAliases == null ? Stream.empty() : configuredAliases.stream(),
+                                learnedVariants.stream()
+                        )
+                )
+                .map(source -> source.toLowerCase(Locale.ROOT).trim())
+                .filter(source -> !source.isBlank())
+                .distinct()
+                .toList();
+
+        if (configuredAliases != null)
+            return compileContextual(matchSources);
 
         return Pattern.compile(
-                buildBoundedRegex(canonical),
+                buildBoundedRegex(matchSources),
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
         );
     }
@@ -57,14 +73,13 @@ final class AiChatFilterMatcher {
 
     /**
      * Compiles a context-sensitive filter so local matching only handles the complete
-     * canonical phrase or an explicitly configured alias. Any additional message context
-     * is intentionally left for the AI classifier to interpret.
+     * canonical phrase or an explicitly configured/learned alias. Any additional message
+     * context is intentionally left for the AI classifier to interpret.
      */
     private static @NotNull Pattern compileContextual(
-            @NotNull final String canonical,
-            @NotNull final List<@NotNull String> aliases
+            @NotNull final Collection<@NotNull String> matchSources
     ) {
-        final String alternatives = Stream.concat(Stream.of(canonical), aliases.stream())
+        final String alternatives = matchSources.stream()
                 .map(AiChatFilterMatcher::buildCoreRegex)
                 .collect(Collectors.joining("|"));
 
@@ -74,8 +89,14 @@ final class AiChatFilterMatcher {
         );
     }
 
-    private static @NotNull String buildBoundedRegex(@NotNull final String filter) {
-        return "(?<![\\p{L}\\p{N}])" + buildCoreRegex(filter) + "(?![\\p{L}\\p{N}])";
+    private static @NotNull String buildBoundedRegex(
+            @NotNull final Collection<@NotNull String> matchSources
+    ) {
+        final String alternatives = matchSources.stream()
+                .map(AiChatFilterMatcher::buildCoreRegex)
+                .collect(Collectors.joining("|"));
+
+        return "(?<![\\p{L}\\p{N}])(?:" + alternatives + ")(?![\\p{L}\\p{N}])";
     }
 
     private static @NotNull String buildCoreRegex(@NotNull final String filter) {
