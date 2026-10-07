@@ -28,11 +28,15 @@ public class RemoteBoosterAddListener implements SkyblockRemoteEventSubscriber<R
             case GLOBAL -> this.boosterManager.add(booster);
             case PLANET -> {
                 final PlanetData planetData = this.planetDataManager.getFromCache(event.getTargetId()); // target is not null if it's a planet type
+                if (planetData == null) return;
+
                 planetData.addBooster(booster);
                 this.planetDataManager.saveValue(planetData);
             }
             case PLAYER -> {
                 final PRPlayer prPlayer = this.playerManager.getFromCache(event.getTargetId());
+                if (prPlayer == null) return;
+
                 prPlayer.getBoosters().add(booster);
             }
         }

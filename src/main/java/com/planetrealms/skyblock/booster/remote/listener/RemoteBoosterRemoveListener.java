@@ -36,6 +36,8 @@ public class RemoteBoosterRemoveListener implements SkyblockRemoteEventSubscribe
             }
             case PLAYER -> {
                 final PRPlayer prPlayer = this.playerManager.getFromCache(event.getTargetId());
+                if (prPlayer == null) return;
+
                 prPlayer.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
             }
         }
