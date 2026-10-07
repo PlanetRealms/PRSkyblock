@@ -1,0 +1,14 @@
+## Baseline AI chat filters.
+##
+## These canonical words/phrases are loaded into the in-memory matcher on every server startup.
+## They use the same case, separator, accent and common leetspeak matching as AI-learned filters.
+##
+## The AI can still learn additional spelling variants for any entry here. Those learned variants
+## are stored in MongoDB and merged with this list at startup.
+words:
+  - "fuck"
+  - "shit"
+  - "bitch"
+  - "cunt"
+  - "asshole"
+  - "motherfucker"
