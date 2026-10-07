@@ -54,7 +54,7 @@ public final class AiChatFilterManager {
             For context-dependent abuse, threats, or self-harm language, judge what the speaker is actually doing rather than merely whether prohibited words occur. Do not flag a message merely because it quotes, reports, discusses, rejects, refuses, or explicitly negates such language. A direct instruction such as `kys`, `go kys`, or `you should kys` is a violation. A statement such as `no I won't kys`, `he told me to kys`, or `why did he say kys to me?` is not a violation.
 
             # Learned filter
-            When a violation contains a word or phrase that is independently inappropriate and safe to match again, return the smallest useful canonical word or phrase in `filter`. Return it in its natural lowercase form with deliberate obfuscation normalized. For example, `F_U-C#K` returns `fuck`, while a directly abusive `kys` returns `kill yourself`.
+            When a violation contains a word or phrase that is independently inappropriate and safe to match again, return the smallest useful canonical word or phrase in `filter`. Return it in its natural lowercase form with deliberate obfuscation normalized. When the user has obfuscated characters inside one token, return the canonical form of that complete obfuscated token rather than shortening it to an inappropriate substring, so the server can align the characters and learn the bypass. For example, `F_U-C#K` returns `fuck`, `b?tch` returns `bitch`, and `Fuck€r` returns `fucker` rather than `fuck`. A directly abusive `kys` returns `kill yourself`.
 
             Context-sensitive phrases may still be returned in canonical form when the current message is a violation; PlanetRealms applies conservative local matching to those phrases and sends messages with surrounding context back to the AI. If there is no useful reusable word or phrase, return `filter` as null. Never return the whole message merely to provide a filter.
 
@@ -63,6 +63,8 @@ public final class AiChatFilterManager {
 
             # Examples
             `what the F_U-C#K` -> violation true, filter `fuck`, match `F_U-C#K`
+            `you b?tch` -> violation true, filter `bitch`, match `b?tch`
+            `that Fuck€r` -> violation true, filter `fucker`, match `Fuck€r`
             `you fuuuck` -> violation true, filter `fuck`, match `fuuuck`
             `kys` -> violation true, filter `kill yourself`, match `kys`
             `go kys` -> violation true, filter `kill yourself`, match `kys`
