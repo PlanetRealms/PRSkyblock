@@ -77,6 +77,7 @@ public final class AiChatFilterManager {
     private final @NotNull Datastore datastore;
     private final @NotNull Gson gson;
     private final @NotNull HttpClient httpClient;
+    private final @NotNull Set<@NotNull String> learnedFilterNames = ConcurrentHashMap.newKeySet();
     private final @NotNull CopyOnWriteArrayList<@NotNull LearnedFilter> filters = new CopyOnWriteArrayList<>();
     private final @NotNull AiChatFilterStatistics statistics = new AiChatFilterStatistics();
     private final @Nullable String apiKey;
@@ -102,8 +103,6 @@ public final class AiChatFilterManager {
     /**
      * Loads the persistent filter list into memory. MongoDB is not queried again during message filtering.
      */
-    // FIXME ADD A WORD FILE ON TOP OF THIS FROM THE CONFIG
-    // FIXME MAKE THE AI GIVE BACK THE FORMAT OF THE SWEAR WORD. MAYBE IN REGEX? SO WE CAN APPLY THAT TRANSFORMATION TO THE WORDS AND FLAG MORE STUFF AUTOMATICALLY
     public void loadFilters() {
         this.debug("Loading baseline AI chat filters from config.");
 
@@ -114,8 +113,10 @@ public final class AiChatFilterManager {
         try (MorphiaCursor<AiChatFilterEntry> filterCursor = this.datastore.find(AiChatFilterEntry.class).iterator()) {
             while (filterCursor.hasNext()) {
                 final AiChatFilterEntry entry = filterCursor.next();
+                final String filter = normalizeFilter(entry.getFilter());
+                this.learnedFilterNames.add(filter);
                 this.addLocalFilter(
-                        entry.getFilter(),
+                        filter,
                         Objects.requireNonNullElse(entry.getVariants(), List.of())
                 );
             }
@@ -206,6 +207,11 @@ public final class AiChatFilterManager {
                 normalizedFilter,
                 normalizedVariant == null ? List.of() : List.of(normalizedVariant)
         );
+        this.learnedFilterNames.add(normalizedFilter);
+
+        if (added)
+            this.persistFilter(normalizedFilter);
+
         this.debug(
                 "Received learned AI filter from remote server: filter=\""
                         + normalizedFilter
@@ -235,7 +241,7 @@ public final class AiChatFilterManager {
     }
 
     public int getLearnedFilterCount() {
-        return this.filters.size();
+        return this.learnedFilterNames.size();
     }
 
     public @NotNull ProtocolAiChatUsageData getStatistics() {
@@ -578,30 +584,8 @@ public final class AiChatFilterManager {
             return;
         }
 
-        final LearnedFilter learnedFilter = this.filters.stream()
-                .filter(learned -> learned.filter().equals(filter))
-                .findFirst()
-                .orElseThrow();
-
-        try {
-            this.datastore.save(new AiChatFilterEntry(filter, List.copyOf(learnedFilter.variants())));
-            this.debug(
-                    "Persisted learned AI filter to MongoDB: filter=\""
-                            + filter
-                            + "\", variants="
-                            + learnedFilter.variants()
-            );
-        } catch (RuntimeException exception) {
-            this.debug(
-                    "Failed to persist learned AI filter: filter=\""
-                            + filter
-                            + "\", error="
-                            + exception.getClass().getSimpleName()
-                            + ": "
-                            + exception.getMessage()
-            );
-            INSTANCE.getLogger().log(Level.WARNING, "Failed to persist learned AI chat filter: " + filter, exception);
-        }
+        this.learnedFilterNames.add(filter);
+        this.persistFilter(filter);
 
         this.debug(
                 "Broadcasting learned AI filter to remote servers: filter=\""
@@ -662,6 +646,33 @@ public final class AiChatFilterManager {
                         + this.filters.size()
         );
         return true;
+    }
+
+    private void persistFilter(@NotNull final String filter) {
+        final LearnedFilter learnedFilter = this.filters.stream()
+                .filter(learned -> learned.filter().equals(filter))
+                .findFirst()
+                .orElseThrow();
+
+        try {
+            this.datastore.save(new AiChatFilterEntry(filter, List.copyOf(learnedFilter.variants())));
+            this.debug(
+                    "Persisted learned AI filter to MongoDB: filter=\""
+                            + filter
+                            + "\", variants="
+                            + learnedFilter.variants()
+            );
+        } catch (RuntimeException exception) {
+            this.debug(
+                    "Failed to persist learned AI filter: filter=\""
+                            + filter
+                            + "\", error="
+                            + exception.getClass().getSimpleName()
+                            + ": "
+                            + exception.getMessage()
+            );
+            INSTANCE.getLogger().log(Level.WARNING, "Failed to persist learned AI chat filter: " + filter, exception);
+        }
     }
 
     private char getReplacementCharacter() {
