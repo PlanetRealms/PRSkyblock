@@ -13,9 +13,9 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
+import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterWordsConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterActionEvent;
-import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterFormatLearnedEvent;
 import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterLearnedEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -30,7 +30,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
 
@@ -54,24 +53,20 @@ public final class AiChatFilterManager {
             For context-dependent abuse, threats, or self-harm language, judge what the speaker is actually doing rather than merely whether prohibited words occur. Do not flag a message merely because it quotes, reports, discusses, rejects, refuses, or explicitly negates such language. A direct instruction such as `kys`, `go kys`, or `you should kys` is a violation. A statement such as `no I won't kys`, `he told me to kys`, or `why did he say kys to me?` is not a violation.
 
             # Learned filter
-            When a violation contains a word or phrase that is independently inappropriate and safe to match again, return the smallest useful canonical word or phrase in `filter`. Return it in its natural lowercase form with deliberate obfuscation normalized. When the user has obfuscated characters inside one token, return the canonical form of that complete obfuscated token rather than shortening it to an inappropriate substring, so the server can align the characters and learn the bypass. For example, `F_U-C#K` returns `fuck`, `b?tch` returns `bitch`, and `Fuck€r` returns `fucker` rather than `fuck`. A directly abusive `kys` returns `kill yourself`.
-
-            Context-sensitive phrases may still be returned in canonical form when the current message is a violation; PlanetRealms applies conservative local matching to those phrases and sends messages with surrounding context back to the AI. If there is no useful reusable word or phrase, return `filter` as null. Never return the whole message merely to provide a filter.
+            When a violation contains a word or phrase that is independently inappropriate and safe to match again, return the smallest useful canonical word or phrase in `filter`. Return it in natural lowercase form with deliberate obfuscation normalized. If the violation is contextual and there is no safe reusable canonical filter, return `filter` as null.
 
             # Exact offending match
-            When `filter` is not null, return in `match` the exact contiguous substring from the user's original message that expresses that filter. Preserve its original case, punctuation, separators, repeated letters, and substitutions exactly. This value is used to learn the bypass format safely on the server. If `filter` is null, `match` must also be null.
+            When `filter` is not null, return in `match` the exact contiguous substring from the user's original message that expresses that filter. Preserve the original case, punctuation, separators, repeated letters, substitutions and misspellings exactly. PlanetRealms may use this exact text to learn a scoped alias for that canonical filter. Never return regex. If `filter` is null, `match` must also be null.
 
             # Examples
             `what the F_U-C#K` -> violation true, filter `fuck`, match `F_U-C#K`
+            `you b_lTch` -> violation true, filter `bitch`, match `b_lTch`
             `you b?tch` -> violation true, filter `bitch`, match `b?tch`
             `that Fuck€r` -> violation true, filter `fucker`, match `Fuck€r`
-            `you fuuuck` -> violation true, filter `fuck`, match `fuuuck`
+            `klLl y0_rs€lV€s` -> violation true, filter `kill yourself`, match `klLl y0_rs€lV€s`
             `kys` -> violation true, filter `kill yourself`, match `kys`
-            `go kys` -> violation true, filter `kill yourself`, match `kys`
-            `you should K1ll yourself` -> violation true, filter `kill yourself`, match `K1ll yourself`
             `no I wont kys` -> violation false, filter null, match null
             `he told me to kys` -> violation false, filter null, match null
-            `why did he say kys to me?` -> violation false, filter null, match null
             `class starts in five minutes` -> violation false, filter null, match null
             `I fell off the island again lol` -> violation false, filter null, match null
             """;
@@ -79,12 +74,10 @@ public final class AiChatFilterManager {
     private final @NotNull Datastore datastore;
     private final @NotNull Gson gson;
     private final @NotNull HttpClient httpClient;
-    private final @NotNull Set<@NotNull String> filterNames = ConcurrentHashMap.newKeySet();
+    private final @NotNull Set<@NotNull String> filterNames = new LinkedHashSet<>();
+    private final @NotNull Map<@NotNull String, @NotNull Set<@NotNull String>> learnedAliases = new HashMap<>();
     private final @NotNull Set<@NotNull String> learnedFilterNames = ConcurrentHashMap.newKeySet();
-    private final @NotNull Set<@NotNull String> learnedFormatIds = ConcurrentHashMap.newKeySet();
-    private final @NotNull CopyOnWriteArrayList<@NotNull LearnedFilter> filters = new CopyOnWriteArrayList<>();
-    private final @NotNull CopyOnWriteArrayList<@NotNull AiChatFilterMatcher.LearnedFormat> learnedFormats =
-            new CopyOnWriteArrayList<>();
+    private volatile @NotNull List<@NotNull LearnedFilter> filters = List.of();
     private final @NotNull AiChatFilterStatistics statistics = new AiChatFilterStatistics();
     private final @Nullable String apiKey;
 
@@ -109,41 +102,55 @@ public final class AiChatFilterManager {
     /**
      * Loads the persistent filter list into memory. MongoDB is not queried again during message filtering.
      */
-    public void loadFilters() {
-        this.debug("Loading learned AI chat obfuscation formats from MongoDB.");
-        try (MorphiaCursor<AiChatFilterFormatEntry> formatCursor =
-                     this.datastore.find(AiChatFilterFormatEntry.class).iterator()) {
-            while (formatCursor.hasNext()) {
-                final AiChatFilterFormatEntry entry = formatCursor.next();
-                this.addLocalFormat(
-                        new AiChatFilterMatcher.LearnedFormat(
-                                Set.copyOf(Objects.requireNonNullElse(entry.getSeparators(), List.of())),
-                                entry.isRepeatedCharacters(),
-                                toSubstitutionSets(Objects.requireNonNullElse(entry.getSubstitutions(), Map.of()))
-                        ),
-                        false
-                );
-            }
-        }
+    public synchronized void loadFilters() {
+        this.filterNames.clear();
+        this.learnedAliases.clear();
+        this.learnedFilterNames.clear();
 
         this.debug("Loading baseline AI chat filters from config.");
-        for (final String filter : AiChatFilterWordsConfig.WORDS.get())
-            this.addLocalFilter(filter);
+        ChatConfig.AI_FILTER_ENABLED.get();
+        AiChatFilterWordsConfig.WORDS.get().stream()
+                .map(AiChatFilterManager::normalizeFilter)
+                .filter(filter -> !filter.isBlank())
+                .forEach(this.filterNames::add);
 
-        this.debug("Loading learned AI chat filters from MongoDB.");
+        AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().keySet().stream()
+                .map(AiChatFilterManager::normalizeFilter)
+                .filter(filter -> !filter.isBlank())
+                .forEach(this.filterNames::add);
+
+        this.debug("Loading learned AI chat filters and scoped aliases from MongoDB.");
         try (MorphiaCursor<AiChatFilterEntry> filterCursor = this.datastore.find(AiChatFilterEntry.class).iterator()) {
             while (filterCursor.hasNext()) {
-                final String filter = normalizeFilter(filterCursor.next().getFilter());
+                final AiChatFilterEntry entry = filterCursor.next();
+                final String filter = normalizeFilter(entry.getFilter());
+                if (filter.isBlank())
+                    continue;
+
+                this.filterNames.add(filter);
                 this.learnedFilterNames.add(filter);
-                this.addLocalFilter(filter);
+
+                final List<String> aliases = Objects.requireNonNullElse(entry.getAliases(), List.of());
+                for (final String alias : aliases) {
+                    final String normalizedAlias = normalizeLearnedAlias(filter, alias);
+                    if (normalizedAlias == null)
+                        continue;
+
+                    this.learnedAliases
+                            .computeIfAbsent(filter, ignored -> new LinkedHashSet<>())
+                            .add(normalizedAlias);
+                }
             }
         }
 
+        this.rebuildFilterSnapshot();
         this.debug(
                 "Finished loading AI chat filters. filters="
                         + this.filters.size()
-                        + ", learnedFormats="
-                        + this.learnedFormats.size()
+                        + ", learnedFilters="
+                        + this.learnedFilterNames.size()
+                        + ", learnedAliases="
+                        + this.learnedAliases.values().stream().mapToInt(Set::size).sum()
         );
     }
 
@@ -219,33 +226,21 @@ public final class AiChatFilterManager {
     /**
      * Applies a canonical learned filter received from another server without rebroadcasting it.
      */
-    public void addRemoteFilter(@NotNull final String filter) {
+    public synchronized void addRemoteFilter(
+            @NotNull final String filter,
+            @Nullable final String alias
+    ) {
         final String normalizedFilter = normalizeFilter(filter);
-        final boolean added = this.addLocalFilter(normalizedFilter);
+        final String normalizedAlias = normalizeLearnedAlias(normalizedFilter, alias);
+        final boolean added = this.addLocalFilter(normalizedFilter, normalizedAlias);
         this.learnedFilterNames.add(normalizedFilter);
+
         this.debug(
                 "Received learned AI filter from remote server: filter=\""
                         + normalizedFilter
+                        + "\", alias=\""
+                        + Objects.toString(normalizedAlias, "")
                         + "\", added="
-                        + added
-        );
-    }
-
-    public void addRemoteFormat(
-            @NotNull final Collection<@NotNull String> separators,
-            final boolean repeatedCharacters,
-            @NotNull final Map<@NotNull String, @NotNull List<@NotNull String>> substitutions
-    ) {
-        final AiChatFilterMatcher.LearnedFormat format = new AiChatFilterMatcher.LearnedFormat(
-                Set.copyOf(separators),
-                repeatedCharacters,
-                toSubstitutionSets(substitutions)
-        );
-        final boolean added = this.addLocalFormat(format, false);
-        this.debug(
-                "Received learned AI obfuscation format from remote server: id="
-                        + format.id()
-                        + ", added="
                         + added
         );
     }
@@ -596,133 +591,104 @@ public final class AiChatFilterManager {
             return;
         }
 
-        if (this.addLocalFilter(filter)) {
-            this.learnedFilterNames.add(filter);
-            this.persistFilter(filter);
-            this.debug("Broadcasting learned AI filter to remote servers: filter=\"" + filter + "\"");
-            INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter));
+        String alias = null;
+        if (exactMatch != null && !exactMatch.isBlank()) {
+            if (!originalMessage.contains(exactMatch)) {
+                this.debug(
+                        "Rejected AI filter match because it is not an exact substring of the message: filter=\""
+                                + filter
+                                + "\", match=\""
+                                + exactMatch
+                                + "\""
+                );
+            } else {
+                alias = normalizeLearnedAlias(filter, exactMatch);
+            }
         }
 
-        if (exactMatch == null || exactMatch.isBlank())
-            return;
-
-        if (!originalMessage.contains(exactMatch)) {
+        final boolean changed = this.addLocalFilter(filter, alias);
+        if (!changed) {
             this.debug(
-                    "Rejected AI filter match because it is not an exact substring of the message: filter=\""
+                    "AI filter information is already learned locally: filter=\""
                             + filter
-                            + "\", match=\""
-                            + exactMatch
+                            + "\", alias=\""
+                            + Objects.toString(alias, "")
                             + "\""
             );
             return;
         }
 
-        final AiChatFilterMatcher.LearnedFormat learnedFormat = AiChatFilterMatcher.inferFormat(filter, exactMatch);
-        if (learnedFormat == null) {
-            this.debug(
-                    "AI filter match did not contain a reusable obfuscation format: filter=\""
-                            + filter
-                            + "\", match=\""
-                            + exactMatch
-                            + "\""
-            );
-            return;
-        }
-
-        if (!this.addLocalFormat(learnedFormat, true))
-            return;
+        this.learnedFilterNames.add(filter);
+        this.persistFilter(filter);
 
         this.debug(
-                "Broadcasting learned AI obfuscation format: id="
-                        + learnedFormat.id()
-                        + ", separators="
-                        + learnedFormat.separators()
-                        + ", repeatedCharacters="
-                        + learnedFormat.repeatedCharacters()
-                        + ", substitutions="
-                        + learnedFormat.substitutions()
+                "Broadcasting learned AI filter to remote servers: filter=\""
+                        + filter
+                        + "\", alias=\""
+                        + Objects.toString(alias, "")
+                        + "\""
         );
-        INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterFormatLearnedEvent(
-                learnedFormat.separators().stream().sorted().toList(),
-                learnedFormat.repeatedCharacters(),
-                toSubstitutionLists(learnedFormat.substitutions())
-        ));
+        INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter, alias));
     }
 
-    private synchronized boolean addLocalFilter(@NotNull final String rawFilter) {
+    private synchronized boolean addLocalFilter(
+            @NotNull final String rawFilter,
+            @Nullable final String rawAlias
+    ) {
         final String filter = normalizeFilter(rawFilter);
-        if (filter.isBlank() || !this.filterNames.add(filter))
+        if (filter.isBlank())
             return false;
 
-        this.filters.add(new LearnedFilter(
-                filter,
-                AiChatFilterMatcher.compile(filter, this.learnedFormats)
-        ));
-        this.sortFilters();
+        boolean changed = this.filterNames.add(filter);
+        final String alias = normalizeLearnedAlias(filter, rawAlias);
+        if (alias != null)
+            changed |= this.learnedAliases
+                    .computeIfAbsent(filter, ignored -> new LinkedHashSet<>())
+                    .add(alias);
 
+        if (!changed)
+            return false;
+
+        this.rebuildFilterSnapshot();
         this.debug(
-                "Added AI filter to local cache: filter=\""
+                "Added/updated AI filter in local cache: filter=\""
                         + filter
+                        + "\", alias=\""
+                        + Objects.toString(alias, "")
                         + "\", totalFilters="
                         + this.filters.size()
         );
         return true;
     }
 
-    private synchronized boolean addLocalFormat(
-            @NotNull final AiChatFilterMatcher.LearnedFormat format,
-            final boolean persist
-    ) {
-        if (format.separators().isEmpty()
-                && !format.repeatedCharacters()
-                && format.substitutions().isEmpty())
-            return false;
-
-        if (!this.learnedFormatIds.add(format.id()))
-            return false;
-
-        this.learnedFormats.add(format);
-        this.rebuildFilterPatterns();
-
-        if (persist)
-            this.persistFormat(format);
-
-        this.debug(
-                "Added learned AI obfuscation format: id="
-                        + format.id()
-                        + ", separators="
-                        + format.separators()
-                        + ", repeatedCharacters="
-                        + format.repeatedCharacters()
-                        + ", substitutions="
-                        + format.substitutions()
-                        + ", totalFormats="
-                        + this.learnedFormats.size()
-        );
-        return true;
-    }
-
-    private void rebuildFilterPatterns() {
-        final List<LearnedFilter> rebuilt = this.filterNames.stream()
+    private void rebuildFilterSnapshot() {
+        this.filters = this.filterNames.stream()
                 .map(filter -> new LearnedFilter(
                         filter,
-                        AiChatFilterMatcher.compile(filter, this.learnedFormats)
+                        AiChatFilterMatcher.compile(
+                                filter,
+                                this.learnedAliases.getOrDefault(filter, Set.of())
+                        )
                 ))
                 .sorted(Comparator.comparingInt((LearnedFilter learned) -> learned.filter().length()).reversed())
                 .toList();
-
-        this.filters.clear();
-        this.filters.addAll(rebuilt);
-    }
-
-    private void sortFilters() {
-        this.filters.sort(Comparator.comparingInt((LearnedFilter learned) -> learned.filter().length()).reversed());
     }
 
     private void persistFilter(@NotNull final String filter) {
+        final List<String> aliases = this.learnedAliases
+                .getOrDefault(filter, Set.of())
+                .stream()
+                .sorted()
+                .toList();
+
         try {
-            this.datastore.save(new AiChatFilterEntry(filter));
-            this.debug("Persisted learned AI filter to MongoDB: filter=\"" + filter + "\"");
+            this.datastore.save(new AiChatFilterEntry(filter, aliases));
+            this.debug(
+                    "Persisted learned AI filter to MongoDB: filter=\""
+                            + filter
+                            + "\", aliases="
+                            + aliases
+            );
         } catch (RuntimeException exception) {
             this.debug(
                     "Failed to persist learned AI filter: filter=\""
@@ -736,55 +702,21 @@ public final class AiChatFilterManager {
         }
     }
 
-    private void persistFormat(@NotNull final AiChatFilterMatcher.LearnedFormat format) {
-        try {
-            this.datastore.save(new AiChatFilterFormatEntry(
-                    format.id(),
-                    format.separators().stream().sorted().toList(),
-                    format.repeatedCharacters(),
-                    toSubstitutionLists(format.substitutions())
-            ));
-            this.debug(
-                    "Persisted learned AI obfuscation format to MongoDB: id="
-                            + format.id()
-                            + ", separators="
-                            + format.separators()
-                            + ", repeatedCharacters="
-                            + format.repeatedCharacters()
-                            + ", substitutions="
-                            + format.substitutions()
-            );
-        } catch (RuntimeException exception) {
-            this.debug(
-                    "Failed to persist learned AI obfuscation format: id="
-                            + format.id()
-                            + ", error="
-                            + exception.getClass().getSimpleName()
-                            + ": "
-                            + exception.getMessage()
-            );
-            INSTANCE.getLogger().log(Level.WARNING, "Failed to persist learned AI chat obfuscation format.", exception);
-        }
-    }
-
-    private static @NotNull Map<@NotNull String, @NotNull Set<@NotNull String>> toSubstitutionSets(
-            @NotNull final Map<@NotNull String, ? extends Collection<@NotNull String>> substitutions
+    private static @Nullable String normalizeLearnedAlias(
+            @NotNull final String filter,
+            @Nullable final String rawAlias
     ) {
-        return substitutions.entrySet().stream()
-                .collect(java.util.stream.Collectors.toUnmodifiableMap(
-                        Map.Entry::getKey,
-                        entry -> Set.copyOf(entry.getValue())
-                ));
-    }
+        if (rawAlias == null || rawAlias.isBlank())
+            return null;
 
-    private static @NotNull Map<@NotNull String, @NotNull List<@NotNull String>> toSubstitutionLists(
-            @NotNull final Map<@NotNull String, @NotNull Set<@NotNull String>> substitutions
-    ) {
-        return substitutions.entrySet().stream()
-                .collect(java.util.stream.Collectors.toUnmodifiableMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().stream().sorted().toList()
-                ));
+        final String alias = AiChatFilterMatcher.normalizeAlias(rawAlias);
+        if (alias.isBlank() || alias.length() > MAX_LEARNED_FILTER_LENGTH)
+            return null;
+
+        final String canonicalAlias = AiChatFilterMatcher.normalizeAlias(filter);
+        return alias.equals(canonicalAlias)
+                ? null
+                : alias;
     }
 
     private char getReplacementCharacter() {
