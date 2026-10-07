@@ -14,7 +14,8 @@ public class RemoteAiChatFilterFormatLearnedListener implements SkyblockRemoteEv
     public void onEventInternal(@NotNull final RemoteAiChatFilterFormatLearnedEvent event) {
         INSTANCE.getPlayerChatManager().getAiChatFilterManager().addRemoteFormat(
                 event.getSeparators(),
-                event.isRepeatedCharacters()
+                event.isRepeatedCharacters(),
+                event.getSubstitutions()
         );
     }
 }
