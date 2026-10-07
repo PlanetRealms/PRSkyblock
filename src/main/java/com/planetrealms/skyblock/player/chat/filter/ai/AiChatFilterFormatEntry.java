@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Reusable obfuscation format learned from an AI-classified chat message.
@@ -25,4 +26,6 @@ public class AiChatFilterFormatEntry {
     private @NotNull List<@NotNull String> separators;
 
     private boolean repeatedCharacters;
+
+    private @NotNull Map<@NotNull String, @NotNull List<@NotNull String>> substitutions = Map.of();
 }
