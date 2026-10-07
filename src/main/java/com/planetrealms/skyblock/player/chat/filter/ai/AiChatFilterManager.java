@@ -108,7 +108,6 @@ public final class AiChatFilterManager {
         this.learnedFilterNames.clear();
 
         this.debug("Loading baseline AI chat filters from config.");
-        ChatConfig.AI_FILTER_ENABLED.get();
         AiChatFilterWordsConfig.WORDS.get().stream()
                 .map(AiChatFilterManager::normalizeFilter)
                 .filter(filter -> !filter.isBlank())
