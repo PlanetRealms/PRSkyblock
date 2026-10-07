@@ -3,8 +3,8 @@
 ## These canonical words/phrases are loaded into the in-memory matcher on every server startup.
 ## They use the same case, separator, accent and common leetspeak matching as AI-learned filters.
 ##
-## AI-learned obfuscation formats are stored separately in MongoDB and are applied to every word
-## in this list as well as canonical words learned later by the AI.
+## Common obfuscations are handled deterministically for every word here. Unusual AI-confirmed
+## spellings may be learned as aliases scoped only to their canonical word.
 words:
   - "fuck"
   - "fucker"
