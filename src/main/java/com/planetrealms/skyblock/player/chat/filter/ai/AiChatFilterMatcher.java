@@ -44,7 +44,9 @@ final class AiChatFilterMatcher {
                 .collect(Collectors.joining("|"));
 
         final String regex = configuredAliases == null
-                ? "(?<![\\p{L}\\p{N}])(?:" + alternatives + ")(?![\\p{L}\\p{N}])"
+                ? "(?<![\\p{L}\\p{N}])(?:"
+                        + alternatives
+                        + ")(?!(?:[\\p{L}\\p{N}]|[\\p{P}\\p{S}_]+[\\p{L}\\p{N}]))"
                 : "^" + DIRECT_MESSAGE_PADDING + "(?:" + alternatives + ")" + DIRECT_MESSAGE_PADDING + "$";
 
         return Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
