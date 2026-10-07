@@ -116,7 +116,8 @@ public final class AiChatFilterManager {
                 this.addLocalFormat(
                         new AiChatFilterMatcher.LearnedFormat(
                                 Set.copyOf(entry.getSeparators()),
-                                entry.isRepeatedCharacters()
+                                entry.isRepeatedCharacters(),
+                                toSubstitutionSets(Objects.requireNonNullElse(entry.getSubstitutions(), Map.of()))
                         ),
                         false
                 );
@@ -230,11 +231,13 @@ public final class AiChatFilterManager {
 
     public void addRemoteFormat(
             @NotNull final Collection<@NotNull String> separators,
-            final boolean repeatedCharacters
+            final boolean repeatedCharacters,
+            @NotNull final Map<@NotNull String, @NotNull List<@NotNull String>> substitutions
     ) {
         final AiChatFilterMatcher.LearnedFormat format = new AiChatFilterMatcher.LearnedFormat(
                 Set.copyOf(separators),
-                repeatedCharacters
+                repeatedCharacters,
+                toSubstitutionSets(substitutions)
         );
         final boolean added = this.addLocalFormat(format, false);
         this.debug(
@@ -634,10 +637,13 @@ public final class AiChatFilterManager {
                         + learnedFormat.separators()
                         + ", repeatedCharacters="
                         + learnedFormat.repeatedCharacters()
+                        + ", substitutions="
+                        + learnedFormat.substitutions()
         );
         INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterFormatLearnedEvent(
                 learnedFormat.separators().stream().sorted().toList(),
-                learnedFormat.repeatedCharacters()
+                learnedFormat.repeatedCharacters(),
+                toSubstitutionLists(learnedFormat.substitutions())
         ));
     }
 
@@ -665,7 +671,9 @@ public final class AiChatFilterManager {
             @NotNull final AiChatFilterMatcher.LearnedFormat format,
             final boolean persist
     ) {
-        if (format.separators().isEmpty() && !format.repeatedCharacters())
+        if (format.separators().isEmpty()
+                && !format.repeatedCharacters()
+                && format.substitutions().isEmpty())
             return false;
 
         if (!this.learnedFormatIds.add(format.id()))
@@ -684,6 +692,8 @@ public final class AiChatFilterManager {
                         + format.separators()
                         + ", repeatedCharacters="
                         + format.repeatedCharacters()
+                        + ", substitutions="
+                        + format.substitutions()
                         + ", totalFormats="
                         + this.learnedFormats.size()
         );
@@ -729,7 +739,8 @@ public final class AiChatFilterManager {
             this.datastore.save(new AiChatFilterFormatEntry(
                     format.id(),
                     format.separators().stream().sorted().toList(),
-                    format.repeatedCharacters()
+                    format.repeatedCharacters(),
+                    toSubstitutionLists(format.substitutions())
             ));
             this.debug(
                     "Persisted learned AI obfuscation format to MongoDB: id="
@@ -738,6 +749,8 @@ public final class AiChatFilterManager {
                             + format.separators()
                             + ", repeatedCharacters="
                             + format.repeatedCharacters()
+                            + ", substitutions="
+                            + format.substitutions()
             );
         } catch (RuntimeException exception) {
             this.debug(
@@ -750,6 +763,26 @@ public final class AiChatFilterManager {
             );
             INSTANCE.getLogger().log(Level.WARNING, "Failed to persist learned AI chat obfuscation format.", exception);
         }
+    }
+
+    private static @NotNull Map<@NotNull String, @NotNull Set<@NotNull String>> toSubstitutionSets(
+            @NotNull final Map<@NotNull String, ? extends Collection<@NotNull String>> substitutions
+    ) {
+        return substitutions.entrySet().stream()
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey,
+                        entry -> Set.copyOf(entry.getValue())
+                ));
+    }
+
+    private static @NotNull Map<@NotNull String, @NotNull List<@NotNull String>> toSubstitutionLists(
+            @NotNull final Map<@NotNull String, @NotNull Set<@NotNull String>> substitutions
+    ) {
+        return substitutions.entrySet().stream()
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream().sorted().toList()
+                ));
     }
 
     private char getReplacementCharacter() {
