@@ -8,7 +8,8 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -28,12 +29,13 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Unmodifiable
-public final class RemotePlanetData {
+public final class RemotePlanetData implements PlanetUpgradeView {
     private final @NotNull String templateName;
     private final @NotNull UUID planetId;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final long bankBalance;
-    private final @NotNull PlanetUpgrades upgrades;
+    @Unmodifiable
+    private final @NotNull Map<@NotNull PlanetUpgrade, @NotNull Integer> upgrades;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -51,6 +53,7 @@ public final class RemotePlanetData {
         );
     }
 
+    @Override
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
     }
@@ -71,7 +74,7 @@ public final class RemotePlanetData {
                                 entry -> RemotePlanetMember.of(entry.getValue())
                         )),
                 planetData.getBankBalance(),
-                planetData.getUpgradesForRemote(),
+                Map.copyOf(planetData.getUpgradesMap()),
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 planetData.getSeasonalData(),
@@ -106,5 +109,10 @@ public final class RemotePlanetData {
         return playersInWorld.stream()
                 .filter(uuid -> !memberUUIDs.contains(uuid))
                 .collect(Collectors.toUnmodifiableSet());
+    }
+    
+    @Override
+    public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
+        return upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
     }
 }

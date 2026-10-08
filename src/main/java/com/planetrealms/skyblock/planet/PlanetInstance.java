@@ -505,21 +505,7 @@ public class PlanetInstance {
     public @NotNull PlanetData getPlanetData() {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
-
-//    /**
-//     * Returns the saved player location for the given player ID.
-//     * If no saved location is found, it returns the world's spawn location.
-//     *
-//     * @param playerId the UUID of the player
-//     * @return the saved player location, or the world's spawn location if not found
-//     */
-//    public @Nullable Location getSavedPlayerLocation(@NotNull UUID playerId) {
-//        final LocationData locationData = this.getPlanetData().getSavedPlayerLocations().get(playerId);
-//        return locationData != null
-//                ? locationData.toBukkitLocation()
-//                : null;
-//    }
-
+    
     /**
      * Joins the player to the planet, teleporting them to their saved location
      * or the planet's home if no saved location exists.
