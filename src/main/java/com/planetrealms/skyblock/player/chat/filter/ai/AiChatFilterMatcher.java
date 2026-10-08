@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.player.chat.filter.ai;
 
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterSubstitutionsConfig;
+import com.planetrealms.skyblock.player.chat.filter.ai.config.ChatFilterSubstitutions;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,7 +62,7 @@ final class AiChatFilterMatcher {
         final String normalized = Normalizer.normalize(value, Normalizer.Form.NFKC)
                 .toLowerCase(Locale.ROOT);
 
-        final AiChatFilterSubstitutionsConfig.Substitutions substitutions =
+        final ChatFilterSubstitutions substitutions =
                 AiChatFilterSubstitutionsConfig.SUBSTITUTIONS.get();
         final StringBuilder alias = new StringBuilder();
         normalized.codePoints().forEach(codePoint -> {

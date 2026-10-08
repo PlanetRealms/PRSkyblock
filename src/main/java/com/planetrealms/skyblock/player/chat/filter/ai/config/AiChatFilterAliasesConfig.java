@@ -25,12 +25,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class AiChatFilterAliasesConfig extends ConfigPropertyClass {
 
     public AiChatFilterAliasesConfig() {
-        super(
-                INSTANCE,
-                INSTANCE.getFileLoader().loadSingleFile(
-                        new File(INSTANCE.getDataFolder(), "player/ai_chat_filter_aliases.yml")
-                )
-        );
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "player/chat/ai_chat_filter_aliases.yml")));
     }
 
     public static final ConfigProperty<Map<String, List<String>>> CONTEXTUAL_ALIASES = new ConfigProperty<>(

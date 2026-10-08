@@ -28,6 +28,6 @@ public class RemotePlayerCurrencyModifyEvent extends RemotePlayerRPCEvent<Boolea
 
     @Override
     public @NotNull Type getResponseType() {
-        return null;
+        return Boolean.class;
     }
 }

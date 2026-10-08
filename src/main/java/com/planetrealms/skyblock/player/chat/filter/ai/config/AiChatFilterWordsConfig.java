@@ -19,12 +19,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class AiChatFilterWordsConfig extends ConfigPropertyClass {
 
     public AiChatFilterWordsConfig() {
-        super(
-                INSTANCE,
-                INSTANCE.getFileLoader().loadSingleFile(
-                        new File(INSTANCE.getDataFolder(), "player/ai_chat_filter_words.yml")
-                )
-        );
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "player/chat/ai_chat_filter_words.yml")));
     }
 
     public static final ConfigProperty<List<String>> WORDS = new ConfigProperty<>(

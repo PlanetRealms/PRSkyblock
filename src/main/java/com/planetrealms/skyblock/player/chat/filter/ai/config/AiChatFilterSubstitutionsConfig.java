@@ -20,20 +20,15 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class AiChatFilterSubstitutionsConfig extends ConfigPropertyClass {
 
     public AiChatFilterSubstitutionsConfig() {
-        super(
-                INSTANCE,
-                INSTANCE.getFileLoader().loadSingleFile(
-                        new File(INSTANCE.getDataFolder(), "player/ai_chat_filter_substitutions.yml")
-                )
-        );
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "player/chat/ai_chat_filter_substitutions.yml")));
     }
 
-    public static final ConfigProperty<Substitutions> SUBSTITUTIONS = new ConfigProperty<>(
+    public static final ConfigProperty<ChatFilterSubstitutions> SUBSTITUTIONS = new ConfigProperty<>(
             "substitutions",
             config -> {
                 final ConfigurationSection section = config.getConfigurationSection("substitutions");
                 if (section == null)
-                    return new Substitutions(Map.of(), Map.of());
+                    return new ChatFilterSubstitutions(Map.of(), Map.of());
 
                 final Map<Integer, Set<Integer>> byCanonical = new LinkedHashMap<>();
                 final Map<Integer, Integer> canonicalBySubstitution = new HashMap<>();
@@ -74,7 +69,7 @@ public class AiChatFilterSubstitutionsConfig extends ConfigPropertyClass {
                     byCanonical.put(canonical, Collections.unmodifiableSet(substitutions));
                 }
 
-                return new Substitutions(
+                return new ChatFilterSubstitutions(
                         Collections.unmodifiableMap(byCanonical),
                         Collections.unmodifiableMap(canonicalBySubstitution)
                 );
@@ -91,17 +86,4 @@ public class AiChatFilterSubstitutionsConfig extends ConfigPropertyClass {
         return normalized.codePointAt(0);
     }
 
-    public record Substitutions(
-            @NotNull Map<Integer, Set<Integer>> byCanonical,
-            @NotNull Map<Integer, Integer> canonicalBySubstitution
-    ) {
-
-        public int normalize(final int codePoint) {
-            return this.canonicalBySubstitution.getOrDefault(codePoint, codePoint);
-        }
-
-        public @NotNull Set<Integer> getAlternatives(final int canonical) {
-            return this.byCanonical.getOrDefault(canonical, Set.of(canonical));
-        }
-    }
 }
