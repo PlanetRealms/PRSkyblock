@@ -149,15 +149,15 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
             return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            try {
-                DEBUG_LOGGER.debug(
-                        DebugSourceImpl.LEADERBOARDS,
-                        "Updating leaderboard holograms"
-                );
-                INSTANCE.getLeaderboardHologramManager().updateHolograms();
-            } finally {
-                this.hologramUpdateScheduled.set(false);
-            }
+            // Reset before rendering so a mutation that happens during the
+            // refresh can schedule one more pass instead of being swallowed.
+            this.hologramUpdateScheduled.set(false);
+
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.LEADERBOARDS,
+                    "Updating leaderboard holograms"
+            );
+            INSTANCE.getLeaderboardHologramManager().updateHolograms();
         }));
     }
 

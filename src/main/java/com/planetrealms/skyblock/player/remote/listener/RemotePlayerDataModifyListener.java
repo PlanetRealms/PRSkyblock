@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.player.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.economy.PREconomyType;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
@@ -33,10 +32,8 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                 final long previousBalance = current.getBalance(economyType);
                 final long newBalance = data.getBalance(economyType);
                 if (previousBalance != newBalance) {
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getPlayerCurrencyLeaderboard(economyType);
-                    leaderboard.modifyEntry(
-                            LeaderboardEntry.forPlayerEconomy(current, economyType),
-                            newBalance
+                    this.leaderboardManager.getPlayerCurrencyLeaderboard(economyType).upsertEntry(
+                            LeaderboardEntry.forPlayerEconomy(data, economyType)
                     );
                 }
             }
@@ -48,11 +45,11 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                 final double newPoints = data.getCustomLeaderboardValue(leaderboardName);
 
                 if (previousPoints != newPoints) {
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardName);
-                    leaderboard.modifyEntry(
-                            LeaderboardEntry.forCustomLeaderboard(current, leaderboardName),
-                            newPoints
-                    );
+                    final var leaderboard = this.leaderboardManager.getLeaderboard(leaderboardName);
+                    if (leaderboard != null)
+                        leaderboard.upsertEntry(
+                                LeaderboardEntry.forCustomLeaderboard(data, leaderboardName)
+                        );
                 }
             }
         }

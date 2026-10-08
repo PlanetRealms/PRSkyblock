@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRemoteListener;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -33,9 +32,8 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
             final double previousPoints = current.getPoints().getTotalPoints();
             final double newPoints = data.getPoints().getTotalPoints();
             if (newPoints != previousPoints) {
-                this.leaderboardManager.getPlanetTotalPointsLeaderboard().modifyEntry(
-                        PlanetLeaderboardEntry.forPlanetPoints(current),
-                        newPoints
+                this.leaderboardManager.getPlanetTotalPointsLeaderboard().upsertEntry(
+                        PlanetLeaderboardEntry.forPlanetPoints(data)
                 );
             }
 
@@ -50,9 +48,8 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
                 if (previousSkillPoints == newSkillPoints)
                     continue;
 
-                this.leaderboardManager.getPlanetSkillLeaderboard(skillType).modifyEntry(
-                        PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
-                        newSkillPoints
+                this.leaderboardManager.getPlanetSkillLeaderboard(skillType).upsertEntry(
+                        PlanetLeaderboardEntry.forPlanetPoints(data, skillType)
                 );
             }
         }
