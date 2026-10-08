@@ -40,6 +40,17 @@ public class AiChatFilterSubstitutionsConfig extends ConfigPropertyClass {
 
                 for (final String rawCanonical : section.getKeys(false)) {
                     final int canonical = getSingleCodePoint(rawCanonical);
+                    final Integer existingCanonicalKey = canonicalBySubstitution.putIfAbsent(
+                            canonical,
+                            canonical
+                    );
+                    if (existingCanonicalKey != null && existingCanonicalKey != canonical)
+                        throw new IllegalArgumentException(
+                                "AI chat filter canonical character '"
+                                        + rawCanonical
+                                        + "' is already configured as a substitution for another character."
+                        );
+
                     final Set<Integer> substitutions = new LinkedHashSet<>();
                     substitutions.add(canonical);
 
@@ -60,7 +71,6 @@ public class AiChatFilterSubstitutionsConfig extends ConfigPropertyClass {
                         substitutions.add(substitution);
                     }
 
-                    canonicalBySubstitution.put(canonical, canonical);
                     byCanonical.put(canonical, Collections.unmodifiableSet(substitutions));
                 }
 
