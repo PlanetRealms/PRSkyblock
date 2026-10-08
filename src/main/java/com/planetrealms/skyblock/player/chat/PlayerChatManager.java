@@ -32,7 +32,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -40,8 +39,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class PlayerChatManager {
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(ChatConfig.ANTI_SPAM_COOLDOWN_MS.get(), TimeUnit.MILLISECONDS)
+    private final Cache<Player, String> messageCache = CacheBuilder.newBuilder()
+            .weakKeys()
             .build();
     @Getter
     private final AiChatFilterManager aiChatFilterManager;
@@ -78,7 +77,7 @@ public class PlayerChatManager {
             );
 
         if (antiSpamEnabled && !bypassesChatLimits) {
-            final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
+            final String previousMessage = this.messageCache.getIfPresent(player);
             if (previousMessage != null) {
                 final double threshold = ChatConfig.ANTI_SPAM_SIMILARITY_THRESHOLD.get();
                 final double similarity = ChatFilter.calculateSimilarity(parsedMsg, previousMessage);
@@ -181,7 +180,7 @@ public class PlayerChatManager {
                     ChatConfig.ANTI_SPAM_COOLDOWN_MS.get()
             );
             this.cooldownManager.addActionCooldown(player, "chat-message", cooldownMillis);
-            this.messageCache.put(player.getUniqueId(), parsedMsg);
+            this.messageCache.put(player, parsedMsg);
             DEBUG_LOGGER.debug(
                     DebugSourceImpl.PLAYER_CHAT_ANTI_SPAM,
                     "Accepted chat message and updated anti-spam state: player=" + player.getName()
