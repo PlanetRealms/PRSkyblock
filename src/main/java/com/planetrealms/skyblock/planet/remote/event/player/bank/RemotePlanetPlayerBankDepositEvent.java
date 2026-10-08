@@ -4,6 +4,7 @@ import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerRP
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -20,5 +21,11 @@ public class RemotePlanetPlayerBankDepositEvent extends RemotePlanetPlayerRPCEve
                                               long amount) {
         super(planetId, playerId);
         this.amount = amount;
+    }
+
+
+    @Override
+    public @NotNull Type getResponseType() {
+        return Boolean.class;
     }
 }
