@@ -7,7 +7,7 @@
 ## Keep substitutions conservative: every value configured here applies globally to every
 ## filtered word containing the corresponding canonical character.
 substitutions:
-  a:
+  "a":
     - "à"
     - "á"
     - "â"
@@ -18,10 +18,10 @@ substitutions:
     - "4"
     - "а"
     - "α"
-  c:
+  "c":
     - "ç"
     - "с"
-  e:
+  "e":
     - "è"
     - "é"
     - "ê"
@@ -30,7 +30,7 @@ substitutions:
     - "€"
     - "е"
     - "ε"
-  i:
+  "i":
     - "ì"
     - "í"
     - "î"
@@ -40,10 +40,10 @@ substitutions:
     - "і"
     - "ι"
     - "ӏ"
-  k:
+  "k":
     - "к"
     - "κ"
-  o:
+  "o":
     - "ò"
     - "ó"
     - "ô"
@@ -52,28 +52,28 @@ substitutions:
     - "0"
     - "о"
     - "ο"
-  p:
+  "p":
     - "р"
     - "ρ"
-  s:
+  "s":
     - "š"
     - "$"
     - "5"
     - "ѕ"
-  t:
+  "t":
     - "ť"
     - "7"
     - "τ"
-  u:
+  "u":
     - "ù"
     - "ú"
     - "û"
     - "ü"
     - "υ"
-  v:
+  "v":
     - "ν"
-  x:
+  "x":
     - "х"
     - "χ"
-  y:
+  "y":
     - "у"
