@@ -87,26 +87,61 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                         );
                     },
                     (server, remotePlanetData) -> {
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetPlayerBankDepositEvent(planetId, sender.getUniqueId(), amount), server);
+                        if (!this.passPreDepositChecks(sender, remotePlanetData, amount)) return;
 
                         final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
-                        PREconomyType.MONEY.withdraw(playerId, context, amount);
+                        PREconomyType.MONEY.withdraw(playerId, context, amount)
+                                .thenAccept(withdrawSuccess -> {
+                                    if (!withdrawSuccess) {
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                sender,
+                                                "An error has occurred while trying to withdraw money from the player for planet bank deposit."
+                                        );
+                                        return;
+                                    }
 
-                        final long newBankBalance = remotePlanetData.getBankBalance() + amount;
-                        notifyMembersAboutPlanetBankDeposit(
-                                planetId,
-                                remotePlanetData.getMembersUUIDs(true),
-                                playerId,
-                                amount,
-                                newBankBalance
-                        );
+                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                    remoteEventBus.postToServerAndWaitForResponse(
+                                            new RemotePlanetPlayerBankDepositEvent(planetId, sender.getUniqueId(), amount),
+                                            server
+                                    ).thenAccept(depositSuccess -> {
+                                        if (!Boolean.TRUE.equals(depositSuccess)) {
+                                            DEBUG_LOGGER.error(
+                                                    DebugSourceImpl.PLANET_EVENTS,
+                                                    sender,
+                                                    "Failed to deposit " + amount + " to remote planet bank for planet " + planetId + ". Refunding player."
+                                            );
+                                            // Refund money to player
+                                            PREconomyType.MONEY.deposit(playerId, context, amount);
+                                            return;
+                                        }
 
-                        notifySenderAboutPlanetBankDeposit(
-                                sender,
-                                newBankBalance,
-                                amount
-                        );
+                                        final long newBankBalance = remotePlanetData.getBankBalance() + amount;
+                                        notifyMembersAboutPlanetBankDeposit(
+                                                planetId,
+                                                remotePlanetData.getMembersUUIDs(true),
+                                                playerId,
+                                                amount,
+                                                newBankBalance
+                                        );
+
+                                        notifySenderAboutPlanetBankDeposit(
+                                                sender,
+                                                newBankBalance,
+                                                amount
+                                        );
+                                    }).exceptionally(ex -> {
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLANET_EVENTS,
+                                                "Exception encountered during remote planet bank deposit for player " + playerId + ". Refunding player.",
+                                                ex
+                                        );
+                                        // Refund money to player
+                                        PREconomyType.MONEY.deposit(playerId, context, amount);
+                                        return null;
+                                    });
+                                });
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank", 3000),
                     true

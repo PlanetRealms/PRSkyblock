@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.event.player.bank;
 
-import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerRPCEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +12,7 @@ import java.util.UUID;
  * into the planet's bank.
  */
 @Getter
-public class RemotePlanetPlayerBankDepositEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerBankDepositEvent extends RemotePlanetPlayerRPCEvent<Boolean> {
     private final long amount;
 
     public RemotePlanetPlayerBankDepositEvent(@NotNull UUID planetId,
