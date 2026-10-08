@@ -30,13 +30,11 @@ public class PlayerPlaytimeTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        // Optimization: Iterate over online players directly to avoid scanning all cached offline players
-        // and doing Bukkit player map lookups for each offline cached player every second.
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             final PRPlayer prPlayer = playerManager.getFromCache(onlinePlayer.getUniqueId());
-            if (prPlayer != null) {
-                prPlayer.setTotalPlayTimeMillis(prPlayer.getTotalPlayTimeMillis() + 1000L);
-            }
+            if (prPlayer == null) continue;
+
+            prPlayer.setTotalPlayTimeMillis(prPlayer.getTotalPlayTimeMillis() + 1000L);
         }
     }
 }

@@ -28,16 +28,13 @@ public class MomentumTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        // Optimization: Iterate only online players rather than all cached players in memory.
-        // Executing 20 times/sec on the main thread, this reduces iterations from O(cached_players) to O(online_players).
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(onlinePlayer.getUniqueId());
             if (prPlayer == null) continue;
 
             final MomentumData data = prPlayer.getMomentumData();
-            if (data.isExpired()) {
+            if (data.isExpired())
                 data.resetMomentumData();
-            }
         }
     }
 }

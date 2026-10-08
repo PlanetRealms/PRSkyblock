@@ -9,3 +9,7 @@
 ## 2026-10-02 - Prefer `Bukkit.getOnlinePlayers()` over `playerManager.getValues()` in Periodic Tasks
 **Learning:** Iterating `PRPlayerManager.getValues()` in high-frequency (tick or second-level) tasks scans every cached player in memory (including offline players). This causes unnecessary O(cached_players) stream processing, GC allocation churn, and redundant player lookups.
 **Action:** In periodic tasks targeting active player state (e.g., `MomentumTask`, `PlayerPlaytimeTask`), iterate over `Bukkit.getOnlinePlayers()` directly and look up active instances via `playerManager.getFromCache(uuid)` to keep tick time complexity O(online_players).
+
+## 2026-10-02 - Code Formatting & Style Preferences for Tasks
+**Learning:** In task implementations: 1) Omit inline comments inside method bodies; 2) Omit curly brackets `{}` for single-line statements (`if`, `for`, `else`); 3) Prefer guard clauses (`if (condition) continue;`) over nested blocks.
+**Action:** Always format single-line control statements without brackets and use guard clauses without redundant comments.
