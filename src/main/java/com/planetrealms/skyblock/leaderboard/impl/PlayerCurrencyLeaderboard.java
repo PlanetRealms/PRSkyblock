@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.leaderboard.impl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -70,12 +69,5 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
                 LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.get()
                         .replace("<place>", place + "")
         );
-    }
-
-    public static @NotNull LeaderboardType getLeaderboardFromCurrency(@NotNull PREconomyType economyType) {
-        return switch (economyType) {
-            case MONEY -> LeaderboardType.PLAYER_MONEY;
-            case STARS -> LeaderboardType.PLAYER_STARS;
-        };
     }
 }

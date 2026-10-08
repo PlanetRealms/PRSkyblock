@@ -10,6 +10,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -27,7 +28,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final PlanetSkillType skillType;
+    @Getter
+    private final @NotNull PlanetSkillType skillType;
 
     @Override
     public @NotNull String getLeaderboardName() {

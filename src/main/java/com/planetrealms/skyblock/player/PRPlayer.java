@@ -281,7 +281,7 @@ public class PRPlayer {
     }
 
     private void updateLeaderboardCurrencyValue(@NotNull PREconomyType economyType, long newValue) {
-        INSTANCE.getLeaderboardManager().getLeaderboard("PLAYER_" + economyType.name()).modifyEntry(
+        INSTANCE.getLeaderboardManager().getPlayerCurrencyLeaderboard(economyType).modifyEntry(
                 LeaderboardEntry.forPlayerEconomy(this, economyType),
                 newValue
         );

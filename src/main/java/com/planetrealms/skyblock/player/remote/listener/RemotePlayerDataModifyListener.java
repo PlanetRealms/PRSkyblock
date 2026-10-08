@@ -6,7 +6,6 @@ import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import com.planetrealms.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
@@ -34,7 +33,7 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                 final long previousBalance = current.getBalance(economyType);
                 final long newBalance = data.getBalance(economyType);
                 if (previousBalance != newBalance) {
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType).name());
+                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getPlayerCurrencyLeaderboard(economyType);
                     leaderboard.modifyEntry(
                             LeaderboardEntry.forPlayerEconomy(current, economyType),
                             newBalance

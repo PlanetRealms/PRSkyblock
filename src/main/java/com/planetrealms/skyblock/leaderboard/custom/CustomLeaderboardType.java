@@ -1,7 +1,5 @@
 package com.planetrealms.skyblock.leaderboard.custom;
 
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.impl.CustomLeaderboard;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -15,5 +13,4 @@ public class CustomLeaderboardType {
     private final @NotNull List<@NotNull String> hologramHeader;
     private final @NotNull String hologramEntry;
     private final @NotNull String hologramNoEntry;
-    private transient final @NotNull AbstractLeaderboard leaderboard = new CustomLeaderboard(this);
 }
