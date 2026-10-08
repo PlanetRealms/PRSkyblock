@@ -255,7 +255,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeMongoDatastore();
         this.initializeManagers();
         new VaultUnlockedEconomy(this).register();
-        new LegacyVaultEconomy(this).register();
+      //  new LegacyVaultEconomy(this).register();
 
         DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
         DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
