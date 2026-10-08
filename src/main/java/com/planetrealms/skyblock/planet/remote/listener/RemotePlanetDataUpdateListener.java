@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.planet.remote.listener;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
@@ -34,26 +33,27 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
             final double previousPoints = current.getPoints().getTotalPoints();
             final double newPoints = data.getPoints().getTotalPoints();
             if (newPoints != previousPoints) {
-                final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-                totalPoints.modifyEntry(
+                this.leaderboardManager.getPlanetTotalPointsLeaderboard().modifyEntry(
                         PlanetLeaderboardEntry.forPlanetPoints(current),
                         newPoints
                 );
+            }
 
-                for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
-                    final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
-                    if (skillType == null) continue;
+            for (PlanetSkillType skillType : PlanetSkillType.values()) {
+                final double previousSkillPoints = current.getPoints()
+                        .getSource(skillType.getSourceType())
+                        .getTotalPoints();
+                final double newSkillPoints = data.getPoints()
+                        .getSource(skillType.getSourceType())
+                        .getTotalPoints();
 
-                    final double previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
-                    final double newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
-                    if (previousSkillPoints == newSkillPoints) continue;
+                if (previousSkillPoints == newSkillPoints)
+                    continue;
 
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
-                    leaderboard.modifyEntry(
-                            PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
-                            newSkillPoints
-                    );
-                }
+                this.leaderboardManager.getPlanetSkillLeaderboard(skillType).modifyEntry(
+                        PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
+                        newSkillPoints
+                );
             }
         }
 

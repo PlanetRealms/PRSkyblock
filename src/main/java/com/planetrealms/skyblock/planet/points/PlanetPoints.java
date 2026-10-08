@@ -7,7 +7,6 @@ import com.planetrealms.morphia.annotations.PostLoad;
 import com.planetrealms.morphia.utils.IndexDirection;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
@@ -57,19 +56,18 @@ public class PlanetPoints {
         final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
         final float points = this.calculateTotalPoints() + pointsToAdd;
 
-        final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
+        final AbstractLeaderboard leaderboard = leaderboardManager.getPlanetTotalPointsLeaderboard();
         leaderboard.modifyEntry(
                 PlanetLeaderboardEntry.forPlanetPoints(data),
                 points
         );
 
-        final LeaderboardType leaderboardType = sourceType.getLeaderboardType();
-        final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
+        final PlanetSkillType skillType = PlanetSkillType.fromSourceType(sourceType);
 
         final double previousSkillPoints = sourceInstance.getTotalPoints();
         final double newSkillPoints = previousSkillPoints + context.getPoints();
 
-        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.getLeaderboard(leaderboardType.name());
+        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.getPlanetSkillLeaderboard(skillType);
         pointsLeaderboard.modifyEntry(
                 PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
                 newSkillPoints

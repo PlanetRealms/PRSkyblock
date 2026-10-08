@@ -4,7 +4,6 @@ import com.planetrealms.protocol.event.planet.UpstreamPlanetLoadEvent;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.event.PlanetCreateEvent;
@@ -32,15 +31,12 @@ public class RemotePlanetEventConvertor implements Listener {
     private void onPlanetCreate(PlanetCreateEvent event) {
         final RemotePlanetData data = RemotePlanetData.of(event.getPlanetInstance());
 
-        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-        totalPoints.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data));
+        final AbstractLeaderboard totalPoints = this.leaderboardManager.getPlanetTotalPointsLeaderboard();
+        totalPoints.upsertEntry(PlanetLeaderboardEntry.forPlanetPoints(data));
 
-        for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
-            final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
-            if (skillType == null) continue;
-
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
-            leaderboard.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
+        for (PlanetSkillType skillType : PlanetSkillType.values()) {
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.getPlanetSkillLeaderboard(skillType);
+            leaderboard.upsertEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
         remoteEventBus.post(new RemotePlanetCreateEvent(data));
