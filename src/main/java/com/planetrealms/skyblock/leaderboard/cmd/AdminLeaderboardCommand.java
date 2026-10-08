@@ -5,11 +5,9 @@ import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.cmd.arg.AbstractLeaderboardArgument;
+import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardViewArgument;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.CustomLeaderboardTypeArgument;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
-import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologram;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramData;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -45,19 +43,20 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("hologram"),
                         new LiteralArgument("create"),
-                        new AbstractLeaderboardArgument()
+                        new LeaderboardViewArgument()
                                 .executesPlayer((sender, args) -> {
                                     final Location location = sender.getLocation().clone();
-                                    final AbstractLeaderboard leaderboard = args.getUnchecked(0);
+                                    final String leaderboardView = args.getUnchecked(0);
 
                                     final LeaderboardHologramData data = new LeaderboardHologramData(
                                             LocationDataParser.fromBukkitLocation(location),
-                                            leaderboard.getLeaderboardName()
+                                            leaderboardView
                                     );
-                                    final LeaderboardHologram hologram = new LeaderboardHologram(data);
 
-                                    this.leaderboardHologramManager.add(data, hologram);
-                                    sender.sendMessage(ColorUtils.color("<green>Hologram created!"));
+                                    if (this.leaderboardHologramManager.addHologram(data))
+                                        sender.sendMessage(ColorUtils.color("<green>Hologram created!"));
+                                    else
+                                        sender.sendMessage(ColorUtils.color("<red>Could not create leaderboard hologram."));
                                 })
                 )
                 .thenNestedWithUsage(

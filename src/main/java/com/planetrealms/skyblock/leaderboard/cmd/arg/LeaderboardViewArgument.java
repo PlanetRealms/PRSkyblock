@@ -4,31 +4,30 @@ import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class AbstractLeaderboardArgument extends CustomArgument<AbstractLeaderboard, String> {
+public class LeaderboardViewArgument extends CustomArgument<String, String> {
 
-    public AbstractLeaderboardArgument() {
+    public LeaderboardViewArgument() {
         super(new StringArgument("leaderboard"), info -> {
             final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
+            final String input = info.input();
+            final String viewName = leaderboardManager.resolveLeaderboardViewName(input);
 
-            final String leaderboardName = info.input();
+            if (viewName == null)
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
+                        "<red>Invalid leaderboard specified: <leaderboard>",
+                        Placeholder.parsed("leaderboard", input)
+                ));
 
-            return leaderboardManager.getOrThrow(
-                    leaderboardName,
-                    () -> CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                            "<red>Invalid leaderboard specified: <leaderboard>",
-                            Placeholder.parsed("leaderboard", leaderboardName)
-                    ))
-            );
+            return viewName;
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getLeaderboardManager().getLeaderboardNames()
+                INSTANCE.getLeaderboardManager().getLeaderboardViewNames()
         ));
     }
 }
