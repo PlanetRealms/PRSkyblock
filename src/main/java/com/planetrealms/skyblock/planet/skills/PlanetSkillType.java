@@ -1,11 +1,9 @@
 package com.planetrealms.skyblock.planet.skills;
 
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 @Getter
 @RequiredArgsConstructor
@@ -17,15 +15,14 @@ public enum PlanetSkillType {
 
     private final @NotNull PlanetPointsSourceType sourceType;
 
-    public static @Nullable PlanetSkillType fromLeaderboardType(@NotNull LeaderboardType type) {
-        return switch (type) {
-            case PLANET_MINING -> MINING;
-            case PLANET_FARMING -> FARMING;
-            case PLANET_SLAYING -> SLAYING;
-            default -> null;
+    public static @NotNull PlanetSkillType fromSourceType(@NotNull PlanetPointsSourceType sourceType) {
+        return switch (sourceType) {
+            case CROPS_FARMED -> FARMING;
+            case ENTITY_KILLS -> SLAYING;
+            case BLOCKS_BROKEN -> MINING;
+            case FISH_CAUGHT -> FISHING;
         };
     }
-
 
     private static final PlanetSkillType[] vals = values();
 

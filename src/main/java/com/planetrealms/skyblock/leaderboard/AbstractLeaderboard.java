@@ -1,22 +1,23 @@
 package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@Getter
 public abstract class AbstractLeaderboard {
     private final @NotNull List<@NotNull LeaderboardEntry> entries = new ArrayList<>();
+    private final @NotNull Map<@NotNull UUID, @NotNull LeaderboardEntry> entriesById = new HashMap<>();
 
     public abstract @NotNull String getLeaderboardName();
     public abstract void loadAction();
@@ -25,126 +26,154 @@ public abstract class AbstractLeaderboard {
     public abstract @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place);
     public abstract @NotNull String getNoHologramEntry(int place);
 
-    public void addEntry(@NotNull LeaderboardEntry entry) {
+    /**
+     * Adds an entry while a leaderboard is being bulk-loaded. Entries are sorted
+     * once after {@link #loadAction()} finishes.
+     */
+    protected synchronized void addEntry(@NotNull LeaderboardEntry entry) {
+        final LeaderboardEntry previous = this.entriesById.put(entry.getUniqueId(), entry);
+        if (previous != null)
+            this.entries.remove(previous);
+
         this.entries.addLast(entry);
     }
 
-    public void sort() {
-        this.entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::getValue)));
+    /**
+     * Inserts or replaces a live entry while preserving rank order.
+     */
+    public synchronized void upsertEntry(@NotNull LeaderboardEntry entry) {
+        final LeaderboardEntry previous = this.entriesById.get(entry.getUniqueId());
+        if (previous != null)
+            this.removeEntry(previous);
+
+        this.insertSorted(entry);
+        this.entriesById.put(entry.getUniqueId(), entry);
+        INSTANCE.getLeaderboardManager().updateHolograms();
     }
 
-    public void reload() {
+    public synchronized void sort() {
+        this.entries.sort(
+                Comparator.comparingDouble(LeaderboardEntry::getValue)
+                        .reversed()
+        );
+    }
+
+    public synchronized void reload() {
         this.entries.clear();
+        this.entriesById.clear();
+
         this.loadAction();
         this.sort();
     }
 
     /**
-     * Modify the entry of an entry inside the leaderboard. This is done by getting the index,
-     * then performing a linear search starting from the index for a higher/lower value.
-     * @param currentEntry Current entry. Must be before the change.
-     * @param newValue New value.
+     * Replaces an entry with a new value while preserving rank order.
+     *
+     * <p>The entry is resolved by UUID instead of relying on the supplied value
+     * still matching the in-memory value. This avoids duplicate entries when
+     * remote updates arrive with slightly stale snapshots.</p>
      */
-    public void modifyEntry(@NotNull LeaderboardEntry currentEntry, double newValue) {
+    public synchronized void modifyEntry(@NotNull LeaderboardEntry currentEntry, double newValue) {
+        final UUID uniqueId = currentEntry.getUniqueId();
+        final LeaderboardEntry previous = this.entriesById.get(uniqueId);
+
+        if (previous != null && Double.compare(previous.getValue(), newValue) == 0)
+            return;
+
+        if (previous != null)
+            this.removeEntry(previous);
+
         final LeaderboardEntry newEntry = currentEntry.clone(newValue);
-
-        final int index = this.getIndex(currentEntry);
-        if (index == -1) { // not found
-            this.entries.addLast(newEntry);
-            return;
-        }
-
-        final double previousPoints = currentEntry.getValue();
-        int newPosition = index;
-        if (previousPoints < newValue)
-            while (true) {
-                final LeaderboardEntry entry = this.getEntry(newPosition - 1);
-                if (entry == null || entry.getValue() > newValue)
-                    break;
-
-                newPosition--;
-            }
-        else if (previousPoints > newValue)
-            while (true) {
-                final LeaderboardEntry entry = this.getEntry(newPosition + 1);
-                if (entry == null || entry.getValue() < newValue)
-                    break;
-
-                newPosition++;
-            }
-        else
-            return;
-
-
-        this.entries.remove(index);
-        this.entries.add(newPosition, newEntry);
+        this.insertSorted(newEntry);
+        this.entriesById.put(uniqueId, newEntry);
 
         INSTANCE.getLeaderboardManager().updateHolograms();
     }
 
-    /**
-     * This tries to look up the index for a specific entry.
-     * It performs a binary search first, then finds the two boundaries with the same value.
-     * Finally, it iterates over those 2 boundaries and finds the entry with the correct ID.
-     *
-     * @param entry entry to search for
-     * @return Entry index, or -1 if not found
-     */
-    public int getIndex(@NotNull LeaderboardEntry entry) {
+    public synchronized int getIndex(@NotNull LeaderboardEntry entry) {
+        final LeaderboardEntry storedEntry = this.entriesById.get(entry.getUniqueId());
+        if (storedEntry == null)
+            return -1;
+
+        final int sortedIndex = this.findSortedIndex(storedEntry);
+        if (sortedIndex != -1)
+            return sortedIndex;
+
+        return this.entries.indexOf(storedEntry);
+    }
+
+    public synchronized @Nullable LeaderboardEntry getRankedEntry(int index) {
+        if (index < 0 || index >= this.entries.size())
+            return null;
+
+        return this.entries.get(index);
+    }
+
+    public synchronized @NotNull List<@NotNull LeaderboardEntry> getEntries() {
+        return List.copyOf(this.entries);
+    }
+
+    private void removeEntry(@NotNull LeaderboardEntry entry) {
+        final int index = this.findSortedIndex(entry);
+        if (index != -1)
+            this.entries.remove(index);
+        else
+            this.entries.remove(entry);
+    }
+
+    private void insertSorted(@NotNull LeaderboardEntry entry) {
         int low = 0;
-        int high = this.entries.size() - 1;
-        int result = -1;
+        int high = this.entries.size();
 
-        int last = -1;
-
-        while (low <= high) {
-            final int mid = low + (high - low) / 2;
-            final LeaderboardEntry found = this.entries.get(mid);
-            if (found.getValue() == entry.getValue()) {
-                result = mid; // Found a match, but keep searching left
-                if (last == -1)
-                    last = this.findLast(entry, result, low, high);
-                high = mid - 1;
-            } else if (found.getValue() > entry.getValue())
+        while (low < high) {
+            final int mid = (low + high) >>> 1;
+            if (this.entries.get(mid).getValue() >= entry.getValue())
                 low = mid + 1;
             else
-                high = mid - 1;
+                high = mid;
         }
 
-        if (result == -1) return -1;
+        this.entries.add(low, entry);
+    }
 
-        for (int i = result; i <= last; i++) {
-            final LeaderboardEntry found = this.entries.get(i);
-            if (entry.getUniqueId().equals(found.getUniqueId()))
-                return i;
+    private int findSortedIndex(@NotNull LeaderboardEntry entry) {
+        int low = 0;
+        int high = this.entries.size() - 1;
+
+        while (low <= high) {
+            final int mid = (low + high) >>> 1;
+            final LeaderboardEntry found = this.entries.get(mid);
+            final int comparison = Double.compare(found.getValue(), entry.getValue());
+
+            if (comparison > 0) {
+                low = mid + 1;
+                continue;
+            }
+
+            if (comparison < 0) {
+                high = mid - 1;
+                continue;
+            }
+
+            int first = mid;
+            while (
+                    first > 0
+                            && Double.compare(this.entries.get(first - 1).getValue(), entry.getValue()) == 0
+            )
+                first--;
+
+            for (int i = first; i < this.entries.size(); i++) {
+                final LeaderboardEntry candidate = this.entries.get(i);
+                if (Double.compare(candidate.getValue(), entry.getValue()) != 0)
+                    break;
+
+                if (candidate.getUniqueId().equals(entry.getUniqueId()))
+                    return i;
+            }
+
+            return -1;
         }
 
         return -1;
     }
-
-    private int findLast(@NotNull LeaderboardEntry entry, int startingPoint, int low, int high) {
-        int result = startingPoint;
-
-        while (low <= high) {
-            final int mid = low + (high - low) / 2;
-            final LeaderboardEntry found = this.entries.get(mid);
-            if (found.getValue() == entry.getValue()) {
-                result = mid; // Found a match, but keep searching right
-                low = mid + 1;
-            } else if (found.getValue() > entry.getValue())
-                low = mid + 1;
-            else
-                high = mid - 1;
-        }
-
-        return result;
-    }
-
-    private @Nullable LeaderboardEntry getEntry(int index) {
-        return (this.entries.size() > index && index >= 0)
-                ? this.entries.get(index)
-                : null;
-    }
 }
-
-
