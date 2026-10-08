@@ -1,3 +1,6 @@
+hologram:
+  navigation: "<gray>Click: <white>next <dark_gray>• <gray>Sneak-click: <white>previous <dark_gray>• <gold><page> <gray>(<page_number>/<page_count>)"
+
 player:
   hologram:
     header:
