@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.leaderboard.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
-import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -9,18 +8,20 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
+import com.planetrealms.skyblock.leaderboard.LeaderboardView;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.gui.config.PlanetLeaderboardGUIConfig;
+import com.planetrealms.skyblock.leaderboard.impl.PlanetSkillLeaderboard;
+import com.planetrealms.skyblock.leaderboard.impl.PlanetTotalPointsLeaderboard;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.text.WordUtils;
 import com.planetrealms.toolkit.builder.ItemBuilder;
+import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,28 +39,31 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
     private final PlanetLeaderboardGUIConfig leaderboardConfig;
     private final @Nullable RemotePlanetData data;
-    private final int leaderboardTypeIndex;
-    private final @NotNull LeaderboardType leaderboardType;
+    private final @NotNull LeaderboardView leaderboardView;
+    private final int pageIndex;
     private final @NotNull AbstractLeaderboard leaderboard;
 
-    public PlanetLeaderboardGUI(@Nullable RemotePlanetData data, int leaderboardTypeIndex) {
+    public PlanetLeaderboardGUI(@Nullable RemotePlanetData data, int pageIndex) {
         super("planet_leaderboard");
         this.data = data;
-        this.leaderboardTypeIndex = leaderboardTypeIndex;
-        this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
 
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-        this.leaderboard = leaderboardManager.getLeaderboard(this.leaderboardType.name());
+        this.leaderboardView = leaderboardManager.getRequiredLeaderboardView(LeaderboardManager.PLANET_VIEW);
+        this.pageIndex = Math.floorMod(pageIndex, this.leaderboardView.getPageCount());
+        this.leaderboard = this.leaderboardView.getPage(this.pageIndex);
 
         this.leaderboardConfig = (PlanetLeaderboardGUIConfig) super.config;
         this.outlinePane = new OutlinePane(9, this.getRows());
         this.staticPane = new StaticPane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
-        this.addResolver(Placeholder.parsed("leaderboard",
-                WordUtils.capitalizeFully(this.leaderboard.getLeaderboardName()
-                        .replace("PLANET_", "")
-                        .replace("_", " "))
+        this.addResolver(Placeholder.parsed(
+                "leaderboard",
+                WordUtils.capitalizeFully(
+                        this.leaderboard.getLeaderboardName()
+                                .replace("PLANET_", "")
+                                .replace("_", " ")
+                )
         ));
 
         this.initialize();
@@ -68,9 +72,9 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboard.getEntries();
-        for (LeaderboardEntry entry : entries) {
-            if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
+        for (LeaderboardEntry entry : this.leaderboard.getEntries()) {
+            if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries())
+                break;
 
             this.outlinePane.addItem(this.getEntry(entry, place));
             place++;
@@ -78,10 +82,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
         final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
         if (this.data != null) {
-            final LeaderboardEntry entry = this.leaderboardType == LeaderboardType.PLANET_TOTAL_POINTS ?
-                    PlanetLeaderboardEntry.forPlanetPoints(this.data) :
-                    PlanetLeaderboardEntry.forPlanetPoints(this.data, PlanetSkillType.fromLeaderboardType(this.leaderboardType));
-
+            final LeaderboardEntry entry = this.getOwnEntry();
             place = this.leaderboard.getIndex(entry) + 1;
 
             this.staticPane.addItem(this.getEntry(entry, place), slot);
@@ -94,12 +95,34 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                new PlanetLeaderboardGUI(this.getUpdatedData(), this.getNextIndex()).show(event.getWhoClicked())
+                                new PlanetLeaderboardGUI(
+                                        this.getUpdatedData(),
+                                        this.leaderboardView.getNextPageIndex(this.pageIndex)
+                                ).show(event.getWhoClicked())
                         ))
         );
 
         this.addPane(Slot.fromIndex(0), this.outlinePane);
         this.addPane(Slot.fromIndex(0), this.staticPane);
+    }
+
+    private @NotNull LeaderboardEntry getOwnEntry() {
+        if (this.data == null)
+            throw new IllegalStateException("Cannot create own planet leaderboard entry without planet data");
+
+        if (this.leaderboard instanceof PlanetTotalPointsLeaderboard)
+            return PlanetLeaderboardEntry.forPlanetPoints(this.data);
+
+        if (this.leaderboard instanceof PlanetSkillLeaderboard skillLeaderboard)
+            return PlanetLeaderboardEntry.forPlanetPoints(
+                    this.data,
+                    skillLeaderboard.getSkillType()
+            );
+
+        throw new IllegalStateException(
+                "Unsupported leaderboard page in planet leaderboard view: "
+                        + this.leaderboard.getLeaderboardName()
+        );
     }
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
@@ -133,12 +156,9 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         return GuiButton.of(itemBuilder);
     }
 
-    private int getNextIndex() {
-        return (this.leaderboardTypeIndex + 1) % LeaderboardType.getPlanetTypes().length;
-    }
-
-    private RemotePlanetData getUpdatedData() {
-        if (this.data == null) return null;
+    private @Nullable RemotePlanetData getUpdatedData() {
+        if (this.data == null)
+            return null;
 
         return INSTANCE.getRemotePlanetManager()
                 .getPlanetDataByPlanetId(this.data.getPlanetId(), false);

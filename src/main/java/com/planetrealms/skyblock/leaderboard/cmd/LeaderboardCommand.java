@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.leaderboard.cmd;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.protocol.annotation.PRCommand;
-import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.gui.PlayerLeaderboardGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
@@ -20,6 +19,6 @@ public class  LeaderboardCommand extends PaperUsageCommandTree {
 
     private void onMenu(Player player, CommandArguments args) {
         final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        new PlayerLeaderboardGUI(prPlayer, PREconomyType.MONEY).show(player);
+        new PlayerLeaderboardGUI(prPlayer).show(player);
     }
 }

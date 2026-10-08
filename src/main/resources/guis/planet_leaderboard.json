@@ -47,7 +47,10 @@
       "slot": 41,
       "itemBuilder": {
         "material": "LADDER",
-        "display": "<green>Current Leaderboard: <leaderboard>"
+        "display": "<green>Current Page: <leaderboard>",
+        "lore": [
+          "<gray>Click to view the next planet stat"
+        ]
       }
     }
   }

@@ -24,13 +24,6 @@
           "<gray>Balance: <points>"
         ]
       }
-    },
-    "switch_currency": {
-      "slot": 32,
-      "itemBuilder": {
-        "material": "LADDER",
-        "display": "<green>Currency Type: <leaderboard>"
-      }
     }
   }
 }
