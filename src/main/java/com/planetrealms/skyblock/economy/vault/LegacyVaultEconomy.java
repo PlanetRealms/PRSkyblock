@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import net.milkbowl.vault.economy.AbstractEconomy;
+import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 import org.bukkit.OfflinePlayer;
@@ -14,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -38,7 +40,7 @@ public final class LegacyVaultEconomy extends AbstractEconomy {
 
     public void register() {
         this.plugin.getServer().getServicesManager().register(
-                net.milkbowl.vault.economy.Economy.class,
+                Economy.class,
                 this,
                 this.plugin,
                 ServicePriority.Highest
@@ -67,7 +69,7 @@ public final class LegacyVaultEconomy extends AbstractEconomy {
 
     @Override
     public @NotNull String format(double amount) {
-        return String.format(java.util.Locale.ROOT, "%.0f Money", amount);
+        return String.format(Locale.ROOT, "%.0f Money", amount);
     }
 
     @Override
