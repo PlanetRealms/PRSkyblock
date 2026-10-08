@@ -40,6 +40,7 @@ import com.planetrealms.skyblock.cmd.custom.CustomCommandManager;
 import com.planetrealms.skyblock.config.PRConfig.MongoDB;
 import com.planetrealms.skyblock.config.PRConfig.RabbitMQ;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
@@ -252,6 +253,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
+        new VaultUnlockedEconomy(this).register();
 
         DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
         DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
@@ -264,8 +266,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
         // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
-        this.initializeMessageQueue().thenAccept(unused ->
-                taskScheduler.schedule(Tasks.sync(this, ctx -> {
+        this.initializeMessageQueue().thenAccept(_ ->
+                taskScheduler.schedule(Tasks.sync(this, _ -> {
                     CommandAPI.unregister("gamemode");
 
                     this.commands.addAll(PRAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
@@ -443,7 +445,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
         final CompletableFuture<Void> future = new CompletableFuture<>();
 
-        taskScheduler.schedule(Tasks.async(this, ctx -> {
+        taskScheduler.schedule(Tasks.async(this, _ -> {
             this.rabbitManager.initializeConnection();
 
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
@@ -537,7 +539,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetAdvertisementBidManager.loadAction();
         this.planetLevelConfigManager.loadAction(true);
         this.boosterItemManager.loadAction(true);
-        taskScheduler.schedule(Tasks.async(this, ctx -> {
+        taskScheduler.schedule(Tasks.async(this, _ -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();
             this.planetSettingsConfigManager.loadAction(true);

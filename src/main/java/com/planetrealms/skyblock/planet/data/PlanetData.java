@@ -511,7 +511,8 @@ public class PlanetData implements PlanetUpgradeView {
      */
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
         final boolean upgraded = this.upgrades.upgrade(upgrade);
-        if (upgraded) this.postRemoteChange();
+        if (upgraded) 
+            this.postRemoteChange();
         return upgraded;
     }
     
