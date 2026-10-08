@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.player.chat.filter.ai;
 
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
+import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterSubstitutionsConfig;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
@@ -60,9 +61,11 @@ final class AiChatFilterMatcher {
         final String normalized = Normalizer.normalize(value, Normalizer.Form.NFKC)
                 .toLowerCase(Locale.ROOT);
 
+        final AiChatFilterSubstitutionsConfig.Substitutions substitutions =
+                AiChatFilterSubstitutionsConfig.SUBSTITUTIONS.get();
         final StringBuilder alias = new StringBuilder();
         normalized.codePoints().forEach(codePoint -> {
-            final int mapped = normalizeKnownSubstitution(codePoint);
+            final int mapped = substitutions.normalize(codePoint);
             if (Character.isLetterOrDigit(mapped))
                 alias.appendCodePoint(mapped);
         });
@@ -116,42 +119,18 @@ final class AiChatFilterMatcher {
         return regex.toString();
     }
 
-    private static int normalizeKnownSubstitution(final int codePoint) {
-        return switch (codePoint) {
-            case '0', 'ο', 'о' -> 'o';
-            case '1', '!', 'і', 'ι', 'ӏ' -> 'i';
-            case '3', '€', 'е', 'ε' -> 'e';
-            case '4', '@', 'а', 'α' -> 'a';
-            case '5', '$', 'ѕ' -> 's';
-            case '7', 'τ' -> 't';
-            case 'с' -> 'c';
-            case 'к', 'κ' -> 'k';
-            case 'р', 'ρ' -> 'p';
-            case 'х', 'χ' -> 'x';
-            case 'у' -> 'y';
-            case 'ν' -> 'v';
-            case 'υ' -> 'u';
-            default -> codePoint;
-        };
-    }
-
     private static @NotNull String characterPattern(final char character) {
-        return switch (Character.toLowerCase(character)) {
-            case 'a' -> "[aàáâãäå@4аα]";
-            case 'c' -> "[cçс]";
-            case 'e' -> "[eèéêë3€еε]";
-            case 'i' -> "[iìíîï1!іιӏ]";
-            case 'k' -> "[kкκ]";
-            case 'o' -> "[oòóôõö0оο]";
-            case 'p' -> "[pрρ]";
-            case 's' -> "[sš$5ѕ]";
-            case 't' -> "[tť7τ]";
-            case 'u' -> "[uùúûüυ]";
-            case 'v' -> "[vν]";
-            case 'x' -> "[xхχ]";
-            case 'y' -> "[yу]";
-            default -> Pattern.quote(String.valueOf(character));
-        };
+        final int canonical = Character.toLowerCase(character);
+        final Set<Integer> alternatives = AiChatFilterSubstitutionsConfig.SUBSTITUTIONS
+                .get()
+                .getAlternatives(canonical);
+
+        if (alternatives.size() == 1)
+            return Pattern.quote(String.valueOf(character));
+
+        return alternatives.stream()
+                .map(codePoint -> Pattern.quote(new String(Character.toChars(codePoint))))
+                .collect(Collectors.joining("|", "(?:", ")"));
     }
 
     private static @NotNull String maskMatch(@NotNull final String match, final char replacementCharacter) {
