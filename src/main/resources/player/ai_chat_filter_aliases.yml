@@ -1,16 +1,21 @@
 ## Context-sensitive AI chat filter aliases.
 ##
-## The learned-filter cache normally matches canonical prohibited words/phrases anywhere in a message.
-## Some phrases are unsafe to match that way because surrounding context can completely change their meaning.
-## For example, "kill yourself" is abusive as a direct message, while "he told me to kill yourself" or
-## "I won't kys" need contextual classification rather than an automatic punishment.
+## Entries here are matched only when the complete message is the canonical phrase or
+## one of its aliases. Surrounding conversational context is intentionally sent to the AI.
 ##
-## Each key below is the canonical phrase stored in MongoDB. Listing it here makes the local matcher only
-## match when the entire message is that phrase or one of the configured aliases (ignoring punctuation,
-## spacing, case and the normal supported obfuscations). Messages with additional surrounding context are
-## deliberately sent to the AI classifier instead.
-##
-## Aliases are semantic shorthand forms that cannot be derived from character substitutions alone.
+## This is especially useful for direct self-harm encouragement, where quoting/reporting
+## the same phrase must not automatically punish the speaker.
 contextual-aliases:
   "kill yourself":
     - "kys"
+    - "go kys"
+    - "you should kys"
+    - "go kill yourself"
+    - "end yourself"
+    - "off yourself"
+    - "unalive yourself"
+    - "neck yourself"
+    - "hang yourself"
+    - "go die"
+    - "drink bleach"
+    - "jump off a bridge"
