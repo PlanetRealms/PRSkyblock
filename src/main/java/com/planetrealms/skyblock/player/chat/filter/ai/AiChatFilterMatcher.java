@@ -1,36 +1,76 @@
 package com.planetrealms.skyblock.player.chat.filter.ai;
 
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
+import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterSubstitutionsConfig;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.Normalizer;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
- * Builds deterministic, obfuscation-aware matchers from canonical learned filters.
+ * Builds deterministic, obfuscation-aware matchers from canonical filters and scoped aliases.
  */
 @UtilityClass
 final class AiChatFilterMatcher {
-    private static final String INLINE_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]*";
-    private static final String WORD_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]+";
+    private static final String SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]*";
+    private static final String REQUIRED_SEPARATOR = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]+";
     private static final String DIRECT_MESSAGE_PADDING = "[\\p{Z}\\s\\p{P}\\p{S}_\\u200B-\\u200D\\uFEFF]*";
 
-    static @NotNull Pattern compile(@NotNull final String filter) {
+    static @NotNull Pattern compile(
+            @NotNull final String filter,
+            @NotNull final Collection<@NotNull String> learnedAliases
+    ) {
         final String canonical = filter.toLowerCase(Locale.ROOT).trim();
-        final List<String> aliases = AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().get(canonical);
+        final List<String> configuredAliases = AiChatFilterAliasesConfig.CONTEXTUAL_ALIASES.get().get(canonical);
 
-        if (aliases != null)
-            return compileContextual(canonical, aliases);
+        final Set<String> sources = new LinkedHashSet<>();
+        sources.add(canonical);
+        if (configuredAliases != null)
+            configuredAliases.stream()
+                    .map(AiChatFilterMatcher::normalizeAlias)
+                    .filter(alias -> !alias.isBlank())
+                    .forEach(sources::add);
 
-        return Pattern.compile(
-                buildBoundedRegex(canonical),
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
-        );
+        learnedAliases.stream()
+                .map(AiChatFilterMatcher::normalizeAlias)
+                .filter(alias -> !alias.isBlank())
+                .forEach(sources::add);
+
+        final String alternatives = sources.stream()
+                .map(AiChatFilterMatcher::buildCoreRegex)
+                .collect(Collectors.joining("|"));
+
+        final String regex = configuredAliases == null
+                ? "(?<![\\p{L}\\p{N}])(?:"
+                        + alternatives
+                        + ")(?!(?:[\\p{L}\\p{N}]|[\\p{P}\\p{S}_]+[\\p{L}\\p{N}]))"
+                : "^" + DIRECT_MESSAGE_PADDING + "(?:" + alternatives + ")" + DIRECT_MESSAGE_PADDING + "$";
+
+        return Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    }
+
+    static @NotNull String normalizeAlias(@NotNull final String value) {
+        final String normalized = Normalizer.normalize(value, Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT);
+
+        final AiChatFilterSubstitutionsConfig.Substitutions substitutions =
+                AiChatFilterSubstitutionsConfig.SUBSTITUTIONS.get();
+        final StringBuilder alias = new StringBuilder();
+        normalized.codePoints().forEach(codePoint -> {
+            final int mapped = substitutions.normalize(codePoint);
+            if (Character.isLetterOrDigit(mapped))
+                alias.appendCodePoint(mapped);
+        });
+
+        return alias.toString();
     }
 
     static @NotNull MaskResult mask(
@@ -55,46 +95,24 @@ final class AiChatFilterMatcher {
         return new MaskResult(result.toString(), true);
     }
 
-    /**
-     * Compiles a context-sensitive filter so local matching only handles the complete
-     * canonical phrase or an explicitly configured alias. Any additional message context
-     * is intentionally left for the AI classifier to interpret.
-     */
-    private static @NotNull Pattern compileContextual(
-            @NotNull final String canonical,
-            @NotNull final List<@NotNull String> aliases
-    ) {
-        final String alternatives = Stream.concat(Stream.of(canonical), aliases.stream())
-                .map(AiChatFilterMatcher::buildCoreRegex)
-                .collect(Collectors.joining("|"));
-
-        return Pattern.compile(
-                "^" + DIRECT_MESSAGE_PADDING + "(?:" + alternatives + ")" + DIRECT_MESSAGE_PADDING + "$",
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
-        );
-    }
-
-    private static @NotNull String buildBoundedRegex(@NotNull final String filter) {
-        return "(?<![\\p{L}\\p{N}])" + buildCoreRegex(filter) + "(?![\\p{L}\\p{N}])";
-    }
-
-    private static @NotNull String buildCoreRegex(@NotNull final String filter) {
+    private static @NotNull String buildCoreRegex(@NotNull final String source) {
         final StringBuilder regex = new StringBuilder();
         boolean previousWasLetterOrDigit = false;
 
-        for (int index = 0; index < filter.length(); index++) {
-            final char character = filter.charAt(index);
+        for (int index = 0; index < source.length(); index++) {
+            final char character = source.charAt(index);
 
             if (Character.isWhitespace(character)) {
-                regex.append(WORD_SEPARATOR);
+                regex.append(REQUIRED_SEPARATOR);
                 previousWasLetterOrDigit = false;
                 continue;
             }
 
             if (previousWasLetterOrDigit)
-                regex.append(INLINE_SEPARATOR);
+                regex.append(SEPARATOR);
 
-            regex.append(characterPattern(character));
+            final String characterPattern = characterPattern(character);
+            regex.append("(?:").append(characterPattern).append(")+");
             previousWasLetterOrDigit = Character.isLetterOrDigit(character);
         }
 
@@ -102,17 +120,17 @@ final class AiChatFilterMatcher {
     }
 
     private static @NotNull String characterPattern(final char character) {
-        return switch (Character.toLowerCase(character)) {
-            case 'a' -> "[aàáâãäå@4]";
-            case 'c' -> "[cç]";
-            case 'e' -> "[eèéêë3]";
-            case 'i' -> "[iìíîï1!]";
-            case 'o' -> "[oòóôõö0]";
-            case 's' -> "[sš$5]";
-            case 't' -> "[tť7]";
-            case 'u' -> "[uùúûü]";
-            default -> Pattern.quote(String.valueOf(character));
-        };
+        final int canonical = Character.toLowerCase(character);
+        final Set<Integer> alternatives = AiChatFilterSubstitutionsConfig.SUBSTITUTIONS
+                .get()
+                .getAlternatives(canonical);
+
+        if (alternatives.size() == 1)
+            return Pattern.quote(String.valueOf(character));
+
+        return alternatives.stream()
+                .map(codePoint -> Pattern.quote(new String(Character.toChars(codePoint))))
+                .collect(Collectors.joining("|", "(?:", ")"));
     }
 
     private static @NotNull String maskMatch(@NotNull final String match, final char replacementCharacter) {
