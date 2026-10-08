@@ -1,11 +1,10 @@
 ## Deterministic character substitutions used by the AI chat filter.
 ##
-## Keys are canonical characters. Values are accepted substitutions for that character.
-## These mappings are used both to normalize AI-learned aliases and to build local
-## obfuscation-aware matcher patterns.
+## Keys are canonical characters. Values are literal single-character alternatives.
+## The same map is used for local regex matching and AI-learned alias normalization.
 ##
-## Keep substitutions conservative: every value configured here applies globally to every
-## filtered word containing the corresponding canonical character.
+## Keep this conservative: every configured substitution applies globally to every filter
+## containing that canonical character.
 substitutions:
   "a":
     - "à"
@@ -14,66 +13,202 @@ substitutions:
     - "ã"
     - "ä"
     - "å"
-    - "@"
-    - "4"
+    - "ā"
+    - "ă"
+    - "ą"
+    - "ǎ"
+    - "ɑ"
     - "а"
     - "α"
+    - "@"
+    - "4"
+
+  "b":
+    - "ḅ"
+    - "ḇ"
+    - "ƀ"
+    - "β"
+    - "в"
+    - "8"
+
   "c":
     - "ç"
+    - "ć"
+    - "ĉ"
+    - "ċ"
+    - "č"
+    - "ϲ"
     - "с"
+
+  "d":
+    - "ď"
+    - "đ"
+    - "ḋ"
+    - "ḍ"
+    - "ԁ"
+
   "e":
     - "è"
     - "é"
     - "ê"
     - "ë"
-    - "3"
-    - "€"
+    - "ē"
+    - "ĕ"
+    - "ė"
+    - "ę"
+    - "ě"
+    - "ǝ"
     - "е"
     - "ε"
+    - "3"
+    - "€"
+
+  "f":
+    - "ƒ"
+    - "ғ"
+
+  "g":
+    - "ĝ"
+    - "ğ"
+    - "ġ"
+    - "ģ"
+    - "ǧ"
+    - "ɡ"
+    - "9"
+
+  "h":
+    - "ĥ"
+    - "ħ"
+    - "һ"
+    - "#"
+
   "i":
     - "ì"
     - "í"
     - "î"
     - "ï"
-    - "1"
-    - "!"
+    - "ĩ"
+    - "ī"
+    - "ĭ"
+    - "į"
+    - "ı"
+    - "ǐ"
     - "і"
     - "ι"
     - "ӏ"
+    - "1"
+    - "!"
+    - "|"
+
+  "j":
+    - "ĵ"
+    - "ј"
+
   "k":
+    - "ķ"
+    - "ǩ"
     - "к"
     - "κ"
+
+  "l":
+    - "ĺ"
+    - "ļ"
+    - "ľ"
+    - "ŀ"
+    - "ł"
+    - "£"
+
+  "m":
+    - "м"
+
+  "n":
+    - "ñ"
+    - "ń"
+    - "ņ"
+    - "ň"
+    - "ŋ"
+    - "п"
+    - "η"
+
   "o":
     - "ò"
     - "ó"
     - "ô"
     - "õ"
     - "ö"
-    - "0"
+    - "ø"
+    - "ō"
+    - "ŏ"
+    - "ő"
+    - "ǒ"
     - "о"
     - "ο"
+    - "0"
+
   "p":
     - "р"
     - "ρ"
+
+  "r":
+    - "ŕ"
+    - "ŗ"
+    - "ř"
+
   "s":
+    - "ś"
+    - "ŝ"
+    - "ş"
     - "š"
-    - "$"
-    - "5"
     - "ѕ"
+    - "5"
+    - "$"
+
   "t":
+    - "ţ"
     - "ť"
-    - "7"
+    - "ŧ"
     - "τ"
+    - "т"
+    - "7"
+    - "+"
+
   "u":
     - "ù"
     - "ú"
     - "û"
     - "ü"
+    - "ũ"
+    - "ū"
+    - "ŭ"
+    - "ů"
+    - "ű"
+    - "ų"
+    - "ǔ"
     - "υ"
+
   "v":
     - "ν"
+    - "ѵ"
+
+  "w":
+    - "ŵ"
+    - "ω"
+
   "x":
+    - "×"
     - "х"
     - "χ"
+
   "y":
+    - "ý"
+    - "ÿ"
+    - "ŷ"
+    - "ȳ"
     - "у"
+
+  "z":
+    - "ź"
+    - "ż"
+    - "ž"
+    - "ζ"
+    - "2"
