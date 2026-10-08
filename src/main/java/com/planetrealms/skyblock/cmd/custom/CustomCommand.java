@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.cmd.custom;
 
 import com.planetrealms.commandapi.CommandAPICommand;
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
@@ -12,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.List;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class CustomCommand extends CommandAPICommand {
@@ -20,18 +22,32 @@ public class CustomCommand extends CommandAPICommand {
     public CustomCommand(@NotNull CustomCommandData customCommandData) {
         super(customCommandData.commandName());
         this.customCommandData = customCommandData;
-        
+
         this.withAliases(customCommandData.aliases().toArray(String[]::new));
         this.executesPlayer(this::onExecute);
     }
 
     private void onExecute(Player player, CommandArguments args) {
-        if (INSTANCE.getPlayerActionCooldownManager().addAndHandleActionCooldown(
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.CUSTOM_COMMAND,
+                String.format("Player %s executed custom command %s", player.getName(), this.customCommandData.commandName())
+        );
+        if (!INSTANCE.getPlayerActionCooldownManager().addAndHandleActionCooldown(
                 player,
                 "custom-command-" + this.customCommandData.commandName(),
                 this.customCommandData.cooldown()
-        ))
+        )) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.CUSTOM_COMMAND,
+                    String.format("Player %s is on cooldown for custom command %s", player.getName(), this.customCommandData.commandName())
+            );
             return;
+        }
+
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.CUSTOM_COMMAND,
+                String.format("Player %s is not on cooldown for custom command %s", player.getName(), this.customCommandData.commandName())
+        );
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         final PlayerRequirementContext context = new PlayerRequirementContext(prPlayer);
@@ -42,6 +58,10 @@ public class CustomCommand extends CommandAPICommand {
 
         final PlayerActionContext actionContext = new PlayerActionContext(prPlayer);
         if (!failedRequirements.isEmpty()) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.CUSTOM_COMMAND,
+                    String.format("Player %s failed requirements for custom command %s: %s", player.getName(), this.customCommandData.commandName(), failedRequirements)
+            );
             failedRequirements.forEach(actionRequirement ->
                     INSTANCE.getCustomActionManager().runAction(
                             actionContext,
@@ -52,10 +72,20 @@ public class CustomCommand extends CommandAPICommand {
             return;
         }
 
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.CUSTOM_COMMAND,
+                String.format("Player %s met all requirements for custom command %s", player.getName(), this.customCommandData.commandName())
+        );
+
         INSTANCE.getCustomActionManager().runAction(
                 new PlayerActionContext(prPlayer),
                 this.customCommandData.actions(),
                 new HashMap<>()
+        );
+
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.CUSTOM_COMMAND,
+                String.format("Player %s executed custom command %s successfully", player.getName(), this.customCommandData.commandName())
         );
     }
 }
