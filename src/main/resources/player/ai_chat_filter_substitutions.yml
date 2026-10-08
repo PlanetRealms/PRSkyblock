@@ -1,0 +1,79 @@
+## Deterministic character substitutions used by the AI chat filter.
+##
+## Keys are canonical characters. Values are accepted substitutions for that character.
+## These mappings are used both to normalize AI-learned aliases and to build local
+## obfuscation-aware matcher patterns.
+##
+## Keep substitutions conservative: every value configured here applies globally to every
+## filtered word containing the corresponding canonical character.
+substitutions:
+  a:
+    - "à"
+    - "á"
+    - "â"
+    - "ã"
+    - "ä"
+    - "å"
+    - "@"
+    - "4"
+    - "а"
+    - "α"
+  c:
+    - "ç"
+    - "с"
+  e:
+    - "è"
+    - "é"
+    - "ê"
+    - "ë"
+    - "3"
+    - "€"
+    - "е"
+    - "ε"
+  i:
+    - "ì"
+    - "í"
+    - "î"
+    - "ï"
+    - "1"
+    - "!"
+    - "і"
+    - "ι"
+    - "ӏ"
+  k:
+    - "к"
+    - "κ"
+  o:
+    - "ò"
+    - "ó"
+    - "ô"
+    - "õ"
+    - "ö"
+    - "0"
+    - "о"
+    - "ο"
+  p:
+    - "р"
+    - "ρ"
+  s:
+    - "š"
+    - "$"
+    - "5"
+    - "ѕ"
+  t:
+    - "ť"
+    - "7"
+    - "τ"
+  u:
+    - "ù"
+    - "ú"
+    - "û"
+    - "ü"
+    - "υ"
+  v:
+    - "ν"
+  x:
+    - "х"
+    - "χ"
+  y:
+    - "у"
