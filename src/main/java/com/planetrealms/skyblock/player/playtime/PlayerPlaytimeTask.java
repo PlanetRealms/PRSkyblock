@@ -1,12 +1,14 @@
 package com.planetrealms.skyblock.player.playtime;
 
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class PlayerPlaytimeTask extends AbstractTask {
@@ -28,10 +30,11 @@ public class PlayerPlaytimeTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        playerManager.getValues().stream()
-                .filter(player -> Bukkit.getPlayer(player.getPlayerId()) != null)
-                .forEach(player ->
-                        player.setTotalPlayTimeMillis(player.getTotalPlayTimeMillis() + 1000L)
-                );
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            final PRPlayer prPlayer = playerManager.getFromCache(onlinePlayer.getUniqueId());
+            if (prPlayer == null) continue;
+
+            prPlayer.setTotalPlayTimeMillis(prPlayer.getTotalPlayTimeMillis() + 1000L);
+        }
     }
 }
