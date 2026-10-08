@@ -1,0 +1,21 @@
+## Context-sensitive AI chat filter aliases.
+##
+## Entries here are matched only when the complete message is the canonical phrase or
+## one of its aliases. Surrounding conversational context is intentionally sent to the AI.
+##
+## This is especially useful for direct self-harm encouragement, where quoting/reporting
+## the same phrase must not automatically punish the speaker.
+contextual-aliases:
+  "kill yourself":
+    - "kys"
+    - "go kys"
+    - "you should kys"
+    - "go kill yourself"
+    - "end yourself"
+    - "off yourself"
+    - "unalive yourself"
+    - "neck yourself"
+    - "hang yourself"
+    - "go die"
+    - "drink bleach"
+    - "jump off a bridge"

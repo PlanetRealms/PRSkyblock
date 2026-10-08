@@ -17,7 +17,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class ChatConfig extends ConfigPropertyClass {
 
     public ChatConfig() {
-        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "player/player_chat.yml")));
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "player/chat/player_chat.yml")));
     }
 
     public static final ConfigProperty<String> CHAT_FORMAT = new ConfigProperty<>("chat-format");

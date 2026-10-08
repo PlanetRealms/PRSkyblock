@@ -7,7 +7,6 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
 import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
@@ -38,7 +37,7 @@ public class PlanetLevelUpgradeListener implements Listener {
 
         for (int index : levelUpgrade.progressRequirements()) {
             final PlanetLevelRequirement requirement = levelUpgrade.requirements().get(index - 1);
-            final float lastProgress = planetData.getLastLevelProgress().computeIfAbsent(index, k -> 0.0f);
+            final float lastProgress = planetData.getUpgradeLevelProgress(index);
 
             final float progress = RequirementUtils.getRequirementsProgress(List.of(requirement.requirement()),
                     new RemotePlanetRequirementContext(RemotePlanetData.of(planetData))
@@ -65,7 +64,7 @@ public class PlanetLevelUpgradeListener implements Listener {
                             percentage
                     )
             );
-            upgrades.getLastLevelProgress().put(index, percentage);
+            planetData.setUpgradeLevelProgress(index, percentage);
         }
     }
 

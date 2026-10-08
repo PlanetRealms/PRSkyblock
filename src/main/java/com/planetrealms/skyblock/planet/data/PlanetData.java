@@ -30,6 +30,7 @@ import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
@@ -45,7 +46,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -73,7 +73,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @SuppressWarnings("FieldMayBeFinal")
 @Entity(value = "planets", useDiscriminator = false)
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
-public class PlanetData {
+public class PlanetData implements PlanetUpgradeView {
     private static final int MAX_BINNED_ITEMS = 45;
 
     // the server currently locking this planet for editing, null if not locked
@@ -98,7 +98,7 @@ public class PlanetData {
     private PlanetSettings settings;
     @Getter
     private long bankBalance;
-    @Getter
+    // no getter here! Should only be accessed through wrapper methods to ensure modifications are tracked and remote updates are posted.
     private PlanetUpgrades upgrades;
     private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -328,6 +328,7 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
+
     public void addBooster(@NotNull Booster booster) {
         this.boosters.add(booster);
         this.postRemoteChange();
@@ -501,16 +502,39 @@ public class PlanetData {
             this.purchasedPointsToday = 0;
 
         // if this is a projection, upgrades can be null
-        if (this.templateName != null)
-            this.upgrades.setTemplateName(templateName);
+        if (this.templateName != null && this.upgrades != null)
+            this.upgrades.setTemplateName(this.templateName);
     }
 
+    /*
+     * Done this way to avoid exposing the internal upgrades map directly, which could lead to unintended modifications.
+     */
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
         final boolean upgraded = this.upgrades.upgrade(upgrade);
-        if (upgraded) this.postRemoteChange();
+        if (upgraded) 
+            this.postRemoteChange();
         return upgraded;
     }
+    
+    @Unmodifiable
+    public @NotNull Map<@NotNull PlanetUpgrade, @NotNull Integer> getUpgradesMap() {
+        return this.upgrades.getUpgradesMap();
+    }
 
+    @Override
+    public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
+        return this.upgrades.getUpgradeLevel(upgrade);
+    }
+
+    public float getUpgradeLevelProgress(int requirementIndex) {
+        return this.upgrades.getLevelProgress().getOrDefault(requirementIndex, 0.0f);
+    }
+    
+    public void setUpgradeLevelProgress(int requirementIndex, float progress) {
+        this.upgrades.getLevelProgress().put(requirementIndex, progress);
+        // no need to post remote chance as this is not in the PlanetUpgradeView thus in RemotePlanetData
+    }
+    
     public void purchasePoint(int points) {
         this.purchasePointTimestamp = TimeUtils.getNextDayStartTimestamp();
         this.purchasedPointsToday += points;
