@@ -89,7 +89,7 @@ public final class AiChatFilterManager {
                 .build();
         this.apiKey = ChatConfig.AI_FILTER_API_KEY.get();
 
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Initialized AI chat filter manager: enabled=" + ChatConfig.AI_FILTER_ENABLED.get()
                         + ", model=" + ChatConfig.AI_FILTER_MODEL.get()
                         + ", apiKeyConfigured=" + (this.apiKey != null && !this.apiKey.isBlank())
@@ -107,7 +107,7 @@ public final class AiChatFilterManager {
         this.learnedAliases.clear();
         this.learnedFilterNames.clear();
 
-        this.debug("Loading baseline AI chat filters from config.");
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "Loading baseline AI chat filters from config.");
         AiChatFilterWordsConfig.WORDS.get().stream()
                 .map(AiChatFilterManager::normalizeFilter)
                 .filter(filter -> !filter.isBlank())
@@ -118,7 +118,7 @@ public final class AiChatFilterManager {
                 .filter(filter -> !filter.isBlank())
                 .forEach(this.filterNames::add);
 
-        this.debug("Loading learned AI chat filters and scoped aliases from MongoDB.");
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "Loading learned AI chat filters and scoped aliases from MongoDB.");
         try (MorphiaCursor<AiChatFilterEntry> filterCursor = this.datastore.find(AiChatFilterEntry.class).iterator()) {
             while (filterCursor.hasNext()) {
                 final AiChatFilterEntry entry = filterCursor.next();
@@ -143,7 +143,7 @@ public final class AiChatFilterManager {
         }
 
         this.rebuildFilterSnapshot();
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Finished loading AI chat filters. filters="
                         + this.filters.size()
                         + ", learnedFilters="
@@ -161,7 +161,7 @@ public final class AiChatFilterManager {
             return message;
 
         if (player.hasPermission("pr.chat.bypass.ai")) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Skipping AI chat filter for bypassed player "
                             + player.getName()
                             + " ("
@@ -192,7 +192,7 @@ public final class AiChatFilterManager {
 
         if (matched) {
             this.statistics.recordLocalMatch();
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Matched learned AI filter for "
                             + player.getName()
                             + " ("
@@ -209,7 +209,7 @@ public final class AiChatFilterManager {
             return filteredMessage;
         }
 
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "No learned AI filter matched for "
                         + player.getName()
                         + " ("
@@ -234,7 +234,7 @@ public final class AiChatFilterManager {
         final boolean added = this.addLocalFilter(normalizedFilter, normalizedAlias);
         this.learnedFilterNames.add(normalizedFilter);
 
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Received learned AI filter from remote server: filter=\""
                         + normalizedFilter
                         + "\", alias=\""
@@ -248,7 +248,7 @@ public final class AiChatFilterManager {
      * Executes offence actions requested by another server after the player moved here.
      */
     public void handleRemoteAction(@NotNull final RemoteAiChatFilterActionEvent event) {
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Received remote AI filter action: player="
                         + event.getPlayerId()
                         + ", offenceCount="
@@ -272,7 +272,7 @@ public final class AiChatFilterManager {
 
     private void classifyAsync(@NotNull final UUID playerId, @NotNull final String message) {
         if (this.apiKey == null || this.apiKey.isBlank()) {
-            this.debug("Skipping AI classification for player=" + playerId + " because the API key is empty.");
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "Skipping AI classification for player=" + playerId + " because the API key is empty.");
             return;
         }
 
@@ -285,7 +285,7 @@ public final class AiChatFilterManager {
 
         this.statistics.recordRequest();
         final long startedAt = System.nanoTime();
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Sending AI classification request: player="
                         + playerId
                         + ", model="
@@ -301,7 +301,7 @@ public final class AiChatFilterManager {
 
                     if (throwable != null) {
                         this.statistics.recordApiError();
-                        this.debug(
+                        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                                 "AI classification request failed: player="
                                         + playerId
                                         + ", latency="
@@ -315,7 +315,7 @@ public final class AiChatFilterManager {
                         return;
                     }
 
-                    this.debug(
+                    DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                             "Received AI classification HTTP response: player="
                                     + playerId
                                     + ", status="
@@ -340,7 +340,7 @@ public final class AiChatFilterManager {
                                 parsed.outputTokens(),
                                 parsed.result().violation()
                         );
-                        this.debug(
+                        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                                 "AI classification result: player="
                                         + playerId
                                         + ", violation="
@@ -361,7 +361,7 @@ public final class AiChatFilterManager {
                         );
 
                         if (!parsed.result().violation()) {
-                            this.debug("AI classified message as clean: player=" + playerId + ", message=\"" + message + "\"");
+                            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "AI classified message as clean: player=" + playerId + ", message=\"" + message + "\"");
                             return;
                         }
 
@@ -370,7 +370,7 @@ public final class AiChatFilterManager {
                             learnedFilter = normalizeFilter(learnedFilter);
                             this.learnFilter(learnedFilter, parsed.result().match(), message);
                         } else {
-                            this.debug(
+                            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                                     "AI violation has no safe reusable filter to learn: player="
                                             + playerId
                                             + ", message=\""
@@ -382,7 +382,7 @@ public final class AiChatFilterManager {
                         this.recordOffenceAsync(playerId, learnedFilter);
                     } catch (RuntimeException exception) {
                         this.statistics.recordApiError();
-                        this.debug(
+                        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                                 "Failed to parse AI classification response: player="
                                         + playerId
                                         + ", error="
@@ -396,7 +396,7 @@ public final class AiChatFilterManager {
     }
 
     private void recordOffenceAsync(@NotNull final UUID playerId, @Nullable final String filter) {
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Queueing AI chat offence persistence: player="
                         + playerId
                         + ", filter=\""
@@ -406,7 +406,7 @@ public final class AiChatFilterManager {
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
             try {
                 final int offenceCount = this.persistAndCountRecentOffences(playerId);
-                this.debug(
+                DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                         "Recorded AI chat offence: player="
                                 + playerId
                                 + ", offenceCount="
@@ -419,7 +419,7 @@ public final class AiChatFilterManager {
                         this.routeOffenceActions(playerId, offenceCount, filter)
                 ));
             } catch (RuntimeException exception) {
-                this.debug(
+                DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                         "Failed to persist AI chat offence: player="
                                 + playerId
                                 + ", error="
@@ -445,7 +445,7 @@ public final class AiChatFilterManager {
                 .timestamp(now)
                 .expiresAt(expiresAt)
                 .build());
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Persisted AI chat offence in MongoDB: player="
                         + playerId
                         + ", windowMillis="
@@ -466,7 +466,7 @@ public final class AiChatFilterManager {
             }
         }
 
-        this.debug("Counted recent AI chat offences: player=" + playerId + ", count=" + offenceCount);
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "Counted recent AI chat offences: player=" + playerId + ", count=" + offenceCount);
         return offenceCount;
     }
 
@@ -477,7 +477,7 @@ public final class AiChatFilterManager {
     ) {
         final String targetServer = INSTANCE.getPlayerManager().getServerByPlayerId(playerId);
         if (targetServer == null) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Skipping AI offence actions because player is no longer online: player="
                             + playerId
                             + ", offenceCount="
@@ -487,7 +487,7 @@ public final class AiChatFilterManager {
         }
 
         if (!targetServer.equals(INSTANCE.getServerId())) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Routing AI offence actions to remote server: player="
                             + playerId
                             + ", targetServer="
@@ -502,7 +502,7 @@ public final class AiChatFilterManager {
             return;
         }
 
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Running AI offence actions locally: player="
                         + playerId
                         + ", offenceCount="
@@ -518,13 +518,13 @@ public final class AiChatFilterManager {
     ) {
         final Player player = Bukkit.getPlayer(playerId);
         if (player == null) {
-            this.debug("Cannot run AI offence actions because Bukkit player is unavailable: player=" + playerId);
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "Cannot run AI offence actions because Bukkit player is unavailable: player=" + playerId);
             return;
         }
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
         if (prPlayer == null) {
-            this.debug("Cannot run AI offence actions because PRPlayer is unavailable: player=" + playerId);
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "Cannot run AI offence actions because PRPlayer is unavailable: player=" + playerId);
             return;
         }
 
@@ -534,7 +534,7 @@ public final class AiChatFilterManager {
                 .max(Integer::compareTo)
                 .orElse(-1);
         if (actionLevel < 1) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "No AI offence action level configured for player="
                             + playerId
                             + ", offenceCount="
@@ -545,7 +545,7 @@ public final class AiChatFilterManager {
 
         final List<String> actions = configuredActions.get(actionLevel);
         if (actions == null || actions.isEmpty()) {
-            this.debug("AI offence action level " + actionLevel + " has no actions configured.");
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, "AI offence action level " + actionLevel + " has no actions configured.");
             return;
         }
 
@@ -553,7 +553,7 @@ public final class AiChatFilterManager {
         placeholders.put("<offence>", Integer.toString(offenceCount));
         placeholders.put("<filter>", filter == null ? "" : filter);
 
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Executing AI offence actions: player="
                         + player.getName()
                         + " ("
@@ -581,7 +581,7 @@ public final class AiChatFilterManager {
     ) {
         final String filter = normalizeFilter(rawFilter);
         if (filter.isBlank() || filter.length() > MAX_LEARNED_FILTER_LENGTH) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Rejected learned AI filter: filter=\""
                             + filter
                             + "\", length="
@@ -593,7 +593,7 @@ public final class AiChatFilterManager {
         String alias = null;
         if (exactMatch != null && !exactMatch.isBlank()) {
             if (!originalMessage.contains(exactMatch)) {
-                this.debug(
+                DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                         "Rejected AI filter match because it is not an exact substring of the message: filter=\""
                                 + filter
                                 + "\", match=\""
@@ -607,7 +607,7 @@ public final class AiChatFilterManager {
 
         final boolean changed = this.addLocalFilter(filter, alias);
         if (!changed) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "AI filter information is already learned locally: filter=\""
                             + filter
                             + "\", alias=\""
@@ -620,7 +620,7 @@ public final class AiChatFilterManager {
         this.learnedFilterNames.add(filter);
         this.persistFilter(filter);
 
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Broadcasting learned AI filter to remote servers: filter=\""
                         + filter
                         + "\", alias=\""
@@ -649,7 +649,7 @@ public final class AiChatFilterManager {
             return false;
 
         this.rebuildFilterSnapshot();
-        this.debug(
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                 "Added/updated AI filter in local cache: filter=\""
                         + filter
                         + "\", alias=\""
@@ -682,14 +682,14 @@ public final class AiChatFilterManager {
 
         try {
             this.datastore.save(new AiChatFilterEntry(filter, aliases));
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Persisted learned AI filter to MongoDB: filter=\""
                             + filter
                             + "\", aliases="
                             + aliases
             );
         } catch (RuntimeException exception) {
-            this.debug(
+            DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                     "Failed to persist learned AI filter: filter=\""
                             + filter
                             + "\", error="
@@ -834,10 +834,6 @@ public final class AiChatFilterManager {
                 cachedInputTokens,
                 outputTokens
         );
-    }
-
-    private void debug(@NotNull final String message) {
-        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, message);
     }
 
     private static long getLong(@NotNull final JsonObject object, @NotNull final String property) {
