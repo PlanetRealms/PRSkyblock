@@ -24,9 +24,21 @@ class GUISlotsAdapterTest {
     }
 
     @Test
+    void readsSlotsFromOrdinaryConfigFields() {
+        final FieldConfig config = this.gson.fromJson("{\"ownEntrySlot\": [30, 31]}", FieldConfig.class);
+        assertArrayEquals(new int[]{30, 31}, config.ownEntrySlots);
+    }
+
+    @Test
     void readsPluralSlotAlias() {
         final Config config = this.gson.fromJson("{\"slots\": [12, 13]}", Config.class);
         assertArrayEquals(new int[]{12, 13}, config.slots());
+    }
+
+    private static class FieldConfig {
+        @SerializedName("ownEntrySlot")
+        @JsonAdapter(GUISlotsAdapter.class)
+        private int[] ownEntrySlots;
     }
 
     private record Config(

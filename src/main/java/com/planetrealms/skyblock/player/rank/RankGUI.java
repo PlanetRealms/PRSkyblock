@@ -63,52 +63,52 @@ public class RankGUI extends ConfigChestGUI {
 
             final long price = rank.starsCost() - this.currentRankPrice;
             final GuiItem item = GuiButton.of(
-                            this.currentRankPrice == 0
-                                    ? rank.available()
-                                    .setTagResolvers(
-                                            Placeholder.parsed("price", String.valueOf(rank.starsCost()))
-                                    )
-                                    .builder()
-                                    : rank.discounted()
-                                    .setTagResolvers(
-                                            Placeholder.parsed("previous_price", String.valueOf(rank.starsCost())),
-                                            Placeholder.parsed("new_price", String.valueOf(price))
-                                    )
-                                    .builder(),
-                            event -> {
-                                final PREconomyType economyType = PREconomyType.STARS;
-                                if (economyType.getBalance(this.player.getPlayerId()) < price) {
-                                    this.player.getOnlinePlayer()
-                                            .sendMessage(ColorUtils.color(
-                                                    PRMessages.NOT_ENOUGH_STARS.get()
-                                            ));
-                                    return;
-                                }
+                    this.currentRankPrice == 0
+                            ? rank.available()
+                            .setTagResolvers(
+                                    Placeholder.parsed("price", String.valueOf(rank.starsCost()))
+                            )
+                            .builder()
+                            : rank.discounted()
+                            .setTagResolvers(
+                                    Placeholder.parsed("previous_price", String.valueOf(rank.starsCost())),
+                                    Placeholder.parsed("new_price", String.valueOf(price))
+                            )
+                            .builder(),
+                    event -> {
+                        final PREconomyType economyType = PREconomyType.STARS;
+                        if (economyType.getBalance(this.player.getPlayerId()) < price) {
+                            this.player.getOnlinePlayer()
+                                    .sendMessage(ColorUtils.color(
+                                            PRMessages.NOT_ENOUGH_STARS.get()
+                                    ));
+                            return;
+                        }
 
-                                economyType.withdraw(this.player.getPlayerId(), new EconomyContext(EconomyAction.RANK_PURCHASE), price)
-                                        .thenAccept(success -> {
-                                            if (!success) {
-                                                DEBUG_LOGGER.error(
-                                                        DebugSourceImpl.PLAYER_ECONOMY,
-                                                        this.player.getPlayerId(),
-                                                        "Unable to withdraw stars from player " + this.player.getPlayerId()
-                                                );
-                                                return;
-                                            }
+                        economyType.withdraw(this.player.getPlayerId(), new EconomyContext(EconomyAction.RANK_PURCHASE), price)
+                                .thenAccept(success -> {
+                                    if (!success) {
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                this.player.getPlayerId(),
+                                                "Unable to withdraw stars from player " + this.player.getPlayerId()
+                                        );
+                                        return;
+                                    }
 
-                                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-                                                INSTANCE.getCustomActionManager().runAction(
-                                                        new PlayerActionContext(this.player),
-                                                        rank.purchaseActions(),
-                                                        new HashMap<>()
-                                                );
+                                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                                        INSTANCE.getCustomActionManager().runAction(
+                                                new PlayerActionContext(this.player),
+                                                rank.purchaseActions(),
+                                                new HashMap<>()
+                                        );
 
-                                                LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
-                                                new RankGUI(this.player).show(player.getOnlinePlayer());
-                                            }));
-                                        });
-                            }
-                    );
+                                        LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
+                                        new RankGUI(this.player).show(player.getOnlinePlayer());
+                                    }));
+                                });
+                    }
+            );
 
             for (int slot : rank.slots())
                 this.staticPane.addItem(item, Slot.fromIndex(slot));
