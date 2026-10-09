@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.gui;
 
 import com.planetrealms.IF.adventuresupport.ComponentHolder;
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.IF.pane.PaginatedPane;
 import com.planetrealms.IF.pane.Pane;
@@ -157,16 +158,16 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
         final GUIConfig.GUIButton button = this.items.get(buttonName);
 
-        for (int slot : button.slots()) {
-            pane.addItem(GuiButton.of(button.itemBuilder().clone()
-                                    .addTagResolvers(tagResolvers)
-                                    .builder()
-                                    .hideFlags(),
-                            consumer
-                    ),
-                    Slot.fromIndex(slot)
-            );
-        }
+        final GuiItem item = GuiButton.of(
+                button.itemBuilder().clone()
+                        .addTagResolvers(tagResolvers)
+                        .builder()
+                        .hideFlags(),
+                consumer
+        );
+
+        for (int slot : button.slots())
+            pane.addItem(item, Slot.fromIndex(slot));
     }
 
     protected void popupItem(@NotNull String buttonName,

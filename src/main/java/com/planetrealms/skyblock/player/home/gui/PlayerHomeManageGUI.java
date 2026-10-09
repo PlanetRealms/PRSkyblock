@@ -114,6 +114,14 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
         for (int slot : button.slots())
             this.pane.addItem(guiItem, Slot.fromIndex(slot));
 
+        this.setButton(this.pane, "back", new TagResolver[0], event -> {
+            event.setCancelled(true);
+            final HumanEntity clicker = event.getWhoClicked();
+            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    new PlayerHomesGUI(this.player, clicker).show(clicker)
+            ));
+        });
+
         this.addPane(Slot.fromIndex(0), pane);
     }
 }

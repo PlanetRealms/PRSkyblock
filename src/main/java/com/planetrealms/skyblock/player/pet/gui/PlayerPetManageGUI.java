@@ -20,6 +20,7 @@ import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -79,6 +80,14 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
             this.pane.addItem(this.getSkinAppliedButton(slot, skin, skinItem), Slot.fromIndex(index));
         }
+
+        this.setButton(this.pane, "back", new TagResolver[0], event -> {
+            event.setCancelled(true);
+            final HumanEntity clicker = event.getWhoClicked();
+            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    new PlayerPetSlotsGUI(this.player, clicker).show(clicker)
+            ));
+        });
 
         this.addPane(Slot.fromIndex(0), pane);
 
