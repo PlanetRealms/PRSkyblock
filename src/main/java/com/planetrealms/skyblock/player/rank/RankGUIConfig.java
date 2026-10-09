@@ -1,6 +1,9 @@
 package com.planetrealms.skyblock.player.rank;
 
+import com.google.gson.annotations.JsonAdapter;
+import com.google.gson.annotations.SerializedName;
 import com.planetrealms.skyblock.gui.GUIConfig;
+import com.planetrealms.skyblock.gui.adapter.GUISlotsAdapter;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +33,8 @@ public class RankGUIConfig extends GUIConfig {
             @NotNull ConfigItemBuilder available,
             @NotNull ConfigItemBuilder discounted,
             @NotNull ConfigItemBuilder bought,
-            int slot
+            @SerializedName(value = "slot", alternate = {"slots"})
+            @JsonAdapter(GUISlotsAdapter.class)
+            int @NotNull [] slots
     ) {}
 }

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.rank;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -54,18 +55,14 @@ public class RankGUI extends ConfigChestGUI {
         for (RankGUIConfig.@NotNull RankEntry rank : this.rankConfig.getRankEntries()) {
             final String rankName = rank.rankName();
             if (this.isPartOf(rankName)) {
-                this.staticPane.addItem(
-                        GuiButton.of(
-                                rank.bought().builder()
-                        ),
-                        Slot.fromIndex(rank.slot())
-                );
+                final GuiItem item = GuiButton.of(rank.bought().builder());
+                for (int slot : rank.slots())
+                    this.staticPane.addItem(item, Slot.fromIndex(slot));
                 continue;
             }
 
             final long price = rank.starsCost() - this.currentRankPrice;
-            this.staticPane.addItem(
-                    GuiButton.of(
+            final GuiItem item = GuiButton.of(
                             this.currentRankPrice == 0
                                     ? rank.available()
                                     .setTagResolvers(
@@ -111,12 +108,13 @@ public class RankGUI extends ConfigChestGUI {
                                             }));
                                         });
                             }
-                    ),
-                    Slot.fromIndex(rank.slot())
-            );
+                    );
 
-            this.addPane(Slot.fromIndex(0), this.staticPane);
+            for (int slot : rank.slots())
+                this.staticPane.addItem(item, Slot.fromIndex(slot));
         }
+
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
     private boolean isPartOf(@NotNull String group) {

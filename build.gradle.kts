@@ -65,6 +65,9 @@ dependencies {
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.0")
     compileOnly("com.github.ThomasWega:BlockTracker:775e8d3ab2")
 
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
     compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.8")
 }
 
@@ -114,4 +117,9 @@ publishing {
             version = version.toString()
         }
     }
+}
+
+
+tasks.test {
+    useJUnitPlatform()
 }

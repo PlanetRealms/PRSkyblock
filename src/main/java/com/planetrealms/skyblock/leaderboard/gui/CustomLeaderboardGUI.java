@@ -62,9 +62,9 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
         final LeaderboardEntry entry = LeaderboardEntry.forCustomLeaderboard(this.player, this.leaderboardType.getLeaderboardName());
         place = this.leaderboardType.getIndex(entry) + 1;
 
-        final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
-
-        this.staticPane.addItem(this.getEntry(entry, place), slot);
+        final GuiItem ownEntryItem = this.getEntry(entry, place);
+        for (int slot : this.leaderboardConfig.getOwnEntrySlots())
+            this.staticPane.addItem(ownEntryItem, Slot.fromIndex(slot));
 
         this.addPane(Slot.fromIndex(0), this.staticPane);
         this.addPane(Slot.fromIndex(0), this.outlinePane);

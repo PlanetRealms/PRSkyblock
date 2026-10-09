@@ -14,11 +14,11 @@ public class PlanetLeaderboardGUIConfig extends LeaderboardGUIConfig {
                                       @NotNull String @NotNull [] pattern,
                                       @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,
                                       @NotNull Map<@NotNull String, @NotNull GUIButton> items,
-                                      int ownEntrySlot,
+                                      int @NotNull [] ownEntrySlots,
                                       int maxLeaderboardEntries,
                                       @NotNull Map<@NotNull Integer, @NotNull String> entryColors,
                                       @NotNull String memberEntry) {
-        super(title, pattern, buttonMappings, items, ownEntrySlot, maxLeaderboardEntries, entryColors);
+        super(title, pattern, buttonMappings, items, ownEntrySlots, maxLeaderboardEntries, entryColors);
         this.memberEntry = memberEntry;
     }
 }

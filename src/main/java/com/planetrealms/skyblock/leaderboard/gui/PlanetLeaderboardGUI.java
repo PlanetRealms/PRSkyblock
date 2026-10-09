@@ -76,7 +76,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
             place++;
         }
 
-        final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
+        final GuiItem ownEntryItem;
         if (this.data != null) {
             final LeaderboardEntry entry = this.leaderboardType == LeaderboardType.PLANET_TOTAL_POINTS ?
                     PlanetLeaderboardEntry.forPlanetPoints(this.data) :
@@ -84,9 +84,12 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
             place = this.leaderboard.getIndex(entry) + 1;
 
-            this.staticPane.addItem(this.getEntry(entry, place), slot);
+            ownEntryItem = this.getEntry(entry, place);
         } else
-            this.staticPane.addItem(GuiButton.of(this.items.get("no_planet").itemBuilder().builder()), slot);
+            ownEntryItem = GuiButton.of(this.items.get("no_planet").itemBuilder().builder());
+
+        for (int slot : this.leaderboardConfig.getOwnEntrySlots())
+            this.staticPane.addItem(ownEntryItem, Slot.fromIndex(slot));
 
         this.setButton(
                 this.staticPane,

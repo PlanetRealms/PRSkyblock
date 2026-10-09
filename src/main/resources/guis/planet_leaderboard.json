@@ -8,7 +8,7 @@
     "111010111",
     "111111111"
   ],
-  "ownEntrySlot": 39,
+  "ownEntrySlot": [39],
   "maxLeaderboardEntries": 10,
   "memberEntry": "<aqua>* <white><name>",
   "entryColors": {

@@ -6,7 +6,7 @@
     "220000022",
     "222020222"
   ],
-  "ownEntrySlot": 30,
+  "ownEntrySlot": [30],
   "maxLeaderboardEntries": 10,
   "entryColors": {
     "1": "<#F54927>",
