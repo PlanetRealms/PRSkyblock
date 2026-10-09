@@ -341,7 +341,6 @@ public class PlayerChatManager {
                 Placeholder.parsed("target_server", targetServer)
         );
 
-        // Iterate over online Bukkit players directly to avoid O(cached_players) scan over offline PRPlayer cache
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             final UUID uuid = onlinePlayer.getUniqueId();
             if (uuid.equals(sourceId) || uuid.equals(targetId)) continue;

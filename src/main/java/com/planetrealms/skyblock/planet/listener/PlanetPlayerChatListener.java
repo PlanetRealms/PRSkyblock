@@ -54,7 +54,6 @@ public class PlanetPlayerChatListener implements Listener {
                 Placeholder.component("message", event.getMessage())
         );
 
-        // Iterate over online Bukkit players directly to avoid O(cached_players) scan over offline PRPlayer cache
         for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) {
             final UUID uuid = player.getUniqueId();
             if (allowedViewers.contains(uuid)) continue;
