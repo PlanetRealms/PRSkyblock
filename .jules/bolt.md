@@ -13,3 +13,7 @@
 ## 2026-10-02 - Code Formatting & Style Preferences for Tasks
 **Learning:** In task implementations: 1) Omit inline comments inside method bodies; 2) Omit curly brackets `{}` for single-line statements (`if`, `for`, `else`); 3) Prefer guard clauses (`if (condition) continue;`) over nested blocks.
 **Action:** Always format single-line control statements without brackets and use guard clauses without redundant comments.
+
+## 2026-10-03 - Do Not Add Inline Comments Explaining Optimization Code Changes
+**Learning:** Adding explanatory comments inside method bodies for routine performance optimizations is discouraged in this codebase as it adds code clutter.
+**Action:** Omit inline optimization comments in method implementations unless explaining complex/non-obvious algorithm features or domain rules.

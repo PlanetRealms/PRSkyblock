@@ -54,13 +54,15 @@ public class PlanetPlayerChatListener implements Listener {
                 Placeholder.component("message", event.getMessage())
         );
 
-        this.playerManager.getValues().stream()
-                .filter(prPlayer -> !allowedViewers.contains(prPlayer.getPlayerId()))
-                .filter(chatPlayer -> chatPlayer.isSpying(event.getSender()))
-                .forEach(prPlayer -> {
-                    final Player player = prPlayer.getOnlinePlayer();
-                    if (player != null)
-                        player.sendMessage(spyFormat);
-                });
+        for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) {
+            final UUID uuid = player.getUniqueId();
+            if (allowedViewers.contains(uuid)) continue;
+
+            final PRPlayer prPlayer = this.playerManager.getFromCache(uuid);
+            if (prPlayer == null) continue;
+
+            if (prPlayer.isSpying(event.getSender()))
+                player.sendMessage(spyFormat);
+        }
     }
 }

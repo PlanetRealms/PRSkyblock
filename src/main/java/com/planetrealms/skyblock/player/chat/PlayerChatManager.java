@@ -341,17 +341,16 @@ public class PlayerChatManager {
                 Placeholder.parsed("target_server", targetServer)
         );
 
-        this.playerManager.getValues().stream()
-                .filter(prPlayer -> {
-                    final UUID uuid = prPlayer.getPlayerId();
-                    return !uuid.equals(sourceId) && !uuid.equals(targetId);
-                })
-                .filter(chatPlayer -> chatPlayer.isSpying(sourceId) || chatPlayer.isSpying(targetId))
-                .forEach(prPlayer -> {
-                    final Player player = prPlayer.getOnlinePlayer();
-                    if (player != null)
-                        player.sendMessage(spyFormat);
-                });
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            final UUID uuid = onlinePlayer.getUniqueId();
+            if (uuid.equals(sourceId) || uuid.equals(targetId)) continue;
+
+            final PRPlayer prPlayer = this.playerManager.getFromCache(uuid);
+            if (prPlayer == null) continue;
+
+            if (prPlayer.isSpying(sourceId) || prPlayer.isSpying(targetId))
+                onlinePlayer.sendMessage(spyFormat);
+        }
 
         DEBUG_LOGGER.info(
                 DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
