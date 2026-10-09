@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.config;
 
+import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.planet.bin.PlanetBinConfig;
 import com.planetrealms.skyblock.planet.crops.data.CropData;
 import com.planetrealms.skyblock.planet.points.config.PlanetPointPurchaseConfig;
@@ -14,6 +15,7 @@ import java.util.Map;
  * Represents the configuration for each planet template
  */
 public record PlanetConfig(
+        @NotNull LocationData defaultSpawnLocation,
         @NotNull PlanetBorder defaultBorder,
         int defaultOreGeneratorSlots,
         int visitorLimit,

@@ -382,7 +382,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customActionManager = new CustomActionManager();
         this.playerManager = new PRPlayerManager(this, mongoDatastore);
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
-        this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager);
+        this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
         this.planetDataManager = new PlanetDataManager(mongoDatastore);
@@ -523,6 +523,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     private void loadData() {
         this.requirementTemplateManager.loadAction(true);
+        this.planetConfigManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
         this.GUIConfigManager.loadFilesAction();
@@ -546,7 +547,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             this.auctionHistoryManager.loadAction();
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
-            this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.customLeaderboardTypeManager.loadAction(true);
             this.leaderboardManager.loadAction();

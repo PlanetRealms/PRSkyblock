@@ -202,14 +202,14 @@
         "source": "ENTITY_KILLS",
         "subTypes": ["COW"],
         "dataType": "COUNT",
-        "amount": 10,
-        "metDescription": "<green>✔ Kill 10 Cows",
-        "notMetDescription": "<red>✘ Kill 10 Cows (<requirement_amount>/10)",
+        "amount": 1,
+        "metDescription": "<#7ED957>✔ <#DDE8EC>Kill 10 Cows",
+        "notMetDescription": "<#FF5D6C>✘ <#DDE8EC>Kill 10 Cows (<#E7BE67><requirement_amount><#DDE8EC>/10)",
         "notMetActions": [
-          "MESSAGE:<player>:<red>You need to kill 10 Cows total to purchase this upgrade!<reset>"
+          "MESSAGE:<player>:<#FF5D6C>You need to kill 10 Cows total to purchase this upgrade!<reset>"
         ]
       },
-      "thresholdMessage": "<green>✔ You have completed <threshold>% of the Kill 10 Cows requirement to level up!"
+      "thresholdMessage": "<#7ED957>✔ <#DDE8EC>You have completed <#E7BE67><threshold>%<#DDE8EC> of the Kill 10 Cows requirement to level up!"
     },
     {
       "requirement": {
@@ -217,23 +217,23 @@
         "source": "BLOCKS_BROKEN",
         "subTypes": ["STONE"],
         "dataType": "COUNT",
-        "amount": 10,
-        "metDescription": "<green>✔ Mine 10 Stone",
-        "notMetDescription": "<red>✘ Mine 10 Stone (<requirement_amount>/10)",
+        "amount": 1,
+        "metDescription": "<#7ED957>✔ <#DDE8EC>Mine 10 Stone",
+        "notMetDescription": "<#FF5D6C>✘ <#DDE8EC>Mine 10 Stone (<#E7BE67><requirement_amount><#DDE8EC>/10)",
         "notMetActions": [
-          "MESSAGE:<player>:<red>You need to mine 10 Stone total to purchase this upgrade!<reset>"
+          "MESSAGE:<player>:<#FF5D6C>You need to mine 10 Stone total to purchase this upgrade!<reset>"
         ]
       },
-      "thresholdMessage": "<green>✔ You have completed <threshold>% of the Mine 10 Stone requirement to level up!"
+      "thresholdMessage": "<#7ED957>✔ <#DDE8EC>You have completed <#E7BE67><threshold>%<#DDE8EC> of the Mine 10 Stone requirement to level up!"
     },
     {
       "requirement": {
         "type": "PLANET_BANK_BALANCE",
-        "balance": 25000,
-        "metDescription": "<green>✔ 25,000$ in Planet Bank",
-        "notMetDescription": "<red>✘ 25,000$ in Planet Bank",
+        "balance": 1,
+        "metDescription": "<#7ED957>✔ <#E7BE67>25,000$ <#DDE8EC>in Planet Bank",
+        "notMetDescription": "<#FF5D6C>✘ <#E7BE67>25,000$ <#DDE8EC>in Planet Bank",
         "notMetActions": [
-          "MESSAGE:<player>:<red>You need 25,000$ in your Planet Bank to purchase this upgrade!<reset>"
+          "MESSAGE:<player>:<#FF5D6C>You need <#E7BE67>25,000$<#FF5D6C> in your Planet Bank to purchase this upgrade!<reset>"
         ]
       },
       "thresholdMessage": ""
@@ -241,12 +241,12 @@
   ],
   "progressIntervals": [25.0, 50.0, 75.0, 100.0],
   "actionsForInitiator": [
-    "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+    "MESSAGE:<player>:<#7ED957>Planet Size Upgrade 1 purchased!<reset>",
     "PLANET_BANK_MODIFY:-25000",
     "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
   ],
   "actionsForMembers": [
-    "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
+    "MESSAGE:<player>:<#7ED957>Planet Size Upgrade 1 purchased by <#E7BE67><initiator_name><#7ED957>!<reset>",
     "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
   ]
 }

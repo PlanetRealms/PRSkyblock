@@ -19,7 +19,7 @@ public class Test {
             Bukkit.getOnlinePlayers().forEach(player -> {
                 final var planetInstance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
                 if (planetInstance == null) return;
-                this.spawnBorderParticles(player, planetInstance.getPlanetData().getPlanetBoundary());
+                this.spawnBorderParticles(player, planetInstance.getPlanetData().getPlanetBorder());
             });
         }));
     }

@@ -2,17 +2,9 @@ package com.planetrealms.skyblock.planet;
 
 import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.listener.PlanetBoundingBoxBlockLimiter;
 import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
-import com.sk89q.worldedit.EditSession;
-import com.sk89q.worldedit.WorldEdit;
-import com.sk89q.worldedit.WorldEditException;
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.function.operation.Operation;
-import com.sk89q.worldedit.function.operation.Operations;
-import com.sk89q.worldedit.math.BlockVector3;
-import com.sk89q.worldedit.session.ClipboardHolder;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
@@ -29,12 +21,10 @@ import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -42,11 +32,9 @@ import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
-import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -94,7 +82,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
-    private @NotNull BoundingBox regionBox;
+    private @NotNull PlanetBorder border;
     @Getter
     private int remainingCropTicks;
     /**
@@ -154,7 +142,7 @@ public class PlanetInstance {
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
         this.planetId = planetId;
-        this.setRegionBox();
+        this.setBorder();
         this.onLoad();
     }
 
@@ -339,33 +327,24 @@ public class PlanetInstance {
         return Collections.unmodifiableSet(this.playerOwnedBlocks);
     }
 
-    public void setRegionBox() {
-        this.regionBox = this.getPlanetData().getPlanetBoundary();
+    public void setBorder() {
+        this.border = this.getPlanetData().getPlanetBorder();
     }
 
     /**
-     * Checks if the given vector is within the planet's region box.
+     * Checks whether the given vector is within the planet's border.
+     * The border extends vertically across the entire world height.
      *
      * @param vector    The vector to check.
-     * @param inclusive Whether the check is inclusive (i.e., includes the boundaries).
-     * @return True if the vector is within the region box, false otherwise.
+     * @param inclusive Whether to include the border blocks themselves.
+     * @return True if the vector is within the border, false otherwise.
      */
     public boolean contains(@NotNull Vector vector, boolean inclusive) {
-        final double x = vector.getX();
-        final double y = vector.getY();
-        final double z = vector.getZ();
+        final int x = vector.getBlockX();
+        final int z = vector.getBlockZ();
 
-        if (inclusive) {
-            // Fully inclusive on both ends: [min, max]
-            return x >= this.regionBox.getMinX() && x <= this.regionBox.getMaxX()
-                    && y >= this.regionBox.getMinY() && y <= this.regionBox.getMaxY()
-                    && z >= this.regionBox.getMinZ() && z <= this.regionBox.getMaxZ();
-        } else {
-            // Fully exclusive on both ends: (min, max)
-            return x > this.regionBox.getMinX() && x < this.regionBox.getMaxX()
-                    && y > this.regionBox.getMinY() && y < this.regionBox.getMaxY()
-                    && z > this.regionBox.getMinZ() && z < this.regionBox.getMaxZ();
-        }
+        return this.border.contains(x, z)
+                || (inclusive && this.border.isBorder(x, z));
     }
 
     /**
@@ -377,7 +356,7 @@ public class PlanetInstance {
      */
     public boolean contains(@NotNull Block block) {
         return block.getWorld().equals(this.worldInstance.getBukkitWorld())
-                && this.regionBox.contains(block.getLocation().toVector());
+                && this.border.contains(block.getLocation());
     }
 
     public void onLoad() {
@@ -632,7 +611,6 @@ public class PlanetInstance {
      * level before invoking this method.
      */
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
-        final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
@@ -647,46 +625,13 @@ public class PlanetInstance {
             );
             return CompletableFuture.completedFuture(false);
         }
+        
+        // FIXME we will need to remove the border entities and spawn them on the new border
+        
+        final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
+        this.setBorder();
 
-        final PlanetLevelUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        final CompletableFuture<Boolean> future = new CompletableFuture<>();
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final Clipboard clipboard = upgrade.schematic();
-            final World bukkitWorld = worldInstance.getBukkitWorld();
-            final Location spawnLoc = bukkitWorld.getSpawnLocation().clone();
-            final com.sk89q.worldedit.world.World adaptedWorld = BukkitAdapter.adapt(worldInstance.getBukkitWorld());
-
-            // paste he schematic at the spawn location of the world
-            try (EditSession editSession = WorldEdit.getInstance().newEditSession(adaptedWorld)) {
-                final Operation operation = new ClipboardHolder(clipboard)
-                        .createPaste(editSession)
-                        .to(BlockVector3.at(spawnLoc.getBlockX(), spawnLoc.getBlockY(), spawnLoc.getBlockZ()))
-                        .ignoreAirBlocks(true)
-                        .copyBiomes(true)
-                        .copyEntities(true)
-                        .build();
-
-                try {
-                    Operations.complete(operation);
-                } catch (WorldEditException e) {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_UPGRADES,
-                            "Failed to paste upgrade schematic for planet: " + this.planetId,
-                            e
-                    );
-                    future.complete(false);
-                    return;
-                }
-            }
-
-            final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
-            this.setRegionBox();
-
-            future.complete(result);
-        }));
-
-        return future;
+        return CompletableFuture.completedFuture(result);
     }
 
     public boolean isPlanetActive() {

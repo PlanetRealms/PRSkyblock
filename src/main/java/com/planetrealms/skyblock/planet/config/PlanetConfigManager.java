@@ -5,13 +5,15 @@ import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.world.WorldManagerConfig;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.io.File;
 import java.io.FileReader;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
@@ -20,23 +22,6 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * Each planet template has its own folder containing a `planet_config.json` file.
  */
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
-    private final List<String> defaultFiles = List.of(
-            "upgrades/bank_limit/upgrade1.json",
-            "upgrades/bank_limit/upgrade2.json",
-            "upgrades/crops_growth/upgrade1.json",
-            "upgrades/crops_growth/upgrade2.json",
-            "upgrades/generator_cooldown/upgrade1.json",
-            "upgrades/generator_cooldown/upgrade2.json",
-            "upgrades/member_limit/upgrade1.json",
-            "upgrades/member_limit/upgrade2.json",
-            "upgrades/level/upgrade1.json",
-            "upgrades/level/upgrade2.json",
-            "upgrades/spawner_time/upgrade1.json",
-            "upgrades/spawner_time/upgrade2.json",
-            "upgrades/fishing/upgrade1.json",
-            "upgrades/fishing/upgrade2.json",
-            "planet_config.json"
-    );
 
     public PlanetConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
@@ -49,31 +34,24 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
         );
     }
 
+    @Unmodifiable
+    public @NotNull List<@NotNull File> getWorldFolders() {
+        final File worldsFolder = new File(this.getFile(), "worlds");
+        return Arrays.stream(
+                        Objects.requireNonNull(
+                                worldsFolder.listFiles(),
+                                "Worlds folder does not exist or is not a directory"
+                        )
+                )
+                .filter(File::isDirectory)
+                .toList();
+    }
+
     @Override
     public boolean loadAction(boolean createDefault) {
-        final List<File> folders = WorldManagerConfig.TEMPLATE_WORLD_NAMES.get().stream()
-                .map(name -> new File(this.getFile(), name))
-                .toList();
-        final File folder = this.getFile();
+        final List<File> worldFolders = this.getWorldFolders();
 
-        folder.mkdirs();
-        if (createDefault) {
-            folders.forEach(folder2 -> {
-                if (!folder2.exists()) {
-                    folder2.mkdirs();
-
-                    for (String defaultFile : defaultFiles) {
-                        final File file = new File(folder2, defaultFile);
-                        if (!file.exists()) {
-                            file.getParentFile().mkdirs();
-                            this.getFileLoader().loadSingleFile(file);
-                        }
-                    }
-                }
-            });
-        }
-
-        for (File subFolder : folders) {
+        for (File subFolder : worldFolders) {
             final File file = new File(subFolder, "planet_config.json");
 
             try {

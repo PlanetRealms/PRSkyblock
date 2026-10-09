@@ -50,7 +50,7 @@ public interface PlanetUpgradeView {
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel + 1);
     }
 
-    default @NotNull PlanetBorder getPlanetBoundary() {
+    default @NotNull PlanetBorder getPlanetBorder() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int levelUpgrade = this.getUpgradeLevel(PlanetUpgrade.LEVEL);
         if (levelUpgrade == PlanetUpgrade.LEVEL.getStartingLevel())
