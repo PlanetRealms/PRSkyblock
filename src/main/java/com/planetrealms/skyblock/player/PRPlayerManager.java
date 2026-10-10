@@ -221,15 +221,16 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      *
      * @param prPlayer The PRPlayer object to purge.
      */
-    public void purgePlayer(@NotNull PRPlayer prPlayer) {
+    public boolean purgePlayer(@NotNull PRPlayer prPlayer) {
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
         final UUID targetId = prPlayer.getPlayerId();
 
         this.remove(targetId);
         planetInvitesManager.removeInvitesInvolvingSync(targetId);
 
-        this.saveAction();
-        planetInvitesManager.saveAction();
+        final boolean playerDeleted = this.saveAction();
+        final boolean invitesDeleted = planetInvitesManager.saveAction();
+        return playerDeleted && invitesDeleted;
     }
 
     /**
