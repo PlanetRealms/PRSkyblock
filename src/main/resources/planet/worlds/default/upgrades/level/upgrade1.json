@@ -129,17 +129,7 @@
       [15, 12],
       [-17, 13],
       [15, 13]
-    ],
-    "visuals": {
-      "particlesEnabled": true,
-      "particle": "WAX_ON",
-      "intervalTicks": 10,
-      "particleRadius": 18,
-      "particleSpacing": 0.5,
-      "particleYOffset": 1.15,
-      "verticalLines": 3,
-      "verticalSpacing": 1.5
-    }
+    ]
   },
   "statusItems": {
     "UNLOCKED": {
