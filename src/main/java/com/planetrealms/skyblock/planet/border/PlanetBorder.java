@@ -20,7 +20,6 @@ import java.util.List;
  */
 public final class PlanetBorder {
     private final @NotNull List<@NotNull BlockPosition> blocks;
-    private final @NotNull PlanetBorderVisuals visuals;
     private final int originX;
     private final int originZ;
     private final int width;
@@ -29,14 +28,6 @@ public final class PlanetBorder {
     private final @NotNull BitSet insideCells;
 
     public PlanetBorder(@NotNull List<@NotNull BlockPosition> blocks) {
-        this(blocks, PlanetBorderVisuals.defaults());
-    }
-
-    public PlanetBorder(
-            @NotNull List<@NotNull BlockPosition> blocks,
-            @NotNull PlanetBorderVisuals visuals
-    ) {
-        this.visuals = visuals;
         if (blocks.isEmpty())
             throw new IllegalArgumentException("Planet border requires block positions");
 
@@ -187,11 +178,6 @@ public final class PlanetBorder {
             throw new IllegalArgumentException(
                     "Planet border contains disconnected sections; provide one complete closed outline"
             );
-    }
-
-    /** Visual effects associated with this specific border. */
-    public @NotNull PlanetBorderVisuals visuals() {
-        return this.visuals;
     }
 
     /** Unmodifiable configured border columns, usable by renderers. */
