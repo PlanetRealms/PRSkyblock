@@ -330,19 +330,22 @@ public class PlanetInstance {
     }
 
     public void setBorder() {
-        this.border = this.getPlanetData().getPlanetBorder();
-        if (this.borderEffects == null)
-            return;
+        final PlanetBorder updated = this.getPlanetData().getPlanetBorder();
 
-        // Remote upgrade callbacks may run off-thread. Particle scheduling must
-        // always be performed on the primary server thread.
-        if (Bukkit.isPrimaryThread())
+        // Initial construction does not have a renderer yet. Later upgrades
+        // must switch collision and display geometry together on the main thread.
+        if (this.borderEffects != null && !Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(INSTANCE, () -> this.applyBorder(updated));
+            return;
+        }
+
+        this.applyBorder(updated);
+    }
+
+    private void applyBorder(@NotNull PlanetBorder updated) {
+        this.border = updated;
+        if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
-        else
-            Bukkit.getScheduler().runTask(INSTANCE, () -> {
-                if (this.borderEffects != null)
-                    this.borderEffects.refreshBorder();
-            });
     }
 
     /**
@@ -641,7 +644,7 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(false);
         }
         
-        // Refresh the particle lines to reflect the newly unlocked border.
+        // Refresh the active collision outline and its visible panels.
         final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
         this.setBorder();
 
