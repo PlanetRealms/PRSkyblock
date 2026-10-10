@@ -169,7 +169,7 @@ public final class PlanetBorderOutline {
         final Contact wall = this.nearest(fromX + unsafeT * dx, fromZ + unsafeT * dz);
         final double tangentX = -wall.normalZ;
         final double tangentZ = wall.normalX;
-        final double tangentDistance = dx * tangentX + dz * tangentZ;
+        final double tangentDistance = (1 - safeT) * (dx * tangentX + dz * tangentZ);
         final double slideX = safeX + tangentX * tangentDistance + wall.normalX * 0.03;
         final double slideZ = safeZ + tangentZ * tangentDistance + wall.normalZ * 0.03;
 
