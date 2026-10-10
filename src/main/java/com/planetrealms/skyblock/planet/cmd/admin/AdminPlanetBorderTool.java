@@ -126,7 +126,7 @@ public class AdminPlanetBorderTool implements Listener {
                 .toList();
 
         try {
-            PlanetBorder.verify(positions);
+            new PlanetBorder(positions);
 
             this.message(
                     player,

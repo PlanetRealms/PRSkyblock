@@ -1,23 +1,23 @@
 package com.planetrealms.skyblock.planet.border;
 
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
-import net.william278.husksync.libraries.bstats.json.JsonObjectBuilder;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Reads { "blocks": [[x, z], ...] } as individual border columns.
- */
+/** Reads { "blocks": [[x, z], ...] } as individual border columns. */
 @PRJsonAdapter(PlanetBorder.class)
 public class PlanetBorderAdapter implements JsonDeserializer<PlanetBorder> {
 
     @Override
     public PlanetBorder deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
-        final JsonObject object = json.getAsJsonObject();
-        final JsonArray positions = object.getAsJsonArray("blocks");
+        final JsonArray positions = json.getAsJsonObject().getAsJsonArray("blocks");
         if (positions == null)
             throw new JsonParseException("Planet border needs a 'blocks' array");
 
@@ -33,10 +33,8 @@ public class PlanetBorderAdapter implements JsonDeserializer<PlanetBorder> {
             ));
         }
 
-        final PlanetBorderItemDisplay itemDisplay = ctx.deserialize(object.getAsJsonObject("itemDisplay"), PlanetBorderItemDisplay.class);
-
         try {
-            return new PlanetBorder(blocks, itemDisplay);
+            return new PlanetBorder(blocks);
         } catch (IllegalArgumentException e) {
             throw new JsonParseException("Invalid planet border", e);
         }
