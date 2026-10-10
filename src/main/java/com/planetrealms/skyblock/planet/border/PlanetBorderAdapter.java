@@ -37,8 +37,7 @@ public class PlanetBorderAdapter implements JsonDeserializer<PlanetBorder> {
 
         try {
             final PlanetBorderVisuals visuals = PlanetBorderVisuals.fromJson(
-                    borderJson.has("visuals") ? borderJson.getAsJsonObject("visuals") : null,
-                    ctx
+                    borderJson.has("visuals") ? borderJson.getAsJsonObject("visuals") : null
             );
             return new PlanetBorder(blocks, visuals);
         } catch (IllegalArgumentException e) {
