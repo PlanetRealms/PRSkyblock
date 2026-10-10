@@ -137,15 +137,8 @@
       "particleRadius": 18,
       "particleSpacing": 0.5,
       "particleYOffset": 1.15,
-      "displaysEnabled": true,
-      "displayRadius": 12,
-      "maxDisplays": 24,
-      "displayYOffset": 1.4,
-      "displayScale": 0.8,
-      "item": {
-        "material": "BARRIER",
-        "display": "<red>Planet Border"
-      }
+      "verticalLines": 3,
+      "verticalSpacing": 1.5
     }
   },
   "statusItems": {
