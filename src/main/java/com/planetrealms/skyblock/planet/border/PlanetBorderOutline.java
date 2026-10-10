@@ -109,6 +109,10 @@ public final class PlanetBorderOutline {
         if (nearest == null)
             throw new IllegalStateException("Empty planet border outline");
 
+        return this.contact(nearest, x, z);
+    }
+
+    private @NotNull Contact contact(@NotNull Segment nearest, double x, double z) {
         final double dx = nearest.endX - nearest.startX;
         final double dz = nearest.endZ - nearest.startZ;
         final double t = Math.max(0, Math.min(1,
@@ -188,25 +192,32 @@ public final class PlanetBorderOutline {
      * Only reached during an invalid movement origin, not ordinary movement.
      */
     public @NotNull Point recover(double x, double z, double radius) {
-        final Contact contact = this.nearest(x, z);
-        for (double distance = radius + 0.15; distance <= 6; distance += 0.25) {
-            final double candidateX = contact.x + contact.normalX * distance;
-            final double candidateZ = contact.z + contact.normalZ * distance;
-            if (this.contains(candidateX, candidateZ, radius))
-                return new Point(candidateX, candidateZ);
-        }
+        Point closest = null;
+        double closestDistance = Double.POSITIVE_INFINITY;
 
-        // Concave corners can require a direction other than one segment normal.
+        // Corners may not have enough clearance along the nearest segment's
+        // normal. Try adjacent sections too and choose the closest safe result.
         for (final Segment segment : this.segments) {
-            final double middleX = (segment.startX + segment.endX) / 2;
-            final double middleZ = (segment.startZ + segment.endZ) / 2;
-            final Contact inside = this.nearest(middleX, middleZ);
-            final double candidateX = middleX + inside.normalX * (radius + 0.5);
-            final double candidateZ = middleZ + inside.normalZ * (radius + 0.5);
-            if (this.contains(candidateX, candidateZ, radius))
-                return new Point(candidateX, candidateZ);
+            final Contact contact = this.contact(segment, x, z);
+
+            for (double offset = radius + 0.15; offset <= 6; offset += 0.25) {
+                final double candidateX = contact.x + contact.normalX * offset;
+                final double candidateZ = contact.z + contact.normalZ * offset;
+                if (!this.contains(candidateX, candidateZ, radius))
+                    continue;
+
+                final double dx = candidateX - x;
+                final double dz = candidateZ - z;
+                final double distance = dx * dx + dz * dz;
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closest = new Point(candidateX, candidateZ);
+                }
+                break;
+            }
         }
 
+        if (closest != null) return closest;
         throw new IllegalStateException("Planet border has no safe interior position");
     }
 
