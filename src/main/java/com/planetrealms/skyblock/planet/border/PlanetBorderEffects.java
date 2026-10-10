@@ -74,7 +74,7 @@ public final class PlanetBorderEffects {
 
     private final @NotNull PlanetInstance planet;
     private final @NotNull ItemStack panelItem;
-    private final @NotNull List<Run> runs = new ArrayList<>();
+    private @NotNull List<PlanetBorderOutline.Segment> runs;
     private final @NotNull Map<Long, List<Integer>> runsByChunk = new HashMap<>();
     private final @NotNull Map<PanelKey, ActivePanel> panels = new HashMap<>();
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
@@ -345,7 +345,7 @@ public final class PlanetBorderEffects {
     }
 
     private @Nullable ActivePanel createPanel(@NotNull World world, @NotNull PanelKey key) {
-        final Run run = this.runs.get(key.runIndex());
+        final PlanetBorderOutline.Segment run = this.runs.get(key.runIndex());
         final double centerX = (run.startX() + run.endX()) / 2.0;
         final double centerZ = (run.startZ() + run.endZ()) / 2.0;
 
@@ -415,113 +415,26 @@ public final class PlanetBorderEffects {
     }
 
     /**
-     * Follow the validated, connected outline and replace small stair steps
-     * with straight visual chords. A tolerance below one block avoids large
-     * shortcuts while drastically reducing entity count near curved corners.
+     * Index the shared simplified outline; rendering and collision now use
+     * exactly the same segments, even at staircase corners.
      */
     private void indexBorder() {
-        this.runs.clear();
+        this.runs = this.border.outline().segments();
         this.runsByChunk.clear();
 
-        final List<PlanetBorder.BlockPosition> blocks = this.border.blocks();
-        if (blocks.isEmpty()) return;
+        for (int i = 0; i < this.runs.size(); i++) {
+            final PlanetBorderOutline.Segment run = this.runs.get(i);
+            final int minChunkX = ((int) Math.floor(Math.min(run.startX(), run.endX()))) >> 4;
+            final int maxChunkX = ((int) Math.floor(Math.max(run.startX(), run.endX()))) >> 4;
+            final int minChunkZ = ((int) Math.floor(Math.min(run.startZ(), run.endZ()))) >> 4;
+            final int maxChunkZ = ((int) Math.floor(Math.max(run.startZ(), run.endZ()))) >> 4;
 
-        final List<PlanetBorder.BlockPosition> outline = new ArrayList<>(blocks.size() + 1);
-        final PlanetBorder.BlockPosition first = blocks.getFirst();
-        PlanetBorder.BlockPosition current = first;
-        PlanetBorder.BlockPosition previous = null;
-
-        // Border validation guarantees one single cardinally connected loop.
-        // Traverse it to preserve ordering even if the JSON was unordered.
-        do {
-            outline.add(current);
-            PlanetBorder.BlockPosition next = null;
-            final int x = current.x();
-            final int z = current.z();
-            final int[][] neighbors = {
-                    {x + 1, z}, {x, z + 1}, {x - 1, z}, {x, z - 1}
-            };
-            for (final int[] neighbor : neighbors) {
-                final PlanetBorder.BlockPosition candidate = new PlanetBorder.BlockPosition(
-                        neighbor[0], neighbor[1]
-                );
-                if (!candidate.equals(previous) && this.border.isBorder(neighbor[0], neighbor[1])) {
-                    next = candidate;
-                    break;
+            for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+                for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                    this.runsByChunk.computeIfAbsent(
+                            chunkKey(chunkX, chunkZ), ignored -> new ArrayList<>()
+                    ).add(i);
                 }
-            }
-            if (next == null || outline.size() > blocks.size())
-                throw new IllegalArgumentException("Planet border outline is not one closed loop");
-
-            previous = current;
-            current = next;
-        } while (!current.equals(first));
-
-        if (outline.size() != blocks.size())
-            throw new IllegalArgumentException("Planet border contains disconnected columns");
-        outline.add(first);
-
-        int index = 0;
-        while (index < outline.size() - 1) {
-            int furthest = index + 1;
-            final int maxEnd = Math.min(outline.size() - 1, index + MAX_RUN_LENGTH);
-            for (int end = index + 2; end <= maxEnd; end++) {
-                if (this.withinDeviation(outline, index, end))
-                    furthest = end;
-            }
-
-            final PlanetBorder.BlockPosition from = outline.get(index);
-            final PlanetBorder.BlockPosition to = outline.get(furthest);
-            this.registerRun(new Run(
-                    from.x() + 0.5, from.z() + 0.5,
-                    to.x() + 0.5, to.z() + 0.5
-            ));
-            index = furthest;
-        }
-    }
-
-    /** All intervening border centers must lie near the proposed straight line. */
-    private boolean withinDeviation(
-            @NotNull List<PlanetBorder.BlockPosition> outline,
-            int start,
-            int end
-    ) {
-        final PlanetBorder.BlockPosition from = outline.get(start);
-        final PlanetBorder.BlockPosition to = outline.get(end);
-        final double vx = (double) to.x() - from.x();
-        final double vz = (double) to.z() - from.z();
-        final double lengthSquared = vx * vx + vz * vz;
-        if (lengthSquared == 0) return false;
-        final double toleranceSquared = MAX_VISUAL_DEVIATION * MAX_VISUAL_DEVIATION;
-
-        for (int i = start + 1; i < end; i++) {
-            final PlanetBorder.BlockPosition point = outline.get(i);
-            final double px = (double) point.x() - from.x();
-            final double pz = (double) point.z() - from.z();
-            final double t = Math.max(0.0, Math.min(1.0, (px * vx + pz * vz) / lengthSquared));
-            final double dx = px - t * vx;
-            final double dz = pz - t * vz;
-            if (dx * dx + dz * dz > toleranceSquared)
-                return false;
-        }
-        return true;
-    }
-
-    /** A diagonal run is registered in every chunk that its bounding box crosses. */
-    private void registerRun(@NotNull Run run) {
-        final int index = this.runs.size();
-        this.runs.add(run);
-
-        final int minChunkX = ((int) Math.floor(Math.min(run.startX(), run.endX()))) >> 4;
-        final int maxChunkX = ((int) Math.floor(Math.max(run.startX(), run.endX()))) >> 4;
-        final int minChunkZ = ((int) Math.floor(Math.min(run.startZ(), run.endZ()))) >> 4;
-        final int maxChunkZ = ((int) Math.floor(Math.max(run.startZ(), run.endZ()))) >> 4;
-
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                this.runsByChunk.computeIfAbsent(
-                        chunkKey(chunkX, chunkZ), ignored -> new ArrayList<>()
-                ).add(index);
             }
         }
     }
@@ -575,21 +488,4 @@ public final class PlanetBorderEffects {
         private long lastRefresh = Long.MIN_VALUE;
     }
 
-    private record Run(double startX, double startZ, double endX, double endZ) {
-        private double length() {
-            return Math.hypot(this.endX - this.startX, this.endZ - this.startZ);
-        }
-
-        private double distanceSquared(@NotNull Location location) {
-            final double vx = this.endX - this.startX;
-            final double vz = this.endZ - this.startZ;
-            final double lengthSquared = vx * vx + vz * vz;
-            final double px = location.getX() - this.startX;
-            final double pz = location.getZ() - this.startZ;
-            final double t = Math.max(0.0, Math.min(1.0, (px * vx + pz * vz) / lengthSquared));
-            final double dx = px - t * vx;
-            final double dz = pz - t * vz;
-            return dx * dx + dz * dz;
-        }
-    }
 }
