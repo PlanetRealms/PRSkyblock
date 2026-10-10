@@ -22,6 +22,12 @@ import java.util.List;
  * <p>Player collisions and visible panels use a shared, simplified outline,
  * while block permissions retain the exact configured geometry.</p>
  */
+// FIXME IF NOT YET POSSIBLE, WE SHOULD ALLOW 45 DEGREES BORDERS. LIKE SO, THE B BEING THE BLOCK
+//      ##B#
+//      #B##    
+// FIXME WE NEED TO ADD THE OTHER REGIONS AND SPECIFY THE AREA WHERE THE BORDERS OVERLAP SO THAT ONE WILL BE EMPTY WHEN WE UNLOCK THAT REGION
+//      FOR THAT WE NEED TO UPDATE THE BORDER TOOL SO IT SUPPORTS THESE REGION RELATIONS TOO!
+// FIXME AFTER ALL THIS IT NEEDS TO BE PROPERLY CLEANUPED AND COMPLETELY POLISHED AND DOCUMENTED SO IT CAN BE READY FOR MERGE!    
 public final class PlanetBorder {
     private final @NotNull List<@NotNull BlockPosition> blocks;
     private final int originX;

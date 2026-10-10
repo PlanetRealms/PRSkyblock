@@ -42,6 +42,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * <p>All Bukkit entity operations must run on the primary server thread.</p>
  */
 public final class PlanetBorderEffects {
+    // FIXME configurable
     private static final NamespacedKey BORDER_MODEL = new NamespacedKey(
             "planetrealms_border", "boundary_shadow"
     );
@@ -54,12 +55,6 @@ public final class PlanetBorderEffects {
     private static final double MOVEMENT_REFRESH_DISTANCE_SQUARED = 0.5 * 0.5;
     private static final int STATIONARY_REFRESH_TICKS = 40;
     private static final int IDLE_PANEL_RETENTION_TICKS = 40;
-
-    // A straight display may approximate a short staircase of one-block turns.
-    // The center line can deviate at most this many blocks from the true border.
-    // The physical border and movement checks are never changed.
-    private static final int MAX_RUN_LENGTH = 16;
-    private static final double MAX_VISUAL_DEVIATION = 0.72;
 
     // Curved outlines used to exhaust the 14-run cap and leave missing pieces.
     // Simplified outlines typically need substantially fewer segments.
@@ -220,7 +215,7 @@ public final class PlanetBorderEffects {
 
         // A run is admitted at ENTER_RADIUS. Once shown, it remains eligible
         // until EXIT_RADIUS, preventing visibly popping on/off at one threshold.
-        final List<Integer> nearby = this.nearbyRuns(location, EXIT_RADIUS);
+        final List<Integer> nearby = this.nearbyRuns(location);
         final double enterSquared = (double) ENTER_RADIUS * ENTER_RADIUS;
         final double exitSquared = (double) EXIT_RADIUS * EXIT_RADIUS;
         nearby.removeIf(index -> {
@@ -439,13 +434,13 @@ public final class PlanetBorderEffects {
         }
     }
 
-    private @NotNull List<Integer> nearbyRuns(@NotNull Location location, int radius) {
+    private @NotNull List<Integer> nearbyRuns(@NotNull Location location) {
         final int x = location.getBlockX();
         final int z = location.getBlockZ();
-        final int minChunkX = (x - radius) >> 4;
-        final int maxChunkX = (x + radius) >> 4;
-        final int minChunkZ = (z - radius) >> 4;
-        final int maxChunkZ = (z + radius) >> 4;
+        final int minChunkX = (x - PlanetBorderEffects.EXIT_RADIUS) >> 4;
+        final int maxChunkX = (x + PlanetBorderEffects.EXIT_RADIUS) >> 4;
+        final int minChunkZ = (z - PlanetBorderEffects.EXIT_RADIUS) >> 4;
+        final int maxChunkZ = (z + PlanetBorderEffects.EXIT_RADIUS) >> 4;
         final Set<Integer> indices = new HashSet<>();
 
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
@@ -456,7 +451,7 @@ public final class PlanetBorderEffects {
             }
         }
 
-        final double radiusSquared = (double) radius * radius;
+        final double radiusSquared = (double) PlanetBorderEffects.EXIT_RADIUS * PlanetBorderEffects.EXIT_RADIUS;
         indices.removeIf(index -> this.runs.get(index).distanceSquared(location) > radiusSquared);
         return new ArrayList<>(indices);
     }
