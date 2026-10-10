@@ -4,7 +4,7 @@ import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.border.PlanetBorderEffects;
-import com.planetrealms.skyblock.planet.listener.PlanetBoundingBoxBlockLimiter;
+import com.planetrealms.skyblock.planet.listener.PlanetBorderListener;
 import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -139,7 +139,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull Runnable> shutdownFallbackActions = Sets.newConcurrentHashSet();
 
     private final @NotNull PlanetPlayerOwnedBlockTracker playerOwnedBlockTracker = new PlanetPlayerOwnedBlockTracker(this);
-    private final @NotNull PlanetBoundingBoxBlockLimiter planetBoundingBoxBlockLimiter = new PlanetBoundingBoxBlockLimiter(this);
+    private final @NotNull PlanetBorderListener planetBorderListener = new PlanetBorderListener(this);
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -388,7 +388,7 @@ public class PlanetInstance {
         );
 
         this.playerOwnedBlockTracker.register();
-        this.planetBoundingBoxBlockLimiter.register();
+        this.planetBorderListener.register();
 
         this.resetCropTickTimer();
 
@@ -413,7 +413,7 @@ public class PlanetInstance {
         this.getShutdownFallbackActions().clear();
 
         this.playerOwnedBlockTracker.unregister();
-        this.planetBoundingBoxBlockLimiter.unregister();
+        this.planetBorderListener.unregister();
 
         // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
         if (!Bukkit.isStopping()) {
