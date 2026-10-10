@@ -5,6 +5,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonObject;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 
 import java.lang.reflect.Type;
@@ -17,7 +18,8 @@ public class PlanetBorderAdapter implements JsonDeserializer<PlanetBorder> {
 
     @Override
     public PlanetBorder deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
-        final JsonArray positions = json.getAsJsonObject().getAsJsonArray("blocks");
+        final JsonObject borderJson = json.getAsJsonObject();
+        final JsonArray positions = borderJson.getAsJsonArray("blocks");
         if (positions == null)
             throw new JsonParseException("Planet border needs a 'blocks' array");
 
@@ -34,7 +36,11 @@ public class PlanetBorderAdapter implements JsonDeserializer<PlanetBorder> {
         }
 
         try {
-            return new PlanetBorder(blocks);
+            final PlanetBorderVisuals visuals = PlanetBorderVisuals.fromJson(
+                    borderJson.has("visuals") ? borderJson.getAsJsonObject("visuals") : null,
+                    ctx
+            );
+            return new PlanetBorder(blocks, visuals);
         } catch (IllegalArgumentException e) {
             throw new JsonParseException("Invalid planet border", e);
         }
