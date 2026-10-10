@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet;
 import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.planet.border.PlanetBorderDisplayRenderer;
 import com.planetrealms.skyblock.planet.listener.PlanetBoundingBoxBlockLimiter;
 import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -83,6 +84,8 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
     private @NotNull PlanetBorder border;
+    @Getter
+    private @Nullable PlanetBorderDisplayRenderer borderDisplayRenderer;
     @Getter
     private int remainingCropTicks;
     /**
@@ -327,8 +330,24 @@ public class PlanetInstance {
         return Collections.unmodifiableSet(this.playerOwnedBlocks);
     }
 
+    /**
+     * Applies the current level's border and rebuilds its visual ItemDisplays.
+     * An unchanged border instance does not need to be respawned.
+     */
     public void setBorder() {
-        this.border = this.getPlanetData().getPlanetBorder();
+        final PlanetBorder nextBorder = this.getPlanetData().getPlanetBorder();
+        if (this.border == nextBorder)
+            return;
+
+        if (this.borderDisplayRenderer != null)
+            this.borderDisplayRenderer.removeAll();
+
+        this.border = nextBorder;
+        this.borderDisplayRenderer = new PlanetBorderDisplayRenderer(
+                this.worldInstance.getBukkitWorld(),
+                nextBorder
+        );
+        this.borderDisplayRenderer.spawnLoadedChunks();
     }
 
     /**
@@ -384,6 +403,11 @@ public class PlanetInstance {
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet instance: " + this.planetId
         );
+        if (this.borderDisplayRenderer != null) {
+            this.borderDisplayRenderer.removeAll();
+            this.borderDisplayRenderer = null;
+        }
+
         this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
@@ -626,10 +650,9 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(false);
         }
         
-        // FIXME we will need to remove the border entities and spawn them on the new border
-        
         final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
-        this.setBorder();
+        if (result)
+            this.setBorder();
 
         return CompletableFuture.completedFuture(result);
     }
