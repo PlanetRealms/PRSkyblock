@@ -132,7 +132,9 @@ public final class PlanetBorderOutline {
             double fromX, double fromZ, double toX, double toZ, double radius
     ) {
         if (!this.contains(fromX, fromZ, radius))
-            return this.recover(toX, toZ, radius);
+            return this.contains(toX, toZ, radius)
+                    ? new Point(toX, toZ)
+                    : this.recover(toX, toZ, radius);
 
         final double dx = toX - fromX;
         final double dz = toZ - fromZ;
