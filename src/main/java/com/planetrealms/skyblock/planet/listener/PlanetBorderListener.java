@@ -17,8 +17,8 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -35,7 +35,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public final class PlanetBorderListener {
     private static final double PLAYER_RADIUS = 0.43;
     private static final double SWEPT_CHECK_DISTANCE_SQUARED = 0.25 * 0.25;
-    private static final Map<UUID, PlanetBorderListener> BY_WORLD = new HashMap<>();
+    private static final Map<UUID, PlanetBorderListener> BY_WORLD = new ConcurrentHashMap<>();
 
     private static final Listener MOVE_LISTENER = new Listener() {
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
