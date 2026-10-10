@@ -37,31 +37,20 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
         final PlanetSettingImpl settingImpl = event.getSetting();
         final PRSound sound = event.getSound();
 
-        if (!planetDataManager.has(planetId)) {
-            notifyMembers(
-                    event.getMembers(),
-                    playerId,
-                    sound,
-                    settingImpl,
-                    event.getValueString()
-            );
-            this.updateGuis(planetId);
-            return;
-        }
-
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-
-        final var setting = planetData.getSettings().getSetting(settingImpl);
-
-        // we want to update the value here so it's up to date with the data from the remote server
-        // where the change was initiated from
-
-        // we also want to call the event on the local server
-//        if (planetManager.has(planetId)) {
-//            final var planetInstance = planetManager.get(planetId);
-//            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
-//            // FIXME HERE
-//        } else setting.setValue(event.getValue());
+        if (planetData != null) {
+            final var setting = planetData.getSettings().getSetting(settingImpl);
+            if (planetManager.has(planetId)) {
+                final var planetInstance = planetManager.get(planetId);
+                if (planetInstance != null) {
+                    planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
+                } else {
+                    setting.setValue(event.getValue());
+                }
+            } else {
+                setting.setValue(event.getValue());
+            }
+        }
 
         notifyMembers(
                 event.getMembers(),
@@ -70,6 +59,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
                 settingImpl,
                 event.getValueString()
         );
+        this.updateGuis(planetId);
     }
 
     private void updateGuis(UUID planetId) {

@@ -53,7 +53,7 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                             "Error while creating new planet instance",
                             throwable
                     );
-                    return null;
+                    return RPCResponse.forEvent(event, null);
                 });
     }
 }

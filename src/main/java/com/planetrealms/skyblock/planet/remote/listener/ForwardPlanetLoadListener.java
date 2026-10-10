@@ -36,7 +36,7 @@ public class ForwardPlanetLoadListener implements RemoteRPCEventSubscriber<Forwa
                             "Error while loading forwarded planet instance",
                             throwable
                     );
-                    return null;
+                    return RPCResponse.forEvent(event, null);
                 });
     }
 }
