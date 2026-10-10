@@ -331,8 +331,18 @@ public class PlanetInstance {
 
     public void setBorder() {
         this.border = this.getPlanetData().getPlanetBorder();
-        if (this.borderEffects != null)
+        if (this.borderEffects == null)
+            return;
+
+        // Remote upgrade callbacks may run off-thread. Entity operations must
+        // always be performed on the primary server thread.
+        if (Bukkit.isPrimaryThread())
             this.borderEffects.refreshBorder();
+        else
+            Bukkit.getScheduler().runTask(INSTANCE, () -> {
+                if (this.borderEffects != null)
+                    this.borderEffects.refreshBorder();
+            });
     }
 
     /**
