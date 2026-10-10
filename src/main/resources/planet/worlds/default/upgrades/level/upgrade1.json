@@ -1,13 +1,5 @@
 {
   "border": {
-    "itemDisplay": {
-      "y": 64,
-      "height": 300,
-      "item": {
-        "material": "PAPER",
-        "itemModel": "pr:ia_auto/planet_barrier"
-      }
-    },
     "blocks": [
       [-17, -18],
       [-17, 14],

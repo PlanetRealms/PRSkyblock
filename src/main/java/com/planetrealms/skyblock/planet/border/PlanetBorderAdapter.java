@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.border;
 
 import com.google.gson.*;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
+import net.william278.husksync.libraries.bstats.json.JsonObjectBuilder;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -32,14 +33,7 @@ public class PlanetBorderAdapter implements JsonDeserializer<PlanetBorder> {
             ));
         }
 
-        final PlanetBorderItemDisplay itemDisplay = ctx.deserialize(
-                object.get("itemDisplay"),
-                PlanetBorderItemDisplay.class
-        );
-        if (itemDisplay == null || itemDisplay.item() == null)
-            throw new JsonParseException("Planet border requires an itemDisplay with an item");
-        if (itemDisplay.height() <= 0)
-            throw new JsonParseException("Planet border itemDisplay height must be positive");
+        final PlanetBorderItemDisplay itemDisplay = ctx.deserialize(object.getAsJsonObject("itemDisplay"), PlanetBorderItemDisplay.class);
 
         try {
             return new PlanetBorder(blocks, itemDisplay);
