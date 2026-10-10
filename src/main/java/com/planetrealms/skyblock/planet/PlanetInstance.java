@@ -334,7 +334,7 @@ public class PlanetInstance {
         if (this.borderEffects == null)
             return;
 
-        // Remote upgrade callbacks may run off-thread. Entity operations must
+        // Remote upgrade callbacks may run off-thread. Particle scheduling must
         // always be performed on the primary server thread.
         if (Bukkit.isPrimaryThread())
             this.borderEffects.refreshBorder();
@@ -641,7 +641,7 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(false);
         }
         
-        // The border renderer refreshes its entities when setBorder() is called.
+        // Refresh the particle lines to reflect the newly unlocked border.
         final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
         this.setBorder();
 
