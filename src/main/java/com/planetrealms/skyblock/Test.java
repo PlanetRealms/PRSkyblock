@@ -35,7 +35,7 @@ public class Test {
 
         // Border columns cover all world Y values. Only nearby visible pieces
         // are rendered to avoid spawning particles across the full world height.
-        for (final PlanetBorder.BlockPosition block : border.blocks()) {
+        for (final PlanetBorder.BlockPosition block : border.getBlocks()) {
             final long dx = (long) block.x() - playerX;
             final long dz = (long) block.z() - playerZ;
             if (dx * dx + dz * dz > radiusSquared)
