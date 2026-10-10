@@ -25,6 +25,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlanetPlayerChangedMemberSettingEvent.class)
@@ -53,14 +56,26 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEve
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        if (planetData != null) {
-            final PlanetMember member = planetData.getMembers().get(memberId);
-            if (member != null) {
-                // we want to update the value here so it's up to date with the data from the remote server
-                // where the change was initiated from
-                member.getSettings().getSetting(settingImpl).setValue(event.getValue());
-            }
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not change member setting for member " + memberId + " on planet " + planetId + " because planet data is null in cache"
+            );
+            return;
         }
+
+        final PlanetMember member = planetData.getMembers().get(memberId);
+        if (member == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not change member setting for member " + memberId + " on planet " + planetId + " because member is null"
+            );
+            return;
+        }
+
+        // we want to update the value here so it's up to date with the data from the remote server
+        // where the change was initiated from
+        member.getSettings().getSetting(settingImpl).setValue(event.getValue());
 
         notifyMembers(
                 event.getMembers(),
