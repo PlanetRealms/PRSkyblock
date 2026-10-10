@@ -618,19 +618,12 @@ public class PlanetInstance {
     }
 
     /**
-     * Asynchronously upgrades the island size to the next level by pasting
-     * the corresponding upgrade schematic at the world's spawn location.
-     *
-     * <p>The schematic is pasted ignoring air blocks while preserving biomes
-     * and entities. On success, the planet's upgrade level and region box
-     * are updated accordingly.
-     *
+     * Unlocks the next planet level and refreshes the active border without
+     * pasting terrain or moving the world spawn.
      * @param initiatorId the UUID of the player initiating the upgrade,
      *                    used for error logging
-     * @return a CompletableFuture completing with {@code true} if successful,
-     * {@code false} if max level reached or schematic paste failed
-     * @implNote Callers should verify the player has not reached the maximum upgrade
-     * level before invoking this method.
+     * @return A completed future indicating whether the upgrade succeeded
+     * @implNote Callers should check the maximum level before invoking.
      */
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
         final PlanetData planetData = this.getPlanetData();
