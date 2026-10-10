@@ -1,19 +1,14 @@
 package com.planetrealms.skyblock.planet.border;
 
-import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.Particle;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
-/**
- * Display settings belonging to a single planet border (default or upgraded).
- * Omitted settings use conservative defaults.
- */
+/** Settings for the stacked horizontal particle lines of a planet border. */
 public record PlanetBorderVisuals(
         boolean particlesEnabled,
         @NotNull Particle particle,
@@ -21,24 +16,16 @@ public record PlanetBorderVisuals(
         int particleRadius,
         double particleSpacing,
         double particleYOffset,
-        boolean displaysEnabled,
-        int displayRadius,
-        int maxDisplays,
-        double displayYOffset,
-        float displayScale,
-        @Nullable ConfigItemBuilder item
+        int verticalLines,
+        double verticalSpacing
 ) {
     public static @NotNull PlanetBorderVisuals defaults() {
         return new PlanetBorderVisuals(
-                true, Particle.WAX_ON, 10, 18, 0.5, 1.15,
-                true, 12, 24, 1.4, 0.8f, null
+                true, Particle.WAX_ON, 10, 18, 0.5, 1.15, 3, 1.5
         );
     }
 
-    public static @NotNull PlanetBorderVisuals fromJson(
-            @Nullable JsonObject json,
-            @NotNull JsonDeserializationContext context
-    ) {
+    public static @NotNull PlanetBorderVisuals fromJson(@Nullable JsonObject json) {
         final PlanetBorderVisuals defaults = defaults();
         if (json == null) return defaults;
 
@@ -49,10 +36,6 @@ public record PlanetBorderVisuals(
             if (particle.getDataType() != Void.class)
                 throw new IllegalArgumentException("Particle " + particle.name() + " requires additional data");
 
-            final ConfigItemBuilder item = json.has("item") && !json.get("item").isJsonNull()
-                    ? context.deserialize(json.get("item"), ConfigItemBuilder.class)
-                    : null;
-
             final PlanetBorderVisuals visuals = new PlanetBorderVisuals(
                     bool(json, "particlesEnabled", defaults.particlesEnabled),
                     particle,
@@ -60,12 +43,8 @@ public record PlanetBorderVisuals(
                     integer(json, "particleRadius", defaults.particleRadius),
                     number(json, "particleSpacing", defaults.particleSpacing),
                     number(json, "particleYOffset", defaults.particleYOffset),
-                    bool(json, "displaysEnabled", defaults.displaysEnabled),
-                    integer(json, "displayRadius", defaults.displayRadius),
-                    integer(json, "maxDisplays", defaults.maxDisplays),
-                    number(json, "displayYOffset", defaults.displayYOffset),
-                    (float) number(json, "displayScale", defaults.displayScale),
-                    item
+                    integer(json, "verticalLines", defaults.verticalLines),
+                    number(json, "verticalSpacing", defaults.verticalSpacing)
             );
 
             if (visuals.intervalTicks < 1 || visuals.intervalTicks > 200
@@ -74,18 +53,15 @@ public record PlanetBorderVisuals(
                     || visuals.particleSpacing < 0.25 || visuals.particleSpacing > 2
                     || !Double.isFinite(visuals.particleYOffset)
                     || Math.abs(visuals.particleYOffset) > 32
-                    || visuals.displayRadius < 1 || visuals.displayRadius > 48
-                    || visuals.maxDisplays < 1 || visuals.maxDisplays > 128
-                    || !Double.isFinite(visuals.displayYOffset)
-                    || Math.abs(visuals.displayYOffset) > 32
-                    || !Float.isFinite(visuals.displayScale)
-                    || visuals.displayScale <= 0 || visuals.displayScale > 4) {
-                throw new IllegalArgumentException("Out-of-range planet border visuals settings");
+                    || visuals.verticalLines < 1 || visuals.verticalLines > 12
+                    || !Double.isFinite(visuals.verticalSpacing)
+                    || visuals.verticalSpacing < 0.25 || visuals.verticalSpacing > 8) {
+                throw new IllegalArgumentException("Out-of-range planet border particle settings");
             }
 
             return visuals;
         } catch (IllegalArgumentException | IllegalStateException e) {
-            throw new JsonParseException("Invalid planet border visuals: " + e.getMessage(), e);
+            throw new JsonParseException("Invalid planet border particle settings: " + e.getMessage(), e);
         }
     }
 
