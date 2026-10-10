@@ -36,6 +36,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public final class PlanetBorderEffects {
     private final @NotNull PlanetInstance planet;
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
+    private final @NotNull Map<Long, List<PlanetBorder.BlockPosition>> columnsByChunk = new HashMap<>();
     private @Nullable BukkitTask task;
     private @NotNull PlanetBorder border;
     private @NotNull PlanetBorderVisuals visuals;
@@ -46,6 +47,7 @@ public final class PlanetBorderEffects {
         this.border = planet.getBorder();
         this.visuals = this.border.visuals();
         this.item = this.createItem();
+        this.indexBorder();
     }
 
     public void start() {
@@ -62,6 +64,7 @@ public final class PlanetBorderEffects {
         this.border = this.planet.getBorder();
         this.visuals = this.border.visuals();
         this.item = this.createItem();
+        this.indexBorder();
         this.start();
     }
 
@@ -118,7 +121,7 @@ public final class PlanetBorderEffects {
         final double y = location.getY() + this.visuals.particleYOffset();
         final int samples = Math.max(1, (int) Math.ceil(1.0 / this.visuals.particleSpacing()));
 
-        for (final PlanetBorder.BlockPosition block : this.border.blocks()) {
+        for (final PlanetBorder.BlockPosition block : this.nearby(location, this.visuals.particleRadius())) {
             final long dx = (long) block.x() - playerX;
             final long dz = (long) block.z() - playerZ;
             if (dx * dx + dz * dz > radiusSquared)
@@ -153,7 +156,7 @@ public final class PlanetBorderEffects {
         final int radiusSquared = this.visuals.displayRadius() * this.visuals.displayRadius();
         final List<PlanetBorder.BlockPosition> nearby = new ArrayList<>();
 
-        for (final PlanetBorder.BlockPosition block : this.border.blocks()) {
+        for (final PlanetBorder.BlockPosition block : this.nearby(location, this.visuals.displayRadius())) {
             final long dx = (long) block.x() - playerX;
             final long dz = (long) block.z() - playerZ;
             if (dx * dx + dz * dz <= radiusSquared)
@@ -220,6 +223,47 @@ public final class PlanetBorderEffects {
             player.showEntity(INSTANCE, display);
             viewer.displays.put(block, display);
         }
+    }
+
+    /** Build a spatial index once per border instead of scanning every column per player. */
+    private void indexBorder() {
+        this.columnsByChunk.clear();
+        for (final PlanetBorder.BlockPosition block : this.border.blocks()) {
+            final long key = chunkKey(block.x() >> 4, block.z() >> 4);
+            this.columnsByChunk.computeIfAbsent(key, _ -> new ArrayList<>()).add(block);
+        }
+    }
+
+    private @NotNull List<PlanetBorder.BlockPosition> nearby(
+            @NotNull Location location, int radius
+    ) {
+        final int x = location.getBlockX();
+        final int z = location.getBlockZ();
+        final int minChunkX = (x - radius) >> 4;
+        final int maxChunkX = (x + radius) >> 4;
+        final int minChunkZ = (z - radius) >> 4;
+        final int maxChunkZ = (z + radius) >> 4;
+        final long radiusSquared = (long) radius * radius;
+        final List<PlanetBorder.BlockPosition> found = new ArrayList<>();
+
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                final List<PlanetBorder.BlockPosition> entries =
+                        this.columnsByChunk.get(chunkKey(chunkX, chunkZ));
+                if (entries == null) continue;
+
+                for (final PlanetBorder.BlockPosition entry : entries) {
+                    if (this.distanceSquared(entry, x, z) <= radiusSquared)
+                        found.add(entry);
+                }
+            }
+        }
+
+        return found;
+    }
+
+    private static long chunkKey(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xffffffffL);
     }
 
     private long distanceSquared(@NotNull PlanetBorder.BlockPosition block, int x, int z) {
