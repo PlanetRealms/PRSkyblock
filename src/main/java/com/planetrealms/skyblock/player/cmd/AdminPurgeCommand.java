@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.player.cmd;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.protocol.event.player.UpstreamPlayerPurgeEvent;
 import com.planetrealms.skyblock.hook.husksync.HuskSyncPurgeService;
@@ -19,7 +20,6 @@ import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -140,7 +140,10 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         if (planetManager.has(planetId))
             return INSTANCE.getServerId();
 
-        final PlanetData data = planetDataManager.loadPartial(Set.of(planetId)).get(planetId);
+        final PlanetData data = planetDataManager.getDatastore()
+                .find(PlanetData.class)
+                .filter(Filters.eq("_id", planetId))
+                .first();
         if (data != null && data.getLockedBy() != null)
             return data.getLockedBy();
 
