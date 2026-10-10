@@ -115,18 +115,10 @@ public final class PlanetBorderEffects {
      * lines around the border at the player's current height.
      */
     private void spawnParticles(@NotNull Player player, @NotNull Location location) {
-        final int radiusSquared = this.visuals.particleRadius() * this.visuals.particleRadius();
-        final int playerX = location.getBlockX();
-        final int playerZ = location.getBlockZ();
         final double y = location.getY() + this.visuals.particleYOffset();
         final int samples = Math.max(1, (int) Math.ceil(1.0 / this.visuals.particleSpacing()));
 
         for (final PlanetBorder.BlockPosition block : this.nearby(location, this.visuals.particleRadius())) {
-            final long dx = (long) block.x() - playerX;
-            final long dz = (long) block.z() - playerZ;
-            if (dx * dx + dz * dz > radiusSquared)
-                continue;
-
             if (this.border.isBorder(block.x() + 1, block.z()))
                 this.spawnSegment(player, block.x(), block.z(), 1, 0, y, samples);
 
@@ -153,15 +145,9 @@ public final class PlanetBorderEffects {
     private void updateDisplays(@NotNull Player player, @NotNull Location location) {
         final int playerX = location.getBlockX();
         final int playerZ = location.getBlockZ();
-        final int radiusSquared = this.visuals.displayRadius() * this.visuals.displayRadius();
-        final List<PlanetBorder.BlockPosition> nearby = new ArrayList<>();
-
-        for (final PlanetBorder.BlockPosition block : this.nearby(location, this.visuals.displayRadius())) {
-            final long dx = (long) block.x() - playerX;
-            final long dz = (long) block.z() - playerZ;
-            if (dx * dx + dz * dz <= radiusSquared)
-                nearby.add(block);
-        }
+        final List<PlanetBorder.BlockPosition> nearby = this.nearby(
+                location, this.visuals.displayRadius()
+        );
 
         final Viewer viewer = this.viewers.computeIfAbsent(player.getUniqueId(), _ -> new Viewer());
         nearby.sort(Comparator.comparingLong(block -> this.distanceSquared(block, playerX, playerZ)));
