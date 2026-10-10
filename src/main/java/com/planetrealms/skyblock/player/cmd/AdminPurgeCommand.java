@@ -1,38 +1,30 @@
 package com.planetrealms.skyblock.player.cmd;
 
-import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
-import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.event.player.UpstreamPlayerPurgeEvent;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.protocol.event.player.UpstreamPlayerPurgeEvent;
 import com.planetrealms.skyblock.hook.husksync.HuskSyncPurgeService;
 import com.planetrealms.skyblock.planet.PlanetManager;
-import com.planetrealms.skyblock.planet.cmd.sub.PlanetKickCmdExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetMemberPurgeEvent;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
-import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import net.kyori.adventure.identity.Identity;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlanetData;
 
 @PRCommand
 public class AdminPurgeCommand extends PaperUsageCommandTree {
-    private final MongoLoader slimeLoader = INSTANCE.getSlimeLoader();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
@@ -56,81 +48,101 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                     return;
                                 }
 
+                                // Ask the proxy to disconnect the player before touching their persistent data.
                                 INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPurgeEvent(targetId));
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
-                                    final PRPlayer prPlayer = playerManager.get(targetId, false);
-
-                                    final UUID planetId = prPlayer.getMemberPlanet();
-                                    if (planetId != null) {
-                                        final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                        // is on different server
-                                        if (remotePlanetServer != null) {
-                                            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remotePlanetServer, planetId);
-                                            PlanetKickCmdExecutor.handlePlayerKick(
-                                                    planetId,
-                                                    targetId,
-                                                    sender.get(Identity.UUID).orElse(null),
-                                                    remotePlanetData.getMembersUUIDs(true)
-                                            );
-                                            remotePlanetManager.kickRemotePlanetMember(targetId, remotePlanetServer, planetId, targetId);
-                                        } else {
-                                            // is either here or is not loaded anywhere so we can load it here
-                                            final PlanetData planetData = planetDataManager.get(planetId, false);
-                                            if (planetData != null) {
-                                                PlanetKickCmdExecutor.handlePlayerKick(
-                                                        planetId,
-                                                        targetId,
-                                                        sender.get(Identity.UUID).orElse(null),
-                                                        planetData.getMembersUUIDs(true)
-                                                );
-                                                removePlayerFromPlanetData(
-                                                        targetId,
-                                                        planetData
-                                                );
-                                            }
-                                        }
-                                    }
-
-                                    prPlayer.getHomes().clear();
-
-                                    final @Nullable String remoteServer = remotePlanetManager.getServerByPlanetId(targetId);
-
-                                    // shutdown the planet. Either locally if loaded here or remotely if loaded on another server
-                                    if (remoteServer != null) {
-                                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                        remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(targetId), remoteServer);
-                                    } else {
-                                        planetManager.purgePlanet(targetId);
-                                    }
-
-                                    playerManager.purgePlayer(prPlayer);
-                                    huskSyncPurgeService.purgeSnapshots(targetId)
-                                            .thenAccept(result -> sender.sendMessage(ColorUtils.color(
-                                                    "<green>Successfully purged planet world and data and player data for "
-                                                            + targetName + " (" + targetId + ")! "
-                                                            + "HuskSync snapshots: " + result.succeeded()
-                                                            + " succeeded, " + result.failed() + " failed."
-                                            )))
-                                            .exceptionally(ex -> {
-                                                sender.sendMessage(ColorUtils.color(
-                                                        "<red>Player purge finished, but HuskSync snapshot cleanup failed: " + ex.getMessage()
-                                                ));
-                                                return null;
-                                            });
-
                                     try {
-                                        slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
-                                    } catch (IOException e) {
-                                        sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
-                                    } catch (UnknownWorldException e) {
-                                        sender.sendMessage(ColorUtils.color("<red>Planet world was not found in the database, it may have already been deleted or never existed."));
-                                    }
+                                        final PRPlayer target = playerManager.get(targetId, false);
+                                        if (target == null) {
+                                            sender.sendMessage(ColorUtils.color("<red>Unable to load player data for purge."));
+                                            return;
+                                        }
 
-                                    sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
+                                        // The host owns unloading, Slime deletion and the planets document.
+                                        if (!this.purgeOwnedPlanet(targetId)) {
+                                            sender.sendMessage(ColorUtils.color(
+                                                    "<red>Failed to purge the player's planet. Player data was not deleted; inspect the host logs and retry."
+                                            ));
+                                            return;
+                                        }
+
+                                        final UUID memberPlanetId = target.getMemberPlanet();
+                                        if (memberPlanetId != null && !memberPlanetId.equals(targetId)
+                                                && !this.purgeOtherPlanetMembership(memberPlanetId, targetId)) {
+                                            sender.sendMessage(ColorUtils.color(
+                                                    "<red>Planet deleted, but removal from the player's member planet failed. Player data was not deleted; retry."
+                                            ));
+                                            return;
+                                        }
+
+                                        if (!playerManager.purgePlayer(target)) {
+                                            sender.sendMessage(ColorUtils.color(
+                                                    "<red>Planet deleted, but player data/invite deletion failed. Please check MongoDB and retry."
+                                            ));
+                                            return;
+                                        }
+
+                                        huskSyncPurgeService.purgeSnapshots(targetId)
+                                                .thenAccept(result -> sender.sendMessage(ColorUtils.color(
+                                                        (result.failed() == 0 ? "<green>" : "<yellow>")
+                                                                + "Purged planet and player data for " + targetName
+                                                                + " (" + targetId + "). HuskSync snapshots: "
+                                                                + result.succeeded() + " succeeded, "
+                                                                + result.failed() + " failed."
+                                                )))
+                                                .exceptionally(ex -> {
+                                                    sender.sendMessage(ColorUtils.color(
+                                                            "<yellow>Planet and player data purged, but HuskSync cleanup failed: " + ex.getMessage()
+                                                    ));
+                                                    return null;
+                                                });
+                                    } catch (Exception ex) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                "<red>Purge did not finish for " + targetName + ": " + ex.getMessage()
+                                                        + ". Check server logs before retrying."
+                                        ));
+                                    }
                                 }));
                             }));
                         })
                 );
+    }
+
+    /**
+     * The hosting server is responsible for shutting down and deleting a planet.
+     * Prefer the persisted lock owner over a potentially stale remote snapshot.
+     */
+    private boolean purgeOwnedPlanet(@NotNull UUID planetId) {
+        final String host = this.findPlanetHost(planetId);
+        if (host != null && !host.equals(INSTANCE.getServerId())) {
+            final Boolean result = INSTANCE.getRemoteEventBus()
+                    .postToServerAndWaitForResponse(new ForwardPlanetPurgeEvent(planetId), host)
+                    .join();
+            return Boolean.TRUE.equals(result);
+        }
+        return planetManager.purgePlanetAsync(planetId).join();
+    }
+
+    private boolean purgeOtherPlanetMembership(@NotNull UUID planetId, @NotNull UUID playerId) {
+        final String host = this.findPlanetHost(planetId);
+        if (host != null && !host.equals(INSTANCE.getServerId())) {
+            final Boolean result = INSTANCE.getRemoteEventBus()
+                    .postToServerAndWaitForResponse(new ForwardPlanetMemberPurgeEvent(planetId, playerId), host)
+                    .join();
+            return Boolean.TRUE.equals(result);
+        }
+        return planetDataManager.removePurgedMember(planetId, playerId);
+    }
+
+    private @Nullable String findPlanetHost(@NotNull UUID planetId) {
+        if (planetManager.has(planetId))
+            return INSTANCE.getServerId();
+
+        final PlanetData data = planetDataManager.get(planetId, false);
+        if (data != null && data.getLockedBy() != null)
+            return data.getLockedBy();
+
+        return remotePlanetManager.getServerByPlanetId(planetId);
     }
 }
