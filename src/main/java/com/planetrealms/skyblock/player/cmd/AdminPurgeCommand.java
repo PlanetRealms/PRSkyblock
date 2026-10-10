@@ -19,6 +19,7 @@ import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -139,7 +140,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         if (planetManager.has(planetId))
             return INSTANCE.getServerId();
 
-        final PlanetData data = planetDataManager.get(planetId, false);
+        final PlanetData data = planetDataManager.loadPartial(Set.of(planetId)).get(planetId);
         if (data != null && data.getLockedBy() != null)
             return data.getLockedBy();
 
