@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet;
 import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.planet.border.PlanetBorderEffects;
 import com.planetrealms.skyblock.planet.listener.PlanetBoundingBoxBlockLimiter;
 import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -83,6 +84,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
     private @NotNull PlanetBorder border;
+    private @Nullable PlanetBorderEffects borderEffects;
     @Getter
     private int remainingCropTicks;
     /**
@@ -329,6 +331,8 @@ public class PlanetInstance {
 
     public void setBorder() {
         this.border = this.getPlanetData().getPlanetBorder();
+        if (this.borderEffects != null)
+            this.borderEffects.refreshBorder();
     }
 
     /**
@@ -377,9 +381,17 @@ public class PlanetInstance {
         this.planetBoundingBoxBlockLimiter.register();
 
         this.resetCropTickTimer();
+
+        this.borderEffects = new PlanetBorderEffects(this);
+        this.borderEffects.start();
     }
 
     public void shutdown() {
+        if (this.borderEffects != null) {
+            this.borderEffects.stop();
+            this.borderEffects = null;
+        }
+
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet instance: " + this.planetId
@@ -626,8 +638,7 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(false);
         }
         
-        // FIXME we will need to remove the border entities and spawn them on the new border
-        
+        // The border renderer refreshes its entities when setBorder() is called.
         final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
         this.setBorder();
 
