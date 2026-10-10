@@ -293,8 +293,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             return null;
         });
 
-        new Test();
-
         new PRPlaceholderHook().register();
 
         this.scheduleTasks();
