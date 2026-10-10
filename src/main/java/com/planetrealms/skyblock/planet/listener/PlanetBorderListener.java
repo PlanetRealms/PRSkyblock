@@ -17,27 +17,46 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Restricts player movement to the visible planet outline and block changes
- * to the exact configured X/Z region.
+ * Restricts player movement to the visible planet outline, while keeping
+ * block permissions tied to the exact configured region.
+ *
+ * <p>One global movement listener and block callback serve all loaded planets.
+ * Events are dispatched by world instead of checking every planet in turn.</p>
  */
 @RequiredArgsConstructor
-public final class PlanetBorderListener implements Listener {
+public final class PlanetBorderListener {
     private static final double PLAYER_RADIUS = 0.43;
     private static final double SWEPT_CHECK_DISTANCE_SQUARED = 0.25 * 0.25;
+    private static final Map<UUID, PlanetBorderListener> BY_WORLD = new HashMap<>();
+
+    private static final Listener MOVE_LISTENER = new Listener() {
+        @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+        public void onMove(@NotNull PlayerMoveEvent event) {
+            final PlanetBorderListener listener = BY_WORLD.get(event.getPlayer().getWorld().getUID());
+            if (listener != null)
+                listener.handleMove(event);
+        }
+    };
+
+    private static final Consumer<BlockChangeEvent> BLOCK_CALLBACK = event -> {
+        final PlanetBorderListener listener = BY_WORLD.get(event.getBlock().getWorld().getUID());
+        if (listener != null)
+            listener.onBlockChange(event);
+    };
 
     private final @NotNull PlanetInstance planetInstance;
-    private final @NotNull Consumer<BlockChangeEvent> blockChangeCallback = this::onBlockChange;
-
     private volatile boolean requested;
     private boolean registered;
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    private void onPlayerMove(@NotNull PlayerMoveEvent event) {
+    private void handleMove(@NotNull PlayerMoveEvent event) {
         if (event instanceof PlayerTeleportEvent) return;
 
         final Location from = event.getFrom();
@@ -46,9 +65,6 @@ public final class PlanetBorderListener implements Listener {
             return;
 
         final Player player = event.getPlayer();
-        if (!player.getWorld().equals(this.planetInstance.getWorldInstance().getBukkitWorld()))
-            return;
-
         final var data = this.planetInstance.getPlanetData();
         if (!this.planetInstance.getOnlineMembers().contains(player.getUniqueId())
                 && !data.getVisitors().contains(player))
@@ -58,8 +74,8 @@ public final class PlanetBorderListener implements Listener {
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
 
-        // Fast path for ordinary moves inside the wall. Long movements check
-        // the swept path so an unusual velocity cannot skip across corners.
+        // Fast path for ordinary movement; larger steps also test the path
+        // between endpoints to prevent skipping across thin corners.
         if (dx * dx + dz * dz <= SWEPT_CHECK_DISTANCE_SQUARED
                 && outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS))
             return;
@@ -106,7 +122,7 @@ public final class PlanetBorderListener implements Listener {
     }
 
     private void updateRegistration() {
-        // Planet creation/shutdown can originate from asynchronous callbacks.
+        // Loading and unloading a planet may originate on a worker thread.
         if (!Bukkit.isPrimaryThread()) {
             Bukkit.getScheduler().runTask(INSTANCE, this::updateRegistration);
             return;
@@ -114,13 +130,21 @@ public final class PlanetBorderListener implements Listener {
 
         if (this.requested == this.registered) return;
 
+        final UUID worldId = this.planetInstance.getWorldInstance().getBukkitWorld().getUID();
         if (this.requested) {
-            Bukkit.getPluginManager().registerEvents(this, INSTANCE);
-            BlockTrackerAPI.registerBlockChangeCallback(this.blockChangeCallback);
+            if (BY_WORLD.isEmpty()) {
+                Bukkit.getPluginManager().registerEvents(MOVE_LISTENER, INSTANCE);
+                BlockTrackerAPI.registerBlockChangeCallback(BLOCK_CALLBACK);
+            }
+            BY_WORLD.put(worldId, this);
         } else {
-            HandlerList.unregisterAll(this);
-            BlockTrackerAPI.unregisterBlockChangeCallback(this.blockChangeCallback);
+            BY_WORLD.remove(worldId, this);
+            if (BY_WORLD.isEmpty()) {
+                HandlerList.unregisterAll(MOVE_LISTENER);
+                BlockTrackerAPI.unregisterBlockChangeCallback(BLOCK_CALLBACK);
+            }
         }
+
         this.registered = this.requested;
     }
 }
