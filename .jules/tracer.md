@@ -19,3 +19,9 @@
 **Learning:** In cross-server trading, remote event listeners (`RemotePlayerTradeItemAddListener`, `RemotePlayerTradeItemRemoveListener`, `RemotePlayerTradeMoneyOfferListener`, and `RemotePlayerTradeSetAcceptListener`) receive events to mutate state for a specific player involved in a trade. Calling `trade.getPlayerInstance(playerId)` can return `null` if the player UUID in the event does not belong to the trade instance (e.g., due to invalid/malicious events, missing state, or cancelled trades). Listeners must explicitly validate `trade.getPlayerInstance(playerId)` for null before accessing fields or methods like `.getItems()`, `.setMoneyOffer()`, or `.setAccepted()`.
 
 **Action:** Always check that `trade.getPlayerInstance(playerId)` is non-null before mutating trade instance state in Remote Trade event listeners, logging an error via `DEBUG_LOGGER.error` and returning early if null.
+
+## 2026-10-20 - Remote Planet and Member Setting State Synchronization
+
+**Learning:** When a remote server broadcasts setting updates (`RemotePlanetPlayerChangedPlanetSettingEvent` or `RemotePlanetPlayerChangedMemberSettingEvent`), receiving servers must check that `planetDataManager.getFromCache(planetId)` and `planetData.getMembers().get(memberId)` are non-null. Additionally, `RemotePlanetPlayerChangedPlanetSettingListener` must mutate local setting state—calling `planetData.getSettings().setValueAndCallEvent(...)` if a local `PlanetInstance` exists or `setting.setValue(...)` if not—and refresh open `PlanetSettingsGUI` windows via `this.updateGuis(planetId)`.
+
+**Action:** Ensure all remote setting event listeners mutate local cached/instance settings and refresh corresponding GUIs on receiving servers, while validating that cached `PlanetData` and `PlanetMember` instances are non-null.

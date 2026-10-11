@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.remote.listener.player;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -13,6 +15,7 @@ import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerCh
 import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingsGUI;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlanetPlayerChangedPlanetSettingEvent.class)
@@ -50,18 +54,27 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not update planet setting for planet " + planetId + " because planet data is null in cache"
+            );
+            this.updateGuis(planetId);
+            return;
+        }
 
-        final var setting = planetData.getSettings().getSetting(settingImpl);
+        final AbstractSetting<?> setting = planetData.getSettings().getSetting(settingImpl);
 
-        // we want to update the value here so it's up to date with the data from the remote server
-        // where the change was initiated from
-
-        // we also want to call the event on the local server
-//        if (planetManager.has(planetId)) {
-//            final var planetInstance = planetManager.get(planetId);
-//            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
-//            // FIXME HERE
-//        } else setting.setValue(event.getValue());
+        if (planetManager.has(planetId)) {
+            final PlanetInstance planetInstance = planetManager.get(planetId);
+            if (planetInstance != null) {
+                planetData.getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
+            } else {
+                setting.setValue(event.getValue());
+            }
+        } else {
+            setting.setValue(event.getValue());
+        }
 
         notifyMembers(
                 event.getMembers(),
@@ -70,6 +83,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
                 settingImpl,
                 event.getValueString()
         );
+        this.updateGuis(planetId);
     }
 
     private void updateGuis(UUID planetId) {

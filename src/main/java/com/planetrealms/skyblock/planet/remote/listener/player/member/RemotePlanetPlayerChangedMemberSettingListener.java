@@ -1,9 +1,10 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.member;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.protocol.sound.PRSounds;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -25,6 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlanetPlayerChangedMemberSettingEvent.class)
@@ -53,7 +55,24 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEve
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        if (planetData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not update member setting for member " + memberId + " on planet " + planetId + " because planet data is null in cache"
+            );
+            this.updateGuis(memberId);
+            return;
+        }
+
         final PlanetMember member = planetData.getMembers().get(memberId);
+        if (member == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Could not update member setting for member " + memberId + " on planet " + planetId + " because member is null in planet data"
+            );
+            this.updateGuis(memberId);
+            return;
+        }
 
         // we want to update the value here so it's up to date with the data from the remote server
         // where the change was initiated from
