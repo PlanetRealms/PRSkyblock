@@ -17,3 +17,7 @@
 ## 2026-10-03 - Do Not Add Inline Comments Explaining Optimization Code Changes
 **Learning:** Adding explanatory comments inside method bodies for routine performance optimizations is discouraged in this codebase as it adds code clutter.
 **Action:** Omit inline optimization comments in method implementations unless explaining complex/non-obvious algorithm features or domain rules.
+
+## 2026-10-04 - Cache World Name Lookups to Avoid String Allocation and UUID Parsing
+**Learning:** High-frequency event handlers (e.g., block break, place, interact, combat) frequently call `PlanetManager.getInstanceFromWorld(worldName)`. Parsing world names via string splitting and `UUID.fromString` on every call creates substantial GC allocation churn and throws `NullPointerException` on non-planet worlds.
+**Action:** Maintain a secondary `ConcurrentHashMap<String, PlanetInstance>` map in manager instances to provide direct O(1) world-name-to-instance lookups while overriding `add`, `remove`, and `clear` lifecycle methods to keep the maps in sync.

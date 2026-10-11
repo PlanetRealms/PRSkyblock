@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -53,6 +54,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PRPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull ForwardPlanetManager forwardPlanetManager;
+    private final ConcurrentHashMap<String, PlanetInstance> worldNameToInstance = new ConcurrentHashMap<>();
 
     public PlanetManager(@NotNull PRSkyblock plugin) {
         this.plugin = plugin;
@@ -227,20 +229,40 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         return planetId.equals(worldPlanetId);
     }
 
+    @Override
+    public boolean add(@NotNull UUID key, @NotNull PlanetInstance value) {
+        this.worldNameToInstance.put(PlanetWorldManager.WORLD_PREFIX + key, value);
+        return super.add(key, value);
+    }
+
+    @Override
+    public boolean remove(@NotNull UUID key) {
+        this.worldNameToInstance.remove(PlanetWorldManager.WORLD_PREFIX + key);
+        return super.remove(key);
+    }
+
+    @Override
+    public @Nullable PlanetInstance getAndRemove(@NotNull UUID key) {
+        this.worldNameToInstance.remove(PlanetWorldManager.WORLD_PREFIX + key);
+        return super.getAndRemove(key);
+    }
+
+    @Override
+    public void clear() {
+        this.worldNameToInstance.clear();
+        super.clear();
+    }
+
     /**
-     * Returns the instance from the world name. This is done by trying to parse the world name as a UUID.
-     * and then checking the local cache for the planet instance.
+     * Returns the instance from the world name using direct cache lookup.
      *
-     * @param worldName the name of the world, which is expected to be a UUID
+     * @param worldName the name of the world
      * @return the PlanetInstance if it exists, or null if it does not
      */
     public @Nullable PlanetInstance getInstanceFromWorld(@NotNull String worldName) {
-        // world with UUID name are planet worlds
-        try {
-            return this.get(planetWorldManager.getPlanetOwnerId(worldName));
-        } catch (IllegalArgumentException e) {
+        if (worldName == null || !worldName.startsWith(PlanetWorldManager.WORLD_PREFIX))
             return null;
-        }
+        return this.worldNameToInstance.get(worldName);
     }
 
     /**
