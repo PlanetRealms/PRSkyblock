@@ -22,7 +22,6 @@ import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
@@ -621,34 +620,33 @@ public class PlanetInstance {
     }
 
     /**
-     * Unlocks the next planet level and refreshes the active border without
-     * pasting terrain or moving the world spawn.
-     * @param initiatorId the UUID of the player initiating the upgrade,
-     *                    used for error logging
-     * @return A completed future indicating whether the upgrade succeeded
-     * @implNote Callers should check the maximum level before invoking.
+     * Unlock a physically adjacent region allowed by the progression graph.
+     * The caller must be on the primary thread so data, collision geometry,
+     * and visible panels are refreshed together.
      */
-    public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
-        final PlanetData planetData = this.getPlanetData();
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
-        final int nextUpgrade = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
+    public boolean unlockRegion(@NotNull String regionId, boolean bypassRequirements) {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Region unlocks must run on the primary thread");
 
-        if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_UPGRADES,
-                    initiatorId,
-                    "Player tried to upgrade island size but reached the maximum upgrade level. " +
-                            "It should be checked before calling this method."
-            );
-            return CompletableFuture.completedFuture(false);
+        final PlanetData data = this.getPlanetData();
+        final var config = data.getPlanetConfig().regions();
+        if (!config.canUnlock(data.getUnlockedRegions(), regionId))
+            return false;
+
+        if (!bypassRequirements) {
+            final var requirementContext =
+                    new com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext(
+                            com.planetrealms.skyblock.planet.remote.RemotePlanetData.of(data)
+                    );
+            for (final var requirement : config.regions().get(regionId).requirements()) {
+                if (!requirement.isMet(requirementContext))
+                    return false;
+            }
         }
-        
-        // Refresh the active collision outline and its visible panels.
-        final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
-        this.setBorder();
 
-        return CompletableFuture.completedFuture(result);
+        if (!data.unlockRegion(regionId)) return false;
+        this.setBorder();
+        return true;
     }
 
     public boolean isPlanetActive() {
