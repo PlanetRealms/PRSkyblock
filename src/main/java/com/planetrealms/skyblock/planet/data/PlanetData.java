@@ -100,6 +100,9 @@ public class PlanetData implements PlanetUpgradeView {
     private long bankBalance;
     // no getter here! Should only be accessed through wrapper methods to ensure modifications are tracked and remote updates are posted.
     private PlanetUpgrades upgrades;
+    // Persistent region ownership. The computed border is never saved.
+    private volatile @NotNull Set<String> unlockedRegions = Set.of();
+    private transient volatile @Nullable com.planetrealms.skyblock.planet.border.PlanetBorder cachedBorder;
     private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
     private @NotNull Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
@@ -137,6 +140,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
         this.upgrades = new PlanetUpgrades(templateName);
+        this.unlockedRegions = Set.of(this.getPlanetConfig().regions().startingRegion());
         this.seasonalData = new HashMap<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
@@ -504,12 +508,18 @@ public class PlanetData implements PlanetUpgradeView {
         // if this is a projection, upgrades can be null
         if (this.templateName != null && this.upgrades != null)
             this.upgrades.setTemplateName(this.templateName);
+        if (this.unlockedRegions == null || this.unlockedRegions.isEmpty())
+            this.unlockedRegions = Set.of(this.getPlanetConfig().regions().startingRegion());
+        else
+            this.unlockedRegions = Set.copyOf(this.unlockedRegions);
+        this.cachedBorder = null;
     }
 
     /*
      * Done this way to avoid exposing the internal upgrades map directly, which could lead to unintended modifications.
      */
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
+        if (upgrade == PlanetUpgrade.LEVEL) return false;
         final boolean upgraded = this.upgrades.upgrade(upgrade);
         if (upgraded) 
             this.postRemoteChange();
@@ -523,18 +533,41 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Override
     public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
-        return this.upgrades.getUpgradeLevel(upgrade);
+        return upgrade == PlanetUpgrade.LEVEL
+                ? this.unlockedRegions.size()
+                : this.upgrades.getUpgradeLevel(upgrade);
     }
 
-    public float getUpgradeLevelProgress(int requirementIndex) {
-        return this.upgrades.getLevelProgress().getOrDefault(requirementIndex, 0.0f);
+    @Override
+    @Unmodifiable
+    public @NotNull Set<String> getUnlockedRegions() {
+        return this.unlockedRegions;
     }
-    
-    public void setUpgradeLevelProgress(int requirementIndex, float progress) {
-        this.upgrades.getLevelProgress().put(requirementIndex, progress);
-        // no need to post remote chance as this is not in the PlanetUpgradeView thus in RemotePlanetData
+
+    @Override
+    public @NotNull com.planetrealms.skyblock.planet.border.PlanetBorder getPlanetBorder() {
+        if (this.cachedBorder == null)
+            this.cachedBorder = this.getPlanetConfig().regions().border(this.unlockedRegions);
+        return this.cachedBorder;
     }
-    
+
+    /**
+     * The only mutation path for region ownership. Directed unlock links are
+     * enforced even for administrative unlocks; requirements are checked by
+     * the caller unless explicitly bypassed.
+     */
+    public boolean unlockRegion(@NotNull String id) {
+        if (!this.getPlanetConfig().regions().canUnlock(this.unlockedRegions, id))
+            return false;
+
+        final Set<String> updated = new HashSet<>(this.unlockedRegions);
+        updated.add(id);
+        this.unlockedRegions = Set.copyOf(updated);
+        this.cachedBorder = null;
+        this.postRemoteChange();
+        return true;
+    }
+
     public void purchasePoint(int points) {
         this.purchasePointTimestamp = TimeUtils.getNextDayStartTimestamp();
         this.purchasedPointsToday += points;
