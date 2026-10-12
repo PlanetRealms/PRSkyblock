@@ -21,7 +21,7 @@ public final class PlanetRegionsConfigAdapter implements JsonDeserializer<Planet
         final JsonObject root = json.getAsJsonObject();
         final String startingRegion = root.get("startingRegion").getAsString();
         final JsonObject definitions = root.getAsJsonObject("regions");
-        if (definitions == null || definitions.isEmpty())
+        if (definitions == null || definitions.entrySet().isEmpty())
             throw new JsonParseException("Region map is empty");
 
         final Map<String, PlanetRegion> regions = new HashMap<>();
