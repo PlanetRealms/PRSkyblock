@@ -1,18 +1,17 @@
 package com.planetrealms.skyblock.planet.world;
 
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
-import com.infernalsuite.asp.api.exceptions.CorruptedWorldException;
-import com.infernalsuite.asp.api.exceptions.NewerFormatException;
-import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
-import com.infernalsuite.asp.api.exceptions.WorldAlreadyExistsException;
+import com.infernalsuite.asp.api.exceptions.*;
 import com.infernalsuite.asp.api.world.SlimeWorld;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
+import com.infernalsuite.asp.api.world.properties.SlimeProperties;
 import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.planet.config.PlanetConfig;
+import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
@@ -21,6 +20,7 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -66,6 +66,7 @@ public class PlanetWorldManager {
     private final @NotNull MongoLoader slimeLoader;
     private final @NotNull AdvancedSlimePaperAPI slimePaperAPI;
     private final @NotNull PRPlayerManager playerManager;
+    private final @NotNull PlanetConfigManager planetConfigManager;
     
     @Getter
     private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
@@ -78,29 +79,53 @@ public class PlanetWorldManager {
      * that start worlds are available before any player operations.
      */
     public void loadTemplateWorldsAsync() {
-        taskScheduler.schedule(Tasks.async(plugin, ctx -> {
+        taskScheduler.schedule(Tasks.async(plugin, _ -> {
             try {
-                final List<String> worldNames = WorldManagerConfig.TEMPLATE_WORLD_NAMES.get();
+                final List<File> worlds = planetConfigManager.getWorldFolders();
 
-                if (worldNames.isEmpty()) {
+                if (worlds.isEmpty()) {
                     DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "No start world templates configured!");
                     Bukkit.shutdown();
                     return;
                 }
 
                 int successfullyLoaded = 0;
-                for (String worldName : worldNames) {
+                for (File worldFolder : worlds) {
+                    final String worldName = worldFolder.getName();
                     try {
-                        SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, true, new SlimePropertyMap());
+                        final SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, true, new SlimePropertyMap());
                         templateWorlds.put(worldName, world);
                         DEBUG_LOGGER.info(DebugSourceImpl.CONFIG, "Successfully loaded start world template: " + worldName);
                         successfullyLoaded++;
                     } catch (CorruptedWorldException | IOException | UnknownWorldException | NewerFormatException e) {
-                        DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "Failed to load start world template '" + worldName + "': " + e.getMessage());
+                        DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "Failed to load start world template '" + worldName + " from database': " + e.getMessage());
+                        DEBUG_LOGGER.warn(DebugSourceImpl.CONFIG, "Trying to load it from the local filesystem instead...");
+                        try {
+                            final File worldFile = new File(worldFolder, "world_file");
+                            final SlimeWorld world = slimePaperAPI.readVanillaWorld(worldFile, worldName, slimeLoader);
+                            final PlanetConfig config = planetConfigManager.get(worldName);
+                            if (config == null) {
+                                DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "No configuration found for start world template '" + worldName + "', skipping.");
+                                continue;
+                            }
+                            
+                            // set correct spawn location from config
+                            world.getPropertyMap().setValue(SlimeProperties.SPAWN_X, (int) config.defaultSpawnLocation().x());
+                            world.getPropertyMap().setValue(SlimeProperties.SPAWN_Y, (int) config.defaultSpawnLocation().y());
+                            world.getPropertyMap().setValue(SlimeProperties.SPAWN_Z, (int) config.defaultSpawnLocation().z());
+                            world.getPropertyMap().setValue(SlimeProperties.SPAWN_YAW, config.defaultSpawnLocation().yaw());
+                            
+                            slimePaperAPI.saveWorld(world);
+                            templateWorlds.put(worldName, world);
+                            DEBUG_LOGGER.info(DebugSourceImpl.CONFIG, "Successfully loaded start world template from local filesystem: " + worldName + " and saved it to the database.");
+                            successfullyLoaded++;
+                        } catch (IOException | InvalidWorldException | WorldLoadedException | WorldAlreadyExistsException | WorldTooBigException ex) {
+                            DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "Failed to load start world template '" + worldName + "' from local filesystem: " + ex.getMessage());
+                        }
                     }
                 }
 
-                if (successfullyLoaded == worldNames.size()) {
+                if (successfullyLoaded == worlds.size()) {
                     templateWorldsLoaded = true;
                     DEBUG_LOGGER.info(DebugSourceImpl.CONFIG, "Successfully loaded all start worlds templates: " + templateWorlds.keySet());
                 } else {
@@ -166,7 +191,7 @@ public class PlanetWorldManager {
             // Now we need to load it on the main thread
             final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
 
-            taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+            taskScheduler.schedule(Tasks.sync(plugin, _ -> {
                 try {
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
                     worldFuture.complete(loadedWorld);
@@ -219,7 +244,7 @@ public class PlanetWorldManager {
             }
 
             final CompletableFuture<SlimeWorldInstance> future = new CompletableFuture<>();
-            taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+            taskScheduler.schedule(Tasks.sync(plugin, _ -> {
                 try {
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Created new planet for player: " + uuid + " using template: " + newWorld.getName());
@@ -274,7 +299,7 @@ public class PlanetWorldManager {
             // Need to unload the world on the main thread
             final CompletableFuture<Boolean> unloadFuture = new CompletableFuture<>();
 
-            taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+            taskScheduler.schedule(Tasks.sync(plugin, _ -> {
                 try {
                     boolean unloaded = Bukkit.unloadWorld(worldName, false);
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);

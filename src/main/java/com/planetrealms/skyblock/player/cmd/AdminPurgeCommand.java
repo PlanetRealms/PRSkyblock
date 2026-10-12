@@ -40,6 +40,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final HuskSyncPurgeService huskSyncPurgeService = new HuskSyncPurgeService();
 
+    // FIXME DOESN'T DELETE TEH PLANET DATA ("planets" collection) FROM THE MONGO NOR FROM THE LOCAL CACHE OF THE SERVER HOSTING IT. MAYBE NOT EVEN THE REMOTE DATA SAVED?
     public AdminPurgeCommand() {
         super("adminpurge");
 

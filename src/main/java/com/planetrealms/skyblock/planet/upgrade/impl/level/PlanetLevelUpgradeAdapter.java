@@ -2,22 +2,14 @@ package com.planetrealms.skyblock.planet.upgrade.impl.level;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
-import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
-import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
-import org.bukkit.util.BoundingBox;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRJsonAdapter(PlanetLevelUpgrade.class)
 public class PlanetLevelUpgradeAdapter implements JsonDeserializer<PlanetLevelUpgrade> {
@@ -25,22 +17,9 @@ public class PlanetLevelUpgradeAdapter implements JsonDeserializer<PlanetLevelUp
     @Override
     public PlanetLevelUpgrade deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject upgradeJson = json.getAsJsonObject();
-        final String schematicFile = upgradeJson.get("schematic").getAsString();
-        final File file = new File(INSTANCE.getDataFolder(), schematicFile);
-        if (!file.exists())
-            throw new JsonParseException("Schematic file does not exist: " + schematicFile);
-
-        Clipboard clipboard;
-        final ClipboardFormat format = ClipboardFormats.findByFile(file);
-        try (ClipboardReader reader = format.getReader(new FileInputStream(file))) {
-            clipboard = reader.read();
-        } catch (IOException e) {
-            throw new JsonParseException("Failed to read clipboard from file: " + schematicFile, e);
-        }
-
-        final BoundingBox boundingBox = ctx.deserialize(
-                upgradeJson.get("boundingBox"),
-                BoundingBox.class
+        final PlanetBorder border = ctx.deserialize(
+                upgradeJson.get("border"),
+                PlanetBorder.class
         );
 
         final Map<PlanetLevelUpgradeStatus, ConfigItemBuilder> items = ctx.deserialize(
@@ -62,6 +41,6 @@ public class PlanetLevelUpgradeAdapter implements JsonDeserializer<PlanetLevelUp
                 .map(JsonElement::getAsString)
                 .toList();
 
-        return new PlanetLevelUpgrade(clipboard, boundingBox, items, requirements, progressRequirements, progressIntervals, actionsForInitiator, actionsForMembers);
+        return new PlanetLevelUpgrade(border, items, requirements, progressRequirements, progressIntervals, actionsForInitiator, actionsForMembers);
     }
 }

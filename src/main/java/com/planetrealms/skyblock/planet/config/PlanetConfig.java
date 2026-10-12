@@ -1,11 +1,12 @@
 package com.planetrealms.skyblock.planet.config;
 
+import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.planet.bin.PlanetBinConfig;
 import com.planetrealms.skyblock.planet.crops.data.CropData;
 import com.planetrealms.skyblock.planet.points.config.PlanetPointPurchaseConfig;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import org.bukkit.Material;
-import org.bukkit.util.BoundingBox;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -14,7 +15,8 @@ import java.util.Map;
  * Represents the configuration for each planet template
  */
 public record PlanetConfig(
-        @NotNull BoundingBox defaultBoundingBox,
+        @NotNull LocationData defaultSpawnLocation,
+        @NotNull PlanetBorder defaultBorder,
         int defaultOreGeneratorSlots,
         int visitorLimit,
         @NotNull PlanetPointPurchaseConfig pointPurchases,

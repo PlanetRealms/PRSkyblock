@@ -4,7 +4,7 @@ import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgradeConfig;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
-import org.bukkit.util.BoundingBox;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,12 +50,12 @@ public interface PlanetUpgradeView {
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel + 1);
     }
 
-    default @NotNull BoundingBox getPlanetBoundary() {
+    default @NotNull PlanetBorder getPlanetBorder() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int levelUpgrade = this.getUpgradeLevel(PlanetUpgrade.LEVEL);
         if (levelUpgrade == PlanetUpgrade.LEVEL.getStartingLevel())
-            return planetConfig.defaultBoundingBox().clone();
-        return planetConfig.upgrades().levelUpgrades().get(levelUpgrade).boundingBox().clone();
+            return planetConfig.defaultBorder();
+        return planetConfig.upgrades().levelUpgrades().get(levelUpgrade).border();
     }
 
     default float getGeneratorCooldownMultiplier() {
