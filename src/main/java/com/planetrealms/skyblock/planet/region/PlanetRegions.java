@@ -37,6 +37,7 @@ public final class PlanetRegions {
         for (final var entry : this.regions.entrySet()) {
             if (entry.getValue().columns().isEmpty())
                 throw new IllegalArgumentException("Empty region: " + entry.getKey());
+            validateConnected(entry.getKey(), entry.getValue().columns());
             for (final PlanetBorder.BlockPosition point : entry.getValue().columns()) {
                 final String old = ownership.putIfAbsent(key(point.x(), point.z()), entry.getKey());
                 if (old != null)
@@ -143,6 +144,34 @@ public final class PlanetRegions {
                 boundary.add(new PlanetBorder.BlockPosition(x, z));
         }
         return List.copyOf(boundary);
+    }
+
+    private static void validateConnected(
+            @NotNull String id,
+            @NotNull Set<PlanetBorder.BlockPosition> columns
+    ) {
+        final Set<PlanetBorder.BlockPosition> seen = new HashSet<>();
+        final ArrayDeque<PlanetBorder.BlockPosition> queue = new ArrayDeque<>();
+        final PlanetBorder.BlockPosition start = columns.iterator().next();
+        seen.add(start);
+        queue.add(start);
+
+        while (!queue.isEmpty()) {
+            final var point = queue.removeFirst();
+            final int x = point.x(), z = point.z();
+            for (final var candidate : List.of(
+                    new PlanetBorder.BlockPosition(x + 1, z),
+                    new PlanetBorder.BlockPosition(x - 1, z),
+                    new PlanetBorder.BlockPosition(x, z + 1),
+                    new PlanetBorder.BlockPosition(x, z - 1)
+            )) {
+                if (columns.contains(candidate) && seen.add(candidate))
+                    queue.addLast(candidate);
+            }
+        }
+
+        if (seen.size() != columns.size())
+            throw new IllegalArgumentException("Disconnected columns in region " + id);
     }
 
     private static @NotNull Set<String> difference(Set<String> all, Set<String> contained) {
