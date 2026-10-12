@@ -6,6 +6,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.BitSet;
 import java.util.List;
+import java.util.Set;
+import java.util.ArrayList;
 
 /**
  * Immutable vertical border: each configured X/Z position represents a column
@@ -39,6 +41,15 @@ public final class PlanetBorder {
     private final @NotNull PlanetBorderOutline outline;
 
     public PlanetBorder(@NotNull List<@NotNull BlockPosition> blocks) {
+        this(blocks, false);
+    }
+
+    /** Build an exact active border from the union of unlocked region columns. */
+    public static @NotNull PlanetBorder fromRegions(@NotNull Set<BlockPosition> columns) {
+        return new PlanetBorder(new ArrayList<>(columns), true);
+    }
+
+    private PlanetBorder(@NotNull List<@NotNull BlockPosition> blocks, boolean activeColumns) {
         if (blocks.isEmpty())
             throw new IllegalArgumentException("Planet border requires block positions");
 
@@ -81,6 +92,12 @@ public final class PlanetBorder {
                 throw new IllegalArgumentException("Duplicate planet border block: " + block);
 
             this.borderCells.set(index);
+        }
+
+        if (activeColumns) {
+            this.insideCells = (BitSet) this.borderCells.clone();
+            this.outline = PlanetBorderOutline.fromRegions(this.blocks);
+            return;
         }
 
         // Validate the outline before calculating the enclosed area.
@@ -218,7 +235,7 @@ public final class PlanetBorder {
         return this.blocks;
     }
 
-    /** Constant-time check of a block's X/Z position; border cells are excluded. */
+    /** Constant-time check of an accessible X/Z block column. */
     public boolean contains(int blockX, int blockZ) {
         final int index = this.index(blockX, blockZ);
         return index >= 0 && this.insideCells.get(index);
