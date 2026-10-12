@@ -650,7 +650,21 @@ public class PlanetInstance {
     }
 
     /** Unlocks a connected region and replaces the active border geometry. */
-    public boolean unlockRegion(@NotNull String id) {
+    public boolean unlockRegion(@NotNull String id, boolean bypassRequirements) {
+        final var definitions = this.getPlanetData().getPlanetConfig().regions();
+        if (definitions == null || !definitions.canUnlock(this.getPlanetData().getUnlockedRegions(), id))
+            return false;
+
+        if (!bypassRequirements) {
+            final var context = new com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext(
+                    com.planetrealms.skyblock.planet.remote.RemotePlanetData.of(this.getPlanetData())
+            );
+            for (final var requirement : definitions.regions().get(id).requirements()) {
+                if (!requirement.isMet(context))
+                    return false;
+            }
+        }
+
         final boolean unlocked = this.getPlanetData().unlockRegion(id);
         if (unlocked)
             this.setBorder();
