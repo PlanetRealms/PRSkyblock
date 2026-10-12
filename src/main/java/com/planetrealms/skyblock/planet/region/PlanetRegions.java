@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.requirement.ActionRequirement;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;
@@ -156,11 +157,18 @@ public final class PlanetRegions {
 
     public record Region(
             @NotNull Set<@NotNull PlanetBorder.BlockPosition> columns,
-            @NotNull Set<@NotNull String> unlocks
+            @NotNull Set<@NotNull String> unlocks,
+            @NotNull List<@NotNull ActionRequirement> requirements
     ) {
+        public Region(@NotNull Set<PlanetBorder.BlockPosition> columns,
+                      @NotNull Set<String> unlocks) {
+            this(columns, unlocks, List.of());
+        }
+
         public Region {
             columns = Set.copyOf(columns);
             unlocks = Set.copyOf(unlocks);
+            requirements = List.copyOf(requirements);
         }
     }
 }
