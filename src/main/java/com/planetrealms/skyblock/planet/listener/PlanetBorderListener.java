@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import dev.krakenied.blocktracker.BlockTrackerAPI;
 import dev.krakenied.blocktracker.event.BlockChangeEvent;
 import lombok.RequiredArgsConstructor;
@@ -70,26 +71,44 @@ public final class PlanetBorderListener {
                 && !data.getVisitors().contains(player))
             return;
 
-        final PlanetBorderOutline outline = this.planetInstance.getBorder().outline();
+        final PlanetBorder border = this.planetInstance.getBorder();
+        final PlanetBorderOutline outline = border.outline();
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
 
         // Fast path for ordinary movement; larger steps also test the path
         // between endpoints to prevent skipping across thin corners.
         if (dx * dx + dz * dz <= SWEPT_CHECK_DISTANCE_SQUARED
-                && outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS))
+                && outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS)
+                && footprintInside(border, to.getX(), to.getZ()))
             return;
 
         final PlanetBorderOutline.Point safe = outline.constrain(
                 from.getX(), from.getZ(), to.getX(), to.getZ(), PLAYER_RADIUS
         );
-        if (safe.x() == to.getX() && safe.z() == to.getZ())
+        // The outline can take a sub-block visual shortcut across a tight
+        // corner. Actual access must still respect exact unlocked columns.
+        final double targetX = footprintInside(border, safe.x(), safe.z())
+                ? safe.x() : from.getX();
+        final double targetZ = footprintInside(border, safe.x(), safe.z())
+                ? safe.z() : from.getZ();
+
+        if (targetX == to.getX() && targetZ == to.getZ())
             return;
 
         final Location corrected = to.clone();
-        corrected.setX(safe.x());
-        corrected.setZ(safe.z());
+        corrected.setX(targetX);
+        corrected.setZ(targetZ);
         event.setTo(corrected);
+    }
+
+    /** The four corners of the player's hitbox must remain in unlocked columns. */
+    private static boolean footprintInside(@NotNull PlanetBorder border, double x, double z) {
+        final double radius = PLAYER_RADIUS;
+        return border.contains(x - radius, z - radius)
+                && border.contains(x - radius, z + radius)
+                && border.contains(x + radius, z - radius)
+                && border.contains(x + radius, z + radius);
     }
 
     private void onBlockChange(@NotNull BlockChangeEvent event) {
