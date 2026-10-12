@@ -36,6 +36,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final long bankBalance;
     @Unmodifiable
     private final @NotNull Map<@NotNull PlanetUpgrade, @NotNull Integer> upgrades;
+    private final @NotNull Set<@NotNull String> unlockedRegions;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -75,6 +76,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                         )),
                 planetData.getBankBalance(),
                 Map.copyOf(planetData.getUpgradesMap()),
+                planetData.getUnlockedRegions(),
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 planetData.getSeasonalData(),
@@ -113,6 +115,8 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     
     @Override
     public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
-        return upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
+        return upgrade == PlanetUpgrade.LEVEL && this.getPlanetConfig().regions() != null
+                ? this.unlockedRegions.size()
+                : upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
     }
 }
