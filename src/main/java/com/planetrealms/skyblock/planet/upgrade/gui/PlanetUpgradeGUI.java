@@ -93,15 +93,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
-        int index = 1;
-        for (Map.Entry<@NotNull Integer, ?> entry : this.remotePlanetData.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
-            final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
-
-            this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));
-            index++;
-        }
-
-        this.addItem(this.getMemberSizeUpgradeButton(context), "members");
+        // Region unlocks will get their own menu. The former sequential level\n        // buttons are intentionally suppressed during the admin test phase.\n\n        this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
         this.addItem(this.getGeneratorCooldownUpgradeButton(context), "generator");
