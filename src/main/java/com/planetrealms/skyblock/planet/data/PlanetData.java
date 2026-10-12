@@ -508,10 +508,15 @@ public class PlanetData implements PlanetUpgradeView {
         // if this is a projection, upgrades can be null
         if (this.templateName != null && this.upgrades != null)
             this.upgrades.setTemplateName(this.templateName);
-        if (this.unlockedRegions == null || this.unlockedRegions.isEmpty())
-            this.unlockedRegions = Set.of(this.getPlanetConfig().regions().startingRegion());
-        else
+        // Morphia projections may omit templateName: do not resolve a
+        // template in that case. Complete planets always own the start region.
+        if (this.unlockedRegions == null || this.unlockedRegions.isEmpty()) {
+            this.unlockedRegions = this.templateName == null
+                    ? Set.of()
+                    : Set.of(this.getPlanetConfig().regions().startingRegion());
+        } else {
             this.unlockedRegions = Set.copyOf(this.unlockedRegions);
+        }
         this.cachedBorder = null;
     }
 
