@@ -621,31 +621,11 @@ public class PlanetInstance {
     }
 
     /**
-     * Unlocks the next planet level and refreshes the active border without
-     * pasting terrain or moving the world spawn.
-     * @param initiatorId the UUID of the player initiating the upgrade,
-     *                    used for error logging
-     * @return A completed future indicating whether the upgrade succeeded
-     * @implNote Callers should check the maximum level before invoking.
+     * Sequential island-size upgrades have been replaced by region unlocks.
+     * Retained temporarily for existing RPC callers during the UI migration.
      */
+    @Deprecated(forRemoval = true)
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
-        final PlanetData planetData = this.getPlanetData();
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
-        final int nextUpgrade = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
-
-        if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_UPGRADES,
-                    initiatorId,
-                    "Player tried to upgrade island size but reached the maximum upgrade level. " +
-                            "It should be checked before calling this method."
-            );
-            return CompletableFuture.completedFuture(false);
-        }
-        
-        // Refresh the active collision outline and its visible panels.
-        // Region progression is no longer a linear level upgrade.
         return CompletableFuture.completedFuture(false);
     }
 
