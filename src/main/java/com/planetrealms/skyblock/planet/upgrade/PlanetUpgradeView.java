@@ -7,6 +7,7 @@ import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpg
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import java.util.Set;
 
 /**
  * Shared read-only upgrade calculations for local and remote planet data.
@@ -18,6 +19,8 @@ public interface PlanetUpgradeView {
     @NotNull PlanetConfig getPlanetConfig();
 
     int getUpgradeLevel(@NotNull PlanetUpgrade upgrade);
+
+    @NotNull Set<@NotNull String> getUnlockedRegions();
 
     default @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
@@ -51,11 +54,12 @@ public interface PlanetUpgradeView {
     }
 
     default @NotNull PlanetBorder getPlanetBorder() {
-        final PlanetConfig planetConfig = this.getPlanetConfig();
-        final int levelUpgrade = this.getUpgradeLevel(PlanetUpgrade.LEVEL);
-        if (levelUpgrade == PlanetUpgrade.LEVEL.getStartingLevel())
-            return planetConfig.defaultBorder();
-        return planetConfig.upgrades().levelUpgrades().get(levelUpgrade).border();
+        final PlanetConfig config = this.getPlanetConfig();
+        if (config.regions() != null)
+            return PlanetBorder.fromRegions(
+                    config.regions().unlockedColumns(this.getUnlockedRegions())
+            );
+        return config.defaultBorder();
     }
 
     default float getGeneratorCooldownMultiplier() {
