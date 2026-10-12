@@ -36,6 +36,7 @@ final class AdminPlanetRegionPreview {
     private static final int RADIUS = 48;
     private static final int MAX_POINTS_PER_UPDATE = 160;
     private static final int MAX_LABELS = 64;
+    private static final int LABEL_RADIUS = 64;
     private static final float LABEL_SCALE = 2.0f;
 
     private static final Particle.DustOptions[] REGION_COLORS = {
@@ -46,6 +47,10 @@ final class AdminPlanetRegionPreview {
             new Particle.DustOptions(Color.fromRGB(125, 209, 213), 1.25f),
             new Particle.DustOptions(Color.fromRGB(193, 209, 134), 1.25f)
     };
+    private static final NamedTextColor[] LABEL_COLORS = {
+            NamedTextColor.GREEN, NamedTextColor.AQUA, NamedTextColor.LIGHT_PURPLE,
+            NamedTextColor.RED, NamedTextColor.DARK_AQUA, NamedTextColor.YELLOW
+    };
     private static final Particle.DustOptions CONNECTION_COLOR =
             new Particle.DustOptions(Color.fromRGB(255, 196, 88), 1.7f);
     private static final Particle.DustOptions BLOCKED_COLOR =
@@ -54,6 +59,7 @@ final class AdminPlanetRegionPreview {
     private final @NotNull World world;
     private final @NotNull Map<Long, List<ParticlePoint>> pointsByChunk = new HashMap<>();
     private final @NotNull Map<String, TextDisplay> labels = new HashMap<>();
+    private final @NotNull Map<String, LabelAnchor> labelAnchors = new HashMap<>();
 
     private boolean dirty = true;
     private int frame;
@@ -73,9 +79,10 @@ final class AdminPlanetRegionPreview {
             String starting
     ) {
         if (this.dirty) {
-            this.rebuild(player, selections, links, starting);
+            this.rebuild(selections, links, starting);
             this.dirty = false;
         }
+        this.drawLabels(player);
         this.drawParticles(player);
     }
 
@@ -84,15 +91,14 @@ final class AdminPlanetRegionPreview {
      * outline is not yet closed. Validating full regions remains a separate step.
      */
     private void rebuild(
-            @NotNull Player player,
             @NotNull Map<String, ? extends Map<PlanetBorder.BlockPosition, BlockState>> selections,
             @NotNull Map<String, Set<String>> links,
             String starting
     ) {
         this.pointsByChunk.clear();
+        this.labelAnchors.clear();
 
         final Map<Long, String> ownership = new HashMap<>();
-        final Set<String> present = new HashSet<>();
         int index = 0;
 
         for (final var region : selections.entrySet()) {
@@ -100,8 +106,8 @@ final class AdminPlanetRegionPreview {
             final var positions = region.getValue();
             if (positions.isEmpty()) continue;
 
-            present.add(id);
-            final Particle.DustOptions color = REGION_COLORS[index++ % REGION_COLORS.length];
+            final int colorIndex = index++ % REGION_COLORS.length;
+            final Particle.DustOptions color = REGION_COLORS[colorIndex];
             double sumX = 0;
             double sumZ = 0;
             int topY = this.world.getMinHeight();
@@ -116,16 +122,21 @@ final class AdminPlanetRegionPreview {
                 topY = Math.max(topY, selected.getValue().getY());
             }
 
-            // A centroid is easy to locate from above; using selected terrain Y
-            // avoids querying or loading chunks to find a label position.
-            if (this.labels.size() < MAX_LABELS || this.labels.containsKey(id)) {
+            // Remember anchors even when their chunks are unloaded. Labels
+            // appear as the editor approaches, without forcing chunk loads.
+            if (this.labelAnchors.size() < MAX_LABELS) {
                 final Location position = new Location(
                         this.world,
                         sumX / positions.size(),
                         Math.min(this.world.getMaxHeight() - 1, topY + 5.0),
                         sumZ / positions.size()
                 );
-                this.updateLabel(player, id, id.equals(starting), position);
+                this.labelAnchors.put(
+                        id, new LabelAnchor(
+                                position, id.equals(starting),
+                                LABEL_COLORS[colorIndex]
+                        )
+                );
             }
         }
 
@@ -145,9 +156,10 @@ final class AdminPlanetRegionPreview {
                 this.addConnection(x + 0.5, z + 1, false, connects(links, from, south));
         }
 
-        // Reuse existing labels after edits; remove only deleted/empty regions.
+        // Reuse existing displays; remove labels for deleted/empty regions.
         this.labels.entrySet().removeIf(entry -> {
-            if (present.contains(entry.getKey()) && entry.getValue().isValid())
+            if (this.labelAnchors.containsKey(entry.getKey())
+                    && entry.getValue().isValid())
                 return false;
             if (entry.getValue().isValid())
                 entry.getValue().remove();
@@ -155,10 +167,35 @@ final class AdminPlanetRegionPreview {
         });
     }
 
+    private void drawLabels(@NotNull Player player) {
+        final Location viewer = player.getLocation();
+        for (final var entry : this.labelAnchors.entrySet()) {
+            final LabelAnchor anchor = entry.getValue();
+            final Location position = anchor.position();
+            final double dx = position.getX() - viewer.getX();
+            final double dz = position.getZ() - viewer.getZ();
+
+            if (dx * dx + dz * dz > LABEL_RADIUS * LABEL_RADIUS) {
+                final TextDisplay old = this.labels.remove(entry.getKey());
+                if (old != null && old.isValid())
+                    old.remove();
+                continue;
+            }
+
+            if (!this.world.isChunkLoaded(position.getBlockX() >> 4,
+                    position.getBlockZ() >> 4))
+                continue;
+
+            this.updateLabel(player, entry.getKey(), anchor.starting(),
+                    anchor.color(), position);
+        }
+    }
+
     private void updateLabel(
             @NotNull Player player,
             @NotNull String id,
             boolean starting,
+            @NotNull NamedTextColor color,
             @NotNull Location location
     ) {
         TextDisplay display = this.labels.get(id);
@@ -199,11 +236,12 @@ final class AdminPlanetRegionPreview {
             display.teleport(location);
         }
 
-        final Component title = Component.text(id, NamedTextColor.AQUA)
+        final Component title = Component.text(id, color)
                 .append(starting
                         ? Component.text("  [START]", NamedTextColor.GREEN)
                         : Component.empty());
-        display.text(title);
+        if (!title.equals(display.text()))
+            display.text(title);
     }
 
     private void addConnection(double x, double z, boolean east, boolean allowed) {
@@ -278,6 +316,7 @@ final class AdminPlanetRegionPreview {
                 label.remove();
         }
         this.labels.clear();
+        this.labelAnchors.clear();
         this.pointsByChunk.clear();
     }
 
@@ -291,6 +330,13 @@ final class AdminPlanetRegionPreview {
 
     private static long cellKey(int x, int z) {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
+    }
+
+    private record LabelAnchor(
+            @NotNull Location position,
+            boolean starting,
+            @NotNull NamedTextColor color
+    ) {
     }
 
     private record ParticlePoint(
