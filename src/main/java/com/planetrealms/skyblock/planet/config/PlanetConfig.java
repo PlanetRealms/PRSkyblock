@@ -7,6 +7,7 @@ import com.planetrealms.skyblock.planet.points.config.PlanetPointPurchaseConfig;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import org.bukkit.Material;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.planet.region.PlanetRegions;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -17,6 +18,7 @@ import java.util.Map;
 public record PlanetConfig(
         @NotNull LocationData defaultSpawnLocation,
         @NotNull PlanetBorder defaultBorder,
+        PlanetRegions regions,
         int defaultOreGeneratorSlots,
         int visitorLimit,
         @NotNull PlanetPointPurchaseConfig pointPurchases,
