@@ -24,12 +24,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public final class PlanetUpgrades implements PlanetUpgradeView {
     private final @NotNull HashMap<@NotNull PlanetUpgrade, @NotNull Integer> upgradesMap = new HashMap<>();
 
-    // this is used for storing requirement progress. Uses the indexes defined on the config.
-    // cuz we can't get when a requirement progress changes, so a task is used instead.
-    // to prevent broadcasting the same progress twice, this is needed
-    @Getter
-    private final @NotNull HashMap<@NotNull Integer, @NotNull Float> levelProgress = new HashMap<>();
-    
     // Set after loading by PlanetData
     @Setter
     // is not mapped in mongo but will be serialized for json purposes. Thus why the annotation from morphia is used
@@ -51,6 +45,7 @@ public final class PlanetUpgrades implements PlanetUpgradeView {
      * It validates against the configured maximum level.
      */
     public boolean upgrade(@NotNull final PlanetUpgrade upgrade) {
+        if (upgrade == PlanetUpgrade.LEVEL) return false; // Region unlocks control level.
         final int currentLevel = this.getUpgradeLevel(upgrade);
         final int maxLevel = this.getUpgradeConfig(upgrade).getMaxUpgrade();
 
