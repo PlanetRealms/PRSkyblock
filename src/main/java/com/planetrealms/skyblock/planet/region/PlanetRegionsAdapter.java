@@ -8,6 +8,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.requirement.ActionRequirement;
+import com.google.common.reflect.TypeToken;
+import java.util.List;
 
 import java.lang.reflect.Type;
 import java.util.HashMap;
@@ -43,7 +46,12 @@ public final class PlanetRegionsAdapter implements JsonDeserializer<PlanetRegion
                 for (final JsonElement link : links)
                     unlocks.add(link.getAsString());
             }
-            result.put(entry.getKey(), new PlanetRegions.Region(columns, unlocks));
+            final JsonArray requirementsJson = definition.getAsJsonArray("requirements");
+            final List<ActionRequirement> requirements = requirementsJson == null
+                    ? List.of()
+                    : context.deserialize(requirementsJson,
+                            new TypeToken<List<ActionRequirement>>() {}.getType());
+            result.put(entry.getKey(), new PlanetRegions.Region(columns, unlocks, requirements));
         }
 
         try {
