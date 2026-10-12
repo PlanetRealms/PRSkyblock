@@ -183,8 +183,12 @@ final class AdminPlanetRegionPreview {
             }
 
             if (!this.world.isChunkLoaded(position.getBlockX() >> 4,
-                    position.getBlockZ() >> 4))
+                    position.getBlockZ() >> 4)) {
+                final TextDisplay old = this.labels.remove(entry.getKey());
+                if (old != null && old.isValid())
+                    old.remove();
                 continue;
+            }
 
             this.updateLabel(player, entry.getKey(), anchor.starting(),
                     anchor.color(), position);
