@@ -5,6 +5,8 @@ import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgr
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+
+import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +24,9 @@ public interface PlanetUpgradeView {
     default @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         return switch (upgrade) {
-            case LEVEL -> planetConfig.upgrades().levelUpgrades();
+            case LEVEL -> throw new UnsupportedOperationException(
+                    "Planet level is derived from unlocked regions"
+            );
             case MEMBER_LIMIT -> planetConfig.upgrades().memberLimitUpgrades();
             case BANK_LIMIT -> planetConfig.upgrades().bankLimitUpgrades();
             case CROPS_GROWTH_SPEED -> planetConfig.upgrades().cropsGrowthUpgrades();
@@ -50,12 +54,14 @@ public interface PlanetUpgradeView {
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel + 1);
     }
 
+    /** Regions owned by the planet; default only applies to config-only upgrade views. */
+    default @NotNull Set<String> getUnlockedRegions() {
+        return Set.of(this.getPlanetConfig().regions().startingRegion());
+    }
+
+    /** Compute the effective boundary from unlocked regions. */
     default @NotNull PlanetBorder getPlanetBorder() {
-        final PlanetConfig planetConfig = this.getPlanetConfig();
-        final int levelUpgrade = this.getUpgradeLevel(PlanetUpgrade.LEVEL);
-        if (levelUpgrade == PlanetUpgrade.LEVEL.getStartingLevel())
-            return planetConfig.defaultBorder();
-        return planetConfig.upgrades().levelUpgrades().get(levelUpgrade).border();
+        return this.getPlanetConfig().regions().border(this.getUnlockedRegions());
     }
 
     default float getGeneratorCooldownMultiplier() {
