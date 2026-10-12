@@ -88,10 +88,11 @@ public final class PlanetBorderListener {
         );
         // The outline can take a sub-block visual shortcut across a tight
         // corner. Actual access must still respect exact unlocked columns.
-        final double targetX = footprintInside(border, safe.x(), safe.z())
-                ? safe.x() : from.getX();
-        final double targetZ = footprintInside(border, safe.x(), safe.z())
-                ? safe.z() : from.getZ();
+        final PlanetBorderOutline.Point exact = exactSweep(
+                border, from.getX(), from.getZ(), safe.x(), safe.z()
+        );
+        final double targetX = exact.x();
+        final double targetZ = exact.z();
 
         if (targetX == to.getX() && targetZ == to.getZ())
             return;
@@ -100,6 +101,33 @@ public final class PlanetBorderListener {
         corrected.setX(targetX);
         corrected.setZ(targetZ);
         event.setTo(corrected);
+    }
+
+    /**
+     * Reject movement crossing locked columns even if a smoothed visual
+     * segment shortcuts a sharp corner. This runs only after the fast path.
+     */
+    private static @NotNull PlanetBorderOutline.Point exactSweep(
+            @NotNull PlanetBorder border,
+            double fromX, double fromZ, double toX, double toZ
+    ) {
+        final double dx = toX - fromX;
+        final double dz = toZ - fromZ;
+        final int steps = Math.max(1, (int) Math.ceil(Math.hypot(dx, dz) / 0.25));
+        double lastX = fromX;
+        double lastZ = fromZ;
+
+        for (int step = 1; step <= steps; step++) {
+            final double ratio = (double) step / steps;
+            final double x = fromX + ratio * dx;
+            final double z = fromZ + ratio * dz;
+            if (!footprintInside(border, x, z))
+                return new PlanetBorderOutline.Point(lastX, lastZ);
+            lastX = x;
+            lastZ = z;
+        }
+
+        return new PlanetBorderOutline.Point(toX, toZ);
     }
 
     /** The four corners of the player's hitbox must remain in unlocked columns. */
