@@ -8,7 +8,6 @@ import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgr
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -30,7 +29,7 @@ public class PlanetUpgradesActions {
         final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
-            case LEVEL -> ((PlanetLevelUpgrade) upgradeInstance).actionsForInitiator();
+            case LEVEL -> List.of();
             case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForInitiator();
             case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForInitiator();
             case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForInitiator();
@@ -54,7 +53,7 @@ public class PlanetUpgradesActions {
         final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
-            case LEVEL -> ((PlanetLevelUpgrade) upgradeInstance).actionsForMembers();
+            case LEVEL -> List.of();
             case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForMembers();
             case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForMembers();
             case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForMembers();
