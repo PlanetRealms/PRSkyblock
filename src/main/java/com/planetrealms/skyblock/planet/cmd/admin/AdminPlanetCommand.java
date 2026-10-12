@@ -75,6 +75,11 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("regiontool"),
+                        new LiteralArgument("visualize")
+                                .executesPlayer((player, _) -> this.regionTool.visualize(player))
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("regiontool"),
                         new LiteralArgument("verify")
                                 .executesPlayer((player, _) -> this.regionTool.verify(player))
                 )
