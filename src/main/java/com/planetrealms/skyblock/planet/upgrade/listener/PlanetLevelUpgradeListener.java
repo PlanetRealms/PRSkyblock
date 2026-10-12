@@ -32,43 +32,7 @@ public class PlanetLevelUpgradeListener implements Listener {
     public void onUpdate(PlanetDataUpdateEvent event) {
         final PlanetData planetData = event.getPlanetData();
 
-        final PlanetLevelUpgrade levelUpgrade = planetData.getNextUpgradeInstance(PlanetUpgrade.LEVEL);
-        if (levelUpgrade == null) return;
-
-        for (int index : levelUpgrade.progressRequirements()) {
-            final PlanetLevelRequirement requirement = levelUpgrade.requirements().get(index - 1);
-            final float lastProgress = planetData.getUpgradeLevelProgress(index);
-
-            final float progress = RequirementUtils.getRequirementsProgress(List.of(requirement.requirement()),
-                    new RemotePlanetRequirementContext(RemotePlanetData.of(planetData))
-            );
-            final float percentage = (progress * 100);
-
-            for (float progressInterval : levelUpgrade.progressIntervals()) {
-                if (lastProgress >= progressInterval || percentage < progressInterval) continue;
-
-                this.notifyMembersAboutPlanetLevelThreshold(
-                        planetData.getMembersUUIDs(true),
-                        requirement,
-                        progressInterval
-                );
-                break;
-            }
-
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.PLANET_LEVEL,
-                    String.format(
-                            "Planet %s level upgrade progress for requirement index %d: %.2f%%",
-                            planetData.getPlanetId(),
-                            index,
-                            percentage
-                    )
-            );
-            planetData.setUpgradeLevelProgress(index, percentage);
-        }
-    }
-
-    private void notifyMembersAboutPlanetLevelThreshold(
+        // Region-specific requirement progress will be handled by the region UI.\n    }\n\n    private void notifyMembersAboutPlanetLevelThreshold(
             @NotNull Set<@NotNull UUID> members,
             @NotNull PlanetLevelRequirement requirement,
             float threshold
