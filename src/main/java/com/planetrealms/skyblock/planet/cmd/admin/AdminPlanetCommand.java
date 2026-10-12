@@ -78,7 +78,6 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                                             "<green>Unlocked region: <white>" + regionId
                                     ));
                                 })
-                )
-                ;
+                );
     }
 }
