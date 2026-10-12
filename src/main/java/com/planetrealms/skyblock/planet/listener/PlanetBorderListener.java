@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -44,6 +43,16 @@ public final class PlanetBorderListener {
             if (listener != null)
                 listener.handleMove(event);
         }
+
+        @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+        public void onTeleport(@NotNull PlayerTeleportEvent event) {
+            final Location destination = event.getTo();
+            if (destination == null || destination.getWorld() == null) return;
+
+            final PlanetBorderListener listener = BY_WORLD.get(destination.getWorld().getUID());
+            if (listener != null)
+                listener.handleTeleport(event);
+        }
     };
 
     private static final Consumer<BlockChangeEvent> BLOCK_CALLBACK = event -> {
@@ -64,12 +73,8 @@ public final class PlanetBorderListener {
         if (to == null || (from.getX() == to.getX() && from.getZ() == to.getZ()))
             return;
 
-        final Player player = event.getPlayer();
-        final var data = this.planetInstance.getPlanetData();
-        if (!this.planetInstance.getOnlineMembers().contains(player.getUniqueId())
-                && !data.getVisitors().contains(player))
-            return;
-
+        // All occupants of the planet world are subject to its boundaries.
+        // Membership/visitor caches can lag behind teleports and proxy joins.
         final PlanetBorderOutline outline = this.planetInstance.getBorder().outline();
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
@@ -87,6 +92,26 @@ public final class PlanetBorderListener {
             return;
 
         final Location corrected = to.clone();
+        corrected.setX(safe.x());
+        corrected.setZ(safe.z());
+        event.setTo(corrected);
+    }
+
+    /**
+     * A teleport is not a normal movement sweep. Clamp its destination at the
+     * time of teleport so portals and plugin teleports cannot enter locked land.
+     */
+    private void handleTeleport(@NotNull PlayerTeleportEvent event) {
+        final Location destination = event.getTo();
+        if (destination == null) return;
+
+        final PlanetBorderOutline outline = this.planetInstance.getBorder().outline();
+        if (outline.contains(destination.getX(), destination.getZ(), PLAYER_RADIUS))
+            return;
+
+        final PlanetBorderOutline.Point safe =
+                outline.recover(destination.getX(), destination.getZ(), PLAYER_RADIUS);
+        final Location corrected = destination.clone();
         corrected.setX(safe.x());
         corrected.setZ(safe.z());
         event.setTo(corrected);
