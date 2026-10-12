@@ -5,7 +5,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -110,6 +109,15 @@ public final class PlanetRegions {
                 return true;
         }
         return false;
+    }
+
+    public @NotNull Set<PlanetBorder.BlockPosition> unlockedColumns(@NotNull Set<String> unlocked) {
+        final Set<PlanetBorder.BlockPosition> selected = new HashSet<>();
+        for (final var entry : this.regions.entrySet()) {
+            if (unlocked.contains(entry.getKey()))
+                selected.addAll(entry.getValue().columns());
+        }
+        return Set.copyOf(selected);
     }
 
     public boolean contains(@NotNull Set<String> unlocked, int x, int z) {
