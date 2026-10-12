@@ -20,7 +20,9 @@ public interface PlanetUpgradeView {
 
     int getUpgradeLevel(@NotNull PlanetUpgrade upgrade);
 
-    @NotNull Set<@NotNull String> getUnlockedRegions();
+    default @NotNull Set<@NotNull String> getUnlockedRegions() {
+        return Set.of();
+    }
 
     default @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
