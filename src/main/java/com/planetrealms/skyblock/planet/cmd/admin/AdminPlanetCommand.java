@@ -15,14 +15,9 @@ import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 
 @PRCommand
 public class AdminPlanetCommand extends PaperUsageCommandTree {
-    private final AdminPlanetBorderTool borderTool = new AdminPlanetBorderTool();
-    private final AdminPlanetRegionTool regionTool = new AdminPlanetRegionTool();
 
     public AdminPlanetCommand() {
         super("adminplanet");
-
-        PRSkyblock.INSTANCE.registerListener(this.borderTool);
-        PRSkyblock.INSTANCE.registerListener(this.regionTool);
 
         this.withPermission("pr.admin.command.adminplanet")
                 .thenNestedWithUsage(
@@ -51,48 +46,6 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                                 .executesPlayer(new AdminPlanetTagSearchCmdExecutor())
                 )
 
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("select"),
-                        new StringArgument("regionId")
-                                .executesPlayer((player, args) ->
-                                        this.regionTool.select(player, args.getUnchecked(0)))
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("starting"),
-                        new StringArgument("regionId")
-                                .executesPlayer((player, args) ->
-                                        this.regionTool.starting(player, args.getUnchecked(0)))
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("link"),
-                        new StringArgument("from"),
-                        new StringArgument("to")
-                                .executesPlayer((player, args) ->
-                                        this.regionTool.link(player, args.getUnchecked(0), args.getUnchecked(1)))
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("visualize")
-                                .executesPlayer((player, _) -> this.regionTool.visualize(player))
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("verify")
-                                .executesPlayer((player, _) -> this.regionTool.verify(player))
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("export")
-                                .executesPlayer((player, _) -> this.regionTool.export(player))
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("regiontool"),
-                        new LiteralArgument("clear")
-                                .executesPlayer((player, _) -> this.regionTool.clear(player))
-                )
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("unlock"),
@@ -126,39 +79,6 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                                     ));
                                 })
                 )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.toggle(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("clear")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.clear(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("clearall")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.clearAll(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("verify")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.verify(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("export")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.export(player);
-                                })
-                );
+                ;
     }
 }
