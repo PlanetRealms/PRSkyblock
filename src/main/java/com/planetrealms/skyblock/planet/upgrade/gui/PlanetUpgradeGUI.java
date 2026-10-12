@@ -18,9 +18,6 @@ import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
@@ -93,14 +90,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
-        int index = 1;
-        for (Map.Entry<@NotNull Integer, ?> entry : this.remotePlanetData.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
-            final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
-
-            this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));
-            index++;
-        }
-
+        // Region progression will receive its own GUI. No legacy level buttons.
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
@@ -117,55 +107,6 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         for (int slot : this.items.get(slotName).slots())
             this.staticPane.addItem(item, Slot.fromIndex(slot));
     }
-
-    private GuiItem getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {
-        final int level = this.remotePlanetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
-        final PlanetLevelUpgradeStatus status;
-        if (index == level)
-            status = PlanetLevelUpgradeStatus.IN_PROGRESS;
-        else if (index < level)
-            status = PlanetLevelUpgradeStatus.UNLOCKED;
-        else
-            status = PlanetLevelUpgradeStatus.LOCKED;
-
-        return GuiButton.of(
-                upgrade.statusItems().get(status).clone()
-                        .setTagResolvers(
-                                Stream.concat(
-                                        Stream.of(Placeholder.parsed("index", String.valueOf(index))),
-                                        Arrays.stream(
-                                                RequirementUtils.parseRequirementPlaceholders(
-                                                        upgrade.requirements().stream().map(r -> (Requirement) r.requirement()).toList(),
-                                                        context
-                                                ).toArray(TagResolver[]::new)
-                                        )
-                                ).toArray(TagResolver[]::new)
-                        )
-                        .builder(),
-                event -> {
-                    event.setCancelled(true);
-
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        if (status != PlanetLevelUpgradeStatus.IN_PROGRESS) return;
-
-                        final Player clicker = ((Player) event.getWhoClicked());
-                        clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-
-                        if (handleFailedRequirements(
-                                player,
-                                upgrade.requirements()
-                                        .stream()
-                                        .map(PlanetLevelRequirement::requirement)
-                                        .toList(),
-                                this.getPlanetData()
-                        )) return;
-
-                        this.handleUpgradeAsync(PlanetUpgrade.LEVEL);
-                    }));
-                }
-        );
-    }
-
 
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetMemberLimitUpgrade nextMemberUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.MEMBER_LIMIT);
