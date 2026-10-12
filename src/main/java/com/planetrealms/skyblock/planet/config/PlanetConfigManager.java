@@ -58,6 +58,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                 try (FileReader reader = new FileReader(file)) {
                     final PlanetConfig config = this.getGson().fromJson(reader, this.getMapType());
                     if (config == null) continue;
+                    config.regions().validate();
                     this.add(subFolder.getName(), config);
                 }
             } catch (Exception e) {
