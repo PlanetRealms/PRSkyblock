@@ -13,31 +13,37 @@ This PR is stacked on the optimized border work in #233.
 - Region unlocks rebuild only the active border. The renderer retains its
   proximity system and the Deep Tint resource pack.
 
-## In-game editor
+## Standalone in-game editor
 
-Mark the complete perimeter of each region with the in-game region tool.
-Choose separate perimeters with no shared *block columns*: edges may be
-immediately adjacent, but two regions cannot own the same column.
+The region editor is now the **separate `PRRegionTool` Paper plugin**. The
+editor can run on a world-building server **without PRSkyblock**. It declares
+`PRToolkit` as its plugin dependency and uses no PRSkyblock classes.
 
-1. `/adminplanet regiontool select spawn` — start marking the first outline by clicking blocks.
-2. `/adminplanet regiontool select forest` — mark another outline.
-3. `/adminplanet regiontool starting spawn` — designate the starting region.
-4. `/adminplanet regiontool link spawn forest` — allow unlocking forest from spawn.
-5. `/adminplanet regiontool verify` — validate each contour and the region graph.
-6. `/adminplanet regiontool visualize` — toggle a private colored preview.
-   - Different pastel-colored particle outlines represent the marked region perimeters.
-   - **Gold** particles indicate a physically touching boundary with a configured unlock link (in either direction).
-   - **Red** particles indicate a physically touching boundary without an unlock link.
-   - Large floating `TextDisplay` labels identify regions; the starting region is marked `[START]`.
-   - The preview works while an outline is incomplete, but `verify` still requires valid geometry and links.
-   - Particles follow the editor's Y level so they can be inspected at any height; text labels are anchored above the selected terrain.
-   - Visualizations are visible **only to the editor** and automatically stop on logout, world change, clear, or plugin disable.
-7. `/adminplanet regiontool export` — upload JSON to pastes.dev.
-8. `/adminplanet regiontool clear` — restore original blocks and close the session.
+Install `PRRegionTool` on your world-building server and use:
 
-The editor converts each closed perimeter to **owned interior columns**, including
-the perimeter. The export produces a `regions` JSON object for
-`planet_config.json`, for example:
+```text
+/planetregion wand
+/planetregion select spawn
+  (right-click perimeter blocks with the wand to mark them)
+/planetregion select forest
+  (mark Forest's perimeter)
+/planetregion starting spawn
+/planetregion select spawn
+/planetregion allow forest
+/planetregion visualize
+/planetregion verify
+/planetregion export
+```
+
+Selection never replaces blocks. Left-click with the wand removes a column.
+`/planetregion visualize` toggles private pastel perimeter particles,
+gold for permitted interfaces, red for blocked interfaces, and large floating
+`TextDisplay` labels. The editor validates complete perimeters, ownership,
+adjacency and the unlock graph before exporting.
+
+Exports are saved under `plugins/PRRegionTool/exports/` on the **editing
+server**, not uploaded to a third-party service. Copy the exported JSON value
+into your template's `planet_config.json` under the `regions` key:
 
 ```json
 {
@@ -59,11 +65,10 @@ the perimeter. The export produces a `regions` JSON object for
 }
 ```
 
-The above is illustrative **region configuration only**. The actual JSON is
-nested inside the existing `planet_config.json` and has to describe your
-authored world. Exported `columns` are intentionally explicit; no polygon
-interpretation is required at runtime. You can add target-region `requirements`
-using the existing `ActionRequirement` JSON format, before loading the template.
+This small JSON snippet is a **schema illustration**, not a validated world.
+The actual editor exports the filled, complete X/Z columns. Add target-region
+`requirements` in PRSkyblock's existing `ActionRequirement` JSON schema.
+PRSkyblock independently validates imported regions during template loading.
 
 ## Testing
 
@@ -79,7 +84,8 @@ using the existing `ActionRequirement` JSON format, before loading the template.
 This is a draft feature, not ready to merge:
 
 - Run a full Gradle build with the project's convention plugin.
-- Verify region editor commands and export JSON on the target server.
+- Build and test the separate PRRegionTool plugin on the authoring server.
+- Verify exported region JSON and validation against PRSkyblock's template loader.
 - Test disjoint corners, narrow passages, locked holes, and multi-region unlocks.
 - Test full persistence/reload and remote data propagation.
 - Add template-specific region layouts, with target requirements.
