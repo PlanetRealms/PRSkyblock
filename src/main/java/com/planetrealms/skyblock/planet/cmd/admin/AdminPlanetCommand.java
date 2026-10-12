@@ -1,8 +1,9 @@
-
 package com.planetrealms.skyblock.planet.cmd.admin;
 
+import com.planetrealms.commandapi.arguments.BooleanArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
+import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.cmd.admin.sub.*;
@@ -10,15 +11,14 @@ import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.toolkit.command.arg.PastesDevLinkArgument;
 import com.planetrealms.toolkit.command.arg.PatternArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
+/** Administrative planet operations; region editing lives in PRRegionTool. */
 @PRCommand
-public class AdminPlanetCommand extends PaperUsageCommandTree {
-    private final AdminPlanetBorderTool borderTool = new AdminPlanetBorderTool();
-
+public final class AdminPlanetCommand extends PaperUsageCommandTree {
     public AdminPlanetCommand() {
         super("adminplanet");
-
-        PRSkyblock.INSTANCE.registerListener(this.borderTool);
 
         this.withPermission("pr.admin.command.adminplanet")
                 .thenNestedWithUsage(
@@ -46,40 +46,38 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                         new PatternArgument("pattern")
                                 .executesPlayer(new AdminPlanetTagSearchCmdExecutor())
                 )
-
                 .thenNestedWithUsage(
-                        new LiteralArgument("bordertool")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.toggle(player);
-                                })
+                        new LiteralArgument("region"),
+                        new LiteralArgument("unlock"),
+                        new StringArgument("regionId")
+                                .executesPlayer((player, args) ->
+                                        this.unlockRegion(player, args.getUnchecked(0), false))
                 )
                 .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("clear")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.clear(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("clearall")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.clearAll(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("verify")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.verify(player);
-                                })
-                )
-                .thenNestedWithUsage(
-                        new LiteralArgument("bordertool"),
-                        new LiteralArgument("export")
-                                .executesPlayer((player, _) -> {
-                                    this.borderTool.export(player);
-                                })
+                        new LiteralArgument("region"),
+                        new LiteralArgument("unlock"),
+                        new StringArgument("regionId"),
+                        new BooleanArgument("bypassRequirements")
+                                .executesPlayer((player, args) ->
+                                        this.unlockRegion(player, args.getUnchecked(0), args.getUnchecked(1)))
                 );
+    }
+
+    private void unlockRegion(
+            @NotNull Player player,
+            @NotNull String regionId,
+            boolean bypassRequirements
+    ) {
+        final var instance = PRSkyblock.INSTANCE.getPlanetManager()
+                .getInstanceFromWorld(player.getWorld().getName());
+        if (instance == null) {
+            player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
+            return;
+        }
+
+        final boolean unlocked = instance.unlockRegion(regionId, bypassRequirements);
+        player.sendMessage(ColorUtils.color(unlocked
+                ? "<green>Unlocked region: <white>" + regionId
+                : "<red>Region is locked, already unlocked, or requirements are not met: <white>" + regionId));
     }
 }
