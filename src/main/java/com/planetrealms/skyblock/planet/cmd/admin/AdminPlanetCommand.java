@@ -4,6 +4,8 @@ package com.planetrealms.skyblock.planet.cmd.admin;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.commandapi.arguments.BooleanArgument;
+import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.cmd.admin.sub.*;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -47,6 +49,46 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                                 .executesPlayer(new AdminPlanetTagSearchCmdExecutor())
                 )
 
+                .thenNestedWithUsage(
+                        new LiteralArgument("region"),
+                        new LiteralArgument("unlock"),
+                        new StringArgument("regionId"),
+                        new BooleanArgument("bypassRequirements")
+                                .executesPlayer((player, args) -> {
+                                    final var planet = PRSkyblock.INSTANCE.getPlanetManager()
+                                            .getInstanceFromWorld(player.getWorld().getName());
+                                    if (planet == null) {
+                                        player.sendMessage(ColorUtils.color("<red>Enter a loaded planet first."));
+                                        return;
+                                    }
+
+                                    final String regionId = args.getUnchecked(0);
+                                    final boolean bypass = args.getUnchecked(1);
+                                    final var regions = planet.getPlanetData().getPlanetConfig().regions();
+                                    if (regions == null) {
+                                        player.sendMessage(ColorUtils.color("<red>This template has no regions configured."));
+                                        return;
+                                    }
+
+                                    if (!bypass) {
+                                        player.sendMessage(ColorUtils.color(
+                                                "<red>Requirement-aware unlocking is not implemented yet."
+                                        ));
+                                        return;
+                                    }
+
+                                    if (!planet.unlockRegion(regionId)) {
+                                        player.sendMessage(ColorUtils.color(
+                                                "<red>Region is not unlockable from your currently unlocked regions."
+                                        ));
+                                        return;
+                                    }
+
+                                    player.sendMessage(ColorUtils.color(
+                                            "<green>Unlocked region: <white>" + regionId
+                                    ));
+                                })
+                )
                 .thenNestedWithUsage(
                         new LiteralArgument("bordertool")
                                 .executesPlayer((player, _) -> {
