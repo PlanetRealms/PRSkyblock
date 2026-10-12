@@ -645,10 +645,16 @@ public class PlanetInstance {
         }
         
         // Refresh the active collision outline and its visible panels.
-        final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
-        this.setBorder();
+        // Region progression is no longer a linear level upgrade.
+        return CompletableFuture.completedFuture(false);
+    }
 
-        return CompletableFuture.completedFuture(result);
+    /** Unlocks a connected region and replaces the active border geometry. */
+    public boolean unlockRegion(@NotNull String id) {
+        final boolean unlocked = this.getPlanetData().unlockRegion(id);
+        if (unlocked)
+            this.setBorder();
+        return unlocked;
     }
 
     public boolean isPlanetActive() {
