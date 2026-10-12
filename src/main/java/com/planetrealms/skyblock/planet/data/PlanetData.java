@@ -100,6 +100,7 @@ public class PlanetData implements PlanetUpgradeView {
     private long bankBalance;
     // no getter here! Should only be accessed through wrapper methods to ensure modifications are tracked and remote updates are posted.
     private PlanetUpgrades upgrades;
+    private @NotNull Set<@NotNull String> unlockedRegions = new HashSet<>();
     private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
     private @NotNull Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
@@ -137,6 +138,8 @@ public class PlanetData implements PlanetUpgradeView {
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
         this.upgrades = new PlanetUpgrades(templateName);
+        if (this.getPlanetConfig().regions() != null)
+            this.unlockedRegions.add(this.getPlanetConfig().regions().startingRegion());
         this.seasonalData = new HashMap<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
@@ -504,12 +507,33 @@ public class PlanetData implements PlanetUpgradeView {
         // if this is a projection, upgrades can be null
         if (this.templateName != null && this.upgrades != null)
             this.upgrades.setTemplateName(this.templateName);
+        if (this.unlockedRegions == null)
+            this.unlockedRegions = new HashSet<>();
+        if (this.templateName != null && this.getPlanetConfig().regions() != null)
+            this.unlockedRegions.add(this.getPlanetConfig().regions().startingRegion());
     }
 
     /*
      * Done this way to avoid exposing the internal upgrades map directly, which could lead to unintended modifications.
      */
+    /** Unlocks one configured neighboring region; the caller checks requirements first. */
+    public boolean unlockRegion(@NotNull String regionId) {
+        final var layout = this.getPlanetConfig().regions();
+        if (layout == null || !layout.canUnlock(this.unlockedRegions, regionId))
+            return false;
+
+        this.unlockedRegions.add(regionId);
+        this.postRemoteChange();
+        return true;
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull String> getUnlockedRegions() {
+        return Set.copyOf(this.unlockedRegions);
+    }
+
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
+        if (upgrade == PlanetUpgrade.LEVEL) return false;
         final boolean upgraded = this.upgrades.upgrade(upgrade);
         if (upgraded) 
             this.postRemoteChange();
@@ -523,7 +547,9 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Override
     public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
-        return this.upgrades.getUpgradeLevel(upgrade);
+        return upgrade == PlanetUpgrade.LEVEL && this.getPlanetConfig().regions() != null
+                ? this.unlockedRegions.size()
+                : this.upgrades.getUpgradeLevel(upgrade);
     }
 
     public float getUpgradeLevelProgress(int requirementIndex) {
