@@ -24,8 +24,16 @@ immediately adjacent, but two regions cannot own the same column.
 3. `/adminplanet regiontool starting spawn` — designate the starting region.
 4. `/adminplanet regiontool link spawn forest` — allow unlocking forest from spawn.
 5. `/adminplanet regiontool verify` — validate each contour and the region graph.
-6. `/adminplanet regiontool export` — upload JSON to pastes.dev.
-7. `/adminplanet regiontool clear` — restore original blocks and close the session.
+6. `/adminplanet regiontool visualize` — toggle a private colored preview.
+   - Different pastel-colored particle outlines represent the marked region perimeters.
+   - **Gold** particles indicate a physically touching boundary with a configured unlock link (in either direction).
+   - **Red** particles indicate a physically touching boundary without an unlock link.
+   - Large floating `TextDisplay` labels identify regions; the starting region is marked `[START]`.
+   - The preview works while an outline is incomplete, but `verify` still requires valid geometry and links.
+   - Particles follow the editor's Y level so they can be inspected at any height; text labels are anchored above the selected terrain.
+   - Visualizations are visible **only to the editor** and automatically stop on logout, world change, clear, or plugin disable.
+7. `/adminplanet regiontool export` — upload JSON to pastes.dev.
+8. `/adminplanet regiontool clear` — restore original blocks and close the session.
 
 The editor converts each closed perimeter to **owned interior columns**, including
 the perimeter. The export produces a `regions` JSON object for
