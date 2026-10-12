@@ -18,6 +18,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.Nullable;
 import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.NotNull;
@@ -46,6 +49,7 @@ public final class AdminPlanetRegionTool implements Listener {
     private static final int TARGET_DISTANCE = 10;
 
     private final Map<UUID, Session> sessions = new HashMap<>();
+    private @Nullable BukkitTask visualizationTask;
 
     public void select(@NotNull Player player, @NotNull String id) {
         if (!id.matches("[a-z0-9_-]{1,40}")) {
@@ -63,6 +67,7 @@ public final class AdminPlanetRegionTool implements Listener {
 
         session.active = id;
         session.selections.computeIfAbsent(id, ignored -> new LinkedHashMap<>());
+        this.invalidate(session);
         this.message(player, "<green>Editing region <white>" + id + "<green>. Click blocks to outline it.");
     }
 
@@ -74,6 +79,7 @@ public final class AdminPlanetRegionTool implements Listener {
             return;
         }
         session.links.computeIfAbsent(from, ignored -> new HashSet<>()).add(to);
+        this.invalidate(session);
         this.message(player, "<green>" + from + " can unlock " + to + ".");
     }
 
@@ -84,7 +90,83 @@ public final class AdminPlanetRegionTool implements Listener {
             return;
         }
         session.starting = id;
+        this.invalidate(session);
         this.message(player, "<green>Starting region: <white>" + id);
+    }
+
+    /**
+     * Toggle a private visualization for this editor. Particles highlight
+     * perimeters and connected interfaces; TextDisplays label the regions.
+     */
+    public void visualize(@NotNull Player player) {
+        final Session session = this.sessions.get(player.getUniqueId());
+        if (session == null || !session.world.equals(player.getWorld())) {
+            this.message(player, "<red>Select a region in this world first.");
+            return;
+        }
+
+        if (session.preview != null) {
+            this.stopPreview(session);
+            this.message(player, "<yellow>Region visualization disabled.");
+            return;
+        }
+
+        session.preview = new AdminPlanetRegionPreview(session.world);
+        session.preview.tick(player, session.selections, session.links, session.starting);
+
+        if (this.visualizationTask == null) {
+            this.visualizationTask = Bukkit.getScheduler().runTaskTimer(
+                    INSTANCE, this::tickPreviews, 10L, 10L
+            );
+        }
+
+        this.message(player,
+                "<green>Region preview enabled. <gray>Each region has an outline color; "
+                        + "<gold>gold <gray>means an allowed connection and "
+                        + "<red>red <gray>means adjacent but not unlockable. "
+                        + "<gray>Use the same command again to hide it."
+        );
+    }
+
+    private void tickPreviews() {
+        for (final var entry : this.sessions.entrySet()) {
+            final Session session = entry.getValue();
+            if (session.preview == null) continue;
+
+            final Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null || !player.isOnline()
+                    || !session.world.equals(player.getWorld())) {
+                this.stopPreview(session);
+                continue;
+            }
+
+            session.preview.tick(player, session.selections, session.links, session.starting);
+        }
+        this.cancelIdleTask();
+    }
+
+    private void stopPreview(@NotNull Session session) {
+        if (session.preview == null) return;
+        session.preview.close();
+        session.preview = null;
+        this.cancelIdleTask();
+    }
+
+    private void invalidate(@NotNull Session session) {
+        if (session.preview != null)
+            session.preview.invalidate();
+    }
+
+    private void cancelIdleTask() {
+        if (this.visualizationTask == null) return;
+
+        for (final Session session : this.sessions.values()) {
+            if (session.preview != null)
+                return;
+        }
+
+        this.visualizationTask.cancel();
+        this.visualizationTask = null;
     }
 
     public void verify(@NotNull Player player) {
@@ -164,11 +246,16 @@ public final class AdminPlanetRegionTool implements Listener {
         final Session session = this.sessions.remove(player.getUniqueId());
         if (session == null) return;
 
+        this.stopPreview(session);
+        this.restore(session);
+        this.message(player, "<green>Region selection cleared and blocks restored.");
+    }
+
+    private void restore(@NotNull Session session) {
         for (final var region : session.selections.values()) {
             for (final BlockState state : region.values())
                 state.update(true, false);
         }
-        this.message(player, "<green>Region selection cleared and blocks restored.");
     }
 
     @EventHandler
@@ -191,6 +278,7 @@ public final class AdminPlanetRegionTool implements Listener {
         final BlockState previous = selection.remove(coordinate);
         if (previous != null) {
             previous.update(true, false);
+            this.invalidate(session);
             return;
         }
 
@@ -204,6 +292,14 @@ public final class AdminPlanetRegionTool implements Listener {
 
         selection.put(coordinate, block.getState());
         block.setType(Material.REDSTONE_BLOCK, false);
+        this.invalidate(session);
+    }
+
+    @EventHandler
+    private void onWorldChange(@NotNull PlayerChangedWorldEvent event) {
+        final Session session = this.sessions.get(event.getPlayer().getUniqueId());
+        if (session != null)
+            this.stopPreview(session);
     }
 
     @EventHandler
@@ -214,11 +310,12 @@ public final class AdminPlanetRegionTool implements Listener {
     @EventHandler
     private void onDisable(@NotNull PluginDisableEvent event) {
         if (event.getPlugin() != INSTANCE) return;
-        for (final UUID id : List.copyOf(this.sessions.keySet())) {
-            final Player player = Bukkit.getPlayer(id);
-            if (player != null)
-                this.clear(player);
+        for (final Session session : this.sessions.values()) {
+            this.stopPreview(session);
+            this.restore(session);
         }
+        this.sessions.clear();
+        this.cancelIdleTask();
     }
 
     private @NotNull PlanetRegions build(@NotNull Session session) {
@@ -263,6 +360,7 @@ public final class AdminPlanetRegionTool implements Listener {
         private final Map<String, Set<String>> links = new HashMap<>();
         private String starting;
         private String active;
+        private @Nullable AdminPlanetRegionPreview preview;
 
         private Session(World world) {
             this.world = world;
