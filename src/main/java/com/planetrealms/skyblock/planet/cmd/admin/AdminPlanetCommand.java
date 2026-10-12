@@ -109,14 +109,7 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                                         return;
                                     }
 
-                                    if (!bypass) {
-                                        player.sendMessage(ColorUtils.color(
-                                                "<red>Requirement-aware unlocking is not implemented yet."
-                                        ));
-                                        return;
-                                    }
-
-                                    if (!planet.unlockRegion(regionId)) {
+                                    if (!planet.unlockRegion(regionId, bypass)) {
                                         player.sendMessage(ColorUtils.color(
                                                 "<red>Region is not unlockable from your currently unlocked regions."
                                         ));
