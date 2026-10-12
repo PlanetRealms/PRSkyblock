@@ -5,6 +5,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashMap;
+import java.util.HashSet;
 
 /**
  * The shared X/Z outline used by both the border renderer and player movement.
@@ -19,6 +23,7 @@ public final class PlanetBorderOutline {
 
     private final @NotNull List<Segment> segments;
     private final boolean counterClockwise;
+    private final boolean edgesPointInwardLeft;
 
     PlanetBorderOutline(@NotNull PlanetBorder border) {
         final List<PlanetBorder.BlockPosition> positions = border.blocks();
@@ -67,6 +72,139 @@ public final class PlanetBorderOutline {
         for (final Segment segment : this.segments)
             signedArea += segment.startX * segment.endZ - segment.endX * segment.startZ;
         this.counterClockwise = signedArea > 0;
+        this.edgesPointInwardLeft = false;
+    }
+
+
+    /**
+     * Extract exposed cell edges, including contours around locked holes.
+     * Directed edges have accessible columns on their left. The renderer
+     * receives merged, bounded-length straight runs instead of one display
+     * for every boundary block.
+     */
+    static @NotNull PlanetBorderOutline fromRegions(
+            @NotNull List<PlanetBorder.BlockPosition> cells
+    ) {
+        final Set<Long> occupied = new HashSet<>(cells.size() * 2);
+        for (final var point : cells)
+            occupied.add(cellKey(point.x(), point.z()));
+
+        final Map<Long, List<GridEdge>> outgoing = new HashMap<>();
+        int edgeCount = 0;
+        for (final var cell : cells) {
+            final int x = cell.x(), z = cell.z();
+            if (!occupied.contains(cellKey(x, z - 1))) {
+                putEdge(outgoing, x, z, x + 1, z);
+                edgeCount++;
+            }
+            if (!occupied.contains(cellKey(x + 1, z))) {
+                putEdge(outgoing, x + 1, z, x + 1, z + 1);
+                edgeCount++;
+            }
+            if (!occupied.contains(cellKey(x, z + 1))) {
+                putEdge(outgoing, x + 1, z + 1, x, z + 1);
+                edgeCount++;
+            }
+            if (!occupied.contains(cellKey(x - 1, z))) {
+                putEdge(outgoing, x, z + 1, x, z);
+                edgeCount++;
+            }
+        }
+
+        final List<Segment> segments = new ArrayList<>();
+        while (!outgoing.isEmpty()) {
+            final GridEdge first = outgoing.values().iterator().next().getFirst();
+            final List<GridPoint> points = new ArrayList<>();
+            GridEdge current = first;
+            points.add(new GridPoint(current.x1(), current.z1()));
+            do {
+                points.add(new GridPoint(current.x2(), current.z2()));
+                final List<GridEdge> choices = outgoing.get(cellKey(current.x1(), current.z1()));
+                choices.remove(current);
+                if (choices.isEmpty())
+                    outgoing.remove(cellKey(current.x1(), current.z1()));
+
+                if (current.x2() == first.x1() && current.z2() == first.z1())
+                    break;
+
+                final List<GridEdge> candidates = outgoing.get(cellKey(current.x2(), current.z2()));
+                if (candidates == null)
+                    throw new IllegalArgumentException("Unclosed region border contour");
+
+                // At a diagonal touch, turn left to keep each contour separate.
+                GridEdge best = null;
+                int bestTurn = Integer.MIN_VALUE;
+                final int dx = current.x2() - current.x1();
+                final int dz = current.z2() - current.z1();
+                for (final GridEdge candidate : candidates) {
+                    final int nx = candidate.x2() - candidate.x1();
+                    final int nz = candidate.z2() - candidate.z1();
+                    final int cross = dx * nz - dz * nx;
+                    final int dot = dx * nx + dz * nz;
+                    final int rank = cross > 0 ? 3 : dot > 0 ? 2 : cross < 0 ? 1 : 0;
+                    if (rank > bestTurn) {
+                        bestTurn = rank;
+                        best = candidate;
+                    }
+                }
+                current = best;
+            } while (true);
+
+            int index = 0;
+            while (index < points.size() - 1) {
+                int furthest = index + 1;
+                final int limit = Math.min(points.size() - 1, index + MAX_SEGMENT_LENGTH);
+                for (int next = index + 2; next <= limit; next++) {
+                    if (withinGridDeviation(points, index, next))
+                        furthest = next;
+                }
+                final GridPoint from = points.get(index), to = points.get(furthest);
+                segments.add(new Segment(from.x(), from.z(), to.x(), to.z()));
+                index = furthest;
+            }
+        }
+
+        if (segments.isEmpty() || edgeCount == 0)
+            throw new IllegalArgumentException("Empty unlocked region boundary");
+
+        return new PlanetBorderOutline(segments);
+    }
+
+    private PlanetBorderOutline(@NotNull List<Segment> segments) {
+        this.segments = List.copyOf(segments);
+        this.counterClockwise = true;
+        this.edgesPointInwardLeft = true;
+    }
+
+    private static boolean withinGridDeviation(List<GridPoint> points, int start, int end) {
+        final GridPoint from = points.get(start), to = points.get(end);
+        final double dx = to.x() - from.x(), dz = to.z() - from.z();
+        final double squared = dx * dx + dz * dz;
+        for (int i = start + 1; i < end; i++) {
+            final GridPoint point = points.get(i);
+            final double px = point.x() - from.x(), pz = point.z() - from.z();
+            final double t = Math.max(0, Math.min(1, (px * dx + pz * dz) / squared));
+            final double awayX = px - t * dx, awayZ = pz - t * dz;
+            if (awayX * awayX + awayZ * awayZ > MAX_DEVIATION_SQUARED)
+                return false;
+        }
+        return true;
+    }
+
+    private static void putEdge(Map<Long, List<GridEdge>> edges,
+                                int x1, int z1, int x2, int z2) {
+        edges.computeIfAbsent(cellKey(x1, z1), ignored -> new ArrayList<>())
+                .add(new GridEdge(x1, z1, x2, z2));
+    }
+
+    private static long cellKey(int x, int z) {
+        return ((long) x << 32) | (z & 0xffffffffL);
+    }
+
+    private record GridPoint(int x, int z) {
+    }
+
+    private record GridEdge(int x1, int z1, int x2, int z2) {
     }
 
     public @NotNull List<Segment> segments() {
@@ -120,7 +258,7 @@ public final class PlanetBorderOutline {
                 / (dx * dx + dz * dz)
         ));
         final double length = nearest.length();
-        final double direction = this.counterClockwise ? 1 : -1;
+        final double direction = this.edgesPointInwardLeft || this.counterClockwise ? 1 : -1;
 
         return new Contact(
                 nearest.startX + t * dx, nearest.startZ + t * dz,
