@@ -14,6 +14,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -33,6 +34,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public final class PlanetBorderListener {
     private static final double PLAYER_RADIUS = 0.43;
+    private static final double BORDER_PUSH_SPEED = 0.03;
     private static final double SWEPT_CHECK_DISTANCE_SQUARED = 0.25 * 0.25;
     private static final Map<UUID, PlanetBorderListener> BY_WORLD = new ConcurrentHashMap<>();
 
@@ -95,6 +97,40 @@ public final class PlanetBorderListener {
         corrected.setX(safe.x());
         corrected.setZ(safe.z());
         event.setTo(corrected);
+        this.pushInside(event, safe, to);
+    }
+
+    /**
+     * Removes only the horizontal velocity component pushing through the
+     * boundary and replaces it with a very small inward component.
+     *
+     * <p>Tangential and vertical velocity are preserved so falling along the
+     * border is unaffected and repeated collisions cannot build speed.</p>
+     */
+    private void pushInside(
+            @NotNull PlayerMoveEvent event,
+            @NotNull PlanetBorderOutline.Point safe,
+            @NotNull Location attempted
+    ) {
+        double normalX = safe.x() - attempted.getX();
+        double normalZ = safe.z() - attempted.getZ();
+        final double lengthSquared = normalX * normalX + normalZ * normalZ;
+        if (lengthSquared <= 1.0E-12)
+            return;
+
+        final double inverseLength = 1.0 / Math.sqrt(lengthSquared);
+        normalX *= inverseLength;
+        normalZ *= inverseLength;
+
+        final Vector velocity = event.getPlayer().getVelocity();
+        final double inwardSpeed = velocity.getX() * normalX + velocity.getZ() * normalZ;
+        if (inwardSpeed >= BORDER_PUSH_SPEED)
+            return;
+
+        final double adjustment = BORDER_PUSH_SPEED - inwardSpeed;
+        velocity.setX(velocity.getX() + normalX * adjustment);
+        velocity.setZ(velocity.getZ() + normalZ * adjustment);
+        event.getPlayer().setVelocity(velocity);
     }
 
     /**
