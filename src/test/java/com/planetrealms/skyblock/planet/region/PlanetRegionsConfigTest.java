@@ -95,6 +95,22 @@ class PlanetRegionsConfigTest {
     }
 
     @Test
+    void lockingCannotStrandUnlockedRegions() {
+        final PlanetRegionsConfig regions = new PlanetRegionsConfig(
+                "spawn", Map.of(
+                        "spawn", region(rect(0, 0, 0, 0), Set.of("middle")),
+                        "middle", region(rect(1, 0, 1, 0), Set.of("end")),
+                        "end", region(rect(2, 0, 2, 0), Set.of())
+                )
+        );
+
+        assertDoesNotThrow(regions::validate);
+        assertFalse(regions.canLock(Set.of("spawn", "middle", "end"), "spawn"));
+        assertFalse(regions.canLock(Set.of("spawn", "middle", "end"), "middle"));
+        assertTrue(regions.canLock(Set.of("spawn", "middle", "end"), "end"));
+    }
+
+    @Test
     void exportedColumnFormatLoadsWithoutSkyblockEditorClasses() {
         final String json = """
                 {

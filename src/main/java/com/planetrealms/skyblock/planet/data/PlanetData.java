@@ -573,6 +573,22 @@ public class PlanetData implements PlanetUpgradeView {
         return true;
     }
 
+    /**
+     * Removes one unlocked region without allowing the saved progression graph
+     * to become disconnected from the starting region.
+     */
+    public boolean lockRegion(@NotNull String id) {
+        if (!this.getPlanetConfig().regions().canLock(this.unlockedRegions, id))
+            return false;
+
+        final Set<String> updated = new HashSet<>(this.unlockedRegions);
+        updated.remove(id);
+        this.unlockedRegions = Set.copyOf(updated);
+        this.cachedBorder = null;
+        this.postRemoteChange();
+        return true;
+    }
+
     public void purchasePoint(int points) {
         this.purchasePointTimestamp = TimeUtils.getNextDayStartTimestamp();
         this.purchasedPointsToday += points;

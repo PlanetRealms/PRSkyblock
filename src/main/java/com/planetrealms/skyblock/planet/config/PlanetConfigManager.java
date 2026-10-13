@@ -1,6 +1,9 @@
 package com.planetrealms.skyblock.planet.config;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -19,7 +22,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 /**
  * Manages the configuration for each planet template.
- * Each planet template has its own folder containing a `planet_config.json` file.
+ * Each planet template has its own folder containing `planet_config.json` and `planet_regions.json`.
  */
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
 
@@ -52,15 +55,32 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
         final List<File> worldFolders = this.getWorldFolders();
 
         for (File subFolder : worldFolders) {
-            final File file = new File(subFolder, "planet_config.json");
+            final File configFile = new File(subFolder, "planet_config.json");
+            final File regionsFile = new File(subFolder, "planet_regions.json");
 
-            try {
-                try (FileReader reader = new FileReader(file)) {
-                    final PlanetConfig config = this.getGson().fromJson(reader, this.getMapType());
-                    if (config == null) continue;
-                    config.regions().validate();
-                    this.add(subFolder.getName(), config);
-                }
+            try (
+                    FileReader configReader = new FileReader(configFile);
+                    FileReader regionsReader = new FileReader(regionsFile)
+            ) {
+                final JsonObject configJson = JsonParser.parseReader(configReader).getAsJsonObject();
+                if (configJson.has("regions"))
+                    throw new IllegalArgumentException(
+                            "Move the regions section to planet_regions.json for template: " + subFolder.getName()
+                    );
+
+                final JsonElement regionsJson = JsonParser.parseReader(regionsReader);
+                if (!regionsJson.isJsonObject())
+                    throw new IllegalArgumentException(
+                            "planet_regions.json must contain a JSON object for template: " + subFolder.getName()
+                    );
+
+                configJson.add("regions", regionsJson);
+
+                final PlanetConfig config = this.getGson().fromJson(configJson, this.getMapType());
+                if (config == null) continue;
+
+                config.regions().validate();
+                this.add(subFolder.getName(), config);
             } catch (Exception e) {
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.CONFIG,
