@@ -61,14 +61,7 @@ public record PlanetRegionsConfig(
             }
         }
 
-        final Set<String> reached = new HashSet<>();
-        final ArrayDeque<String> pending = new ArrayDeque<>();
-        pending.add(this.startingRegion);
-        while (!pending.isEmpty()) {
-            final String from = pending.removeFirst();
-            if (!reached.add(from)) continue;
-            pending.addAll(this.regions.get(from).unlocks());
-        }
+        final Set<String> reached = this.reachable(this.regions.keySet());
 
         if (reached.size() != this.regions.size()) {
             final Set<String> unreachable = new HashSet<>(this.regions.keySet());
@@ -89,7 +82,43 @@ public record PlanetRegionsConfig(
         return false;
     }
 
-    /** Rebuild once on an unlock; never on PlayerMoveEvent. */
+    /**
+     * A region can be locked only when every remaining unlocked region still
+     * has a directed path from the starting region.
+     */
+    public boolean canLock(@NotNull Set<String> unlocked, @NotNull String target) {
+        if (this.startingRegion.equals(target)
+                || !this.regions.containsKey(target)
+                || !unlocked.contains(target))
+            return false;
+
+        final Set<String> remaining = new HashSet<>(unlocked);
+        remaining.remove(target);
+        return this.reachable(remaining).containsAll(remaining);
+    }
+
+    private @NotNull Set<String> reachable(@NotNull Set<String> allowed) {
+        final Set<String> reached = new HashSet<>();
+        if (!allowed.contains(this.startingRegion))
+            return reached;
+
+        final ArrayDeque<String> pending = new ArrayDeque<>();
+        pending.add(this.startingRegion);
+
+        while (!pending.isEmpty()) {
+            final String from = pending.removeFirst();
+            if (!reached.add(from)) continue;
+
+            for (final String target : this.regions.get(from).unlocks()) {
+                if (allowed.contains(target) && !reached.contains(target))
+                    pending.add(target);
+            }
+        }
+
+        return reached;
+    }
+
+    /** Rebuild once on an unlock or lock; never on PlayerMoveEvent. */
     public @NotNull PlanetBorder border(@NotNull Set<String> unlocked) {
         if (!unlocked.contains(this.startingRegion))
             throw new IllegalArgumentException("Starting region is not unlocked");
