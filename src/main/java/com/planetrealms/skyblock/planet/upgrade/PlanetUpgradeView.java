@@ -7,8 +7,10 @@ import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpg
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 
 import java.util.Set;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 /**
  * Shared read-only upgrade calculations for local and remote planet data.
@@ -54,12 +56,16 @@ public interface PlanetUpgradeView {
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel + 1);
     }
 
-    /** Regions owned by the planet; default only applies to config-only upgrade views. */
-    default @NotNull Set<String> getUnlockedRegions() {
+    /**
+     * Regions owned by the planet; default only applies to config-only upgrade views.
+     */
+    default @Unmodifiable @NotNull Set<@NotNull String> getUnlockedRegions() {
         return Set.of(this.getPlanetConfig().regions().startingRegion());
     }
 
-    /** Compute the effective boundary from unlocked regions. */
+    /**
+     * Compute the effective boundary from unlocked regions.
+     */
     default @NotNull PlanetBorder getPlanetBorder() {
         return this.getPlanetConfig().regions().border(this.getUnlockedRegions());
     }
@@ -158,7 +164,7 @@ public interface PlanetUpgradeView {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int spawnerAmountUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_AMOUNT);
         if (spawnerAmountUpgrade == PlanetUpgrade.SPAWNER_AMOUNT.getStartingLevel())
-        // If no upgrades have been applied, return the default max spawners
+            // If no upgrades have been applied, return the default max spawners
             return planetConfig.upgrades().spawnerAmountUpgrades().getDefaultMaxSpawners();
 
         return planetConfig.upgrades().spawnerAmountUpgrades().get(spawnerAmountUpgrade).maxSpawners();

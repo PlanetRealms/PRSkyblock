@@ -46,6 +46,7 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventRPCSubscrib
                         
                         final PlanetData planetData = planetInstance.getPlanetData();
                         if (upgrade == PlanetUpgrade.LEVEL)
+                            // FIXME THIS NEEDS TO BE CHANGED!!!!
                             return CompletableFuture.completedFuture(false); // Use region unlocks instead.
                         
                         return CompletableFuture.completedFuture(planetData.upgrade(upgrade));

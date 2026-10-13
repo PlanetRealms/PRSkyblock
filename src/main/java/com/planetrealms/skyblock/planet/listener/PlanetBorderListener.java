@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
+import com.planetrealms.toolkit.task.Tasks;
 import dev.krakenied.blocktracker.BlockTrackerAPI;
 import dev.krakenied.blocktracker.event.BlockChangeEvent;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +50,7 @@ public final class PlanetBorderListener {
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void onTeleport(@NotNull PlayerTeleportEvent event) {
             final Location destination = event.getTo();
-            if (destination == null || destination.getWorld() == null) return;
+            if (destination.getWorld() == null) return;
 
             final PlanetBorderListener listener = BY_WORLD.get(destination.getWorld().getUID());
             if (listener != null)
@@ -72,7 +73,7 @@ public final class PlanetBorderListener {
 
         final Location from = event.getFrom();
         final Location to = event.getTo();
-        if (to == null || (from.getX() == to.getX() && from.getZ() == to.getZ()))
+        if (from.getX() == to.getX() && from.getZ() == to.getZ())
             return;
 
         // All occupants of the planet world are subject to its boundaries.
@@ -139,14 +140,12 @@ public final class PlanetBorderListener {
      */
     private void handleTeleport(@NotNull PlayerTeleportEvent event) {
         final Location destination = event.getTo();
-        if (destination == null) return;
 
         final PlanetBorderOutline outline = this.planetInstance.getBorder().getOutline();
         if (outline.contains(destination.getX(), destination.getZ(), PLAYER_RADIUS))
             return;
 
-        final PlanetBorderOutline.Point safe =
-                outline.recover(destination.getX(), destination.getZ(), PLAYER_RADIUS);
+        final PlanetBorderOutline.Point safe = outline.recover(destination.getX(), destination.getZ(), PLAYER_RADIUS);
         final Location corrected = destination.clone();
         corrected.setX(safe.x());
         corrected.setZ(safe.z());
@@ -166,7 +165,8 @@ public final class PlanetBorderListener {
                 final Block destination = event.getDestinationBlock();
                 if (!this.planetInstance.contains(block)
                         || destination == null
-                        || !this.planetInstance.contains(destination))
+                        || !this.planetInstance.contains(destination)
+                )
                     event.setCancelled(true);
             }
         }
@@ -185,7 +185,7 @@ public final class PlanetBorderListener {
     private void updateRegistration() {
         // Loading and unloading a planet may originate on a worker thread.
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, this::updateRegistration);
+            this.planetInstance.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.updateRegistration()));
             return;
         }
 

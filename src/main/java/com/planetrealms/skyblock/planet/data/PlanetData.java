@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.booster.Booster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.bin.BinnedItem;
 import com.planetrealms.skyblock.planet.bin.PlanetBinConfig;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
@@ -101,8 +102,8 @@ public class PlanetData implements PlanetUpgradeView {
     // no getter here! Should only be accessed through wrapper methods to ensure modifications are tracked and remote updates are posted.
     private PlanetUpgrades upgrades;
     // Persistent region ownership. The computed border is never saved.
-    private volatile @NotNull Set<String> unlockedRegions = Set.of();
-    private transient volatile @Nullable com.planetrealms.skyblock.planet.border.PlanetBorder cachedBorder;
+    @Unmodifiable
+    private volatile @NotNull Set<@NotNull String> unlockedRegions = Set.of();
     private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
     private @NotNull Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
@@ -508,16 +509,6 @@ public class PlanetData implements PlanetUpgradeView {
         // if this is a projection, upgrades can be null
         if (this.templateName != null && this.upgrades != null)
             this.upgrades.setTemplateName(this.templateName);
-        // Morphia projections may omit templateName: do not resolve a
-        // template in that case. Complete planets always own the start region.
-        if (this.unlockedRegions == null || this.unlockedRegions.isEmpty()) {
-            this.unlockedRegions = this.templateName == null
-                    ? Set.of()
-                    : Set.of(this.getPlanetConfig().regions().startingRegion());
-        } else {
-            this.unlockedRegions = Set.copyOf(this.unlockedRegions);
-        }
-        this.cachedBorder = null;
     }
 
     /*
@@ -544,16 +535,8 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @Override
-    @Unmodifiable
-    public @NotNull Set<String> getUnlockedRegions() {
-        return this.unlockedRegions;
-    }
-
-    @Override
-    public @NotNull com.planetrealms.skyblock.planet.border.PlanetBorder getPlanetBorder() {
-        if (this.cachedBorder == null)
-            this.cachedBorder = this.getPlanetConfig().regions().border(this.unlockedRegions);
-        return this.cachedBorder;
+    public @NotNull PlanetBorder getPlanetBorder() {
+        return this.getPlanetConfig().regions().border(this.unlockedRegions);
     }
 
     /**
@@ -568,7 +551,6 @@ public class PlanetData implements PlanetUpgradeView {
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
         updated.add(id);
         this.unlockedRegions = Set.copyOf(updated);
-        this.cachedBorder = null;
         this.postRemoteChange();
         return true;
     }
@@ -584,7 +566,6 @@ public class PlanetData implements PlanetUpgradeView {
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
         updated.remove(id);
         this.unlockedRegions = Set.copyOf(updated);
-        this.cachedBorder = null;
         this.postRemoteChange();
         return true;
     }

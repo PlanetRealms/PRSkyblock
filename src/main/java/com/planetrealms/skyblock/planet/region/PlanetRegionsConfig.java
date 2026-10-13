@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -17,13 +18,15 @@ import java.util.Set;
  */
 public record PlanetRegionsConfig(
         @NotNull String startingRegion,
-        @NotNull Map<String, PlanetRegion> regions
+        @Unmodifiable @NotNull Map<@NotNull String, @NotNull PlanetRegion> regions
 ) {
     public PlanetRegionsConfig {
         regions = Map.copyOf(regions);
     }
 
-    /** Validate the entire layout, not only individual region polygons. */
+    /**
+     * Validate the entire layout, not only individual region polygons.
+     */
     public void validate() {
         if (!this.regions.containsKey(this.startingRegion))
             throw new IllegalArgumentException("Unknown starting region: " + this.startingRegion);
@@ -70,7 +73,7 @@ public record PlanetRegionsConfig(
         }
     }
 
-    public boolean canUnlock(@NotNull Set<String> unlocked, @NotNull String target) {
+    public boolean canUnlock(@NotNull Set<@NotNull String> unlocked, @NotNull String target) {
         if (unlocked.contains(target) || !this.regions.containsKey(target))
             return false;
 
@@ -86,7 +89,7 @@ public record PlanetRegionsConfig(
      * A region can be locked only when every remaining unlocked region still
      * has a directed path from the starting region.
      */
-    public boolean canLock(@NotNull Set<String> unlocked, @NotNull String target) {
+    public boolean canLock(@NotNull Set<@NotNull String> unlocked, @NotNull String target) {
         if (this.startingRegion.equals(target)
                 || !this.regions.containsKey(target)
                 || !unlocked.contains(target))
@@ -97,7 +100,7 @@ public record PlanetRegionsConfig(
         return this.reachable(remaining).containsAll(remaining);
     }
 
-    private @NotNull Set<String> reachable(@NotNull Set<String> allowed) {
+    private @NotNull Set<@NotNull String> reachable(@NotNull Set<@NotNull String> allowed) {
         final Set<String> reached = new HashSet<>();
         if (!allowed.contains(this.startingRegion))
             return reached;
@@ -118,8 +121,10 @@ public record PlanetRegionsConfig(
         return reached;
     }
 
-    /** Rebuild once on an unlock or lock; never on PlayerMoveEvent. */
-    public @NotNull PlanetBorder border(@NotNull Set<String> unlocked) {
+    /**
+     * Rebuild once on an unlock or lock; never on PlayerMoveEvent.
+     */
+    public @NotNull PlanetBorder border(@NotNull Set<@NotNull String> unlocked) {
         if (!unlocked.contains(this.startingRegion))
             throw new IllegalArgumentException("Starting region is not unlocked");
 
