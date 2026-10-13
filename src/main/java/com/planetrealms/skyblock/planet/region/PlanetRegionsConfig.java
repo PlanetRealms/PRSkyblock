@@ -34,14 +34,14 @@ public record PlanetRegionsConfig(
             final PlanetRegion region = entry.getValue();
             if (!id.matches("[a-z0-9_-]{1,40}"))
                 throw new IllegalArgumentException("Invalid region ID: " + id);
-            if (region.border().cells().isEmpty())
+            if (region.border().getCells().isEmpty())
                 throw new IllegalArgumentException("Empty region: " + id);
 
             // Region polygons are already individually checked by the editor.
             // Repeat the important connectivity check on server load.
-            validateConnected(id, region.border().cells());
+            validateConnected(id, region.border().getCells());
 
-            for (final long cell : region.border().cells()) {
+            for (final long cell : region.border().getCells()) {
                 final String previous = ownership.putIfAbsent(cell, id);
                 if (previous != null)
                     throw new IllegalArgumentException(
@@ -56,7 +56,7 @@ public record PlanetRegionsConfig(
             for (final String target : entry.getValue().unlocks()) {
                 if (from.equals(target) || !this.regions.containsKey(target))
                     throw new IllegalArgumentException("Unknown/self unlock link: " + from + " -> " + target);
-                if (!adjacent(entry.getValue().border().cells(), this.regions.get(target).border().cells()))
+                if (!adjacent(entry.getValue().border().getCells(), this.regions.get(target).border().getCells()))
                     throw new IllegalArgumentException("Nonadjacent unlock link: " + from + " -> " + target);
             }
         }
@@ -128,7 +128,7 @@ public record PlanetRegionsConfig(
             final PlanetRegion region = this.regions.get(id);
             if (region == null)
                 throw new IllegalArgumentException("Unknown saved region: " + id);
-            columns.addAll(region.border().cells());
+            columns.addAll(region.border().getCells());
         }
         return PlanetBorder.fromCells(columns);
     }

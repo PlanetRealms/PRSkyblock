@@ -12,7 +12,6 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
@@ -21,7 +20,6 @@ import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
@@ -43,7 +41,6 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -82,7 +79,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
-    private @NotNull PlanetBorder border;
+    private PlanetBorder border;
     private @Nullable PlanetBorderEffects borderEffects;
     @Getter
     private int remainingCropTicks;

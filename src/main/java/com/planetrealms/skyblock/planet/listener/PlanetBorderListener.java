@@ -77,7 +77,7 @@ public final class PlanetBorderListener {
 
         // All occupants of the planet world are subject to its boundaries.
         // Membership/visitor caches can lag behind teleports and proxy joins.
-        final PlanetBorderOutline outline = this.planetInstance.getBorder().outline();
+        final PlanetBorderOutline outline = this.planetInstance.getBorder().getOutline();
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
 
@@ -141,7 +141,7 @@ public final class PlanetBorderListener {
         final Location destination = event.getTo();
         if (destination == null) return;
 
-        final PlanetBorderOutline outline = this.planetInstance.getBorder().outline();
+        final PlanetBorderOutline outline = this.planetInstance.getBorder().getOutline();
         if (outline.contains(destination.getX(), destination.getZ(), PLAYER_RADIUS))
             return;
 
