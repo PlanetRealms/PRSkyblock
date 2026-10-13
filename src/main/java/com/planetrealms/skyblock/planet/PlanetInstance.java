@@ -649,6 +649,21 @@ public class PlanetInstance {
         return true;
     }
 
+    /**
+     * Lock an unlocked region while preserving a valid directed progression
+     * path for every region that remains unlocked.
+     */
+    public boolean lockRegion(@NotNull String regionId) {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Region locks must run on the primary thread");
+
+        if (!this.getPlanetData().lockRegion(regionId))
+            return false;
+
+        this.setBorder();
+        return true;
+    }
+
     public boolean isPlanetActive() {
         return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
     }
