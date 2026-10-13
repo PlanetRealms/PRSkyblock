@@ -82,8 +82,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
             @NotNull String regionId,
             boolean bypassRequirements
     ) {
-        final var instance = PRSkyblock.INSTANCE.getPlanetManager()
-                .getInstanceFromWorld(player.getWorld().getName());
+        final var instance = PRSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
             player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
             return;
@@ -97,8 +96,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     }
 
     private void lockRegion(@NotNull Player player, @NotNull String regionId) {
-        final var instance = PRSkyblock.INSTANCE.getPlanetManager()
-                .getInstanceFromWorld(player.getWorld().getName());
+        final var instance = PRSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
             player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
             return;
