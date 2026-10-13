@@ -18,11 +18,13 @@ import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -320,6 +322,8 @@ public class PlanetInstance {
      * Returns an unmodifiable view of player-owned blocks.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during block break checks.
      */
+    // FIXME THIS IS ACTUALLY AN UNMODIFIABLE VIEW OF THE UNDERLYING SET, NOT A COPY. IF SOMEONE MODIFIES THE UNDERLYING SET, THIS WILL CHANGE.
+    //  CHANGE THIS EVERYWHERE WHERE THIS IS THE CASE!!
     @Unmodifiable
     public @NotNull Set<@NotNull Block> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(this.playerOwnedBlocks);
@@ -631,10 +635,7 @@ public class PlanetInstance {
             return false;
 
         if (!bypassRequirements) {
-            final var requirementContext =
-                    new com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext(
-                            com.planetrealms.skyblock.planet.remote.RemotePlanetData.of(data)
-                    );
+            final var requirementContext = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
             for (final var requirement : config.regions().get(regionId).requirements()) {
                 if (!requirement.isMet(requirementContext))
                     return false;
