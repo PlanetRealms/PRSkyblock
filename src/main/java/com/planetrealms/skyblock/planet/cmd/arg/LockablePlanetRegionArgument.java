@@ -23,8 +23,7 @@ public final class LockablePlanetRegionArgument extends CustomArgument<String, S
                 );
 
             final String regionId = info.currentInput();
-            final PlanetInstance instance = INSTANCE.getPlanetManager()
-                    .getInstanceFromWorld(player.getWorld().getName());
+            final PlanetInstance instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
             if (instance == null)
                 throw CustomArgumentException.fromAdventureComponent(
                         ColorUtils.color("<red>Enter a loaded planet world first.")
@@ -43,8 +42,7 @@ public final class LockablePlanetRegionArgument extends CustomArgument<String, S
             if (!(info.sender() instanceof Player player))
                 return List.of();
 
-            final PlanetInstance instance = INSTANCE.getPlanetManager()
-                    .getInstanceFromWorld(player.getWorld().getName());
+            final PlanetInstance instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
             if (instance == null)
                 return List.of();
 
