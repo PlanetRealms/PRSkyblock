@@ -19,3 +19,9 @@
 **Learning:** In cross-server trading, remote event listeners (`RemotePlayerTradeItemAddListener`, `RemotePlayerTradeItemRemoveListener`, `RemotePlayerTradeMoneyOfferListener`, and `RemotePlayerTradeSetAcceptListener`) receive events to mutate state for a specific player involved in a trade. Calling `trade.getPlayerInstance(playerId)` can return `null` if the player UUID in the event does not belong to the trade instance (e.g., due to invalid/malicious events, missing state, or cancelled trades). Listeners must explicitly validate `trade.getPlayerInstance(playerId)` for null before accessing fields or methods like `.getItems()`, `.setMoneyOffer()`, or `.setAccepted()`.
 
 **Action:** Always check that `trade.getPlayerInstance(playerId)` is non-null before mutating trade instance state in Remote Trade event listeners, logging an error via `DEBUG_LOGGER.error` and returning early if null.
+
+## 2026-10-18 - Avoid Manual Local Event Execution Before Remote Event Bus Posting
+
+**Learning:** When publishing a remote event using `eventBus.postToServer(event, targetServer)`, the remote event system dispatches the event to the target server's queue or message bus, where its corresponding remote listener (`@PRRemoteListener`) handles the mutation logic. If `targetServer` happens to be the local server (`INSTANCE.getServerId()`), calling the local mutation handler manually *before* calling `eventBus.postToServer(...)` causes the mutation (e.g. `handlePurchasePoints`) to be executed twice—once directly by the publisher and a second time when the local subscriber consumes the published event.
+
+**Action:** Never invoke local state mutation methods directly before calling `eventBus.postToServer(event, targetServer)`. Allow `eventBus.postToServer` to route the event to the target server's registered `@PRRemoteListener` subscriber, which will safely process the event exactly once whether `targetServer` is local or remote.
