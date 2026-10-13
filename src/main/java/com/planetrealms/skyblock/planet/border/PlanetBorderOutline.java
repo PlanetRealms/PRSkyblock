@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.border;
 
+import lombok.Getter;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,7 +23,8 @@ public final class PlanetBorderOutline {
     private static final double MAX_DEVIATION_SQUARED = 0.72 * 0.72;
 
     private final @NotNull PlanetBorder border;
-    private final @NotNull List<Segment> segments;
+    @Getter
+    private final @NotNull List<@NotNull Segment> segments;
 
     PlanetBorderOutline(@NotNull PlanetBorder border) {
         this.border = border;
@@ -31,7 +33,7 @@ public final class PlanetBorderOutline {
         // work for both outer contours and holes around still-locked regions.
         final Map<Long, List<Edge>> outgoing = new HashMap<>();
         final Set<Edge> remaining = new HashSet<>();
-        for (final long cell : border.cells()) {
+        for (final long cell : border.getCells()) {
             final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
             if (!border.contains(x, z - 1))
                 add(outgoing, remaining, x, z, x + 1, z);
@@ -52,7 +54,7 @@ public final class PlanetBorderOutline {
                 if (!remaining.remove(edge))
                     throw new IllegalArgumentException("Region outline crosses itself");
                 ring.add(new Vertex(edge.ax, edge.az));
-                if (ring.size() > border.cells().size() * 4L)
+                if (ring.size() > border.getCells().size() * 4L)
                     throw new IllegalArgumentException("Region outline is not closed");
 
                 edge = next(edge, outgoing, remaining, first);
@@ -121,18 +123,14 @@ public final class PlanetBorderOutline {
         for (int i = start + 1; i < end; i++) {
             final Vertex point = ring.get(i);
             final double px = (double) point.x - from.x, pz = (double) point.z - from.z;
-            final double t = Math.max(0, Math.min(1, (px * dx + pz * dz) / lengthSquared));
+            final double t = Math.clamp((px * dx + pz * dz) / lengthSquared, 0, 1);
             final double awayX = px - t * dx, awayZ = pz - t * dz;
             if (awayX * awayX + awayZ * awayZ > MAX_DEVIATION_SQUARED)
                 return false;
         }
         return true;
     }
-
-    public @NotNull List<Segment> segments() {
-        return this.segments;
-    }
-
+    
     /**
      * Exact collision check, including the player's horizontal footprint.
      * This can never grant access through an approximated display segment.
@@ -160,9 +158,9 @@ public final class PlanetBorderOutline {
 
         final double dx = nearest.endX - nearest.startX;
         final double dz = nearest.endZ - nearest.startZ;
-        final double t = Math.max(0, Math.min(1,
+        final double t = Math.clamp(
                 ((x - nearest.startX) * dx + (z - nearest.startZ) * dz) / (dx * dx + dz * dz)
-        ));
+                , 0, 1);
         final double px = nearest.startX + t * dx, pz = nearest.startZ + t * dz;
         final double length = nearest.length();
         double nx = -dz / length, nz = dx / length;
@@ -232,10 +230,10 @@ public final class PlanetBorderOutline {
             final double dx = segment.endX - segment.startX;
             final double dz = segment.endZ - segment.startZ;
             final double length = segment.length();
-            final double t = Math.max(0, Math.min(1,
+            final double t = Math.clamp(
                     ((x - segment.startX) * dx + (z - segment.startZ) * dz)
-                    / (length * length)
-            ));
+                            / (length * length)
+                    , 0, 1);
             final double px = segment.startX + t * dx, pz = segment.startZ + t * dz;
             for (int sign : new int[] {-1, 1}) {
                 for (double distance = radius + 0.15; distance <= 6; distance += 0.25) {
@@ -254,7 +252,7 @@ public final class PlanetBorderOutline {
         if (best != null) return best;
 
         // Exceptional fallback for large gaps or very sharp concave corners.
-        for (final long cell : this.border.cells()) {
+        for (final long cell : this.border.getCells()) {
             final double cx = PlanetBorder.x(cell) + 0.5;
             final double cz = PlanetBorder.z(cell) + 0.5;
             if (!this.contains(cx, cz, radius)) continue;
@@ -292,9 +290,9 @@ public final class PlanetBorderOutline {
         public double distanceSquared(double x, double z) {
             final double dx = this.endX - this.startX, dz = this.endZ - this.startZ;
             final double lengthSquared = dx * dx + dz * dz;
-            final double t = Math.max(0, Math.min(1,
+            final double t = Math.clamp(
                     ((x - this.startX) * dx + (z - this.startZ) * dz) / lengthSquared
-            ));
+                    , 0, 1);
             final double awayX = x - this.startX - t * dx;
             final double awayZ = z - this.startZ - t * dz;
             return awayX * awayX + awayZ * awayZ;

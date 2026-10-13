@@ -1,6 +1,8 @@
 package com.planetrealms.skyblock.planet.border;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.toolkit.task.TaskContext;
+import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -11,7 +13,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +42,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  *
  * <p>All Bukkit entity operations must run on the primary server thread.</p>
  */
+// FIXME make what we can packet based please
 public final class PlanetBorderEffects {
     // FIXME configurable
     private static final NamespacedKey BORDER_MODEL = new NamespacedKey(
@@ -75,7 +77,7 @@ public final class PlanetBorderEffects {
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
 
     private @NotNull PlanetBorder border;
-    private @Nullable BukkitTask task;
+    private @Nullable TaskContext task;
     private long refreshCount;
 
     public PlanetBorderEffects(@NotNull PlanetInstance planet) {
@@ -89,25 +91,25 @@ public final class PlanetBorderEffects {
         // Planet instances can be loaded from asynchronous callbacks. All
         // scheduler and entity operations are performed on the main thread.
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, this::start);
+            planet.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.start()));
             return;
         }
 
         if (this.task != null) return;
 
-        this.task = Bukkit.getScheduler().runTaskTimer(
+        this.task = planet.getPlanetScheduler().schedule(Tasks.timer(
                 INSTANCE,
-                this::tick,
                 0L,
-                UPDATE_INTERVAL_TICKS
-        );
+                UPDATE_INTERVAL_TICKS,
+                _ -> this.tick()
+        ));
     }
 
     public void refreshBorder() {
         // Remote upgrade and planet lifecycle callbacks may be asynchronous.
         // stop() removes entities and therefore must execute synchronously.
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, this::refreshBorder);
+            planet.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.refreshBorder()));
             return;
         }
 
@@ -119,7 +121,7 @@ public final class PlanetBorderEffects {
 
     public void stop() {
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, this::stop);
+            planet.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.stop()));
             return;
         }
 
@@ -134,11 +136,6 @@ public final class PlanetBorderEffects {
         }
         this.panels.clear();
         this.viewers.clear();
-    }
-
-    /** Number of shared ItemDisplay entities, including briefly cached idle ones. */
-    public int getActivePanelCount() {
-        return this.panels.size();
     }
 
     private @NotNull ItemStack createPanelItem() {
@@ -414,7 +411,7 @@ public final class PlanetBorderEffects {
      * exactly the same segments, even at staircase corners.
      */
     private void indexBorder() {
-        this.runs = this.border.outline().segments();
+        this.runs = this.border.getOutline().getSegments();
         this.runsByChunk.clear();
 
         for (int i = 0; i < this.runs.size(); i++) {

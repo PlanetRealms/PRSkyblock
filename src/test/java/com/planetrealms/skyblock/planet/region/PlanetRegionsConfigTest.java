@@ -82,15 +82,15 @@ class PlanetRegionsConfigTest {
         assertTrue(border.contains(2, 2));
         assertFalse(border.contains(5, 5));
         assertTrue(border.isBorder(3, 5));
-        assertFalse(border.outline().contains(4.5, 4.5, 0.43));
-        assertTrue(border.outline().segments().size() >= 8);
+        assertFalse(border.getOutline().contains(4.5, 4.5, 0.43));
+        assertTrue(border.getOutline().getSegments().size() >= 8);
     }
 
     @Test
     void fastMovementCannotCrossIntoLockedColumns() {
         final PlanetBorder border = PlanetBorder.fromCells(rect(0, 0, 7, 7));
-        final var end = border.outline().constrain(5.5, 5.5, 10.5, 5.5, 0.43);
-        assertTrue(border.outline().contains(end.x(), end.z(), 0.43));
+        final var end = border.getOutline().constrain(5.5, 5.5, 10.5, 5.5, 0.43);
+        assertTrue(border.getOutline().contains(end.x(), end.z(), 0.43));
         assertTrue(end.x() < 8);
     }
 
