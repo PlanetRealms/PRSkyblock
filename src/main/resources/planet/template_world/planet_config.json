@@ -1,0 +1,117 @@
+{
+  "defaultBoundingBox": {
+    "min": {"x": -9, "y": 319, "z": -10},
+    "max": {"x": 7, "y": -64, "z": 6}
+  },
+  "defaultOreGeneratorSlots": 5,
+  "visitorLimit": 10,
+  "pointPurchases": {
+    "planetPointPrice": 500,
+    "maxPlanetPoints": 5
+  },
+  "bin": {
+    "yLevel": -63,
+    "itemExpiryMillis": 60000
+  },
+  "upgrades": {
+    "levelUpgrades": {
+      "map": {
+        "2": "/planet/template_world/upgrades/level/upgrade1.json",
+        "3": "/planet/template_world/upgrades/level/upgrade2.json"
+      }
+    },
+    "bankLimitUpgrades": {
+      "defaultBankLimit": 30000,
+      "map": {
+        "2": "/planet/template_world/upgrades/bank_limit/upgrade1.json",
+        "3": "/planet/template_world/upgrades/bank_limit/upgrade2.json"
+      }
+    },
+    "memberLimitUpgrades": {
+      "defaultMemberSize": 3,
+      "map": {
+        "2": "/planet/template_world/upgrades/member_limit/upgrade1.json",
+        "3": "/planet/template_world/upgrades/member_limit/upgrade2.json"
+      }
+    },
+    "cropsGrowthUpgrades": {
+      "defaultTickSpeed": 20,
+      "defaultGrowthMultiplier": 0,
+      "map": {
+        "2": "/planet/template_world/upgrades/crops_growth/upgrade1.json",
+        "3": "/planet/template_world/upgrades/crops_growth/upgrade2.json"
+      }
+    },
+    "generatorCooldownUpgrades": {
+      "defaultCooldownMultiplier": 1.0,
+      "map": {
+        "2": "/planet/template_world/upgrades/generator_cooldown/upgrade1.json",
+        "3": "/planet/template_world/upgrades/generator_cooldown/upgrade2.json"
+      }
+    },
+    "spawnerTimeUpgrades": {
+      "defaultCooldownMultiplier": 1.0,
+      "map": {
+        "2": "/planet/template_world/upgrades/spawner_time/upgrade1.json",
+        "3": "/planet/template_world/upgrades/spawner_time/upgrade2.json"
+      }
+    },
+    "fishingTimeUpgrades": {
+      "defaultMinWaitTicks": 40,
+      "defaultMaxWaitTicks": 100,
+      "map": {
+        "2": "/planet/template_world/upgrades/fishing/upgrade1.json",
+        "3": "/planet/template_world/upgrades/fishing/upgrade2.json"
+      }
+    },
+    "spawnerAmountUpgrades": {
+      "defaultMaxSpawners": 16,
+      "map": {
+        "2": "/planet/template_world/upgrades/spawner_amount/upgrade1.json",
+        "3": "/planet/template_world/upgrades/spawner_amount/upgrade2.json"
+      }
+    }
+  },
+  "crops": {
+    "WHEAT": {
+      "growthChance": 50,
+      "maxAge": 0
+    },
+    "CARROTS": {
+      "growthChance": 90,
+      "maxAge": 0
+    },
+    "CACTUS": {
+      "growthChance": 50,
+      "maxAge": 3
+    },
+    "BEETROOTS": {
+      "growthChance": 50,
+      "maxAge": 0
+    },
+    "POTATOES": {
+      "growthChance": 50,
+      "maxAge": 0
+    },
+    "COCOA": {
+      "growthChance": 50,
+      "maxAge": 0
+    },
+    "SUGAR_CANE": {
+      "growthChance": 90,
+      "maxAge": 3
+    },
+    "SWEET_BERRY_BUSH": {
+      "growthChance": 50,
+      "maxAge": 0
+    },
+    "BAMBOO": {
+      "growthChance": 50,
+      "maxAge": 16
+    },
+    "NETHER_WART": {
+      "growthChance": 50,
+      "maxAge": 0
+    }
+  }
+}
