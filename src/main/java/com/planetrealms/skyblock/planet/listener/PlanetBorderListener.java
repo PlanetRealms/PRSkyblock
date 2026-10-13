@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.listener;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
 import com.planetrealms.toolkit.task.Tasks;
@@ -23,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -185,7 +187,10 @@ public final class PlanetBorderListener {
     private void updateRegistration() {
         // Loading and unloading a planet may originate on a worker thread.
         if (!Bukkit.isPrimaryThread()) {
-            this.planetInstance.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.updateRegistration()));
+            this.planetInstance.getPlanetScheduler().schedule(
+                    "planet_border_update_registration",
+                    Tasks.sync(INSTANCE, _ -> this.updateRegistration())
+            );
             return;
         }
 

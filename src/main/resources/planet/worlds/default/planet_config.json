@@ -20,52 +20,52 @@
     "bankLimitUpgrades": {
       "defaultBankLimit": 30000,
       "map": {
-        "2": "/planet/default/upgrades/bank_limit/upgrade1.json",
-        "3": "/planet/default/upgrades/bank_limit/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/bank_limit/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/bank_limit/upgrade2.json"
       }
     },
     "memberLimitUpgrades": {
       "defaultMemberSize": 3,
       "map": {
-        "2": "/planet/default/upgrades/member_limit/upgrade1.json",
-        "3": "/planet/default/upgrades/member_limit/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/member_limit/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/member_limit/upgrade2.json"
       }
     },
     "cropsGrowthUpgrades": {
       "defaultTickSpeed": 20,
       "defaultGrowthMultiplier": 0,
       "map": {
-        "2": "/planet/default/upgrades/crops_growth/upgrade1.json",
-        "3": "/planet/default/upgrades/crops_growth/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/crops_growth/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/crops_growth/upgrade2.json"
       }
     },
     "generatorCooldownUpgrades": {
       "defaultCooldownMultiplier": 1,
       "map": {
-        "2": "/planet/default/upgrades/generator_cooldown/upgrade1.json",
-        "3": "/planet/default/upgrades/generator_cooldown/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/generator_cooldown/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/generator_cooldown/upgrade2.json"
       }
     },
     "spawnerTimeUpgrades": {
       "defaultCooldownMultiplier": 1,
       "map": {
-        "2": "/planet/default/upgrades/spawner_time/upgrade1.json",
-        "3": "/planet/default/upgrades/spawner_time/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/spawner_time/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/spawner_time/upgrade2.json"
       }
     },
     "fishingTimeUpgrades": {
       "defaultMinWaitTicks": 40,
       "defaultMaxWaitTicks": 100,
       "map": {
-        "2": "/planet/default/upgrades/fishing/upgrade1.json",
-        "3": "/planet/default/upgrades/fishing/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/fishing/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/fishing/upgrade2.json"
       }
     },
     "spawnerAmountUpgrades": {
       "defaultMaxSpawners": 16,
       "map": {
-        "2": "/planet/default/upgrades/spawner_amount/upgrade1.json",
-        "3": "/planet/default/upgrades/spawner_amount/upgrade2.json"
+        "2": "/planet/worlds/default/upgrades/spawner_amount/upgrade1.json",
+        "3": "/planet/worlds/default/upgrades/spawner_amount/upgrade2.json"
       }
     }
   },

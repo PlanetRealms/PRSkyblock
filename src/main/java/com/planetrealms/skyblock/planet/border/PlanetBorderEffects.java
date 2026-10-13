@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.border;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -91,25 +93,34 @@ public final class PlanetBorderEffects {
         // Planet instances can be loaded from asynchronous callbacks. All
         // scheduler and entity operations are performed on the main thread.
         if (!Bukkit.isPrimaryThread()) {
-            planet.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.start()));
+            planet.getPlanetScheduler().schedule(
+                    "planet_border_sync",
+                    Tasks.sync(INSTANCE, _ -> this.start())
+            );
             return;
         }
 
         if (this.task != null) return;
 
-        this.task = planet.getPlanetScheduler().schedule(Tasks.timer(
-                INSTANCE,
-                0L,
-                UPDATE_INTERVAL_TICKS,
-                _ -> this.tick()
-        ));
+        this.task = planet.getPlanetScheduler().schedule(
+                "planet_border_update",
+                Tasks.timer(
+                        INSTANCE,
+                        0L,
+                        UPDATE_INTERVAL_TICKS,
+                        _ -> this.tick()
+                )
+        );
     }
 
     public void refreshBorder() {
         // Remote upgrade and planet lifecycle callbacks may be asynchronous.
         // stop() removes entities and therefore must execute synchronously.
         if (!Bukkit.isPrimaryThread()) {
-            planet.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.refreshBorder()));
+            planet.getPlanetScheduler().schedule(
+                    "planet_border_refresh",
+                    Tasks.sync(INSTANCE, _ -> this.refreshBorder())
+            );
             return;
         }
 
@@ -121,7 +132,10 @@ public final class PlanetBorderEffects {
 
     public void stop() {
         if (!Bukkit.isPrimaryThread()) {
-            planet.getPlanetScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.stop()));
+            planet.getPlanetScheduler().schedule(
+                    "planet_border_stop",
+                    Tasks.sync(INSTANCE, _ -> this.stop())
+            );
             return;
         }
 
