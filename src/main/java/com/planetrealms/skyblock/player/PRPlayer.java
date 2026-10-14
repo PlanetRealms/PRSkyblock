@@ -201,7 +201,7 @@ public class PRPlayer {
 
     @Unmodifiable
     public @NotNull Map<@NotNull String, @NotNull Double> getCustomLeaderboardValues() {
-        return Map.copyOf(this.customLeaderboardValues);
+        return Collections.unmodifiableMap(this.customLeaderboardValues);
     }
 
     @Unmodifiable
@@ -225,7 +225,7 @@ public class PRPlayer {
 
     @Unmodifiable
     public @NotNull Map<@NotNull PREconomyType, @NotNull Long> getCurrencies() {
-        return Map.copyOf(this.currencies);
+        return Collections.unmodifiableMap(this.currencies);
     }
 
     /**
