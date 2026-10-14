@@ -178,7 +178,18 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
         final String targetServer = this.playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.postToServer(new RemotePlayerLeaderboardPointsModifyEvent(uuid, leaderboard, prevValue, value), targetServer);
+            remoteEventBus.postToServerAndWaitForResponse(
+                    new RemotePlayerLeaderboardPointsModifyEvent(uuid, leaderboard, prevValue, value),
+                    targetServer
+            ).whenComplete((response, throwable) -> {
+                if (throwable != null || response == null || !Boolean.TRUE.equals(response.getResponse())) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.LEADERBOARDS,
+                            String.format("Failed to update remote leaderboard points for player %s on server %s: %s",
+                                    uuid, targetServer, throwable != null ? throwable.getMessage() : "RPC response returned false")
+                    );
+                }
+            });
             return true;
         }
 
