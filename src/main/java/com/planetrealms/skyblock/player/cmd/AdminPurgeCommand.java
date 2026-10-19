@@ -9,7 +9,7 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetMemberPurgeEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetMemberRemoveEvent;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -70,14 +70,15 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
 
                                         final UUID memberPlanetId = target.getMemberPlanet();
                                         if (memberPlanetId != null && !memberPlanetId.equals(targetId)
-                                                && !this.purgeOtherPlanetMembership(memberPlanetId, targetId)) {
+                                                && !this.purgeOtherPlanetMembership(memberPlanetId, targetId)
+                                        ) {
                                             sender.sendMessage(ColorUtils.color(
                                                     "<red>Planet deleted, but removal from the player's member planet failed. Player data was not deleted; retry."
                                             ));
                                             return;
                                         }
 
-                                        if (!playerManager.purgePlayer(target)) {
+                                        if (!playerManager.purgePlayerSync(target)) {
                                             sender.sendMessage(ColorUtils.color(
                                                     "<red>Planet deleted, but player data/invite deletion failed. Please check MongoDB and retry."
                                             ));
@@ -129,11 +130,11 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
             final Boolean result = INSTANCE.getRemoteEventBus()
-                    .postToServerAndWaitForResponse(new ForwardPlanetMemberPurgeEvent(planetId, playerId), host)
+                    .postToServerAndWaitForResponse(new ForwardPlanetMemberRemoveEvent(planetId, playerId), host)
                     .join();
             return Boolean.TRUE.equals(result);
         }
-        return planetDataManager.removePurgedMember(planetId, playerId);
+        return planetDataManager.removeMember(planetId, playerId);
     }
 
     private @Nullable String findPlanetHost(@NotNull UUID planetId) {

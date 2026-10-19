@@ -62,7 +62,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
      * Removes a purged player from another planet on the server responsible for
      * that planet. A missing planet is already clean and may be retried safely.
      */
-    public boolean removePurgedMember(@NotNull UUID planetId, @NotNull UUID playerId) {
+    public boolean removeMember(@NotNull UUID planetId, @NotNull UUID playerId) {
         final PlanetData data = this.get(planetId, false);
         if (data == null)
             return true;
@@ -70,16 +70,6 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         data.removeMember(playerId);
         data.removeSavedPlayerLocation(playerId);
         return this.saveValue(data);
-    }
-
-    public @Nullable PlanetData getWithMessage(@NotNull CommandSender sender, @NotNull UUID planetId, boolean cache) {
-        final PlanetData planetData = this.get(planetId, cache);
-        if (planetData == null) {
-            sender.sendMessage(ColorUtils.color(PRMessages.PLANET_NOT_CREATED.get()));
-            if (sender instanceof Player player)
-                INSTANCE.getSounds().get("planet-not-created").play(player);
-        }
-        return planetData;
     }
 
     /**

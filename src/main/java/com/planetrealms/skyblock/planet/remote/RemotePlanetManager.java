@@ -78,7 +78,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     /**
-     * Evicts a purged planet from every cached remote server snapshot.
+     * Evicts a planet from every cached remote server snapshot.
      */
     public void removeAllByPlanetId(@NotNull UUID planetId) {
         for (String serverId : new HashSet<>(this.getKeys()))

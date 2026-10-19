@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.event;
 
+import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerRPCEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,12 +11,10 @@ import java.util.UUID;
  * Removes a purged player from the planet hosted on another server.
  */
 @Getter
-public class ForwardPlanetMemberPurgeEvent extends RemotePlanetRPCEvent<Boolean> {
-    private final @NotNull UUID playerId;
+public class ForwardPlanetMemberRemoveEvent extends RemotePlanetPlayerRPCEvent<Boolean> {
 
-    public ForwardPlanetMemberPurgeEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
-        super(planetId);
-        this.playerId = playerId;
+    public ForwardPlanetMemberRemoveEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
+        super(planetId, playerId);
     }
 
     @Override

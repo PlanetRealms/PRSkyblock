@@ -18,6 +18,6 @@ public class ForwardPlanetPurgeListener implements PlanetEventRPCSubscriber<Forw
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetPurgeEvent event) {
         return this.planetManager.purgePlanetAsync(event.getPlanetId())
-                .<RPCResponse<?>>thenApply(success -> RPCResponse.forEvent(event, success));
+                .thenApply(success -> RPCResponse.forEvent(event, success));
     }
 }

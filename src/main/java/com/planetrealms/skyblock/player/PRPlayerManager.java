@@ -220,8 +220,15 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * Purges all data related to a player, including their planet invites.
      *
      * @param prPlayer The PRPlayer object to purge.
+     * @implNote This method should not be called on the main thread, as it may cause server lag. It is recommended to call this method asynchronously.
      */
-    public boolean purgePlayer(@NotNull PRPlayer prPlayer) {
+    public boolean purgePlayerSync(@NotNull PRPlayer prPlayer) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    "purgePlayerSync() method should not be called on the main thread! This can cause server lag. Player ID: " + prPlayer.getPlayerId()
+            );
+        
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
         final UUID targetId = prPlayer.getPlayerId();
 
