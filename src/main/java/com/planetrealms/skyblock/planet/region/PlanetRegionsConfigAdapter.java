@@ -9,9 +9,8 @@ import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelRequiremen
 import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
-import java.util.ArrayList;
-
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -92,6 +91,10 @@ public final class PlanetRegionsConfigAdapter implements JsonDeserializer<Planet
                     new TypeToken<List<String>>() {}.getType()) : List.of();
             final String displayName = definition.has("name")
                     ? definition.get("name").getAsString() : entry.getKey();
+
+            if (items == null || progressRequirements == null || progressIntervals == null
+                    || initiatorActions == null || memberActions == null)
+                throw new JsonParseException("Null upgrade metadata in region " + entry.getKey());
 
             for (final int index : progressRequirements) {
                 if (index < 1 || index > details.size())

@@ -52,6 +52,7 @@ public class PlanetLevelUpgradeListener implements Listener {
             final PlanetLevelUpgrade level = entry.getValue().levelUpgrade();
             if (level == null || level.progressRequirements().length == 0) continue;
 
+            final boolean firstObservation = !tracked.containsKey(regionId);
             final float[] previous = tracked.computeIfAbsent(regionId,
                     key -> new float[level.requirements().size()]);
             for (final int index : level.progressRequirements()) {
@@ -64,7 +65,9 @@ public class PlanetLevelUpgradeListener implements Listener {
                     if (previous[index - 1] < threshold && progress >= threshold)
                         reached = Math.max(reached, threshold);
                 }
-                if (reached >= 0)
+                // Do not repeat past thresholds when the server first observes
+                // an already-progressed region (e.g. after restart).
+                if (!firstObservation && reached >= 0)
                     notifyAllOnlineMembers(data.getMembersUUIDs(true), null,
                             ColorUtils.color(requirement.thresholdMessage(),
                                     Placeholder.parsed("threshold", Integer.toString((int) reached))),
