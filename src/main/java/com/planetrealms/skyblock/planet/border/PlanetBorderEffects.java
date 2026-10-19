@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.planet.region.PlanetRegion;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
 import com.planetrealms.commons.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -92,6 +93,7 @@ public final class PlanetBorderEffects implements Listener {
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
 
     private @NotNull PlanetBorder border;
+    private @NotNull Set<String> markerRegionSnapshot = Set.of();
     private @Nullable TaskContext task;
     private long refreshCount;
     private boolean packetFailureLogged;
@@ -172,6 +174,7 @@ public final class PlanetBorderEffects implements Listener {
         for (final Viewer viewer : this.viewers.values())
             this.removeAllRegionMarkers(viewer);
         this.regionBorders.clear();
+        this.markerRegionSnapshot = Set.of();
         this.panels.clear();
         this.viewers.clear();
     }
@@ -185,6 +188,13 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private void tick() {
+        // Recover from any ownership mutation that did not go through the local
+        // PlanetInstance, e.g. a remote data update, and remove stale labels.
+        if (!this.markerRegionSnapshot.equals(
+                this.planet.getPlanetData().getUnlockedRegions())) {
+            this.planet.setBorder();
+            return;
+        }
         this.refreshCount += UPDATE_INTERVAL_TICKS;
         this.removeExpiredPanels();
 
@@ -568,6 +578,7 @@ public final class PlanetBorderEffects implements Listener {
     private void createRegionMarkers() {
         this.regionBorders.clear();
         final var data = this.planet.getPlanetData();
+        this.markerRegionSnapshot = Set.copyOf(data.getUnlockedRegions());
         final var config = data.getPlanetConfig().regions();
         final Set<String> unlocked = data.getUnlockedRegions();
 
@@ -598,7 +609,8 @@ public final class PlanetBorderEffects implements Listener {
             if (edges.isEmpty()) continue;
             final String name = entry.getValue().levelUpgrade() == null
                     ? target : entry.getValue().levelUpgrade().name();
-            this.regionBorders.put(target, new RegionBorder(name, List.copyOf(edges)));
+            this.regionBorders.put(target, new RegionBorder(name,
+                    entry.getValue().borderText(), List.copyOf(edges)));
         }
     }
 
@@ -629,7 +641,7 @@ public final class PlanetBorderEffects implements Listener {
             final Location baseLocation = new Location(world, nearest.x(),
                     playerLocation.getY() + MARKER_INTERACTION_Y_OFFSET, nearest.z());
             if (current == null) {
-                final RegionMarker marker = this.spawnRegionMarker(player, border.name(), baseLocation);
+                final RegionMarker marker = this.spawnRegionMarker(player, border, baseLocation);
                 viewer.markers.put(id, marker);
                 continue;
             }
@@ -646,7 +658,7 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private @NotNull RegionMarker spawnRegionMarker(@NotNull Player player,
-                                                     @NotNull String name,
+                                                     @NotNull RegionBorder border,
                                                      @NotNull Location baseLocation) {
         final World world = player.getWorld();
         final TextDisplay text = world.spawn(
@@ -657,8 +669,8 @@ public final class PlanetBorderEffects implements Listener {
                     entity.setBillboard(Display.Billboard.CENTER);
                     entity.setSeeThrough(true);
                     entity.setTeleportDuration(UPDATE_INTERVAL_TICKS);
-                    entity.text(ColorUtils.color("<yellow><bold>" + name
-                            + "<newline><gray>Click to open menu"));
+                    entity.text(ColorUtils.color(border.text(),
+                            Placeholder.component("region", ColorUtils.color(border.name()))));
                 }
         );
 
@@ -713,6 +725,10 @@ public final class PlanetBorderEffects implements Listener {
             if (!marker.interaction().equals(event.getRightClicked())) continue;
 
             event.setCancelled(true);
+            if (this.planet.getPlanetData().getUnlockedRegions().contains(entry.getKey())) {
+                this.removeRegionMarker(viewer, entry.getKey());
+                return;
+            }
             if (marker.interaction().getLocation()
                     .distanceSquared(event.getPlayer().getLocation()) > 6 * 6)
                 return;
@@ -738,7 +754,7 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private record RegionBorder(String name, List<BoundaryPoint> edges) {
+    private record RegionBorder(String name, String text, List<BoundaryPoint> edges) {
         BoundaryPoint closestPoint(@NotNull Location location) {
             BoundaryPoint nearest = null;
             double best = Double.POSITIVE_INFINITY;

@@ -89,8 +89,15 @@ public final class PlanetRegionsConfigAdapter implements JsonDeserializer<Planet
             final List<String> memberActions = definition.has("actionsForMembers")
                     ? context.deserialize(definition.get("actionsForMembers"),
                     new TypeToken<List<String>>() {}.getType()) : List.of();
-            final String displayName = definition.has("name")
-                    ? definition.get("name").getAsString() : entry.getKey();
+            final String displayName = definition.has("displayName")
+                    ? definition.get("displayName").getAsString()
+                    : definition.has("name") ? definition.get("name").getAsString()
+                    : entry.getKey();
+            final String borderText = definition.has("borderText")
+                    ? definition.get("borderText").getAsString()
+                    : PlanetRegion.DEFAULT_BORDER_TEXT;
+            if (displayName.isBlank() || borderText.isBlank())
+                throw new JsonParseException("Empty displayName or borderText for " + entry.getKey());
 
             if (items == null || progressRequirements == null || progressIntervals == null
                     || initiatorActions == null || memberActions == null)
@@ -112,7 +119,7 @@ public final class PlanetRegionsConfigAdapter implements JsonDeserializer<Planet
             );
             regions.put(entry.getKey(), new PlanetRegion(
                     PlanetBorder.fromCells(owned), unlocks,
-                    details.stream().map(PlanetLevelRequirement::requirement).toList(), levelUpgrade
+                    details.stream().map(PlanetLevelRequirement::requirement).toList(), levelUpgrade, borderText
             ));
         }
 

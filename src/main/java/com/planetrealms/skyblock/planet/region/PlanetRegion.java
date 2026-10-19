@@ -15,15 +15,27 @@ public record PlanetRegion(
         @NotNull PlanetBorder border,
         @Unmodifiable @NotNull Set<String> unlocks,
         @Unmodifiable @NotNull List<@NotNull ActionRequirement> requirements,
-        @Nullable PlanetLevelUpgrade levelUpgrade
+        @Nullable PlanetLevelUpgrade levelUpgrade,
+        @NotNull String borderText
 ) {
+    /** MiniMessage template, with <region> replaced by the styled display name. */
+    public static final String DEFAULT_BORDER_TEXT =
+            "<yellow><bold><region><newline><gray>Click to open menu";
+
+    public PlanetRegion(@NotNull PlanetBorder border, @NotNull Set<String> unlocks,
+                        @NotNull List<ActionRequirement> requirements,
+                        @Nullable PlanetLevelUpgrade levelUpgrade) {
+        this(border, unlocks, requirements, levelUpgrade, DEFAULT_BORDER_TEXT);
+    }
     public PlanetRegion(@NotNull PlanetBorder border, @NotNull Set<String> unlocks,
                         @NotNull List<ActionRequirement> requirements) {
-        this(border, unlocks, requirements, null);
+        this(border, unlocks, requirements, null, DEFAULT_BORDER_TEXT);
     }
 
     public PlanetRegion {
         unlocks = Set.copyOf(unlocks);
         requirements = List.copyOf(requirements);
+        if (borderText.isBlank())
+            throw new IllegalArgumentException("Region borderText cannot be blank");
     }
 }
