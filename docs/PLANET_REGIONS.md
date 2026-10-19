@@ -26,9 +26,14 @@ and bank purchase action as an example. Its objective values now match the descr
 `planet_config.json` has optional `borderModel` (default
 `planetrealms_border:boundary_shadow`), used as the PAPER item model on all panels.
 Visual border panels are ProtocolLib `SPAWN_ENTITY` / `ENTITY_METADATA`
-packet-only ItemDisplays and do not tick as world entities. One small Bukkit TextDisplay + Interaction pair is used per
-currently reachable locked region; it opens the dedicated requirement GUI on
-right-click. The markers are disposed when a planet unloads or its border changes.
+packet-only ItemDisplays and do not tick as world entities. Each nearby player receives their own Bukkit TextDisplay +
+Interaction pair for each reachable locked-region boundary. X/Z follows the
+nearest **actual shared edge** between the unlocked and locked regions, while
+the Y is updated every border tick from that player's current height. This
+allows two players at different Y levels to see and click their own marker
+without a shared entity jumping between them. The marker opens the region
+requirements GUI on right-click and is removed when the player walks away,
+changes worlds, disconnects, or the planet border is rebuilt.
 
 Only planet members may unlock. The server rechecks the requirements and directed
 progression immediately before mutating saved unlocked regions; all other upgrades
@@ -69,3 +74,13 @@ The released ProtocolLib 5.4.0 lists support only through 1.21.8. For a
 1.21.11 server use a ProtocolLib development build explicitly supporting
 1.21.11 or a newer compatible release. **Still requires a Java 25 build and
 live player test**; commits alone cannot confirm client rendering.
+
+## Region marker height-following verification
+
+Test with two players standing by the same locked edge at different Y levels:
+each player should see their own locked-region label near eye level and
+click the corresponding hitbox. Fly up/down and walk along the edge: both
+label and hitbox should follow the player while staying on the actual shared
+X/Z boundary. Move farther than 28 blocks from the edge or leave the planet:
+the player's markers should be cleaned up. Unlock the region: its old locked
+marker should disappear after the border refresh.
