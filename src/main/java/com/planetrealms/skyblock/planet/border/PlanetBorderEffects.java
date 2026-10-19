@@ -19,6 +19,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
+import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
+import java.util.logging.Level;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -83,6 +86,7 @@ public final class PlanetBorderEffects implements Listener {
     private @NotNull PlanetBorder border;
     private @Nullable TaskContext task;
     private long refreshCount;
+    private boolean packetFailureLogged;
 
     public PlanetBorderEffects(@NotNull PlanetInstance planet) {
         this.planet = planet;
@@ -154,7 +158,7 @@ public final class PlanetBorderEffects implements Listener {
             if (player == null || !player.isOnline()) continue;
             for (final PanelKey key : entry.getValue().visible) {
                 final ActivePanel panel = this.panels.get(key);
-                if (panel != null) panel.display.hide(player);
+                if (panel != null) this.hidePanelSafely(panel, player);
             }
         }
         for (final RegionMarker marker : this.regionMarkers.values()) {
@@ -293,15 +297,27 @@ public final class PlanetBorderEffects implements Listener {
                     this.reclaimIdlePanels();
                 if (this.panels.size() >= MAX_ACTIVE_PANELS) continue;
 
-                panel = this.createPanel(world, key);
-                if (panel == null) continue;
-                this.panels.put(key, panel);
+                try {
+                    panel = this.createPanel(world, key);
+                    if (panel == null) continue;
+                    this.panels.put(key, panel);
+                } catch (RuntimeException exception) {
+                    this.logPacketFailure(exception);
+                    continue;
+                }
             }
 
-            panel.emptySinceTick = Long.MIN_VALUE;
-            panel.viewers.add(id);
-            panel.display.show(player);
-            viewer.visible.add(key);
+            try {
+                panel.display.show(player);
+                panel.emptySinceTick = Long.MIN_VALUE;
+                panel.viewers.add(id);
+                viewer.visible.add(key);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+                // Do not cache a failed spawn as visible. Retry on the next
+                // refresh, including if the client's chunk was not yet loaded.
+                this.panels.remove(key);
+            }
         }
 
         // Only actually visible runs qualify for the wider exit radius. Runs
@@ -317,7 +333,7 @@ public final class PlanetBorderEffects implements Listener {
 
         if (player != null && player.isOnline()
                 && player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld()))
-            panel.display.hide(player);
+            this.hidePanelSafely(panel, player);
 
         panel.viewers.remove(id);
         if (!panel.viewers.isEmpty()) return;
@@ -441,6 +457,72 @@ public final class PlanetBorderEffects implements Listener {
         final double radiusSquared = (double) PlanetBorderEffects.EXIT_RADIUS * PlanetBorderEffects.EXIT_RADIUS;
         indices.removeIf(index -> this.runs.get(index).distanceSquared(location) > radiusSquared);
         return new ArrayList<>(indices);
+    }
+
+    /**
+     * A packet-only entity isn't tracked by Minecraft's chunk/entity tracker.
+     * If its spawn packet arrives before a player's chunk, the client can drop
+     * it. After Paper sends that chunk, let the normal rendering tick respawn
+     * the panel with the same culling rules.
+     */
+    @EventHandler
+    public void onPlayerChunkLoad(@NotNull PlayerChunkLoadEvent event) {
+        this.onClientChunkChange(event.getPlayer(), event.getChunk().getX(),
+                event.getChunk().getZ());
+    }
+
+    @EventHandler
+    public void onPlayerChunkUnload(@NotNull PlayerChunkUnloadEvent event) {
+        this.onClientChunkChange(event.getPlayer(), event.getChunk().getX(),
+                event.getChunk().getZ());
+    }
+
+    private void onClientChunkChange(@NotNull Player player, int x, int z) {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(INSTANCE, () -> this.invalidateClientChunk(player, x, z));
+            return;
+        }
+        this.invalidateClientChunk(player, x, z);
+    }
+
+    private void invalidateClientChunk(@NotNull Player player, int x, int z) {
+        if (!player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld()))
+            return;
+        final Viewer viewer = this.viewers.get(player.getUniqueId());
+        if (viewer == null) return;
+
+        boolean removed = false;
+        final Iterator<PanelKey> iterator = viewer.visible.iterator();
+        while (iterator.hasNext()) {
+            final PanelKey key = iterator.next();
+            final ActivePanel panel = this.panels.get(key);
+            if (panel == null || !panel.display.isInChunk(x, z)) continue;
+
+            iterator.remove();
+            panel.viewers.remove(player.getUniqueId());
+            if (panel.viewers.isEmpty())
+                panel.emptySinceTick = this.refreshCount;
+            removed = true;
+        }
+        if (removed)
+            viewer.lastRefresh = Long.MIN_VALUE;
+    }
+
+    private void hidePanelSafely(@NotNull ActivePanel panel, @NotNull Player player) {
+        try {
+            panel.display.hide(player);
+        } catch (RuntimeException exception) {
+            this.logPacketFailure(exception);
+        }
+    }
+
+    private void logPacketFailure(@NotNull RuntimeException exception) {
+        if (this.packetFailureLogged) return;
+        this.packetFailureLogged = true;
+        INSTANCE.getLogger().log(Level.SEVERE,
+                "Failed to render packet-only planet border for " + this.planet.getPlanetId()
+                        + ". Check the installed ProtocolLib build against Paper 1.21.11.",
+                exception);
     }
 
     private static long chunkKey(int x, int z) {

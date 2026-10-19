@@ -1,85 +1,96 @@
 package com.planetrealms.skyblock.planet.border;
 
-import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.wrappers.WrappedDataWatcher;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
-import org.bukkit.entity.EntityType;
+import org.bukkit.craftbukkit.entity.CraftEntity;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
-import org.joml.Quaternionfc;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-
-/** Client-only ItemDisplay, with one stable ID and cached packets per visual panel. */
+/**
+ * Pure client-side ItemDisplay. The Bukkit entity is created but NEVER added
+ * to the world: Paper's createEntity() builds a detached vanilla entity.
+ *
+ * Use the server's native entity metadata serialization rather than hardcoding
+ * metadata indexes or guessing ProtocolLib's JOML serializers. Both packets
+ * are built once and reused for every viewer of this panel.
+ *
+ * All methods must be called from the primary server thread.
+ */
 public final class PacketItemDisplay {
-    private static final AtomicInteger NEXT_ID = new AtomicInteger(1_500_000_000);
-    private final int entityId = NEXT_ID.getAndIncrement();
-    private final PacketContainer spawn;
-    private final PacketContainer metadata;
+    private final int entityId;
+    private final int originChunkX;
+    private final int originChunkZ;
+    private final PacketContainer spawnPacket;
+    private final PacketContainer metadataPacket;
 
     public PacketItemDisplay(@NotNull Location location, @NotNull ItemStack item,
                              @NotNull Vector3f translation, @NotNull Quaternionf rotation,
                              @NotNull Vector3f scale, float width, float height) {
-        spawn = ProtocolLibrary.getProtocolManager().createPacket(PacketType.Play.Server.SPAWN_ENTITY);
-        spawn.getIntegers().write(0, entityId);
-        spawn.getUUIDs().write(0, UUID.randomUUID());
-        spawn.getEntityTypeModifier().write(0, EntityType.ITEM_DISPLAY);
-        spawn.getDoubles().write(0, location.getX()).write(1, location.getY()).write(2, location.getZ());
+        if (location.getWorld() == null)
+            throw new IllegalArgumentException("PacketItemDisplay location has no world");
 
-        // Minecraft 1.21.x Display / ItemDisplay metadata indexes.
-        final WrappedDataWatcher watcher = new WrappedDataWatcher();
-        final var vectorSerializer = getSerializer(Vector3f.class, Vector3fc.class);
-        final var quaternionSerializer = getSerializer(Quaternionf.class, Quaternionfc.class);
-        watcher.setObject(11, vectorSerializer, new Vector3f(translation));
-        watcher.setObject(12, vectorSerializer, new Vector3f(scale));
-        watcher.setObject(13, quaternionSerializer, new Quaternionf(rotation));
-        watcher.setObject(14, quaternionSerializer, new Quaternionf());
-        watcher.setObject(15, WrappedDataWatcher.Registry.get(Byte.class), (byte) 0); // fixed billboard
-        watcher.setObject(17, WrappedDataWatcher.Registry.get(Float.class), 1.6f);
-        watcher.setObject(18, WrappedDataWatcher.Registry.get(Float.class), 0f);
-        watcher.setObject(19, WrappedDataWatcher.Registry.get(Float.class), 0f);
-        watcher.setObject(20, WrappedDataWatcher.Registry.get(Float.class), width);
-        watcher.setObject(21, WrappedDataWatcher.Registry.get(Float.class), height);
-        watcher.setItemStack(23, item.clone(), false);
-        watcher.setObject(24, WrappedDataWatcher.Registry.get(Byte.class), (byte) 8); // FIXED item
+        // createEntity does NOT spawn or register an entity in the world.
+        // The regular Bukkit setters ensure every metadata field uses the
+        // exact serializer, index, and item components of this server build.
+        final ItemDisplay display = location.getWorld().createEntity(location, ItemDisplay.class);
+        display.setGravity(false);
+        display.setInvulnerable(true);
+        display.setItemStack(item.clone());
+        display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+        display.setBillboard(Display.Billboard.FIXED);
+        display.setShadowRadius(0);
+        display.setShadowStrength(0);
+        display.setViewRange(1.6f);
+        display.setTransformation(new Transformation(
+                new Vector3f(translation),
+                new Quaternionf(rotation),
+                new Vector3f(scale),
+                new Quaternionf()
+        ));
+        display.setDisplayWidth(width);
+        display.setDisplayHeight(height);
 
-        metadata = ProtocolLibrary.getProtocolManager().createPacket(PacketType.Play.Server.ENTITY_METADATA);
-        metadata.getIntegers().write(0, entityId);
-        metadata.getDataValueCollectionModifier().write(0, watcher.toDataValueCollection());
+        final var handle = ((CraftEntity) display).getHandle();
+        this.entityId = handle.getId();
+        this.originChunkX = location.getBlockX() >> 4;
+        this.originChunkZ = location.getBlockZ() >> 4;
+
+        this.spawnPacket = PacketContainer.fromPacket(new ClientboundAddEntityPacket(
+                entityId, handle.getUUID(), location.getX(), location.getY(), location.getZ(),
+                location.getPitch(), location.getYaw(), handle.getType(), 0, Vec3.ZERO, location.getYaw()
+        ));
+        final var trackedValues = handle.getEntityData().getNonDefaultValues();
+        if (trackedValues == null || trackedValues.isEmpty())
+            throw new IllegalStateException("ItemDisplay has no non-default metadata");
+        this.metadataPacket = PacketContainer.fromPacket(
+                new ClientboundSetEntityDataPacket(entityId, trackedValues)
+        );
     }
 
-    /**
-     * Newer Minecraft versions declare their metadata serializers against
-     * JOML interfaces rather than concrete Vector3f/Quaternionf classes.
-     */
-    private static WrappedDataWatcher.Serializer getSerializer(
-            @NotNull Class<?> concrete, @NotNull Class<?> interfaceType) {
-        var serializer = WrappedDataWatcher.Registry.get(concrete);
-        if (serializer == null)
-            serializer = WrappedDataWatcher.Registry.get(interfaceType);
-        if (serializer == null)
-            throw new IllegalStateException("ProtocolLib has no metadata serializer for "
-                    + concrete.getName() + " / " + interfaceType.getName());
-        return serializer;
+    public boolean isInChunk(int chunkX, int chunkZ) {
+        return originChunkX == chunkX && originChunkZ == chunkZ;
     }
 
     public void show(@NotNull Player player) {
-        ProtocolLibrary.getProtocolManager().sendServerPacket(player, spawn);
-        ProtocolLibrary.getProtocolManager().sendServerPacket(player, metadata);
+        final var manager = ProtocolLibrary.getProtocolManager();
+        manager.sendServerPacket(player, spawnPacket);
+        manager.sendServerPacket(player, metadataPacket);
     }
 
     public void hide(@NotNull Player player) {
-        final PacketContainer destroy = ProtocolLibrary.getProtocolManager()
-                .createPacket(PacketType.Play.Server.ENTITY_DESTROY);
-        destroy.getIntLists().write(0, List.of(entityId));
+        final var destroy = ProtocolLibrary.getProtocolManager()
+                .createPacket(com.comphenix.protocol.PacketType.Play.Server.ENTITY_DESTROY);
+        destroy.getIntLists().write(0, java.util.List.of(entityId));
         ProtocolLibrary.getProtocolManager().sendServerPacket(player, destroy);
     }
 }
