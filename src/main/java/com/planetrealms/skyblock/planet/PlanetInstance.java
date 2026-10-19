@@ -659,6 +659,16 @@ public class PlanetInstance {
             return false;
 
         this.setBorder();
+        // If members were standing in revoked territory, move them into
+        // retained territory before they encounter the new collision border.
+        final Location home = LocationDataParser.toBukkitLocation(
+                this.getPlanetData().getPlanetHomeLocation());
+        if (this.border.contains(home)) {
+            for (final Player player : this.worldInstance.getBukkitWorld().getPlayers()) {
+                if (!this.border.contains(player.getLocation()))
+                    player.teleport(home);
+            }
+        }
         return true;
     }
 

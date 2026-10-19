@@ -222,7 +222,7 @@ public final class PlanetBorderEffects implements Listener {
 
     private void updatePlayer(@NotNull Player player) {
         final UUID id = player.getUniqueId();
-        final Viewer viewer = this.viewers.computeIfAbsent(id, ignored -> new Viewer());
+        final Viewer viewer = this.viewers.computeIfAbsent(id, Viewer::new);
         final Location location = player.getLocation();
         this.updateRegionMarkers(player, viewer, location);
 
@@ -560,6 +560,12 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private static final class Viewer {
+        private final UUID playerId;
+
+        private Viewer(UUID playerId) {
+            this.playerId = playerId;
+        }
+
         private final @NotNull Set<PanelKey> visible = new HashSet<>();
         private final @NotNull Set<Integer> selectedRuns = new HashSet<>();
         private final @NotNull Map<String, RegionMarker> markers = new HashMap<>();
@@ -700,16 +706,18 @@ public final class PlanetBorderEffects implements Listener {
     private void removeRegionMarker(@NotNull Viewer viewer, @NotNull String id) {
         final RegionMarker marker = viewer.markers.remove(id);
         if (marker == null) return;
+        final Player player = Bukkit.getPlayer(viewer.playerId);
+        if (player != null && player.isOnline()) {
+            player.hideEntity(INSTANCE, marker.text());
+            player.hideEntity(INSTANCE, marker.interaction());
+        }
         marker.text().remove();
         marker.interaction().remove();
     }
 
     private void removeAllRegionMarkers(@NotNull Viewer viewer) {
-        for (final RegionMarker marker : viewer.markers.values()) {
-            marker.text().remove();
-            marker.interaction().remove();
-        }
-        viewer.markers.clear();
+        for (final String id : List.copyOf(viewer.markers.keySet()))
+            this.removeRegionMarker(viewer, id);
     }
 
     @EventHandler
