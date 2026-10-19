@@ -18,3 +18,36 @@ remaining unlocked regions can be reached through the directed graph.
 
 Test: unlock/lock, old label removal, multiple players at different Y,
 MiniMessage gradients, commands, restart/persistence and remote updates.
+
+## Admin commands
+
+- `/adminplanet region info`: shows all unlocked and locked regions on the
+  planet the admin is currently visiting, with region IDs, display names,
+  availability, and outgoing unlock links.
+- `/adminplanet region info <player>`: shows the planet associated with the
+  named player, including planets that must be loaded from persistent data.
+- `/adminplanet region unlock <id>`: unlocks the next eligible region without
+  requiring player progression goals; use `false` as the third argument to
+  explicitly enforce normal requirements.
+- `/adminplanet region lock <id>`: revokes that region's unlock. If downstream
+  regions become unreachable, those are revoked as well; alternate progression
+  paths keep their unlocked descendants. The starting region is protected.
+
+Region locks do not create a ban or blacklist. Regions can be unlocked later
+via either normal gameplay or the admin unlock command. The new border is
+applied after every state change; players caught outside it by a lock are
+moved to their planet home when that location remains inside the new border.
+
+## Test checklist
+
+- With two players at different heights, open the border menu, unlock a
+  region, and verify both viewers' old TextDisplay/Interaction pairs disappear.
+- Test per-region MiniMessage gradients in `displayName` and customized
+  `borderText` with the `<region>` placeholder.
+- Unlock a region without satisfying goals using the admin command; confirm
+  that the `false` variant enforces requirements.
+- Lock a non-starting unlocked region, including one with unlocked descendants,
+  and verify revocation, border, the member teleport, persistence, and eventual
+  re-unlocking after prerequisites are restored.
+- Run both forms of `region info`, including an offline target, and compare
+  statuses with `planet_regions.json` and saved unlocked regions.
