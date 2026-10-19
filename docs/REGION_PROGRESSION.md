@@ -75,3 +75,30 @@ falling past it, walking diagonally along it, sprinting at narrow corners and
 holes, attempting movement after a region lock, and teleporting into locked
 land. Ensure falling speed stays normal, diagonal movement slides smoothly,
 and the locked region remains inaccessible.
+
+
+## Regression fix: persisted region getter (October 19, 2026)
+
+`PlanetData` had a real `unlockedRegions` field and `unlockRegion()` /
+`lockRegion()` correctly wrote to it, but it had no `getUnlockedRegions()`
+override. The inherited `PlanetUpgradeView.getUnlockedRegions()` always returned
+only the starting region (intended for config-only views). Therefore:
+- GUI purchases changed the real state, while snapshots and commands still saw
+  only the starting region.
+- `/adminplanet region lock second` and `lock third` were rejected at the
+  argument parser even immediately after a successful unlock.
+- The border renderer rebuilt the same locked-region markers, and remote
+  snapshots advertised the wrong state.
+- Collision geometry could still expand because `PlanetData.getPlanetBorder()`
+  already read the backing field directly.
+
+`PlanetData.getUnlockedRegions()` now explicitly overrides the default and
+returns `Set.copyOf(this.unlockedRegions)`. All consumers now read the same
+immutable snapshot, including lock/unlock validation, region info, GUIs,
+remote synchronization and marker refresh.
+
+**In-game regression:** unlock the second and third regions from the border
+GUI, confirm their TextDisplays disappear, verify `/adminplanet region info`
+reports both as unlocked, then immediately lock each region and confirm
+its marker and collision boundary are restored. Confirm the operation remains
+reversible after persistence/reload. Build and server execution still required.
