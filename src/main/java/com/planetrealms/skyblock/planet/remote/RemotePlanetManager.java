@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -67,6 +68,14 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @return true if the planet was removed, false if it was not found
      */
     public boolean removeByPlanetId(@NotNull String key, @NotNull UUID value) {
+        if (!Objects.equals(this.getServerByPlanetId(value), INSTANCE.getServerId())) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_DATA,
+                    String.format("Attempted to remove planet %s from server %s, but it is managed by another server.", value, key)
+            );
+            return false; // The planet is not managed by this server, so we cannot remove it
+        }
+        
         final Set<RemotePlanetData> planets = this.get(key);
         if (planets == null)
             return false; // No planets associated with the key
@@ -75,14 +84,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         if (planets.isEmpty())
             this.remove(key); // Remove the key if no planets are left
         return removed;
-    }
-
-    /**
-     * Evicts a planet from every cached remote server snapshot.
-     */
-    public void removeAllByPlanetId(@NotNull UUID planetId) {
-        for (String serverId : new HashSet<>(this.getKeys()))
-            this.removeByPlanetId(serverId, planetId);
     }
 
     /**

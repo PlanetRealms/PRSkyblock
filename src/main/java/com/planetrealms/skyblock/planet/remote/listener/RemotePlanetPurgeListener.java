@@ -21,7 +21,6 @@ public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePl
     @Override
     public void onEventInternal(@NotNull RemotePlanetPurgeEvent event) {
         final var planetId = event.getPlanetId();
-        this.remotePlanetManager.removeAllByPlanetId(planetId);
         this.planetDataManager.removeFromCache(planetId);
         this.planetDataManager.setCachedPlanetTag(planetId, null);
 

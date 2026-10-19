@@ -365,32 +365,36 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      *
      * @param planetInstance The PlanetInstance to shut down
      */
-    public void shutdownPlanet(@NotNull PlanetInstance planetInstance) {
+    public CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet with ID: " + planetInstance.getPlanetId()
         );
         final UUID planetId = planetInstance.getPlanetId();
-        planetInstance.shutdown();
+        planetInstance.shutdownSync();
 
-        final PlanetData planetData = planetInstance.getPlanetData();
-        planetData.setLockedBy(null);
-        planetDataManager.saveValue(planetData);
-        planetDataManager.removeFromCache(planetId);
+        return CompletableFuture.supplyAsync(() -> {
+            final PlanetData planetData = planetInstance.getPlanetData();
+            planetData.setLockedBy(null);
+            planetDataManager.saveValue(planetData);
+            planetDataManager.removeFromCache(planetId);
 
-        planetWorldManager.saveWorldAsync(planetId, true)
-                .exceptionally(throwable -> {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_INSTANCE,
-                            "Failed to save planet world for ID: " + planetId,
-                            throwable
-                    );
-                    return false;
-                });
+            planetWorldManager.saveWorldAsync(planetId, true)
+                    .exceptionally(throwable -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "Failed to save planet world for ID: " + planetId,
+                                throwable
+                        );
+                        return false;
+                    })
+                    .join();
 
-        this.remove(planetId);
+            this.remove(planetId);
 
-        DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
+            DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
+            return null;
+        });
     }
 
     public void serverShutdown() {
@@ -410,16 +414,16 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     )
             );
             instance.getWorldInstance().getBukkitWorld().getPlayers().forEach(player ->
-                    PlanetDataListener.handlePlanetLeave(player, instance.getPlanetData(), LocationDataParser.fromBukkitLocation(player.getLocation()))
+                    PlanetDataListener.handlePlanetLeave(
+                            player, 
+                            instance.getPlanetData(), 
+                            LocationDataParser.fromBukkitLocation(player.getLocation())
+                    )
             );
-            instance.shutdown();
+            instance.shutdownSync();
 
             final PlanetData planetData = instance.getPlanetData();
             planetData.setLockedBy(null);
-
-            // this forces the active planets to save their data
-            // PlanetWorldManager will handle the final shutdown
-            this.planetDataManager.add(instance.getPlanetId(), planetData);
         }
 
         this.clear();
@@ -438,9 +442,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             try {
                 final PlanetInstance instance = this.get(planetId);
                 if (instance != null)
-                    instance.shutdown();
-
-                this.attemptPurgeWorldUnload(planetId, worldUnloaded, 0);
+                    this.shutdownPlanet(instance)
+                            .thenRun(() -> this.attemptPurgeWorldUnload(planetId, worldUnloaded, 0));
             } catch (Exception ex) {
                 DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to shut down planet " + planetId, ex);
                 worldUnloaded.complete(false);
@@ -469,7 +472,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 }
 
                 planetDataManager.setCachedPlanetTag(planetId, null);
-                plugin.getRemotePlanetManager().removeAllByPlanetId(planetId);
                 plugin.getRemoteEventBus().post(new RemotePlanetPurgeEvent(planetId));
                 DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
                 return true;

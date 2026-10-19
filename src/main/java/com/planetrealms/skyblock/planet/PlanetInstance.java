@@ -4,6 +4,8 @@ import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.planetrealms.skyblock.planet.listener.PlanetBoundingBoxBlockLimiter;
 import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
@@ -105,7 +107,7 @@ public class PlanetInstance {
      *
      * <p>Behavior</p>
      * <ul>
-     *   <li>The {@link PlanetInstance#shutdown()} method will iterate this set, execute each
+     *   <li>The {@link PlanetInstance#shutdownSync()} method will iterate this set, execute each
      *       {@code Runnable}, and then clear the set.</li>
      *   <li>The set is thread-safe (a concurrent set) so membership checks and removals are safe,
      *       but callers should follow the recommended claim protocol below to avoid races or
@@ -400,7 +402,17 @@ public class PlanetInstance {
         this.resetCropTickTimer();
     }
 
-    public void shutdown() {
+    /**
+     * Shuts down the planet instance, saving all active entities and executing any registered shutdown fallback actions.
+     * Also teleports players to the server spawn if the server is not shutting down.
+     * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
+     * Use {@link PlanetManager#shutdownPlanet(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
+     * @throws IllegalStateException if called from a non-main server thread.
+     */
+    void shutdownSync() {
+        if (!Bukkit.isPrimaryThread()) 
+            throw new IllegalStateException("shutdownSync() must be called from the main server thread");
+        
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet instance: " + this.planetId
@@ -463,6 +475,8 @@ public class PlanetInstance {
         );
         this.planetScheduler.cancelAllTasks();
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
+        
+        INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
     }
 
     private void resetCropTickTimer() {
