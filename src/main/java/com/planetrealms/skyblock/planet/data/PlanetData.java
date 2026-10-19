@@ -155,7 +155,7 @@ public class PlanetData implements PlanetUpgradeView {
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
-    public void removeSavedPlayerLocation(@NotNull UUID playerId) {
+    void removeSavedPlayerLocation(@NotNull UUID playerId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,
                 String.format(
@@ -178,7 +178,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    public void removeMember(@NotNull UUID memberId) {
+    void removeMember(@NotNull UUID memberId) {
         this.members.remove(memberId);
         this.postRemoteChange();
     }
