@@ -2,19 +2,27 @@ package com.planetrealms.skyblock.planet.border;
 
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.toolkit.utils.LocationDataParser;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -44,12 +52,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  *
  * <p>All Bukkit entity operations must run on the primary server thread.</p>
  */
-// FIXME make what we can packet based please
-public final class PlanetBorderEffects {
-    // FIXME configurable
-    private static final NamespacedKey BORDER_MODEL = new NamespacedKey(
-            "planetrealms_border", "boundary_shadow"
-    );
+public final class PlanetBorderEffects implements Listener {
 
     // Spawn slightly before the barrier becomes close; keep already-visible
     // sections longer so walking around the threshold does not cause flicker.
@@ -76,6 +79,7 @@ public final class PlanetBorderEffects {
     private @NotNull List<PlanetBorderOutline.Segment> runs;
     private final @NotNull Map<Long, List<Integer>> runsByChunk = new HashMap<>();
     private final @NotNull Map<PanelKey, ActivePanel> panels = new HashMap<>();
+    private final @NotNull Map<String, RegionMarker> regionMarkers = new HashMap<>();
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
 
     private @NotNull PlanetBorder border;
@@ -102,6 +106,8 @@ public final class PlanetBorderEffects {
 
         if (this.task != null) return;
 
+        Bukkit.getPluginManager().registerEvents(this, INSTANCE);
+        this.createRegionMarkers();
         this.task = planet.getPlanetScheduler().schedule(
                 "planet_border_update",
                 Tasks.timer(
@@ -144,10 +150,20 @@ public final class PlanetBorderEffects {
             this.task = null;
         }
 
-        for (final ActivePanel panel : this.panels.values()) {
-            if (panel.display.isValid())
-                panel.display.remove();
+        HandlerList.unregisterAll(this);
+        for (final var entry : this.viewers.entrySet()) {
+            final Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null || !player.isOnline()) continue;
+            for (final PanelKey key : entry.getValue().visible) {
+                final ActivePanel panel = this.panels.get(key);
+                if (panel != null) panel.display.hide(player);
+            }
         }
+        for (final RegionMarker marker : this.regionMarkers.values()) {
+            marker.text.remove();
+            marker.interaction.remove();
+        }
+        this.regionMarkers.clear();
         this.panels.clear();
         this.viewers.clear();
     }
@@ -155,7 +171,7 @@ public final class PlanetBorderEffects {
     private @NotNull ItemStack createPanelItem() {
         final ItemStack item = new ItemStack(Material.PAPER);
         final ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(BORDER_MODEL);
+        meta.setItemModel(this.planet.getPlanetData().getPlanetConfig().borderModelKey());
         item.setItemMeta(meta);
         return item;
     }
@@ -189,6 +205,7 @@ public final class PlanetBorderEffects {
         final UUID id = player.getUniqueId();
         final Viewer viewer = this.viewers.computeIfAbsent(id, ignored -> new Viewer());
         final Location location = player.getLocation();
+        this.updateRegionMarkers(player, viewer);
 
         // All panel heights are fixed world coordinates, not relative to the player.
         // Retain the current six-block slice plus the adjacent slice facing Y.
@@ -285,7 +302,7 @@ public final class PlanetBorderEffects {
 
             panel.emptySinceTick = Long.MIN_VALUE;
             panel.viewers.add(id);
-            player.showEntity(INSTANCE, panel.display);
+            panel.display.show(player);
             viewer.visible.add(key);
         }
 
@@ -301,8 +318,8 @@ public final class PlanetBorderEffects {
         if (panel == null) return;
 
         if (player != null && player.isOnline()
-                && player.getWorld().equals(panel.display.getWorld()))
-            player.hideEntity(INSTANCE, panel.display);
+                && player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld()))
+            panel.display.hide(player);
 
         panel.viewers.remove(id);
         if (!panel.viewers.isEmpty()) return;
@@ -313,39 +330,16 @@ public final class PlanetBorderEffects {
     }
 
     private void removeExpiredPanels() {
-        final Iterator<Map.Entry<PanelKey, ActivePanel>> iterator = this.panels.entrySet().iterator();
-        while (iterator.hasNext()) {
-            final Map.Entry<PanelKey, ActivePanel> entry = iterator.next();
-            final ActivePanel panel = entry.getValue();
-            if (!panel.display.isValid()) {
-                for (final UUID viewerId : panel.viewers) {
-                    final Viewer viewer = this.viewers.get(viewerId);
-                    if (viewer == null) continue;
-
-                    viewer.visible.remove(entry.getKey());
-                    viewer.lastRefresh = Long.MIN_VALUE;
-                }
-                iterator.remove();
-                continue;
-            }
-
-            if (panel.viewers.isEmpty()
-                    && this.refreshCount - panel.emptySinceTick >= IDLE_PANEL_RETENTION_TICKS) {
-                panel.display.remove();
-                iterator.remove();
-            }
-        }
+        this.panels.entrySet().removeIf(entry ->
+                entry.getValue().viewers.isEmpty()
+                        && this.refreshCount - entry.getValue().emptySinceTick >= IDLE_PANEL_RETENTION_TICKS);
     }
 
     private void reclaimIdlePanels() {
         if (this.panels.size() < MAX_ACTIVE_PANELS) return;
-
         final Iterator<Map.Entry<PanelKey, ActivePanel>> iterator = this.panels.entrySet().iterator();
         while (iterator.hasNext() && this.panels.size() >= MAX_ACTIVE_PANELS) {
-            final ActivePanel panel = iterator.next().getValue();
-            if (!panel.viewers.isEmpty()) continue;
-
-            panel.display.remove();
+            if (!iterator.next().getValue().viewers.isEmpty()) continue;
             iterator.remove();
         }
     }
@@ -396,26 +390,10 @@ public final class PlanetBorderEffects {
                 (float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH_SCALE
         );
 
-        final ItemDisplay display = world.spawn(spawn, ItemDisplay.class, entity -> {
-            entity.setVisibleByDefault(false);
-            entity.setPersistent(false);
-            entity.setGravity(false);
-            entity.setInvulnerable(true);
-            entity.setItemStack(this.panelItem.clone());
-            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            entity.setBillboard(Display.Billboard.FIXED);
-            entity.setShadowRadius(0);
-            entity.setShadowStrength(0);
-            entity.setViewRange(1.6f);
-            entity.setTransformation(new Transformation(
-                    translation,
-                    rotation,
-                    scale,
-                    new Quaternionf()
-            ));
-            entity.setDisplayWidth(cullingWidth);
-            entity.setDisplayHeight((float) PANEL_HEIGHT + 1.0f);
-        });
+        final PacketItemDisplay display = new PacketItemDisplay(
+                spawn, this.panelItem, translation, rotation, scale,
+                cullingWidth, (float) PANEL_HEIGHT + 1.0f
+        );
 
         return new ActivePanel(display);
     }
@@ -475,11 +453,11 @@ public final class PlanetBorderEffects {
     }
 
     private static final class ActivePanel {
-        private final @NotNull ItemDisplay display;
+        private final @NotNull PacketItemDisplay display;
         private final @NotNull Set<UUID> viewers = new HashSet<>();
         private long emptySinceTick = Long.MIN_VALUE;
 
-        private ActivePanel(@NotNull ItemDisplay display) {
+        private ActivePanel(@NotNull PacketItemDisplay display) {
             this.display = display;
         }
     }
@@ -487,6 +465,7 @@ public final class PlanetBorderEffects {
     private static final class Viewer {
         private final @NotNull Set<PanelKey> visible = new HashSet<>();
         private final @NotNull Set<Integer> selectedRuns = new HashSet<>();
+        private final @NotNull Set<String> visibleMarkers = new HashSet<>();
         private double lastX = Double.NaN;
         private double lastZ = Double.NaN;
         private int centerBand = Integer.MIN_VALUE;
@@ -494,4 +473,100 @@ public final class PlanetBorderEffects {
         private long lastRefresh = Long.MIN_VALUE;
     }
 
+    /** Position one clickable marker per currently reachable locked region. */
+    private void createRegionMarkers() {
+        final var data = this.planet.getPlanetData();
+        final var config = data.getPlanetConfig().regions();
+        final Set<String> unlocked = data.getUnlockedRegions();
+        final World world = this.planet.getWorldInstance().getBukkitWorld();
+        final double y = LocationDataParser.toBukkitLocation(data.getPlanetHomeLocation()).getY() + 1.2;
+
+        for (final var entry : config.regions().entrySet()) {
+            final String target = entry.getKey();
+            if (!config.canUnlock(unlocked, target)) continue;
+            final Set<Long> targetCells = entry.getValue().border().getCells();
+            final List<double[]> edges = new ArrayList<>();
+            for (final String owned : unlocked) {
+                final PlanetRegion region = config.regions().get(owned);
+                if (region == null || !region.unlocks().contains(target)) continue;
+                for (final long cell : region.border().getCells()) {
+                    final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
+                    if (targetCells.contains(PlanetBorder.key(x + 1, z)))
+                        edges.add(new double[]{x + 1, z + 0.5});
+                    if (targetCells.contains(PlanetBorder.key(x - 1, z)))
+                        edges.add(new double[]{x, z + 0.5});
+                    if (targetCells.contains(PlanetBorder.key(x, z + 1)))
+                        edges.add(new double[]{x + 0.5, z + 1});
+                    if (targetCells.contains(PlanetBorder.key(x, z - 1)))
+                        edges.add(new double[]{x + 0.5, z});
+                }
+            }
+            if (edges.isEmpty()) continue;
+            final double averageX = edges.stream().mapToDouble(edge -> edge[0]).average().orElseThrow();
+            final double averageZ = edges.stream().mapToDouble(edge -> edge[1]).average().orElseThrow();
+            final double[] chosen = edges.stream().min(Comparator.comparingDouble(edge ->
+                    Math.pow(edge[0] - averageX, 2) + Math.pow(edge[1] - averageZ, 2)
+            )).orElseThrow();
+            final Location location = new Location(world, chosen[0], y, chosen[1]);
+            final String name = entry.getValue().levelUpgrade() == null
+                    ? target : entry.getValue().levelUpgrade().name();
+
+            final TextDisplay text = world.spawn(location.clone().add(0, 0.65, 0),
+                    TextDisplay.class, entity -> {
+                        entity.setPersistent(false);
+                        entity.setVisibleByDefault(false);
+                        entity.setBillboard(Display.Billboard.CENTER);
+                        entity.setSeeThrough(true);
+                        entity.text(ColorUtils.color("<yellow><bold>" + name
+                                + "<newline><gray>Click to open menu"));
+                    });
+            final Interaction interaction = world.spawn(location, Interaction.class, entity -> {
+                entity.setPersistent(false);
+                entity.setVisibleByDefault(false);
+                entity.setInteractionWidth(2.4f);
+                entity.setInteractionHeight(2.0f);
+                entity.setResponsive(true);
+            });
+            this.regionMarkers.put(target, new RegionMarker(location, text, interaction));
+        }
+    }
+
+    private void updateRegionMarkers(@NotNull Player player, @NotNull Viewer viewer) {
+        for (final var entry : this.regionMarkers.entrySet()) {
+            final String id = entry.getKey();
+            final RegionMarker marker = entry.getValue();
+            final boolean near = marker.location.distanceSquared(player.getLocation()) < 24 * 24;
+            if (near == viewer.visibleMarkers.contains(id)) continue;
+            if (near) {
+                player.showEntity(INSTANCE, marker.text);
+                player.showEntity(INSTANCE, marker.interaction);
+                viewer.visibleMarkers.add(id);
+            } else {
+                player.hideEntity(INSTANCE, marker.text);
+                player.hideEntity(INSTANCE, marker.interaction);
+                viewer.visibleMarkers.remove(id);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onRightClick(@NotNull PlayerInteractEntityEvent event) {
+        if (event.getPlayer().getWorld() != this.planet.getWorldInstance().getBukkitWorld())
+            return;
+        for (final var entry : this.regionMarkers.entrySet()) {
+            final RegionMarker marker = entry.getValue();
+            if (!marker.interaction.equals(event.getRightClicked())) continue;
+            event.setCancelled(true);
+            if (marker.location.distanceSquared(event.getPlayer().getLocation()) > 6 * 6)
+                return;
+            final var prPlayer = INSTANCE.getPlayerManager().getFromCache(event.getPlayer().getUniqueId());
+            if (prPlayer == null) return;
+            new PlanetRegionUnlockGUI(prPlayer, RemotePlanetData.of(this.planet.getPlanetData()),
+                    this.planet, entry.getKey()).show(event.getPlayer());
+            return;
+        }
+    }
+
+    private record RegionMarker(Location location, TextDisplay text, Interaction interaction) {
+    }
 }
