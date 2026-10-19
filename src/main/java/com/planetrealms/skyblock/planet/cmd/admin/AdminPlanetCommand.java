@@ -17,9 +17,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.Bukkit;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+
 import java.util.UUID;
 import java.util.Set;
 import java.util.Map;
+
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -77,19 +79,24 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("region"),
                         new LiteralArgument("lock"),
                         new LockablePlanetRegionArgument()
-                                .executesPlayer((player, args) -> this.lockRegion(player, args.getUnchecked(0)))
+                                .executesPlayer((player, args) -> {
+                                    this.lockRegion(player, args.getUnchecked(0));
+                                })
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("info")
-                                .executesPlayer((player, args) -> this.regionInfo(player, null))
+                                .executesPlayer((player, args) -> {
+                                    this.regionInfo(player, null);
+                                })
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("info"),
                         new KnownPlayerNameArgument("player", false)
-                                .executesPlayer((player, args) ->
-                                        this.regionInfo(player, args.getUnchecked(0)))
+                                .executesPlayer((player, args) -> {
+                                    this.regionInfo(player, args.getUnchecked(0));
+                                })
                 );
     }
 
@@ -132,6 +139,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 + String.join(", ", revoked)
                 + "<gray>. These can be unlocked again normally."));
     }
+
     private void regionInfo(@NotNull Player sender, String playerName) {
         if (playerName == null) {
             final var instance = PRSkyblock.INSTANCE.getPlanetManager()
@@ -154,7 +162,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                     ? null : playerManager.getPlanetIdForPlayer(playerId);
             final RemotePlanetData data = planetId == null ? null
                     : PRSkyblock.INSTANCE.getRemotePlanetManager()
-                            .getPlanetDataByPlanetId(planetId, true);
+                    .getPlanetDataByPlanetId(planetId, true);
             Bukkit.getScheduler().runTask(PRSkyblock.INSTANCE, () -> {
                 if (!sender.isOnline()) return;
                 if (data == null) {
@@ -190,10 +198,10 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                             ? id : region.levelUpgrade().name();
                     sender.sendMessage(ColorUtils.color(
                             status + " <gray>[<white>" + id + "<gray>] <region>"
-                            + " <dark_gray>(unlocks: <gray>"
-                            + (region.unlocks().isEmpty()
+                                    + " <dark_gray>(unlocks: <gray>"
+                                    + (region.unlocks().isEmpty()
                                     ? "-" : String.join(", ", region.unlocks()))
-                            + "<dark_gray>)",
+                                    + "<dark_gray>)",
                             Placeholder.component("region", ColorUtils.color(name))));
                 });
     }
