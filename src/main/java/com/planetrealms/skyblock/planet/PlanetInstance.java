@@ -426,6 +426,9 @@ public class PlanetInstance {
         this.playerOwnedBlockTracker.unregister();
         this.planetBoundingBoxBlockLimiter.unregister();
 
+        // Notify other servers regardless of whether only the planet or the whole server is shutting down.
+        INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
+
         // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
         if (!Bukkit.isStopping()) {
             DEBUG_LOGGER.debug(
@@ -475,8 +478,6 @@ public class PlanetInstance {
         );
         this.planetScheduler.cancelAllTasks();
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
-        
-        INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
     }
 
     private void resetCropTickTimer() {

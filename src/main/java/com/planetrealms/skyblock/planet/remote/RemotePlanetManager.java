@@ -78,14 +78,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     /**
-     * Evicts stale snapshots of a deleted planet from every known server.
-     */
-    public void removePlanetEverywhere(@NotNull UUID planetId) {
-        for (String serverId : Set.copyOf(this.getKeys()))
-            this.removeByPlanetId(serverId, planetId);
-    }
-
-    /**
      * Returns the server name associated with the given planet ID.
      *
      * @param value the UUID of the planet
