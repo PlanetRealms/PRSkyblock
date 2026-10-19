@@ -101,7 +101,7 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
         final TagResolver[] statusResolvers = java.util.Arrays.copyOf(resolvers, resolvers.length + 2);
         statusResolvers[resolvers.length] = Placeholder.parsed("index",
                 Integer.toString(data.getUnlockedRegions().size() + 1));
-        statusResolvers[resolvers.length + 1] = Placeholder.parsed("region", displayName(data, regionId));
+        statusResolvers[resolvers.length + 1] = Placeholder.component("region", ColorUtils.color(displayName(data, regionId)));
         final var custom = region.levelUpgrade() == null ? null
                 : region.levelUpgrade().statusItems().get(status);
         if (custom != null) {
