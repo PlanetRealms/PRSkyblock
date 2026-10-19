@@ -6,7 +6,7 @@
     "z": 0,
     "yaw": 0
   },
-  "borderModel": "planetrealms_border:boundary_shadow",
+  "borderItemModel": "pr:ia_auto/planet_barrier",
   "defaultOreGeneratorSlots": 5,
   "visitorLimit": 10,
   "pointPurchases": {

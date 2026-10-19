@@ -15,6 +15,8 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.List;
+
 /**
  * Pure client-side ItemDisplay. The Bukkit entity is created but NEVER added
  * to the world: Paper's createEntity() builds a detached vanilla entity.
@@ -103,7 +105,7 @@ public final class PacketItemDisplay {
     public void hide(@NotNull Player player) {
         final var destroy = ProtocolLibrary.getProtocolManager()
                 .createPacket(PacketType.Play.Server.ENTITY_DESTROY);
-        destroy.getIntLists().write(0, java.util.List.of(entityId));
+        destroy.getIntLists().write(0, List.of(entityId));
         ProtocolLibrary.getProtocolManager().sendServerPacket(player, destroy);
     }
 }

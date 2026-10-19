@@ -7,6 +7,7 @@ import com.planetrealms.skyblock.planet.points.config.PlanetPointPurchaseConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -22,7 +23,7 @@ public record PlanetConfigFile(
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
         @NotNull Map<@NotNull Material, @NotNull CropData> crops,
-        String borderModel
+        @NotNull NamespacedKey borderItemModel
 ) {
     public @NotNull PlanetConfig withRegions(@NotNull PlanetRegionsConfig regions) {
         return new PlanetConfig(
@@ -34,7 +35,7 @@ public record PlanetConfigFile(
                 this.bin,
                 this.upgrades,
                 this.crops,
-                this.borderModel == null ? PlanetConfig.DEFAULT_BORDER_MODEL : this.borderModel
+                this.borderItemModel
         );
     }
 }

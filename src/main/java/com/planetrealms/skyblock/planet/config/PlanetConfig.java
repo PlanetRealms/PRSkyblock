@@ -24,25 +24,6 @@ public record PlanetConfig(
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
         @NotNull Map<@NotNull Material, @NotNull CropData> crops,
-        @NotNull String borderModel
+        @NotNull NamespacedKey borderItemModel
 ) {
-    public static final String DEFAULT_BORDER_MODEL = "planetrealms_border:boundary_shadow";
-
-    public PlanetConfig(@NotNull LocationData defaultSpawnLocation,
-                        @NotNull PlanetRegionsConfig regions, int defaultOreGeneratorSlots,
-                        int visitorLimit, @NotNull PlanetPointPurchaseConfig pointPurchases,
-                        @NotNull PlanetBinConfig bin, @NotNull PlanetUpgradesConfig upgrades,
-                        @NotNull Map<Material, CropData> crops) {
-        this(defaultSpawnLocation, regions, defaultOreGeneratorSlots, visitorLimit,
-                pointPurchases, bin, upgrades, crops, DEFAULT_BORDER_MODEL);
-    }
-
-    public PlanetConfig {
-        if (NamespacedKey.fromString(borderModel) == null)
-            throw new IllegalArgumentException("Invalid borderModel: " + borderModel);
-    }
-
-    public @NotNull NamespacedKey borderModelKey() {
-        return java.util.Objects.requireNonNull(NamespacedKey.fromString(borderModel));
-    }
 }

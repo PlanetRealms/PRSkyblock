@@ -179,7 +179,7 @@ public final class PlanetBorderEffects implements Listener {
     private @NotNull ItemStack createPanelItem() {
         final ItemStack item = new ItemStack(Material.PAPER);
         final ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(this.planet.getPlanetData().getPlanetConfig().borderModelKey());
+        meta.setItemModel(this.planet.getPlanetData().getPlanetConfig().borderItemModel());
         item.setItemMeta(meta);
         return item;
     }
