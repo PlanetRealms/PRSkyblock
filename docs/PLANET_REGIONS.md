@@ -25,7 +25,7 @@ and bank purchase action as an example. Its objective values now match the descr
 
 `planet_config.json` has optional `borderModel` (default
 `planetrealms_border:boundary_shadow`), used as the PAPER item model on all panels.
-Visual border panels are ProtocolLib packet-only ItemDisplays and do not tick as
+Visual border panels are native NMS packet-only ItemDisplays and do not tick as
 world entities. One small Bukkit TextDisplay + Interaction pair is used per
 currently reachable locked region; it opens the dedicated requirement GUI on
 right-click. The markers are disposed when a planet unloads or its border changes.
@@ -34,12 +34,10 @@ Only planet members may unlock. The server rechecks the requirements and directe
 progression immediately before mutating saved unlocked regions; all other upgrades
 still use their existing workflow.
 
-**Runtime validation:** Use Paper 1.21.11 / Java 25 and a ProtocolLib build that
-supports that protocol. Verify packet metadata display, show/hide on player movement,
-region label clicks, milestone actions, progress updates and reload/unload cleanup.
-
-Packet-only ItemDisplay metadata is version sensitive; validate all transformation
-indexes against the deployed Minecraft server and ProtocolLib binary before release.
+**Runtime validation:** Use Paper 1.21.11 / Java 25. Verify NMS packet metadata
+display, show/hide on player movement, region label clicks, milestone actions,
+progress updates and reload/unload cleanup. Vanilla entity metadata is generated
+by the server itself, not hand-coded via protocol metadata indexes.
 
 ## Packet display visibility fix (October 19, 2026)
 
@@ -51,8 +49,8 @@ even though collision continues to work independently.
 (which **does not spawn** an entity), configures it with the Bukkit display API,
 then builds vanilla `ClientboundAddEntityPacket` and
 `ClientboundSetEntityDataPacket` from that detached entity's native tracker.
-ProtocolLib sends these native packets to each viewer. No border panel is
-registered in the world, persisted, or ticked.
+The packets are sent directly through the player's native NMS connection.
+No border panel is registered in the world, persisted, or ticked.
 
 `PlanetBorderEffects` also invalidates the corresponding viewer's cached
 visibility on Paper's `PlayerChunkLoadEvent` / `PlayerChunkUnloadEvent`,
@@ -60,7 +58,7 @@ so the normal render tick can resend displays after the client receives a
 chunk. The first renderer packet error per planet is logged with its stack
 trace rather than silently losing the border.
 
-The released ProtocolLib 5.4.0 lists support only through 1.21.8. For a
-1.21.11 server use a ProtocolLib development build explicitly supporting
-1.21.11 or a newer compatible release. **Still requires a Java 25 build and
-live player test**; commits alone cannot confirm client rendering.
+The border renderer does not depend on ProtocolLib. The project still declares
+ProtocolLib elsewhere (for the separate fake-item packet handler); this change
+does not remove that independent dependency. **Still requires a Java 25 build
+and live player test** on Paper 1.21.11.

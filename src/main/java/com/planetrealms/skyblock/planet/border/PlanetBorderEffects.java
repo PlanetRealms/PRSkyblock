@@ -521,7 +521,7 @@ public final class PlanetBorderEffects implements Listener {
         this.packetFailureLogged = true;
         INSTANCE.getLogger().log(Level.SEVERE,
                 "Failed to render packet-only planet border for " + this.planet.getPlanetId()
-                        + ". Check the installed ProtocolLib build against Paper 1.21.11.",
+                        + ". Check the Paper 1.21.11 NMS packet constructor and entity metadata.",
                 exception);
     }
 
