@@ -10,7 +10,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.List;
 import java.util.UUID;
@@ -34,10 +36,12 @@ public final class PacketItemDisplay {
 
         // Minecraft 1.21.x Display / ItemDisplay metadata indexes.
         final WrappedDataWatcher watcher = new WrappedDataWatcher();
-        watcher.setObject(11, WrappedDataWatcher.Registry.get(Vector3f.class), new Vector3f(translation));
-        watcher.setObject(12, WrappedDataWatcher.Registry.get(Vector3f.class), new Vector3f(scale));
-        watcher.setObject(13, WrappedDataWatcher.Registry.get(Quaternionf.class), new Quaternionf(rotation));
-        watcher.setObject(14, WrappedDataWatcher.Registry.get(Quaternionf.class), new Quaternionf());
+        final var vectorSerializer = getSerializer(Vector3f.class, Vector3fc.class);
+        final var quaternionSerializer = getSerializer(Quaternionf.class, Quaternionfc.class);
+        watcher.setObject(11, vectorSerializer, new Vector3f(translation));
+        watcher.setObject(12, vectorSerializer, new Vector3f(scale));
+        watcher.setObject(13, quaternionSerializer, new Quaternionf(rotation));
+        watcher.setObject(14, quaternionSerializer, new Quaternionf());
         watcher.setObject(15, WrappedDataWatcher.Registry.get(Byte.class), (byte) 0); // fixed billboard
         watcher.setObject(17, WrappedDataWatcher.Registry.get(Float.class), 1.6f);
         watcher.setObject(18, WrappedDataWatcher.Registry.get(Float.class), 0f);
@@ -50,6 +54,21 @@ public final class PacketItemDisplay {
         metadata = ProtocolLibrary.getProtocolManager().createPacket(PacketType.Play.Server.ENTITY_METADATA);
         metadata.getIntegers().write(0, entityId);
         metadata.getDataValueCollectionModifier().write(0, watcher.toDataValueCollection());
+    }
+
+    /**
+     * Newer Minecraft versions declare their metadata serializers against
+     * JOML interfaces rather than concrete Vector3f/Quaternionf classes.
+     */
+    private static WrappedDataWatcher.Serializer getSerializer(
+            @NotNull Class<?> concrete, @NotNull Class<?> interfaceType) {
+        var serializer = WrappedDataWatcher.Registry.get(concrete);
+        if (serializer == null)
+            serializer = WrappedDataWatcher.Registry.get(interfaceType);
+        if (serializer == null)
+            throw new IllegalStateException("ProtocolLib has no metadata serializer for "
+                    + concrete.getName() + " / " + interfaceType.getName());
+        return serializer;
     }
 
     public void show(@NotNull Player player) {
