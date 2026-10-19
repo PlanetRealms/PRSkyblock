@@ -32,9 +32,11 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -53,6 +55,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PRPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull ForwardPlanetManager forwardPlanetManager;
+    private final @NotNull Map<UUID, CompletableFuture<Boolean>> ongoingPurges = new ConcurrentHashMap<>();
 
     public PlanetManager(@NotNull PRSkyblock plugin) {
         this.plugin = plugin;
@@ -68,6 +71,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private void runActiveCheckTask() {
         plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
                 this.getMap().entrySet().stream()
+                        // Ignore instances being shut down for purge.
+                        .filter(entry -> !ongoingPurges.containsKey(entry.getKey()))
                         // only check inactive planets
                         .filter(entry -> !entry.getValue().isPlanetActive())
                         // wait 20 seconds before checking activity
@@ -253,6 +258,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@Nullable CommandSender initiator, @NotNull UUID planetId) {
+        if (ongoingPurges.containsKey(planetId))
+            return CompletableFuture.completedFuture(null);
+
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
@@ -287,6 +295,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                     );
                                     return CompletableFuture.completedFuture(null);
                                 }
+
+                                if (ongoingPurges.containsKey(planetId))
+                                    return CompletableFuture.completedFuture(null);
 
                                 final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetId);
                                 this.add(planetId, planetInstance);
@@ -363,6 +374,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param planetInstance The PlanetInstance to shut down
      */
     public CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance) {
+        return this.shutdownPlanet(planetInstance, true);
+    }
+
+    private CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance, boolean releaseLock) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet with ID: " + planetInstance.getPlanetId()
@@ -372,7 +387,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         return CompletableFuture.supplyAsync(() -> {
             final PlanetData planetData = planetInstance.getPlanetData();
-            planetData.setLockedBy(null);
+            if (releaseLock)
+                planetData.setLockedBy(null);
             planetDataManager.saveValue(planetData);
             planetDataManager.removeFromCache(planetId);
 
@@ -433,6 +449,30 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return true only after the world and database have both been deleted
      */
     public @NotNull CompletableFuture<Boolean> purgePlanetAsync(@NotNull UUID planetId) {
+        final CompletableFuture<Boolean> result = new CompletableFuture<>();
+        final CompletableFuture<Boolean> running = ongoingPurges.putIfAbsent(planetId, result);
+        if (running != null)
+            return running;
+
+        try {
+            this.performPlanetPurgeAsync(planetId).whenComplete((success, error) -> {
+                if (error != null) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, error);
+                    result.complete(false);
+                } else {
+                    result.complete(Boolean.TRUE.equals(success));
+                }
+                ongoingPurges.remove(planetId, result);
+            });
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to start planet purge for " + planetId, ex);
+            result.complete(false);
+            ongoingPurges.remove(planetId, result);
+        }
+        return result;
+    }
+
+    private @NotNull CompletableFuture<Boolean> performPlanetPurgeAsync(@NotNull UUID planetId) {
         final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
             try {
@@ -441,7 +481,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     // A planet may exist in storage without a loaded instance.
                     shutdownComplete.complete(null);
                 } else {
-                    this.shutdownPlanet(instance).whenComplete((ignored, error) -> {
+                    this.shutdownPlanet(instance, false).whenComplete((ignored, error) -> {
                         if (error != null)
                             shutdownComplete.completeExceptionally(error);
                         else
