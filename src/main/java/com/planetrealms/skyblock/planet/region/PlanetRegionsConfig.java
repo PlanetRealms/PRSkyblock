@@ -86,18 +86,26 @@ public record PlanetRegionsConfig(
     }
 
     /**
-     * A region can be locked only when every remaining unlocked region still
-     * has a directed path from the starting region.
+     * Locking revokes the unlocked status, never the future ability to unlock.
      */
     public boolean canLock(@NotNull Set<@NotNull String> unlocked, @NotNull String target) {
-        if (this.startingRegion.equals(target)
-                || !this.regions.containsKey(target)
-                || !unlocked.contains(target))
-            return false;
+        return !this.startingRegion.equals(target)
+                && this.regions.containsKey(target)
+                && unlocked.contains(target);
+    }
+
+    /**
+     * Return the new unlocked set after revoking a region. Regions no longer
+     * reachable from spawn are also revoked; alternative paths are preserved.
+     */
+    public @NotNull Set<String> regionsRemainingAfterLock(
+            @NotNull Set<String> unlocked, @NotNull String target) {
+        if (!this.canLock(unlocked, target))
+            return Set.copyOf(unlocked);
 
         final Set<String> remaining = new HashSet<>(unlocked);
         remaining.remove(target);
-        return this.reachable(remaining).containsAll(remaining);
+        return Set.copyOf(this.reachable(remaining));
     }
 
     private @NotNull Set<@NotNull String> reachable(@NotNull Set<@NotNull String> allowed) {

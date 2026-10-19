@@ -556,16 +556,15 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Removes one unlocked region without allowing the saved progression graph
-     * to become disconnected from the starting region.
+     * Revoke a region and any inaccessible descendants. This persists only
+     * unlocked regions, so admins or players can unlock them again later.
      */
     public boolean lockRegion(@NotNull String id) {
-        if (!this.getPlanetConfig().regions().canLock(this.unlockedRegions, id))
+        final var regions = this.getPlanetConfig().regions();
+        if (!regions.canLock(this.unlockedRegions, id))
             return false;
 
-        final Set<String> updated = new HashSet<>(this.unlockedRegions);
-        updated.remove(id);
-        this.unlockedRegions = Set.copyOf(updated);
+        this.unlockedRegions = regions.regionsRemainingAfterLock(this.unlockedRegions, id);
         this.postRemoteChange();
         return true;
     }
