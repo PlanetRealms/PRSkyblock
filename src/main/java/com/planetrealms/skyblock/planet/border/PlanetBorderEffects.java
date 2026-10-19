@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.planet.border;
 
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegion;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -38,7 +37,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -50,7 +48,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * visual panel, within a bounded deviation of the true border. Heights stay
  * fixed in world coordinates as the player ascends or descends.</p>
  *
- * <p>All Bukkit entity operations must run on the primary server thread.</p>
+ * <p>Packet sending and region marker lifecycle run on the main thread.</p>
  */
 public final class PlanetBorderEffects implements Listener {
 
@@ -289,7 +287,7 @@ public final class PlanetBorderEffects implements Listener {
 
             ActivePanel panel = this.panels.get(key);
             if (panel == null) {
-                // Prefer reclaiming invisible unused entities to starving new
+                // Prefer reclaiming idle packet descriptions to starving new
                 // visible regions when players move to another area.
                 if (this.panels.size() >= MAX_ACTIVE_PANELS)
                     this.reclaimIdlePanels();
@@ -324,7 +322,7 @@ public final class PlanetBorderEffects implements Listener {
         panel.viewers.remove(id);
         if (!panel.viewers.isEmpty()) return;
 
-        // Hidden-by-default displays are cheap to retain briefly. This prevents
+        // Packet-only display descriptions are cheap to retain briefly. This prevents
         // expensive entity spawn/despawn churn during rapid movement.
         panel.emptySinceTick = this.refreshCount;
     }

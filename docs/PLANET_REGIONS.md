@@ -37,3 +37,6 @@ still use their existing workflow.
 **Runtime validation:** Use Paper 1.21.11 / Java 25 and a ProtocolLib build that
 supports that protocol. Verify packet metadata display, show/hide on player movement,
 region label clicks, milestone actions, progress updates and reload/unload cleanup.
+
+Packet-only ItemDisplay metadata is version sensitive; validate all transformation
+indexes against the deployed Minecraft server and ProtocolLib binary before release.

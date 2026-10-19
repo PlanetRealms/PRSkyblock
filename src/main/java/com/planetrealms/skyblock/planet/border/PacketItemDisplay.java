@@ -35,8 +35,8 @@ public final class PacketItemDisplay {
         // Minecraft 1.21.x Display / ItemDisplay metadata indexes.
         final WrappedDataWatcher watcher = new WrappedDataWatcher();
         watcher.setObject(11, WrappedDataWatcher.Registry.get(Vector3f.class), new Vector3f(translation));
-        watcher.setObject(12, WrappedDataWatcher.Registry.get(Quaternionf.class), new Quaternionf(rotation));
-        watcher.setObject(13, WrappedDataWatcher.Registry.get(Vector3f.class), new Vector3f(scale));
+        watcher.setObject(12, WrappedDataWatcher.Registry.get(Vector3f.class), new Vector3f(scale));
+        watcher.setObject(13, WrappedDataWatcher.Registry.get(Quaternionf.class), new Quaternionf(rotation));
         watcher.setObject(14, WrappedDataWatcher.Registry.get(Quaternionf.class), new Quaternionf());
         watcher.setObject(15, WrappedDataWatcher.Registry.get(Byte.class), (byte) 0); // fixed billboard
         watcher.setObject(17, WrappedDataWatcher.Registry.get(Float.class), 1.6f);
