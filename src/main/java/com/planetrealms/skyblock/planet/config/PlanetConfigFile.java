@@ -21,7 +21,8 @@ public record PlanetConfigFile(
         @NotNull PlanetPointPurchaseConfig pointPurchases,
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
-        @NotNull Map<@NotNull Material, @NotNull CropData> crops
+        @NotNull Map<@NotNull Material, @NotNull CropData> crops,
+        String borderModel
 ) {
     public @NotNull PlanetConfig withRegions(@NotNull PlanetRegionsConfig regions) {
         return new PlanetConfig(
@@ -32,7 +33,8 @@ public record PlanetConfigFile(
                 this.pointPurchases,
                 this.bin,
                 this.upgrades,
-                this.crops
+                this.crops,
+                this.borderModel == null ? PlanetConfig.DEFAULT_BORDER_MODEL : this.borderModel
         );
     }
 }
