@@ -40,3 +40,27 @@ region label clicks, milestone actions, progress updates and reload/unload clean
 
 Packet-only ItemDisplay metadata is version sensitive; validate all transformation
 indexes against the deployed Minecraft server and ProtocolLib binary before release.
+
+## Packet display visibility fix (October 19, 2026)
+
+The initial packet implementation manually guessed metadata indexes and JOML
+serializers. On Paper 1.21.11 this can result in invisible client-side displays
+even though collision continues to work independently.
+
+`PacketItemDisplay` now calls `World.createEntity(..., ItemDisplay.class)`
+(which **does not spawn** an entity), configures it with the Bukkit display API,
+then builds vanilla `ClientboundAddEntityPacket` and
+`ClientboundSetEntityDataPacket` from that detached entity's native tracker.
+ProtocolLib sends these native packets to each viewer. No border panel is
+registered in the world, persisted, or ticked.
+
+`PlanetBorderEffects` also invalidates the corresponding viewer's cached
+visibility on Paper's `PlayerChunkLoadEvent` / `PlayerChunkUnloadEvent`,
+so the normal render tick can resend displays after the client receives a
+chunk. The first renderer packet error per planet is logged with its stack
+trace rather than silently losing the border.
+
+The released ProtocolLib 5.4.0 lists support only through 1.21.8. For a
+1.21.11 server use a ProtocolLib development build explicitly supporting
+1.21.11 or a newer compatible release. **Still requires a Java 25 build and
+live player test**; commits alone cannot confirm client rendering.
