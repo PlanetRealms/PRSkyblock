@@ -3,8 +3,8 @@ package com.planetrealms.skyblock.leaderboard.cmd;
 import com.planetrealms.commandapi.arguments.DoubleArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.AbstractLeaderboardArgument;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.CustomLeaderboardTypeArgument;
@@ -178,7 +178,26 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
         final String targetServer = this.playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.postToServer(new RemotePlayerLeaderboardPointsModifyEvent(uuid, leaderboard, prevValue, value), targetServer);
+            remoteEventBus.postToServerAndWaitForResponse(
+                            new RemotePlayerLeaderboardPointsModifyEvent(uuid, leaderboard, prevValue, value),
+                            targetServer
+                    )
+                    .thenAccept(success -> {
+                        if (!Boolean.TRUE.equals(success)) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.LEADERBOARDS,
+                                    String.format("Remote server %s returned false when modifying leaderboard points for player %s", targetServer, uuid)
+                            );
+                        }
+                    })
+                    .exceptionally(ex -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.LEADERBOARDS,
+                                String.format("Failed to modify leaderboard points for player %s on server %s: %s", uuid, targetServer, ex.getMessage()),
+                                ex
+                        );
+                        return null;
+                    });
             return true;
         }
 
