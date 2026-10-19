@@ -45,8 +45,14 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     public void execute(@NotNull TaskContext taskContext) {
         final Location current = fishHook.getLocation();
         final var velocity = fishHook.getVelocity();
-        final Location predicted = current.clone()
-                .add(velocity.clone().subtract(new Vector(0, 0.2, 0)));
+        final Location predicted = new Location(
+                current.getWorld(),
+                current.getX() + velocity.getX(),
+                current.getY() + velocity.getY() - 0.2,
+                current.getZ() + velocity.getZ(),
+                current.getYaw(),
+                current.getPitch()
+        );
 
         if (velocity.isZero()) 
             zeroVelTicks++;
@@ -60,7 +66,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
          }
 
         // Only remove if it's been zero for a short window and we're not in liquid
-        if (zeroVelTicks >= 5 && !fishHook.getLocation().getBlock().isLiquid()) {
+        if (zeroVelTicks >= 5 && !current.getBlock().isLiquid()) {
             taskContext.cancel();
             return;
         }
@@ -134,56 +140,43 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     }
 
     private @Nullable Location calculateLiquidSurface(@NotNull Location location) {
-        final Location start = location.clone();
-        start.setY((int) Math.floor(start.getY()));
+        final var world = location.getWorld();
+        if (world == null) return null;
 
-        if (!start.getBlock().isLiquid()) return null;
+        final double locX = location.getX();
+        final double locZ = location.getZ();
+        final int startX = location.getBlockX();
+        final int startY = (int) Math.floor(location.getY());
+        final int startZ = location.getBlockZ();
 
-        // A "surface position" is the AIR (or non-liquid) block directly above a liquid block.
-        // We return the position ABOVE the liquid (like your original code).
-        java.util.function.Function<Location, Location> surfaceAboveIfAny = (liquidBlockLoc) -> {
-            if (!liquidBlockLoc.getBlock().isLiquid()) return null;
-            final Location above = liquidBlockLoc.clone().add(0, 1, 0);
-            if (above.getBlock().isLiquid()) return null;
-            return above;
-        };
+        if (!world.getBlockAt(startX, startY, startZ).isLiquid()) return null;
 
-        // First: if we're already at a surface boundary, return it.
-        Location immediate = surfaceAboveIfAny.apply(start);
-        if (immediate != null) return immediate;
+        if (!world.getBlockAt(startX, startY + 1, startZ).isLiquid())
+            return new Location(world, locX, startY + 1, locZ, location.getYaw(), location.getPitch());
 
-        // We are in a column (liquid above). We search DOWN for a surface,
-        // but at each Y we also check a small horizontal radius to find the pool surface.
-        final int maxDown = 160;      // maximum vertical distance to search down
-        final int horizRadius = 3;    // search radius around the fall at each level
-        final int maxYChecks = 160;   // safety: same as maxDown
+        final int maxDown = 160;
+        final int horizRadius = 3;
 
-        Location levelCenter = start.clone();
+        for (int dy = 0; dy <= maxDown; dy++) {
+            final int y = startY - dy;
 
-        for (int dy = 0; dy <= maxYChecks; dy++) {
-            Location level = levelCenter.clone().add(0, -dy, 0);
+            if (!world.getBlockAt(startX, y, startZ).isLiquid()) break;
 
-            // If we've left liquid entirely, stop; no surface connected below this point
-            // (this prevents scanning through caves/air forever).
-            if (!level.getBlock().isLiquid()) break;
-
-            // Search this Y-level around the fall for any surface
             for (int dx = -horizRadius; dx <= horizRadius; dx++) {
                 for (int dz = -horizRadius; dz <= horizRadius; dz++) {
-                    // (optional) circle mask to reduce checks a bit
                     if (dx * dx + dz * dz > horizRadius * horizRadius) continue;
 
-                    Location candidateLiquid = level.clone().add(dx, 0, dz);
-                    Location surface = surfaceAboveIfAny.apply(candidateLiquid);
-                    if (surface != null) {
-                        return surface;
+                    final int candidateX = startX + dx;
+                    final int candidateZ = startZ + dz;
+
+                    if (world.getBlockAt(candidateX, y, candidateZ).isLiquid()
+                            && !world.getBlockAt(candidateX, y + 1, candidateZ).isLiquid()) {
+                        return new Location(world, locX + dx, y + 1, locZ + dz, location.getYaw(), location.getPitch());
                     }
                 }
             }
-
-            if (dy == maxDown) break;
         }
 
-        return null; // caller will remove hook as you require
+        return null;
     }
 }
