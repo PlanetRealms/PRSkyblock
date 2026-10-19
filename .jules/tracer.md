@@ -19,3 +19,9 @@
 **Learning:** In cross-server trading, remote event listeners (`RemotePlayerTradeItemAddListener`, `RemotePlayerTradeItemRemoveListener`, `RemotePlayerTradeMoneyOfferListener`, and `RemotePlayerTradeSetAcceptListener`) receive events to mutate state for a specific player involved in a trade. Calling `trade.getPlayerInstance(playerId)` can return `null` if the player UUID in the event does not belong to the trade instance (e.g., due to invalid/malicious events, missing state, or cancelled trades). Listeners must explicitly validate `trade.getPlayerInstance(playerId)` for null before accessing fields or methods like `.getItems()`, `.setMoneyOffer()`, or `.setAccepted()`.
 
 **Action:** Always check that `trade.getPlayerInstance(playerId)` is non-null before mutating trade instance state in Remote Trade event listeners, logging an error via `DEBUG_LOGGER.error` and returning early if null.
+
+## 2026-10-18 - Avoid Bukkit API Calls in Remote Event Subscriber Threads
+
+**Learning:** Remote Event subscriber methods (`onEventInternal`) execute on RabbitMQ worker threads. Calling Bukkit API methods such as `Bukkit.getPlayer(uuid)` in these listeners introduces thread-safety hazards and potential `ConcurrentModificationException`s. Instead, look up cached plugin data objects directly via `PRPlayerManager.getFromCache(uuid)` or `PlanetDataManager.getFromCache(uuid)`.
+
+**Action:** Do not invoke `Bukkit.getPlayer(uuid)` in Remote Event subscriber threads to gate access to cached player data; look up `PRPlayer` directly via `playerManager.getFromCache(uuid)` and handle `null` cache results cleanly.

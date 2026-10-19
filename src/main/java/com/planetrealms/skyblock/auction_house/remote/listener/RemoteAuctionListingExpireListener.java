@@ -7,8 +7,6 @@ import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingExpireEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -22,18 +20,16 @@ public class RemoteAuctionListingExpireListener implements SkyblockRemoteEventSu
     public void onEventInternal(@NotNull RemoteAuctionListingExpireEvent event) {
         final AuctionHouseItem item = event.getItem();
         final UUID sellerId = item.getSellerId();
-        final Player player = Bukkit.getPlayer(sellerId);
 
-        if (player != null) {
-            final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(sellerId);
-            if (prPlayer == null) {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLAYER_DATA,
-                        "Could not add expired auction item for player " + sellerId + " because player is null in cache"
-                );
-                return;
-            }
-            prPlayer.addExpiredItem(item);
+        final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(sellerId);
+        if (prPlayer == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    "Could not add expired auction item for player " + sellerId + " because player is null in cache"
+            );
+            return;
         }
+
+        prPlayer.addExpiredItem(item);
     }
 }
