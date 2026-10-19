@@ -1,12 +1,12 @@
 package com.planetrealms.skyblock.planet.border;
 
+import com.comphenix.protocol.ProtocolLibrary;
+import com.comphenix.protocol.events.PacketContainer;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.entity.CraftEntity;
-import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -21,8 +21,8 @@ import org.joml.Vector3f;
  * to the world: Paper's createEntity() builds a detached vanilla entity.
  *
  * Use the server's native entity metadata serialization rather than hardcoding
- * metadata indexes. The native packets are built once and sent through the
- * player's NMS connection, without ProtocolLib in the rendering path.
+ * metadata indexes or guessing ProtocolLib's JOML serializers. Both packets
+ * are built once and reused for every viewer of this panel.
  *
  * All methods must be called from the primary server thread.
  */
@@ -30,8 +30,8 @@ public final class PacketItemDisplay {
     private final int entityId;
     private final int originChunkX;
     private final int originChunkZ;
-    private final ClientboundAddEntityPacket spawnPacket;
-    private final ClientboundSetEntityDataPacket metadataPacket;
+    private final PacketContainer spawnPacket;
+    private final PacketContainer metadataPacket;
 
     public PacketItemDisplay(@NotNull Location location, @NotNull ItemStack item,
                              @NotNull Vector3f translation, @NotNull Quaternionf rotation,
@@ -65,14 +65,16 @@ public final class PacketItemDisplay {
         this.originChunkX = location.getBlockX() >> 4;
         this.originChunkZ = location.getBlockZ() >> 4;
 
-        this.spawnPacket = new ClientboundAddEntityPacket(
+        this.spawnPacket = PacketContainer.fromPacket(new ClientboundAddEntityPacket(
                 entityId, handle.getUUID(), location.getX(), location.getY(), location.getZ(),
                 location.getPitch(), location.getYaw(), handle.getType(), 0, Vec3.ZERO, location.getYaw()
-        );
+        ));
         final var trackedValues = handle.getEntityData().getNonDefaultValues();
         if (trackedValues == null || trackedValues.isEmpty())
             throw new IllegalStateException("ItemDisplay has no non-default metadata");
-        this.metadataPacket = new ClientboundSetEntityDataPacket(entityId, trackedValues);
+        this.metadataPacket = PacketContainer.fromPacket(
+                new ClientboundSetEntityDataPacket(entityId, trackedValues)
+        );
     }
 
     public boolean isInChunk(int chunkX, int chunkZ) {
@@ -80,14 +82,15 @@ public final class PacketItemDisplay {
     }
 
     public void show(@NotNull Player player) {
-        final var connection = ((CraftPlayer) player).getHandle().connection;
-        connection.send(spawnPacket);
-        connection.send(metadataPacket);
+        final var manager = ProtocolLibrary.getProtocolManager();
+        manager.sendServerPacket(player, spawnPacket);
+        manager.sendServerPacket(player, metadataPacket);
     }
 
     public void hide(@NotNull Player player) {
-        ((CraftPlayer) player).getHandle().connection.send(
-                new ClientboundRemoveEntitiesPacket(entityId)
-        );
+        final var destroy = ProtocolLibrary.getProtocolManager()
+                .createPacket(com.comphenix.protocol.PacketType.Play.Server.ENTITY_DESTROY);
+        destroy.getIntLists().write(0, java.util.List.of(entityId));
+        ProtocolLibrary.getProtocolManager().sendServerPacket(player, destroy);
     }
 }
