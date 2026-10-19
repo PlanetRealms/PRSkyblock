@@ -19,6 +19,10 @@ import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgr
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
+import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
+import com.planetrealms.toolkit.builder.ItemBuilder;
+import com.planetrealms.commons.utils.ColorUtils;
+import org.bukkit.Material;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -90,7 +94,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
-        // Region progression will receive its own GUI. No legacy level buttons.
+        // Restore the old level-button row, but link to region-specific upgrades.
+        this.remotePlanetData.getPlanetConfig().regions().regions().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> this.levelsPane.addItem(this.getRegionButton(entry.getKey())));
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
@@ -106,6 +113,33 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private void addItem(@NotNull GuiItem item, @NotNull String slotName) {
         for (int slot : this.items.get(slotName).slots())
             this.staticPane.addItem(item, Slot.fromIndex(slot));
+    }
+
+    private GuiItem getRegionButton(@NotNull String regionId) {
+        final var config = this.remotePlanetData.getPlanetConfig().regions();
+        final var region = config.regions().get(regionId);
+        final var unlocked = this.remotePlanetData.getUnlockedRegions();
+        final PlanetLevelUpgradeStatus status = unlocked.contains(regionId)
+                ? PlanetLevelUpgradeStatus.UNLOCKED
+                : config.canUnlock(unlocked, regionId)
+                ? PlanetLevelUpgradeStatus.IN_PROGRESS : PlanetLevelUpgradeStatus.LOCKED;
+        final Material material = switch (status) {
+            case UNLOCKED -> Material.LIME_STAINED_GLASS_PANE;
+            case IN_PROGRESS -> Material.YELLOW_STAINED_GLASS_PANE;
+            case LOCKED -> Material.RED_STAINED_GLASS_PANE;
+        };
+        final String name = region.levelUpgrade() == null ? regionId : region.levelUpgrade().name();
+        return GuiButton.of(new ItemBuilder(material)
+                        .displayName(ColorUtils.color("<yellow><bold>" + name))
+                        .lore(ColorUtils.color(java.util.List.of(
+                                "<gray>Status: <white>" + status.name(),
+                                "<gray>Click to see the requirements and progress."
+                        ))),
+                event -> {
+                    event.setCancelled(true);
+                    new PlanetRegionUnlockGUI(player, this.getPlanetData(), null, regionId)
+                            .show(event.getWhoClicked());
+                });
     }
 
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
