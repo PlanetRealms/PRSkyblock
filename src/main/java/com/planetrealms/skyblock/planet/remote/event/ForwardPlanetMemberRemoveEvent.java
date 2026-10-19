@@ -8,7 +8,7 @@ import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
- * Removes a purged player from the planet hosted on another server.
+ * Removes a player from the planet hosted on another server.
  */
 @Getter
 public class ForwardPlanetMemberRemoveEvent extends RemotePlanetPlayerRPCEvent<Boolean> {

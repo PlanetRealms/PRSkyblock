@@ -59,7 +59,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     }
 
     /**
-     * Removes a purged player from another planet on the server responsible for
+     * Removes a player from another planet on the server responsible for
      * that planet. A missing planet is already clean and may be retried safely.
      */
     public boolean removeMember(@NotNull UUID planetId, @NotNull UUID playerId) {

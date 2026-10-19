@@ -95,14 +95,12 @@ public class PlanetUtils {
         PLAYER_MANAGER.saveValue(player);
     }
 
+    // FIXME we can make this a boolean. Check for the removeMember return
     public static void removePlayerFromPlanetData(
             @NotNull UUID playerId,
             @NotNull PlanetData planetData
     ) {
-        planetData.removeMember(playerId);
-        planetData.removeSavedPlayerLocation(playerId);
-        PLANET_DATA_MANAGER.saveValue(planetData);
-
+        PLANET_DATA_MANAGER.removeMember(planetData.getPlanetId(), playerId);
         final PlanetInstance instance = PLANET_MANAGER.get(planetData.getPlanetId());
 
         new PlanetMemberRemoveEvent(instance, playerId).callEvent();
