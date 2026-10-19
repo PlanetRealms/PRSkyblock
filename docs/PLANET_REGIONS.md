@@ -25,8 +25,8 @@ and bank purchase action as an example. Its objective values now match the descr
 
 `planet_config.json` has optional `borderModel` (default
 `planetrealms_border:boundary_shadow`), used as the PAPER item model on all panels.
-Visual border panels are ProtocolLib packet-only ItemDisplays and do not tick as
-world entities. One small Bukkit TextDisplay + Interaction pair is used per
+Visual border panels are ProtocolLib `SPAWN_ENTITY` / `ENTITY_METADATA`
+packet-only ItemDisplays and do not tick as world entities. One small Bukkit TextDisplay + Interaction pair is used per
 currently reachable locked region; it opens the dedicated requirement GUI on
 right-click. The markers are disposed when a planet unloads or its border changes.
 
@@ -38,8 +38,10 @@ still use their existing workflow.
 supports that protocol. Verify packet metadata display, show/hide on player movement,
 region label clicks, milestone actions, progress updates and reload/unload cleanup.
 
-Packet-only ItemDisplay metadata is version sensitive; validate all transformation
-indexes against the deployed Minecraft server and ProtocolLib binary before release.
+Packet-only ItemDisplay metadata is version sensitive. The renderer obtains
+metadata directly from the configured detached Bukkit entity, wraps the original
+native `DataValue` handles with ProtocolLib `WrappedDataValue`, and never guesses
+metadata indexes or serializers. Verify rendering on the deployed server.
 
 ## Packet display visibility fix (October 19, 2026)
 
@@ -47,12 +49,15 @@ The initial packet implementation manually guessed metadata indexes and JOML
 serializers. On Paper 1.21.11 this can result in invisible client-side displays
 even though collision continues to work independently.
 
-`PacketItemDisplay` now calls `World.createEntity(..., ItemDisplay.class)`
-(which **does not spawn** an entity), configures it with the Bukkit display API,
-then builds vanilla `ClientboundAddEntityPacket` and
-`ClientboundSetEntityDataPacket` from that detached entity's native tracker.
-ProtocolLib sends these native packets to each viewer. No border panel is
-registered in the world, persisted, or ticked.
+`PacketItemDisplay` calls `World.createEntity(..., ItemDisplay.class)`
+(which **does not spawn** an entity) and configures it through the Bukkit display
+API. It builds both the spawn and metadata packets with ProtocolLib's
+`PacketContainer` APIs. Crucially, `ENTITY_METADATA` receives `WrappedDataValue`
+instances wrapping the detached entity's **actual native DataValue handles**,
+not manually assigned indexes or guessed serializers. This retains the visibility
+fix without importing the NMS `ClientboundAddEntityPacket` /
+`ClientboundSetEntityDataPacket` types. No border panel is registered in the
+world, persisted, or ticked.
 
 `PlanetBorderEffects` also invalidates the corresponding viewer's cached
 visibility on Paper's `PlayerChunkLoadEvent` / `PlayerChunkUnloadEvent`,
