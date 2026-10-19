@@ -25,8 +25,10 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -71,6 +73,19 @@ public class PlanetWorldManager {
     private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
     private final CountDownLatch templateWorldLoadLatch = new CountDownLatch(1);
     private volatile boolean templateWorldsLoaded = false;
+    private final Set<UUID> planetsBeingPurged = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Prevent an already queued world load from reviving a world during purge.
+     * The planet manager calls this before beginning the shutdown sequence.
+     */
+    public void preventPlanetWorldLoads(@NotNull UUID planetId) {
+        planetsBeingPurged.add(planetId);
+    }
+
+    public void resumePlanetWorldLoads(@NotNull UUID planetId) {
+        planetsBeingPurged.remove(planetId);
+    }
 
     /**
      * Asynchronously loads the configured start world templates.
@@ -127,6 +142,9 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if the world is not found on the database or loading fails.
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorldAsync(@NotNull UUID uuid) {
+        if (planetsBeingPurged.contains(uuid))
+            return CompletableFuture.completedFuture(null);
+
         final String worldName = WORLD_PREFIX + uuid;
         if (slimePaperAPI.getLoadedWorld(worldName) != null)
             // If the world is already loaded, return it immediately
@@ -168,6 +186,10 @@ public class PlanetWorldManager {
 
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
+                    if (planetsBeingPurged.contains(uuid)) {
+                        worldFuture.complete(null);
+                        return;
+                    }
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
                     worldFuture.complete(loadedWorld);
                 } catch (Exception e) {
@@ -192,9 +214,15 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if creation fails
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
+        if (planetsBeingPurged.contains(uuid))
+            return CompletableFuture.completedFuture(null);
+
         // First do the async work
         return CompletableFuture.supplyAsync(() -> {
             try {
+                if (planetsBeingPurged.contains(uuid))
+                    return null;
+
                 if (!templateWorldsLoaded || templateWorlds.isEmpty()) {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,"No start worlds templates are loaded, cannot create player planet: " + uuid);
                     return null;
@@ -221,6 +249,10 @@ public class PlanetWorldManager {
             final CompletableFuture<SlimeWorldInstance> future = new CompletableFuture<>();
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
+                    if (planetsBeingPurged.contains(uuid)) {
+                        future.complete(null);
+                        return;
+                    }
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Created new planet for player: " + uuid + " using template: " + newWorld.getName());
                     future.complete(loadedWorld);

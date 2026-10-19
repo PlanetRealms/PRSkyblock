@@ -454,8 +454,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (running != null)
             return running;
 
+        planetWorldManager.preventPlanetWorldLoads(planetId);
         try {
             this.performPlanetPurgeAsync(planetId).whenComplete((success, error) -> {
+                planetWorldManager.resumePlanetWorldLoads(planetId);
                 if (error != null) {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, error);
                     result.complete(false);
@@ -466,6 +468,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             });
         } catch (Exception ex) {
             DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to start planet purge for " + planetId, ex);
+            planetWorldManager.resumePlanetWorldLoads(planetId);
             result.complete(false);
             ongoingPurges.remove(planetId, result);
         }
