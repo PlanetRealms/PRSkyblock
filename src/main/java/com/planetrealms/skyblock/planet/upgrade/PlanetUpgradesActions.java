@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgr
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
+import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -92,4 +93,16 @@ public class PlanetUpgradesActions {
                     );
                 });
     }
+    /** Apply restored per-region reward actions after a successful local unlock. */
+    public static void runRegionUpgradeActions(@NotNull PRPlayer player,
+                                               @NotNull RemotePlanetData planetData,
+                                               @NotNull PlanetLevelUpgrade upgrade) {
+        INSTANCE.getCustomActionManager().runAction(
+                new RemotePlanetActionContext(player, planetData),
+                upgrade.actionsForInitiator(),
+                new HashMap<>()
+        );
+        runMemberActions(player.getPlayerId(), upgrade.actionsForMembers(), planetData);
+    }
+
 }
