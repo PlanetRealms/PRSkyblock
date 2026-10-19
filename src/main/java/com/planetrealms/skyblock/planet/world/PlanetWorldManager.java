@@ -293,6 +293,70 @@ public class PlanetWorldManager {
     }
 
     /**
+     * Unloads a planet world on the main thread, waiting for players to transfer
+     * out if necessary, then deletes its persisted Slime world asynchronously.
+     * The caller must shut down the planet instance before invoking this method.
+     *
+     * @return true when the world is gone (including an already missing world)
+     */
+    public @NotNull CompletableFuture<Boolean> deletePlanetWorldAsync(@NotNull UUID planetId) {
+        final CompletableFuture<Boolean> worldUnloaded = new CompletableFuture<>();
+        taskScheduler.schedule(Tasks.sync(plugin, ctx ->
+                this.attemptPurgeWorldUnload(planetId, worldUnloaded, 0)
+        ));
+
+        return worldUnloaded.thenCompose(unloaded -> {
+            if (!unloaded)
+                return CompletableFuture.completedFuture(false);
+
+            return CompletableFuture.supplyAsync(() -> {
+                try {
+                    slimeLoader.deleteWorld(WORLD_PREFIX + planetId);
+                    return true;
+                } catch (UnknownWorldException ignored) {
+                    // A missing world is valid when retrying a partially completed purge.
+                    return true;
+                } catch (IOException ex) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to delete world for planet " + planetId, ex);
+                    return false;
+                }
+            });
+        });
+    }
+
+    /**
+     * Bukkit worlds must be unloaded on the main thread. Give pending player
+     * transfers up to ten additional seconds before reporting failure.
+     */
+    private void attemptPurgeWorldUnload(
+            @NotNull UUID planetId,
+            @NotNull CompletableFuture<Boolean> result,
+            int attempts
+    ) {
+        try {
+            final String worldName = WORLD_PREFIX + planetId;
+            final var world = Bukkit.getWorld(worldName);
+            if (world == null || Bukkit.unloadWorld(world, false)) {
+                result.complete(true);
+                return;
+            }
+
+            if (attempts >= 10) {
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Cannot unload planet world " + worldName + " for purge");
+                result.complete(false);
+                return;
+            }
+
+            taskScheduler.schedule(Tasks.later(plugin, 20L, ctx ->
+                    this.attemptPurgeWorldUnload(planetId, result, attempts + 1)
+            ));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to unload planet world for purge: " + planetId, ex);
+            result.complete(false);
+        }
+    }
+
+    /**
      * Synchronously saves all player worlds.
      * This method iterates through all loaded worlds and saves them.
      * It is intended to be called when the server is shutting down otherwise it can be done asynchronously.

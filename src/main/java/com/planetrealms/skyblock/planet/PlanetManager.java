@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.planet;
 
-import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -28,13 +27,11 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -430,84 +427,58 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     /**
-     * Purges a planet on the server that owns its loaded world. Unloading must finish
-     * before the Slime world and Morphia document are deleted, otherwise an active
-     * world (or a delayed save) can recreate the data.
+     * Purges the planet on its hosting server. Wait for regular instance shutdown
+     * before unloading and deleting its world, then remove the database record.
      *
-     * @return true only when world and database cleanup have both completed
+     * @return true only after the world and database have both been deleted
      */
     public @NotNull CompletableFuture<Boolean> purgePlanetAsync(@NotNull UUID planetId) {
-        final CompletableFuture<Boolean> worldUnloaded = new CompletableFuture<>();
+        final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
             try {
                 final PlanetInstance instance = this.get(planetId);
-                if (instance != null)
-                    this.shutdownPlanet(instance)
-                            .thenRun(() -> this.attemptPurgeWorldUnload(planetId, worldUnloaded, 0));
+                if (instance == null) {
+                    // A planet may exist in storage without a loaded instance.
+                    shutdownComplete.complete(null);
+                } else {
+                    this.shutdownPlanet(instance).whenComplete((ignored, error) -> {
+                        if (error != null)
+                            shutdownComplete.completeExceptionally(error);
+                        else
+                            shutdownComplete.complete(null);
+                    });
+                }
             } catch (Exception ex) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to shut down planet " + planetId, ex);
-                worldUnloaded.complete(false);
+                shutdownComplete.completeExceptionally(ex);
             }
         }));
 
-        return worldUnloaded.thenCompose(unloaded -> {
-            if (!unloaded)
-                return CompletableFuture.completedFuture(false);
+        return shutdownComplete
+                .thenCompose(ignored -> planetWorldManager.deletePlanetWorldAsync(planetId))
+                .thenCompose(worldDeleted -> {
+                    if (!worldDeleted)
+                        return CompletableFuture.completedFuture(false);
 
-            return CompletableFuture.supplyAsync(() -> {
-                try {
-                    plugin.getSlimeLoader().deleteWorld(PlanetWorldManager.WORLD_PREFIX + planetId);
-                } catch (UnknownWorldException ignored) {
-                    // A missing world is valid when retrying a partially completed purge.
-                } catch (IOException ex) {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to delete world for planet " + planetId, ex);
+                    return CompletableFuture.supplyAsync(() -> {
+                        this.remove(planetId);
+
+                        // remove() marks the ID for deletion even if it was never cached here.
+                        planetDataManager.remove(planetId);
+                        if (!planetDataManager.saveAction()) {
+                            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to delete database data for planet " + planetId);
+                            return false;
+                        }
+
+                        planetDataManager.setCachedPlanetTag(planetId, null);
+                        plugin.getRemoteEventBus().post(new RemotePlanetPurgeEvent(planetId));
+                        DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
+                        return true;
+                    });
+                })
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, ex);
                     return false;
-                }
-
-                // remove() marks the ID for deletion even if it was never cached here.
-                planetDataManager.remove(planetId);
-                if (!planetDataManager.saveAction()) {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to delete database data for planet " + planetId);
-                    return false;
-                }
-
-                planetDataManager.setCachedPlanetTag(planetId, null);
-                plugin.getRemoteEventBus().post(new RemotePlanetPurgeEvent(planetId));
-                DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
-                return true;
-            });
-        }).exceptionally(ex -> {
-            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, ex);
-            return false;
-        });
-    }
-
-    /**
-     * A shutdown may still be transferring players out of the world. Retry on
-     * the main thread rather than deleting a world that is still loaded.
-     */
-    private void attemptPurgeWorldUnload(
-            @NotNull UUID planetId,
-            @NotNull CompletableFuture<Boolean> result,
-            int attempts
-    ) {
-        final String worldName = PlanetWorldManager.WORLD_PREFIX + planetId;
-        final var world = Bukkit.getWorld(worldName);
-        if (world == null || Bukkit.unloadWorld(world, false)) {
-            this.remove(planetId);
-            result.complete(true);
-            return;
-        }
-
-        if (attempts >= 10) {
-            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Cannot unload planet world " + worldName + " for purge");
-            result.complete(false);
-            return;
-        }
-
-        taskScheduler.schedule(Tasks.later(plugin, 20L, ctx ->
-                this.attemptPurgeWorldUnload(planetId, result, attempts + 1)
-        ));
+                });
     }
 
     /**
