@@ -155,6 +155,13 @@ public class PlanetData implements PlanetUpgradeView {
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
+    /**
+     * Removes the saved location of a player on this planet.
+     * This method is package-private to restrict access to the PlanetDataManager.
+     * It does not trigger a remote change notification, as saved player locations are not part of RemotePlanetData.
+     *
+     * @param playerId The UUID of the player whose saved location is to be removed.
+     */
     void removeSavedPlayerLocation(@NotNull UUID playerId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,
@@ -178,6 +185,11 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
+    /**
+     * Removes a member from the planet's member list.
+     * This method is package-private to restrict access to the PlanetDataManager.
+     * It also triggers a remote change notification to update other servers about the member removal.
+     */
     void removeMember(@NotNull UUID memberId) {
         this.members.remove(memberId);
         this.postRemoteChange();
@@ -323,6 +335,13 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
+    /**
+     * Sets the planet tag for this planet.
+     * This method is package-private to restrict access to the PlanetDataManager.
+     * It also triggers a remote change notification to update other servers about the tag change.
+     *
+     * @param planetTag The new tag for the planet, or null to remove the tag.
+     */
     void setPlanetTag(@Nullable String planetTag) {
         this.planetTag = planetTag;
         this.postRemoteChange();
