@@ -65,9 +65,6 @@ dependencies {
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.0")
     compileOnly("com.github.ThomasWega:BlockTracker:775e8d3ab2")
 
-    testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
-
     compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.8")
 }
 

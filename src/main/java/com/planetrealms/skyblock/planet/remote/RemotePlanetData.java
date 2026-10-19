@@ -36,7 +36,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final long bankBalance;
     @Unmodifiable
     private final @NotNull Map<@NotNull PlanetUpgrade, @NotNull Integer> upgrades;
-    private final @NotNull Set<String> unlockedRegions;
+    private final @NotNull Set<@NotNull String> unlockedRegions;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
