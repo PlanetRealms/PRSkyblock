@@ -44,6 +44,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -199,9 +200,9 @@ public class PRPlayer {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull String, @NotNull Double> getCustomLeaderboardValues() {
-        return Map.copyOf(this.customLeaderboardValues);
+        return Collections.unmodifiableMap(this.customLeaderboardValues);
     }
 
     @Unmodifiable
@@ -223,9 +224,9 @@ public class PRPlayer {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull PREconomyType, @NotNull Long> getCurrencies() {
-        return Map.copyOf(this.currencies);
+        return Collections.unmodifiableMap(this.currencies);
     }
 
     /**
