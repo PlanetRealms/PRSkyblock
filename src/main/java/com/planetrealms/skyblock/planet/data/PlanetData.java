@@ -534,6 +534,24 @@ public class PlanetData implements PlanetUpgradeView {
                 : this.upgrades.getUpgradeLevel(upgrade);
     }
 
+    /**
+     * Return the actual persisted unlocked-region state.
+     *
+     * PlanetUpgradeView's default implementation is only for config-only
+     * views and always returns the starting region. Without this override,
+     * callers such as region commands, GUI snapshots, remote synchronization
+     * and locked-region markers all see stale starting-region-only data.
+     *
+     * The field is replaced with an immutable snapshot on each mutation.
+     * Defensive copying also protects against mutable collections restored
+     * by persistence.
+     */
+    @Override
+    @Unmodifiable
+    public @NotNull Set<@NotNull String> getUnlockedRegions() {
+        return Set.copyOf(this.unlockedRegions);
+    }
+
     @Override
     public @NotNull PlanetBorder getPlanetBorder() {
         return this.getPlanetConfig().regions().border(this.unlockedRegions);
