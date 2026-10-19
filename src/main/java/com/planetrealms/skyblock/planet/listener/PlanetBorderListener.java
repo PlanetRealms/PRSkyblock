@@ -19,6 +19,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
@@ -37,7 +38,10 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public final class PlanetBorderListener {
     private static final double PLAYER_RADIUS = 0.43;
-    private static final double BORDER_PUSH_SPEED = 0.03;
+    // Never add artificial inward velocity after touching the wall.
+    // Avoid sending repeated velocity packets, especially while falling.
+    private static final int HORIZONTAL_VELOCITY_COOLDOWN_TICKS = 5;
+    private static final double OUTWARD_VELOCITY_EPSILON = 0.001;
     private static final double SWEPT_CHECK_DISTANCE_SQUARED = 0.25 * 0.25;
     private static final Map<UUID, PlanetBorderListener> BY_WORLD = new ConcurrentHashMap<>();
 
@@ -67,6 +71,7 @@ public final class PlanetBorderListener {
     };
 
     private final @NotNull PlanetInstance planetInstance;
+    private final Map<UUID, Integer> lastVelocityCancelTick = new HashMap<>();
     private volatile boolean requested;
     private boolean registered;
 
@@ -75,65 +80,89 @@ public final class PlanetBorderListener {
 
         final Location from = event.getFrom();
         final Location to = event.getTo();
-        if (from.getX() == to.getX() && from.getZ() == to.getZ())
-            return;
-
-        // All occupants of the planet world are subject to its boundaries.
-        // Membership/visitor caches can lag behind teleports and proxy joins.
         final PlanetBorderOutline outline = this.planetInstance.getBorder().getOutline();
+        final boolean fromInside = outline.contains(from.getX(), from.getZ(), PLAYER_RADIUS);
+        final boolean toInside = outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS);
+
+        // If the player was already beyond the edge (lag, world reload,
+        // external teleport or a newly locked region), they need a one-time
+        // positional recovery. Always accept movement BACK into the planet.
+        if (!fromInside) {
+            if (toInside) return;
+            final PlanetBorderOutline.Point recovered =
+                    outline.recover(to.getX(), to.getZ(), PLAYER_RADIUS);
+            this.correctHorizontal(event, recovered);
+            this.cancelOutwardVelocity(event, recovered, to);
+            return;
+        }
+
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
+        if (dx == 0 && dz == 0) return;
 
-        // Fast path for ordinary movement; larger steps also test the path
-        // between endpoints to prevent skipping across thin corners.
-        if (dx * dx + dz * dz <= SWEPT_CHECK_DISTANCE_SQUARED
-                && outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS))
+        // Normal motion stays untouched, including jumping or free-falling
+        // next to the border. Swept tests prevent skipping across a thin edge.
+        if (toInside && dx * dx + dz * dz <= SWEPT_CHECK_DISTANCE_SQUARED)
             return;
 
         final PlanetBorderOutline.Point safe = outline.constrain(
-                from.getX(), from.getZ(), to.getX(), to.getZ(), PLAYER_RADIUS
-        );
-        if (safe.x() == to.getX() && safe.z() == to.getZ())
-            return;
+                from.getX(), from.getZ(), to.getX(), to.getZ(), PLAYER_RADIUS);
+        if (safe.x() == to.getX() && safe.z() == to.getZ()) return;
 
-        final Location corrected = to.clone();
+        // This is necessary for client-directed walking input: cancelling
+        // velocity alone does not prevent a client from sending an out-of-bounds
+        // position. Only X/Z are corrected; Y, pitch and yaw remain from 'to'.
+        this.correctHorizontal(event, safe);
+        this.cancelOutwardVelocity(event, safe, to);
+    }
+
+    /** Restrict only X/Z and keep the client-provided falling/jumping Y. */
+    private void correctHorizontal(@NotNull PlayerMoveEvent event,
+                                   @NotNull PlanetBorderOutline.Point safe) {
+        final Location corrected = event.getTo().clone();
         corrected.setX(safe.x());
         corrected.setZ(safe.z());
         event.setTo(corrected);
-        this.pushInside(event, safe, to);
     }
 
     /**
-     * Removes only the horizontal velocity component pushing through the
-     * boundary and replaces it with a very small inward component.
-     *
-     * <p>Tangential and vertical velocity are preserved so falling along the
-     * border is unaffected and repeated collisions cannot build speed.</p>
+     * Cancel the outward horizontal component, never replace it with an
+     * inward push. While airborne we avoid setVelocity entirely: Bukkit
+     * sends a full XYZ velocity packet, which can repeatedly resynchronize
+     * gravity and produce the sticky/floating effect reported at the border.
+     * Horizontal positional clamping above still prevents entering locked land.
      */
-    private void pushInside(
+    private void cancelOutwardVelocity(
             @NotNull PlayerMoveEvent event,
             @NotNull PlanetBorderOutline.Point safe,
             @NotNull Location attempted
     ) {
+        final var player = event.getPlayer();
+        if (!player.isOnGround()) return;
+
         double normalX = safe.x() - attempted.getX();
         double normalZ = safe.z() - attempted.getZ();
-        final double lengthSquared = normalX * normalX + normalZ * normalZ;
-        if (lengthSquared <= 1.0E-12)
+        final double normalSquared = normalX * normalX + normalZ * normalZ;
+        if (normalSquared <= 1.0E-12) return;
+
+        final double invLength = 1.0 / Math.sqrt(normalSquared);
+        normalX *= invLength;
+        normalZ *= invLength;
+
+        final Vector velocity = player.getVelocity();
+        final double inward = velocity.getX() * normalX + velocity.getZ() * normalZ;
+        if (inward >= -OUTWARD_VELOCITY_EPSILON) return;
+
+        final int tick = Bukkit.getCurrentTick();
+        final Integer previous = this.lastVelocityCancelTick.get(player.getUniqueId());
+        if (previous != null && tick - previous < HORIZONTAL_VELOCITY_COOLDOWN_TICKS)
             return;
 
-        final double inverseLength = 1.0 / Math.sqrt(lengthSquared);
-        normalX *= inverseLength;
-        normalZ *= inverseLength;
-
-        final Vector velocity = event.getPlayer().getVelocity();
-        final double inwardSpeed = velocity.getX() * normalX + velocity.getZ() * normalZ;
-        if (inwardSpeed >= BORDER_PUSH_SPEED)
-            return;
-
-        final double adjustment = BORDER_PUSH_SPEED - inwardSpeed;
-        velocity.setX(velocity.getX() + normalX * adjustment);
-        velocity.setZ(velocity.getZ() + normalZ * adjustment);
-        event.getPlayer().setVelocity(velocity);
+        this.lastVelocityCancelTick.put(player.getUniqueId(), tick);
+        velocity.setX(velocity.getX() - inward * normalX);
+        velocity.setZ(velocity.getZ() - inward * normalZ);
+        // Keep the original Y, and never add an artificial positive normal.
+        player.setVelocity(velocity);
     }
 
     /**
@@ -212,5 +241,7 @@ public final class PlanetBorderListener {
         }
 
         this.registered = this.requested;
+        if (!this.registered)
+            this.lastVelocityCancelTick.clear();
     }
 }

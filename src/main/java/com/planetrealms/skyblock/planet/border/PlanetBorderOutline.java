@@ -21,6 +21,9 @@ import java.util.Set;
 public final class PlanetBorderOutline {
     private static final int MAX_RUN_LENGTH = 16;
     private static final double MAX_DEVIATION_SQUARED = 0.72 * 0.72;
+    // Geometry-only clearance to avoid floating-point boundary oscillation.
+    // It is not an inward velocity impulse.
+    private static final double CONTACT_EPSILON = 0.002;
 
     private final @NotNull PlanetBorder border;
     @Getter
@@ -212,13 +215,13 @@ public final class PlanetBorderOutline {
         final Contact contact = this.nearest(fromX + blocked * dx, fromZ + blocked * dz);
         final double tangentX = -contact.normalZ, tangentZ = contact.normalX;
         final double projection = (1 - safe) * (dx * tangentX + dz * tangentZ);
-        final double slideX = safeX + projection * tangentX + 0.03 * contact.normalX;
-        final double slideZ = safeZ + projection * tangentZ + 0.03 * contact.normalZ;
+        final double slideX = safeX + projection * tangentX + CONTACT_EPSILON * contact.normalX;
+        final double slideZ = safeZ + projection * tangentZ + CONTACT_EPSILON * contact.normalZ;
 
         if (this.contains(slideX, slideZ, radius))
             return new Point(slideX, slideZ);
 
-        final double t = Math.max(0, safe - 0.03 / Math.max(0.001, Math.hypot(dx, dz)));
+        final double t = Math.max(0, safe - CONTACT_EPSILON / Math.max(0.001, Math.hypot(dx, dz)));
         return new Point(fromX + t * dx, fromZ + t * dz);
     }
 

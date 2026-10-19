@@ -51,3 +51,27 @@ moved to their planet home when that location remains inside the new border.
   re-unlocking after prerequisites are restored.
 - Run both forms of `region info`, including an offline target, and compare
   statuses with `planet_regions.json` and saved unlocked regions.
+
+
+## Border collision: falling and sliding (October 19, 2026)
+
+The normal collision path now cancels only **outward horizontal velocity**.
+It does not apply any inward push. It preserves the player's vertical motion
+(Y), and skips `setVelocity` entirely while airborne, because Bukkit emits an
+XYZ velocity packet that can repeatedly resynchronize the client's falling
+speed. When grounded, outbound velocity is projected out along the attempted
+wall normal, at most once per 5 ticks. Sideways motion remains.
+
+Minecraft clients also transmit their walked positions directly, so changing
+velocity alone cannot enforce region access. Only when an attempted position
+crosses an exact region edge does the listener clamp X/Z, preserving the
+attempted Y and view direction. The geometric inward clearance has been reduced
+from 0.03 to 0.002 block (not a velocity impulse). A player who **starts**
+outside the region is recovered to the nearest safe unlocked X/Z position,
+preserving Y, while someone moving back inside is allowed through.
+
+Test by running and jumping directly into a wall, holding against it while
+falling past it, walking diagonally along it, sprinting at narrow corners and
+holes, attempting movement after a region lock, and teleporting into locked
+land. Ensure falling speed stays normal, diagonal movement slides smoothly,
+and the locked region remains inaccessible.
