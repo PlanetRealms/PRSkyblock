@@ -9,7 +9,7 @@ plugins {
 group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "Core plugin for PR"
-val javaVersion = 25
+val javaVersion = 21
 val apiVersion = "1.21"
 val paperVersion = "1.21.11-R0.1-SNAPSHOT"
 

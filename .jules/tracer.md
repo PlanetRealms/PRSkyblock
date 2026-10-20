@@ -25,3 +25,9 @@
 **Learning:** Remote Event subscriber methods (`onEventInternal`) execute on RabbitMQ worker threads. Calling Bukkit API methods such as `Bukkit.getPlayer(uuid)` in these listeners introduces thread-safety hazards and potential `ConcurrentModificationException`s. Instead, look up cached plugin data objects directly via `PRPlayerManager.getFromCache(uuid)` or `PlanetDataManager.getFromCache(uuid)`.
 
 **Action:** Do not invoke `Bukkit.getPlayer(uuid)` in Remote Event subscriber threads to gate access to cached player data; look up `PRPlayer` directly via `playerManager.getFromCache(uuid)` and handle `null` cache results cleanly.
+
+## 2026-10-24 - Planet Settings Remote Event State Synchronization
+
+**Learning:** When a planet setting change event (`RemotePlanetPlayerChangedPlanetSettingEvent`) is received by `RemotePlanetPlayerChangedPlanetSettingListener`, setting mutations on cached `PlanetData` or active `PlanetInstance` must actually be applied. If `planetManager.has(planetId)` is true, `planetInstance.getPlanetData().getSettings().setValueAndCallEvent(...)` must be called to update settings and fire local setting change events. If the planet instance is not hosted locally but cached in `planetDataManager`, `setting.setValue(...)` must update the cached setting. `updateGuis(planetId)` must also be scheduled to refresh open settings GUIs across servers.
+
+**Action:** Ensure `RemotePlanetPlayerChangedPlanetSettingListener` applies `setValueAndCallEvent` or `setting.setValue` and triggers `updateGuis` so setting changes stay synchronized across all backend servers.

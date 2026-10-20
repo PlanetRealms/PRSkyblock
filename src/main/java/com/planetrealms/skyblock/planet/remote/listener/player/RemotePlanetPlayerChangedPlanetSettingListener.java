@@ -53,15 +53,13 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
 
         final var setting = planetData.getSettings().getSetting(settingImpl);
 
-        // we want to update the value here so it's up to date with the data from the remote server
-        // where the change was initiated from
-
-        // we also want to call the event on the local server
-//        if (planetManager.has(planetId)) {
-//            final var planetInstance = planetManager.get(planetId);
-//            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
-//            // FIXME HERE
-//        } else setting.setValue(event.getValue());
+        // update the setting value locally so it's up to date with the remote change
+        if (planetManager.has(planetId)) {
+            final var planetInstance = planetManager.get(planetId);
+            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
+        } else {
+            setting.setValue(event.getValue());
+        }
 
         notifyMembers(
                 event.getMembers(),
@@ -70,6 +68,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
                 settingImpl,
                 event.getValueString()
         );
+        this.updateGuis(planetId);
     }
 
     private void updateGuis(UUID planetId) {
