@@ -170,7 +170,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Unmodifiable
     public @NotNull Map<@NotNull UUID, @NotNull LocationData> getSavedPlayerLocations() {
-        return Map.copyOf(savedPlayerLocations);
+        return Collections.unmodifiableMap(savedPlayerLocations);
     }
 
     public void addMember(@NotNull UUID memberId, @NotNull PlanetMember planetMember) {
@@ -190,10 +190,11 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
-        final Set<UUID> allMembers = new HashSet<>(members.keySet());
-        if (includeOwner)
-            allMembers.add(planetId); // Include the owner
-        return Set.copyOf(allMembers);
+        if (!includeOwner) return Collections.unmodifiableSet(members.keySet());
+        final Set<UUID> allMembers = new HashSet<>(members.size() + 1);
+        allMembers.addAll(members.keySet());
+        allMembers.add(planetId);
+        return Collections.unmodifiableSet(allMembers);
     }
 
     @Unmodifiable
