@@ -57,6 +57,13 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull ForwardPlanetManager forwardPlanetManager;
     private final @NotNull Map<UUID, CompletableFuture<Boolean>> ongoingPurges = new ConcurrentHashMap<>();
 
+    /**
+     * The shared purge-state check for planet and world lifecycle operations.
+     */
+    public boolean isPlanetBeingPurged(@NotNull UUID planetId) {
+        return ongoingPurges.containsKey(planetId);
+    }
+
     public PlanetManager(@NotNull PRSkyblock plugin) {
         this.plugin = plugin;
         this.planetDataManager = plugin.getPlanetDataManager();
@@ -337,7 +344,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         return planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName())
                 .thenCompose(world -> {
-                    if (world == null)
+                    if (world == null || this.isPlanetBeingPurged(planetId))
                         return CompletableFuture.completedFuture(null);
 
                     planetData.setPlanetHomeLocation(
@@ -454,10 +461,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (running != null)
             return running;
 
-        planetWorldManager.preventPlanetWorldLoads(planetId);
         try {
             this.performPlanetPurgeAsync(planetId).whenComplete((success, error) -> {
-                planetWorldManager.resumePlanetWorldLoads(planetId);
                 if (error != null) {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, error);
                     result.complete(false);
@@ -468,7 +473,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             });
         } catch (Exception ex) {
             DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to start planet purge for " + planetId, ex);
-            planetWorldManager.resumePlanetWorldLoads(planetId);
             result.complete(false);
             ongoingPurges.remove(planetId, result);
         }
@@ -496,7 +500,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             }
         }));
 
-        return shutdownComplete
+        // Do not delete while an older asynchronous world read or clone can still
+        // schedule a Bukkit load after the purge has completed.
+        return planetWorldManager.awaitPendingWorldLoadsAsync(planetId)
+                .thenCompose(ignored -> shutdownComplete)
                 .thenCompose(ignored -> planetWorldManager.deletePlanetWorldAsync(planetId))
                 .thenCompose(worldDeleted -> {
                     if (!worldDeleted)

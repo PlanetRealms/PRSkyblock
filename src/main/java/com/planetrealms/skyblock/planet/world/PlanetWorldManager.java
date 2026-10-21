@@ -23,13 +23,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Supplier;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
@@ -73,18 +74,63 @@ public class PlanetWorldManager {
     private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
     private final CountDownLatch templateWorldLoadLatch = new CountDownLatch(1);
     private volatile boolean templateWorldsLoaded = false;
-    private final Set<UUID> planetsBeingPurged = ConcurrentHashMap.newKeySet();
+    // These are actual unfinished loads, not a second copy of the purge state.
+    private final Map<UUID, Set<CompletableFuture<?>>> activeWorldLoads = new HashMap<>();
 
     /**
-     * Prevent an already queued world load from reviving a world during purge.
-     * The planet manager calls this before beginning the shutdown sequence.
+     * Register each read/clone before it starts so purge can await its completion.
+     * The post-registration check closes the race with purge starting simultaneously.
      */
-    public void preventPlanetWorldLoads(@NotNull UUID planetId) {
-        planetsBeingPurged.add(planetId);
+    private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> trackWorldLoad(
+            @NotNull UUID planetId,
+            @NotNull Supplier<CompletableFuture<@Nullable SlimeWorldInstance>> operation
+    ) {
+        final CompletableFuture<SlimeWorldInstance> result = new CompletableFuture<>();
+        final CompletableFuture<SlimeWorldInstance> tracked = result.whenComplete((world, error) -> {
+            synchronized (activeWorldLoads) {
+                final Set<CompletableFuture<?>> loads = activeWorldLoads.get(planetId);
+                if (loads != null) {
+                    loads.remove(result);
+                    if (loads.isEmpty())
+                        activeWorldLoads.remove(planetId);
+                }
+            }
+        });
+
+        synchronized (activeWorldLoads) {
+            activeWorldLoads.computeIfAbsent(planetId, ignored -> new HashSet<>()).add(result);
+            if (plugin.getPlanetManager().isPlanetBeingPurged(planetId)) {
+                result.complete(null);
+                return tracked;
+            }
+        }
+
+        try {
+            operation.get().whenComplete((world, error) -> {
+                if (error != null)
+                    result.completeExceptionally(error);
+                else
+                    result.complete(world);
+            });
+        } catch (Exception ex) {
+            result.completeExceptionally(ex);
+        }
+        return tracked;
     }
 
-    public void resumePlanetWorldLoads(@NotNull UUID planetId) {
-        planetsBeingPurged.remove(planetId);
+    /**
+     * Wait for reads and clones that began before purge. Failures of those loads
+     * do not prevent cleanup; they must only finish before world deletion.
+     */
+    public @NotNull CompletableFuture<Void> awaitPendingWorldLoadsAsync(@NotNull UUID planetId) {
+        synchronized (activeWorldLoads) {
+            final Set<CompletableFuture<?>> loads = activeWorldLoads.get(planetId);
+            if (loads == null || loads.isEmpty())
+                return CompletableFuture.completedFuture(null);
+
+            return CompletableFuture.allOf(loads.toArray(new CompletableFuture<?>[0]))
+                    .handle((ignored, error) -> null);
+        }
     }
 
     /**
@@ -142,9 +188,10 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if the world is not found on the database or loading fails.
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorldAsync(@NotNull UUID uuid) {
-        if (planetsBeingPurged.contains(uuid))
-            return CompletableFuture.completedFuture(null);
+        return this.trackWorldLoad(uuid, () -> this.loadPlanetWorldAsync(uuid));
+    }
 
+    private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> loadPlanetWorldAsync(@NotNull UUID uuid) {
         final String worldName = WORLD_PREFIX + uuid;
         if (slimePaperAPI.getLoadedWorld(worldName) != null)
             // If the world is already loaded, return it immediately
@@ -186,7 +233,7 @@ public class PlanetWorldManager {
 
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
-                    if (planetsBeingPurged.contains(uuid)) {
+                    if (plugin.getPlanetManager().isPlanetBeingPurged(uuid)) {
                         worldFuture.complete(null);
                         return;
                     }
@@ -214,13 +261,14 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if creation fails
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
-        if (planetsBeingPurged.contains(uuid))
-            return CompletableFuture.completedFuture(null);
+        return this.trackWorldLoad(uuid, () -> this.clonePlanetWorldAsync(uuid, templateName));
+    }
 
+    private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> clonePlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
         // First do the async work
         return CompletableFuture.supplyAsync(() -> {
             try {
-                if (planetsBeingPurged.contains(uuid))
+                if (plugin.getPlanetManager().isPlanetBeingPurged(uuid))
                     return null;
 
                 if (!templateWorldsLoaded || templateWorlds.isEmpty()) {
@@ -249,7 +297,7 @@ public class PlanetWorldManager {
             final CompletableFuture<SlimeWorldInstance> future = new CompletableFuture<>();
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
-                    if (planetsBeingPurged.contains(uuid)) {
+                    if (plugin.getPlanetManager().isPlanetBeingPurged(uuid)) {
                         future.complete(null);
                         return;
                     }
