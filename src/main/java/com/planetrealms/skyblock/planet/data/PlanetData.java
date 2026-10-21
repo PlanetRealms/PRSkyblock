@@ -184,18 +184,19 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull UUID, @NotNull PlanetMember> getMembers() {
-        return Map.copyOf(members);
+        return Collections.unmodifiableMap(members);
     }
 
-    @UnmodifiableView
+    @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
-        if (!includeOwner) return Collections.unmodifiableSet(members.keySet());
+        if (!includeOwner) return
+                Set.copyOf(members.keySet());
         final Set<UUID> allMembers = new HashSet<>(members.size() + 1);
         allMembers.addAll(members.keySet());
         allMembers.add(planetId);
-        return Collections.unmodifiableSet(allMembers);
+        return Set.copyOf(allMembers);
     }
 
     @Unmodifiable
