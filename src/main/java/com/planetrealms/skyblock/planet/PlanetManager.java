@@ -390,31 +390,34 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 "Shutting down planet with ID: " + planetInstance.getPlanetId()
         );
         final UUID planetId = planetInstance.getPlanetId();
-        planetInstance.shutdownSync();
+        final CompletableFuture<Void> playerTransfers = planetInstance.shutdownSync();
 
-        return CompletableFuture.supplyAsync(() -> {
-            final PlanetData planetData = planetInstance.getPlanetData();
-            if (releaseLock)
-                planetData.setLockedBy(null);
-            planetDataManager.saveValue(planetData);
-            planetDataManager.removeFromCache(planetId);
-
-            planetWorldManager.saveWorldAsync(planetId, true)
-                    .exceptionally(throwable -> {
+        // The proxy replies after attempting the redirects. Even a non-null
+        // destination response is not proof that every player disconnected.
+        return playerTransfers.handle((ignored, error) -> {
+                    if (error != null)
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLANET_INSTANCE,
-                                "Failed to save planet world for ID: " + planetId,
-                                throwable
+                                "Failed to transfer all players away from planet " + planetId,
+                                error
                         );
-                        return false;
-                    })
-                    .join();
+                    return null;
+                })
+                .thenCompose(ignored -> CompletableFuture.runAsync(() -> {
+                    final PlanetData planetData = planetInstance.getPlanetData();
+                    if (releaseLock)
+                        planetData.setLockedBy(null);
+                    planetDataManager.saveValue(planetData);
+                    planetDataManager.removeFromCache(planetId);
+                }))
+                .thenCompose(ignored -> planetWorldManager.saveWorldAsync(planetId, true))
+                .thenAccept(savedAndUnloaded -> {
+                    if (!savedAndUnloaded && !releaseLock)
+                        throw new IllegalStateException("Failed to save and unload planet world for purge: " + planetId);
 
-            this.remove(planetId);
-
-            DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
-            return null;
-        });
+                    this.remove(planetId);
+                    DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
+                });
     }
 
     public void serverShutdown() {

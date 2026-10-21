@@ -373,17 +373,35 @@ public class PlanetWorldManager {
     }
 
     /**
-     * Unloads a planet world on the main thread, waiting for players to transfer
-     * out if necessary, then deletes its persisted Slime world asynchronously.
-     * The caller must shut down the planet instance before invoking this method.
+     * Unloads a planet world once on the main thread, then deletes the stored
+     * Slime world asynchronously. The caller must first await player transfers
+     * and instance shutdown. An occupied or unload-cancelled world is not deleted.
      *
-     * @return true when the world is gone (including an already missing world)
+     * @return true when the world has been deleted or was already missing
      */
     public @NotNull CompletableFuture<Boolean> deletePlanetWorldAsync(@NotNull UUID planetId) {
         final CompletableFuture<Boolean> worldUnloaded = new CompletableFuture<>();
-        taskScheduler.schedule(Tasks.sync(plugin, ctx ->
-                this.attemptPurgeWorldUnload(planetId, worldUnloaded, 0)
-        ));
+        taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+            try {
+                final String worldName = WORLD_PREFIX + planetId;
+                final var world = Bukkit.getWorld(worldName);
+                if (world != null && !world.getPlayers().isEmpty()) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
+                            "Cannot purge occupied planet world " + worldName);
+                    worldUnloaded.complete(false);
+                } else if (world != null && !Bukkit.unloadWorld(world, false)) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
+                            "Cannot unload planet world " + worldName + " for purge");
+                    worldUnloaded.complete(false);
+                } else {
+                    worldUnloaded.complete(true);
+                }
+            } catch (Exception ex) {
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
+                        "Failed to unload planet world for purge: " + planetId, ex);
+                worldUnloaded.complete(false);
+            }
+        }));
 
         return worldUnloaded.thenCompose(unloaded -> {
             if (!unloaded)
@@ -402,38 +420,6 @@ public class PlanetWorldManager {
                 }
             });
         });
-    }
-
-    /**
-     * Bukkit worlds must be unloaded on the main thread. Give pending player
-     * transfers up to ten additional seconds before reporting failure.
-     */
-    private void attemptPurgeWorldUnload(
-            @NotNull UUID planetId,
-            @NotNull CompletableFuture<Boolean> result,
-            int attempts
-    ) {
-        try {
-            final String worldName = WORLD_PREFIX + planetId;
-            final var world = Bukkit.getWorld(worldName);
-            if (world == null || Bukkit.unloadWorld(world, false)) {
-                result.complete(true);
-                return;
-            }
-
-            if (attempts >= 10) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Cannot unload planet world " + worldName + " for purge");
-                result.complete(false);
-                return;
-            }
-
-            taskScheduler.schedule(Tasks.later(plugin, 20L, ctx ->
-                    this.attemptPurgeWorldUnload(planetId, result, attempts + 1)
-            ));
-        } catch (Exception ex) {
-            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to unload planet world for purge: " + planetId, ex);
-            result.complete(false);
-        }
     }
 
     /**

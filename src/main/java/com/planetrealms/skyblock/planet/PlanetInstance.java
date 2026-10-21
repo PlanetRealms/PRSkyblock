@@ -407,9 +407,12 @@ public class PlanetInstance {
      * Also teleports players to the server spawn if the server is not shutting down.
      * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
      * Use {@link PlanetManager#shutdownPlanet(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
+     *
+     * @return A future completing when all requested player transfers have returned.
+     *         Completion alone does not guarantee every player has left the world.
      * @throws IllegalStateException if called from a non-main server thread.
      */
-    void shutdownSync() {
+    @NotNull CompletableFuture<Void> shutdownSync() {
         if (!Bukkit.isPrimaryThread()) 
             throw new IllegalStateException("shutdownSync() must be called from the main server thread");
         
@@ -429,55 +432,22 @@ public class PlanetInstance {
         // Notify other servers regardless of whether only the planet or the whole server is shutting down.
         INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
 
-        // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
+        // Already on the primary thread. Request transfers immediately instead of
+        // scheduling another Bukkit task that cannot be awaited by the caller.
         if (!Bukkit.isStopping()) {
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.PLANET_INSTANCE,
-                    "Server is not shutting down, scheduling planet shutdown tasks for planet: " + this.planetId
-            );
-            planetScheduler.schedule(
-                    "tp_members_to_spawn",
-                    Tasks.sync(INSTANCE, ctx -> {
-                        worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                                TELEPORT_MANAGER.teleportToServerSpawn(player, ProtocolServerType.LOBBY)
-                        );
-                        planetScheduler.cancelAllTasks();
-                    }),
-                    (id, existingCtx) -> {
-                        // should never happen twice at the same time
-                        DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLANET_INSTANCE,
-                                "Attempted to schedule planet shutdown task when one is already running for planet: " + this.planetId
-                        );
-                    }
-            );
+            final CompletableFuture<?>[] transfers = worldInstance.getBukkitWorld().getPlayers().stream()
+                    .map(player -> TELEPORT_MANAGER.teleportToServerSpawn(player, ProtocolServerType.LOBBY))
+                    .toArray(CompletableFuture[]::new);
 
-            planetScheduler.schedule(
-                    "spawned_eggs_kill",
-                    Tasks.sync(INSTANCE, ctx ->
-                            this.getSpawnedPetEggs().forEach(PetEggInstance::kill)
-                    ),
-                    (id, existingCtx) -> {
-                        // should never happen twice at the same time
-                        DEBUG_LOGGER.error(
-                                DebugSourceImpl.PET_EGG,
-                                "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
-                        );
-                    });
-
-
-            return;
+            this.planetScheduler.cancelAllTasks();
+            this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
+            return CompletableFuture.allOf(transfers);
         }
 
-
-        // If we're here, server is shutting down therefore we can't schedule anything, so just cancel everything
-        // and kill all spawned pet eggs
-        DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLANET_INSTANCE,
-                "Server is shutting down, cancelling all planet tasks and killing spawned pet eggs for planet: " + this.planetId
-        );
+        // During server shutdown, Bukkit tasks cannot be scheduled.
         this.planetScheduler.cancelAllTasks();
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
+        return CompletableFuture.completedFuture(null);
     }
 
     private void resetCropTickTimer() {
