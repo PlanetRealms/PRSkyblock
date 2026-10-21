@@ -45,7 +45,6 @@ public final class PlanetUpgrades implements PlanetUpgradeView {
      * It validates against the configured maximum level.
      */
     public boolean upgrade(@NotNull final PlanetUpgrade upgrade) {
-        if (upgrade == PlanetUpgrade.LEVEL) return false; // Region unlocks control level.
         final int currentLevel = this.getUpgradeLevel(upgrade);
         final int maxLevel = this.getUpgradeConfig(upgrade).getMaxUpgrade();
 

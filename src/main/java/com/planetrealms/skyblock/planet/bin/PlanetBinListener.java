@@ -74,7 +74,7 @@ public class PlanetBinListener implements Listener {
                 final PlanetData planetData = planetInstance.getPlanetData();
 
                 final PlanetConfig planetConfig = planetData.getPlanetConfig();
-                final PlanetBinConfig planetBinConfig = planetConfig.bin();
+                final PlanetBinConfig planetBinConfig = planetConfig.binConfig();
 
                 if (item.getLocation().getY() < planetBinConfig.getYLevel()) {
                     trackedItems.invalidate(entry.getKey());

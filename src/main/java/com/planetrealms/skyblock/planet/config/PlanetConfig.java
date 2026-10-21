@@ -17,11 +17,11 @@ import java.util.Map;
  */
 public record PlanetConfig(
         @NotNull LocationData defaultSpawnLocation,
-        @NotNull PlanetRegionsConfig regions,
+        @NotNull PlanetRegionsConfig regionsConfig,
         int defaultOreGeneratorSlots,
         int visitorLimit,
-        @NotNull PlanetPointPurchaseConfig pointPurchases,
-        @NotNull PlanetBinConfig bin,
+        @NotNull PlanetPointPurchaseConfig pointPurchaseConfig,
+        @NotNull PlanetBinConfig binConfig,
         @NotNull PlanetUpgradesConfig upgrades,
         @NotNull Map<@NotNull Material, @NotNull CropData> crops,
         @NotNull NamespacedKey borderItemModel

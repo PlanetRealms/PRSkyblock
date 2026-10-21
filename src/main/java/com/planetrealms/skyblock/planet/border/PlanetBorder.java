@@ -1,8 +1,9 @@
 package com.planetrealms.skyblock.planet.border;
 
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.BitSet;
 import java.util.Set;
@@ -13,20 +14,21 @@ import java.util.Set;
  * <p>Containment is a constant-time bitset lookup. Only exposed edges are
  * turned into visual segments, and that work happens once per region unlock.</p>
  */
+@NotNullByDefault
 public final class PlanetBorder {
     private static final int MAX_AREA = 4_000_000;
-
+    
     @Getter
-    private final @NotNull Set<@NotNull Long> cells;
+    private final Set<Long> cells;
     private final int originX;
     private final int originZ;
     private final int width;
     private final int height;
-    private final @NotNull BitSet occupied;
+    private final BitSet occupied;
     @Getter
-    private final @NotNull PlanetBorderOutline outline;
+    private final PlanetBorderOutline outline;
 
-    private PlanetBorder(@NotNull Set<@NotNull Long> columns) {
+    private PlanetBorder(Set<Long> columns) {
         if (columns.isEmpty())
             throw new IllegalArgumentException("Planet must have at least one unlocked column");
 
@@ -64,7 +66,7 @@ public final class PlanetBorder {
         this.outline = new PlanetBorderOutline(this);
     }
 
-    public static @NotNull PlanetBorder fromCells(@NotNull Set<@NotNull Long> columns) {
+    public static PlanetBorder fromCells(Set<Long> columns) {
         return new PlanetBorder(columns);
     }
     
@@ -80,7 +82,7 @@ public final class PlanetBorder {
                 && this.contains((int) Math.floor(x), (int) Math.floor(z));
     }
 
-    public boolean contains(@NotNull Location location) {
+    public boolean contains(Location location) {
         return this.contains(location.getBlockX(), location.getBlockZ());
     }
 

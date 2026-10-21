@@ -26,9 +26,6 @@ public interface PlanetUpgradeView {
     default @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         return switch (upgrade) {
-            case LEVEL -> throw new UnsupportedOperationException(
-                    "Planet level is derived from unlocked regions"
-            );
             case MEMBER_LIMIT -> planetConfig.upgrades().memberLimitUpgrades();
             case BANK_LIMIT -> planetConfig.upgrades().bankLimitUpgrades();
             case CROPS_GROWTH_SPEED -> planetConfig.upgrades().cropsGrowthUpgrades();
@@ -60,14 +57,14 @@ public interface PlanetUpgradeView {
      * Regions owned by the planet; default only applies to config-only upgrade views.
      */
     default @Unmodifiable @NotNull Set<@NotNull String> getUnlockedRegions() {
-        return Set.of(this.getPlanetConfig().regions().startingRegion());
+        return Set.of(this.getPlanetConfig().regionsConfig().getStartingRegion());
     }
 
     /**
-     * Compute the effective boundary from unlocked regions.
+     * Compute the effective boundary from unlocked regionsConfig.
      */
     default @NotNull PlanetBorder getPlanetBorder() {
-        return this.getPlanetConfig().regions().border(this.getUnlockedRegions());
+        return this.getPlanetConfig().regionsConfig().border(this.getUnlockedRegions());
     }
 
     default float getGeneratorCooldownMultiplier() {

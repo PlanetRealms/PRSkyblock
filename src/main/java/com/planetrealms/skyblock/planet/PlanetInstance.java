@@ -16,13 +16,12 @@ import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
-import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
+import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
+import com.planetrealms.skyblock.planet.generator.PlanetOreGeneratorInstance;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
-import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
-import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
+import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
+import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
@@ -630,17 +629,17 @@ public class PlanetInstance {
      */
     public boolean unlockRegion(@NotNull String regionId, boolean bypassRequirements) {
         if (!Bukkit.isPrimaryThread())
-            throw new IllegalStateException("Region unlocks must run on the primary thread");
+            throw new IllegalStateException("Region unlocksRegions must run on the primary thread");
 
         final PlanetData data = this.getPlanetData();
-        final var config = data.getPlanetConfig().regions();
+        final var config = data.getPlanetConfig().regionsConfig();
         if (!config.canUnlock(data.getUnlockedRegions(), regionId))
             return false;
 
         if (!bypassRequirements) {
             final var requirementContext = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
-            for (final var requirement : config.regions().get(regionId).requirements()) {
-                if (!requirement.isMet(requirementContext))
+            for (final var requirement : config.getRegions().get(regionId).requirements()) {
+                if (!requirement.requirement().isMet(requirementContext))
                     return false;
             }
         }

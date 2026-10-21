@@ -54,6 +54,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
 
         for (File subFolder : worldFolders) {
             final File configFile = new File(subFolder, "planet_config.json");
+            // FIXME THIS IS NO LONGER VALID!
             final File regionsFile = new File(subFolder, "planet_regions.json");
 
             try (
@@ -63,7 +64,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                 final PlanetConfigFile settings = this.getGson().fromJson(configReader, PlanetConfigFile.class);
                 final PlanetRegionsConfig regions = this.getGson().fromJson(regionsReader, PlanetRegionsConfig.class);
                 if (settings == null || regions == null)
-                    throw new IllegalArgumentException("Missing planet settings or regions for template: " + subFolder.getName());
+                    throw new IllegalArgumentException("Missing planet settings or regionsConfig for template: " + subFolder.getName());
 
                 regions.validate();
                 final PlanetConfig config = settings.withRegions(regions);

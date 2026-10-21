@@ -1,42 +1,49 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
-import com.planetrealms.skyblock.requirement.ActionRequirement;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-/** One immutable region, its outgoing progression links and unlock requirements. */
+/**
+ * One immutable region, its outgoing progression links and unlock requirements.
+ */
+@NotNullByDefault
 public record PlanetRegion(
-        @NotNull PlanetBorder border,
-        @Unmodifiable @NotNull Set<String> unlocks,
-        @Unmodifiable @NotNull List<@NotNull ActionRequirement> requirements,
-        @Nullable PlanetLevelUpgrade levelUpgrade,
-        @NotNull String borderText
+        String id,
+        Component displayName,
+        PlanetBorder border,
+        Component borderHologramText,
+        // FIXME this might change to a packet based text display region text display class or custom data class idk.
+        @Unmodifiable Set<String> unlocksRegions,
+        @Unmodifiable List<PlanetRegionRequirement> requirements,
+        int[] progressRequirements,
+        float[] progressIntervals,
+        @Unmodifiable List<String> actionsForInitiator,
+        @Unmodifiable List<String> actionsForMembers,
+        @Unmodifiable Map<PlanetRegionLockStatus, ConfigItemBuilder> lockStatusItems,
+        @Unmodifiable Set<Material> unlockedMaterials,
+        @Unmodifiable Set<String> unlockedSpawners,
+        @Unmodifiable Set<String> unlockedGenerators
 ) {
-    
-    // FIXME configurable. We can just make this configurable for each region.
-    /** MiniMessage template, with <region> replaced by the styled display name. */
-    public static final String DEFAULT_BORDER_TEXT = "<yellow><bold><region><newline><gray>Click to open menu";
-
-    public PlanetRegion(@NotNull PlanetBorder border, @NotNull Set<String> unlocks,
-                        @NotNull List<@NotNull ActionRequirement> requirements,
-                        @Nullable PlanetLevelUpgrade levelUpgrade) {
-        this(border, unlocks, requirements, levelUpgrade, DEFAULT_BORDER_TEXT);
-    }
-    public PlanetRegion(@NotNull PlanetBorder border, @NotNull Set<String> unlocks,
-                        @NotNull List<@NotNull ActionRequirement> requirements) {
-        this(border, unlocks, requirements, null, DEFAULT_BORDER_TEXT);
-    }
 
     public PlanetRegion {
-        unlocks = Set.copyOf(unlocks);
+        if (id.isBlank())
+            throw new IllegalArgumentException("Region ID cannot be null or blank");
+        
+        unlocksRegions = Set.copyOf(unlocksRegions);
         requirements = List.copyOf(requirements);
-        if (borderText.isBlank())
-            throw new IllegalArgumentException("Region borderText cannot be blank");
+        actionsForInitiator = List.copyOf(actionsForInitiator);
+        actionsForMembers = List.copyOf(actionsForMembers);
+        lockStatusItems = Map.copyOf(lockStatusItems);
+        unlockedMaterials = Set.copyOf(unlockedMaterials);
+        unlockedSpawners = Set.copyOf(unlockedSpawners);
+        unlockedGenerators = Set.copyOf(unlockedGenerators);
     }
 }

@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Getter
 public enum PlanetUpgrade {
-    LEVEL,
     MEMBER_LIMIT,
     BANK_LIMIT,
     CROPS_GROWTH_SPEED,

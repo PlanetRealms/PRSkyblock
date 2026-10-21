@@ -14,7 +14,6 @@ import com.planetrealms.toolkit.command.arg.PatternArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
-import org.bukkit.Bukkit;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
@@ -137,7 +136,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         }
         final var revoked = new java.util.TreeSet<>(before);
         revoked.removeAll(instance.getPlanetData().getUnlockedRegions());
-        player.sendMessage(ColorUtils.color("<green>Revoked regions: <white>"
+        player.sendMessage(ColorUtils.color("<green>Revoked regionsConfig: <white>"
                 + String.join(", ", revoked)
                 + "<gray>. These can be unlocked again normally."));
     }
@@ -176,17 +175,19 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     }
 
     private void sendRegionInfo(@NotNull Player sender, @NotNull RemotePlanetData planet) {
-        final var config = planet.getPlanetConfig().regions();
+        final var config = planet.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = planet.getUnlockedRegions();
         sender.sendMessage(ColorUtils.color(
-                "<gold><bold>Planet regions <gray>(<green>" + unlocked.size()
+                "<gold><bold>Planet regionsConfig <gray>(<green>" + unlocked.size()
                         + " unlocked<gray> / <red>"
-                        + (config.regions().size() - unlocked.size()) + " locked<gray>)"));
+                        + (config.getRegions().size() - unlocked.size()) + " locked<gray>)"
+        ));
         sender.sendMessage(ColorUtils.color(
                 "<gray>Planet: <white>" + planet.getPlanetId()
-                        + "<gray> | Starting region: <white>" + config.startingRegion()));
+                        + "<gray> | Starting region: <white>" + config.getStartingRegion()
+        ));
 
-        config.regions().entrySet().stream()
+        config.getRegions().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> {
                     final String id = entry.getKey();
@@ -194,14 +195,13 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                     final String status = unlocked.contains(id)
                             ? "<green>UNLOCKED"
                             : config.canUnlock(unlocked, id) ? "<yellow>AVAILABLE" : "<red>LOCKED";
-                    final String name = region.levelUpgrade() == null ? id : region.levelUpgrade().name();
                     sender.sendMessage(ColorUtils.color(
                             status + " <gray>[<white>" + id + "<gray>] <region>"
-                                    + " <dark_gray>(unlocks: <gray>"
-                                    + (region.unlocks().isEmpty()
-                                    ? "-" : String.join(", ", region.unlocks()))
+                                    + " <dark_gray>(unlocksRegions: <gray>"
+                                    + (region.unlocksRegions().isEmpty()
+                                    ? "-" : String.join(", ", region.unlocksRegions()))
                                     + "<dark_gray>)",
-                            Placeholder.component("region", ColorUtils.color(name))
+                            Placeholder.component("region", region.displayName())
                     ));
                 });
     }

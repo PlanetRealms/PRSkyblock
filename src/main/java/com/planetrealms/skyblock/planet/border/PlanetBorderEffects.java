@@ -2,10 +2,8 @@ package com.planetrealms.skyblock.planet.border;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegion;
-import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
-import com.planetrealms.commons.utils.ColorUtils;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.Component;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -310,7 +308,7 @@ public final class PlanetBorderEffects implements Listener {
             ActivePanel panel = this.panels.get(key);
             if (panel == null) {
                 // Prefer reclaiming idle packet descriptions to starving new
-                // visible regions when players move to another area.
+                // visible regionsConfig when players move to another area.
                 if (this.panels.size() >= MAX_ACTIVE_PANELS)
                     this.reclaimIdlePanels();
                 if (this.panels.size() >= MAX_ACTIVE_PANELS) continue;
@@ -590,20 +588,20 @@ public final class PlanetBorderEffects implements Listener {
         this.regionBorders.clear();
         final var data = this.planet.getPlanetData();
         this.markerRegionSnapshot = Set.copyOf(data.getUnlockedRegions());
-        final var config = data.getPlanetConfig().regions();
+        final var config = data.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = data.getUnlockedRegions();
 
-        for (final var entry : config.regions().entrySet()) {
-            final String target = entry.getKey();
-            if (!config.canUnlock(unlocked, target)) continue;
+        for (final var loopRegion : config.getRegions().values()) {
+            final String loopRegionId = loopRegion.id();
+            if (!config.canUnlock(unlocked, loopRegionId)) continue;
 
-            final Set<Long> targetCells = entry.getValue().border().getCells();
+            final Set<Long> targetCells = loopRegion.border().getCells();
             final List<BoundaryPoint> edges = new ArrayList<>();
             for (final String owned : unlocked) {
-                final PlanetRegion region = config.regions().get(owned);
-                if (region == null || !region.unlocks().contains(target)) continue;
+                final PlanetRegion unlockedRegion = config.getRegions().get(owned);
+                if (unlockedRegion == null || !unlockedRegion.unlocksRegions().contains(loopRegionId)) continue;
 
-                for (final long cell : region.border().getCells()) {
+                for (final long cell : unlockedRegion.border().getCells()) {
                     final int x = PlanetBorder.x(cell);
                     final int z = PlanetBorder.z(cell);
                     if (targetCells.contains(PlanetBorder.key(x + 1, z)))
@@ -618,10 +616,7 @@ public final class PlanetBorderEffects implements Listener {
             }
 
             if (edges.isEmpty()) continue;
-            final String name = entry.getValue().levelUpgrade() == null
-                    ? target
-                    : entry.getValue().levelUpgrade().name();
-            this.regionBorders.put(target, new RegionBorder(name, entry.getValue().borderText(), List.copyOf(edges)));
+            this.regionBorders.put(loopRegionId, new RegionBorder(loopRegion.borderHologramText(), List.copyOf(edges)));
         }
     }
 
@@ -682,8 +677,7 @@ public final class PlanetBorderEffects implements Listener {
                     entity.setBillboard(Display.Billboard.CENTER);
                     entity.setSeeThrough(true);
                     entity.setTeleportDuration(UPDATE_INTERVAL_TICKS);
-                    entity.text(ColorUtils.color(border.text(),
-                            Placeholder.component("region", ColorUtils.color(border.name()))));
+                    entity.text(border.text());
                 }
         );
 
@@ -752,8 +746,7 @@ public final class PlanetBorderEffects implements Listener {
 
             new PlanetRegionUnlockGUI(
                     prPlayer,
-                    RemotePlanetData.of(this.planet.getPlanetData()),
-                    this.planet,
+                    this.planet.getPlanetId(), 
                     entry.getKey()
             ).show(event.getPlayer());
             return;
@@ -771,7 +764,7 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private record RegionBorder(String name, String text, List<BoundaryPoint> edges) {
+    private record RegionBorder(Component text, List<BoundaryPoint> edges) {
         BoundaryPoint closestPoint(@NotNull Location location) {
             BoundaryPoint nearest = null;
             double best = Double.POSITIVE_INFINITY;

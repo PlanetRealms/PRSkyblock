@@ -115,8 +115,6 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     
     @Override
     public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
-        return upgrade == PlanetUpgrade.LEVEL
-                ? this.unlockedRegions.size()
-                : this.upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
+        return this.upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
     }
 }

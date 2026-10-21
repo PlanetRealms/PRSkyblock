@@ -13,7 +13,7 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-/** Region ID argument limited to regions currently available for unlocking. */
+/** Region ID argument limited to regionsConfig currently available for unlocking. */
 public final class UnlockablePlanetRegionArgument extends CustomArgument<String, String> {
     public UnlockablePlanetRegionArgument() {
         super(new StringArgument("regionId"), info -> {
@@ -30,7 +30,7 @@ public final class UnlockablePlanetRegionArgument extends CustomArgument<String,
                 );
 
             final PlanetData data = instance.getPlanetData();
-            if (data.getPlanetConfig().regions().canUnlock(data.getUnlockedRegions(), regionId))
+            if (data.getPlanetConfig().regionsConfig().canUnlock(data.getUnlockedRegions(), regionId))
                 return regionId;
 
             throw CustomArgumentException.fromAdventureComponent(
@@ -47,8 +47,8 @@ public final class UnlockablePlanetRegionArgument extends CustomArgument<String,
                 return List.of();
 
             final PlanetData data = instance.getPlanetData();
-            final var regions = data.getPlanetConfig().regions();
-            return regions.regions().keySet().stream()
+            final var regions = data.getPlanetConfig().regionsConfig();
+            return regions.getRegions().keySet().stream()
                     .filter(regionId -> regions.canUnlock(data.getUnlockedRegions(), regionId))
                     .sorted()
                     .toList();

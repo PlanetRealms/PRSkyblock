@@ -1,7 +1,7 @@
 # Planet region labels and progression
 The PRRegionTool export is saved as `planet/worlds/<template>/planet_regions.json`.
 Each region supports `displayName` as a MiniMessage string (legacy `name`
-remains supported) and `borderText` as another MiniMessage string with a
+remains supported) and `borderHologram` as another MiniMessage string with a
 `<region>` placeholder that inserts the fully styled display name. Old exports
 with no additional fields default to the region ID and
 `<yellow><bold><region><newline><gray>Click to open menu`.
@@ -43,7 +43,7 @@ moved to their planet home when that location remains inside the new border.
 - With two players at different heights, open the border menu, unlock a
   region, and verify both viewers' old TextDisplay/Interaction pairs disappear.
 - Test per-region MiniMessage gradients in `displayName` and customized
-  `borderText` with the `<region>` placeholder.
+  `borderHologram` with the `<region>` placeholder.
 - Unlock a region without satisfying goals using the admin command; confirm
   that the `false` variant enforces requirements.
 - Lock a non-starting unlocked region, including one with unlocked descendants,

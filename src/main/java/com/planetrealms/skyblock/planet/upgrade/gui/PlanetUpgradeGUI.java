@@ -1,6 +1,8 @@
 package com.planetrealms.skyblock.planet.upgrade.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
+import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
@@ -13,13 +15,11 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.commons.utils.ColorUtils;
 import org.bukkit.Material;
@@ -33,7 +33,6 @@ import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementConte
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import org.bukkit.Bukkit;
@@ -42,10 +41,8 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
-import java.util.Map;
+import java.util.Comparator;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -95,9 +92,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
         // Restore the old level-button row, but link to region-specific upgrades.
-        this.remotePlanetData.getPlanetConfig().regions().regions().entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> this.levelsPane.addItem(this.getRegionButton(entry.getKey())));
+        this.remotePlanetData.getPlanetConfig().regionsConfig().getRegions().values().stream()
+                .sorted(Comparator.comparing(PlanetRegion::id))
+                .forEach(region -> this.levelsPane.addItem(this.getRegionButton(region.id())));
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
@@ -116,28 +113,27 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getRegionButton(@NotNull String regionId) {
-        final var config = this.remotePlanetData.getPlanetConfig().regions();
-        final var region = config.regions().get(regionId);
+        final var config = this.remotePlanetData.getPlanetConfig().regionsConfig();
+        final var region = config.getRegions().get(regionId);
         final var unlocked = this.remotePlanetData.getUnlockedRegions();
-        final PlanetLevelUpgradeStatus status = unlocked.contains(regionId)
-                ? PlanetLevelUpgradeStatus.UNLOCKED
+        final PlanetRegionLockStatus status = unlocked.contains(regionId)
+                ? PlanetRegionLockStatus.UNLOCKED
                 : config.canUnlock(unlocked, regionId)
-                ? PlanetLevelUpgradeStatus.IN_PROGRESS : PlanetLevelUpgradeStatus.LOCKED;
+                ? PlanetRegionLockStatus.IN_PROGRESS : PlanetRegionLockStatus.LOCKED;
         final Material material = switch (status) {
             case UNLOCKED -> Material.LIME_STAINED_GLASS_PANE;
             case IN_PROGRESS -> Material.YELLOW_STAINED_GLASS_PANE;
             case LOCKED -> Material.RED_STAINED_GLASS_PANE;
         };
-        final String name = region.levelUpgrade() == null ? regionId : region.levelUpgrade().name();
         return GuiButton.of(new ItemBuilder(material)
-                        .displayName(ColorUtils.color("<yellow><bold>" + name))
+                        .displayName(region.displayName())
                         .lore(ColorUtils.color(java.util.List.of(
                                 "<gray>Status: <white>" + status.name(),
                                 "<gray>Click to see the requirements and progress."
                         ))),
                 event -> {
                     event.setCancelled(true);
-                    new PlanetRegionUnlockGUI(player, this.getPlanetData(), null, regionId)
+                    new PlanetRegionUnlockGUI(player, planetId, regionId)
                             .show(event.getWhoClicked());
                 });
     }
@@ -156,7 +152,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextMemberUpgrade.requirements(), this.getPlanetData()))
@@ -182,7 +178,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextBankUpgrade.requirements(), this.getPlanetData()))
@@ -208,7 +204,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextCropsGrowthUpgrade.requirements(), this.getPlanetData()))
@@ -234,7 +230,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextGeneratorCooldownUpgrade.requirements(), this.getPlanetData()))
@@ -260,7 +256,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextSpawnerTimeUpgrade.requirements(), this.getPlanetData()))
@@ -286,7 +282,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextSpawnerAmountUpgrade.requirements(), this.getPlanetData()))
@@ -312,7 +308,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextFishingTimeUpgrade.requirements(), this.getPlanetData()))
@@ -325,12 +321,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private void handleUpgradeAsync(PlanetUpgrade upgrade) {
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ ->
                 planetManager.runActionLocalOrRemoteSync(
                         "planet_upgrade_gui",
                         player.getOnlinePlayer(),
                         planetId,
-                        planet ->
+                        _ ->
                                 handleUpgrade(playerId, planetId, upgrade)
                                         .thenAccept(result -> handleUpgradeResult(upgrade, result))
                                         .exceptionally(ex -> {
@@ -342,7 +338,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                             handleUpgradeResult(upgrade, false);
                                             return null;
                                         }),
-                        (server, remotePlanetData) ->
+                        (server, _) ->
                                 remoteEventBus.postToServerAndWaitForResponse(
                                         new RemotePlanetPlayerUpgradeEvent(
                                                 planetId,

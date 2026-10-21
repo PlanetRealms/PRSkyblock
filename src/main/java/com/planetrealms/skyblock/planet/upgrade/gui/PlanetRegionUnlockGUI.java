@@ -6,28 +6,35 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
+import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**
@@ -35,103 +42,89 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.hand
  * requirement placeholders, with individual progress and paginated tasks.
  */
 public final class PlanetRegionUnlockGUI extends ChestGui {
+    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = PRSkyblock.INSTANCE.getRemotePlanetManager();
     private static final int REQUIREMENTS_PER_PAGE = 36;
 
     private final PRPlayer player;
-    private final RemotePlanetData initialData;
-    private final @Nullable PlanetInstance planet;
+    private final UUID planetId;
     private final String regionId;
     private int page;
 
-    public PlanetRegionUnlockGUI(@NotNull PRPlayer player, @NotNull RemotePlanetData data,
-                                 @Nullable PlanetInstance planet, @NotNull String regionId) {
-        super(6, ComponentHolder.of(ColorUtils.color("<gold><bold>Region: <yellow>" + displayName(data, regionId))));
+    public PlanetRegionUnlockGUI(@NotNull PRPlayer player,
+                                 @NotNull UUID planetId,
+                                 @NotNull String regionId) {
+        super(
+                6,
+                ComponentHolder.of(
+                        Component.text("Region: ", Style.style(NamedTextColor.YELLOW, TextDecoration.BOLD))
+                                .append(displayName(planetId, regionId))
+                )
+        );
         this.player = player;
-        this.initialData = data;
-        this.planet = planet;
+        this.planetId = planetId;
         this.regionId = regionId;
         this.setOnGlobalClick(event -> event.setCancelled(true));
         redraw();
     }
 
-    private static String displayName(RemotePlanetData data, String id) {
-        final PlanetRegion region = data.getPlanetConfig().regions().regions().get(id);
-        return region == null || region.levelUpgrade() == null ? id : region.levelUpgrade().name();
+    private static RemotePlanetData getPlanetData(@NotNull UUID planetId) {
+        return REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
     }
 
-    private RemotePlanetData snapshot() {
-        return planet != null ? RemotePlanetData.of(planet.getPlanetData()) : initialData;
+    private static Component displayName(UUID planetId, String regionId) {
+        final PlanetRegion region = getPlanetData(planetId).getPlanetConfig().regionsConfig().getRegions().get(regionId);
+        return region.displayName();
     }
 
     private void redraw() {
-        final RemotePlanetData data = snapshot();
-        final var regionConfig = data.getPlanetConfig().regions();
-        final PlanetRegion region = regionConfig.regions().get(regionId);
+        final RemotePlanetData planetData = getPlanetData(planetId);
+        final var regionConfig = planetData.getPlanetConfig().regionsConfig();
+        final PlanetRegion region = regionConfig.getRegions().get(regionId);
         if (region == null) return;
 
-        final var progressContext = new RemotePlanetRequirementContext(data);
+        final var progressContext = new RemotePlanetRequirementContext(planetData);
         final List<Requirement> requirements = region.requirements().stream()
-                .map(r -> (Requirement) r).toList();
+                .map(requirement -> (Requirement) requirement.requirement())
+                .toList();
         final TagResolver[] resolvers = RequirementUtils
                 .parseRequirementPlaceholders(requirements, progressContext)
                 .toArray(TagResolver[]::new);
-        final boolean unlocked = data.getUnlockedRegions().contains(regionId);
-        final boolean reachable = regionConfig.canUnlock(data.getUnlockedRegions(), regionId);
-        final PlanetLevelUpgradeStatus status = unlocked
-                ? PlanetLevelUpgradeStatus.UNLOCKED
-                : reachable ? PlanetLevelUpgradeStatus.IN_PROGRESS : PlanetLevelUpgradeStatus.LOCKED;
-        final Material statusMaterial = switch (status) {
-            case UNLOCKED -> Material.LIME_STAINED_GLASS_PANE;
-            case IN_PROGRESS -> Material.YELLOW_STAINED_GLASS_PANE;
-            case LOCKED -> Material.RED_STAINED_GLASS_PANE;
-        };
-        final String color = switch (status) {
-            case UNLOCKED -> "<green>";
-            case IN_PROGRESS -> "<yellow>";
-            case LOCKED -> "<red>";
-        };
+        final boolean unlocked = planetData.getUnlockedRegions().contains(regionId);
+        final boolean reachable = regionConfig.canUnlock(planetData.getUnlockedRegions(), regionId);
+        final PlanetRegionLockStatus status = unlocked
+                ? PlanetRegionLockStatus.UNLOCKED
+                : reachable ? PlanetRegionLockStatus.IN_PROGRESS : PlanetRegionLockStatus.LOCKED;
 
         this.getPanes().clear();
         final StaticPane pane = new StaticPane(9, 6, Pane.Priority.NORMAL);
-        final float progress = Math.max(0, Math.min(1,
-                RequirementUtils.getRequirementsProgress(requirements, progressContext)));
-        final String percent = String.format(java.util.Locale.ROOT, "%.1f", progress * 100);
+        final float progress = Math.clamp(RequirementUtils.getRequirementsProgress(requirements, progressContext), 0, 1);
+        final String percent = String.format(Locale.ROOT, "%.1f", progress * 100);
 
-        final TagResolver[] statusResolvers = java.util.Arrays.copyOf(resolvers, resolvers.length + 2);
+        final TagResolver[] statusResolvers = Arrays.copyOf(resolvers, resolvers.length + 2);
         statusResolvers[resolvers.length] = Placeholder.parsed("index",
-                Integer.toString(data.getUnlockedRegions().size() + 1));
-        statusResolvers[resolvers.length + 1] = Placeholder.component("region", ColorUtils.color(displayName(data, regionId)));
-        final var custom = region.levelUpgrade() == null ? null
-                : region.levelUpgrade().statusItems().get(status);
-        if (custom != null) {
-            pane.addItem(GuiButton.of(custom.clone().setTagResolvers(statusResolvers).builder()),
-                    Slot.fromIndex(4));
-        } else {
-            pane.addItem(GuiButton.of(new ItemBuilder(statusMaterial)
-                            .displayName(ColorUtils.color(color + "<bold>" + displayName(data, regionId)))
-                            .lore(ColorUtils.color(List.of(
-                                    "<gray>Status: " + color + status.name().replace('_', ' '),
-                                    "<gray>Overall progress: <yellow>" + percent + "%",
-                                    "<gray>Completed requirements: <white>"
-                                            + region.requirements().stream().filter(r ->
-                                            r.isMet(progressContext)).count()
-                                            + "<gray>/" + region.requirements().size()
-                            )))),
-                    Slot.fromIndex(4));
-        }
+                Integer.toString(planetData.getUnlockedRegions().size() + 1));
+        statusResolvers[resolvers.length + 1] = Placeholder.component("region", region.displayName());
+        final var custom = region.lockStatusItems().get(status);
+        pane.addItem(GuiButton.of(
+                        custom.clone()
+                                .setTagResolvers(statusResolvers)
+                                .builder()
+                ),
+                Slot.fromIndex(4)
+        );
 
         final int first = page * REQUIREMENTS_PER_PAGE;
         for (int i = first; i < Math.min(region.requirements().size(),
                 first + REQUIREMENTS_PER_PAGE); i++) {
-            final var requirement = region.requirements().get(i);
+            final var requirement = region.requirements().get(i).requirement();
             final boolean met = requirement.isMet(progressContext);
-            final float fraction = Math.max(0, Math.min(1, requirement.getProgress(progressContext)));
+            final float fraction = Math.clamp(requirement.getProgress(progressContext), 0, 1);
             final int position = 9 + i - first;
             pane.addItem(GuiButton.of(new ItemBuilder(met ? Material.LIME_DYE : Material.RED_DYE)
                             .displayName(ColorUtils.color("<requirement_" + (i + 1) + ">", resolvers))
                             .lore(ColorUtils.color(List.of(
                                     "<gray>Progress: <yellow>" + String.format(
-                                            java.util.Locale.ROOT, "%.1f", 100 * fraction) + "%",
+                                            Locale.ROOT, "%.1f", 100 * fraction) + "%",
                                     met ? "<green>Completed" : "<red>Not completed"
                             )))),
                     Slot.fromIndex(position));
@@ -139,21 +132,21 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
 
         if (page > 0) {
             pane.addItem(GuiButton.of(new ItemBuilder(Material.ARROW)
-                            .displayName(ColorUtils.color("<yellow>Previous page")), event -> {
-                        event.setCancelled(true);
-                        page--;
-                        redraw();
-                        update();
-                    }), Slot.fromIndex(45));
+                    .displayName(ColorUtils.color("<yellow>Previous page")), event -> {
+                event.setCancelled(true);
+                page--;
+                redraw();
+                update();
+            }), Slot.fromIndex(45));
         }
         if (first + REQUIREMENTS_PER_PAGE < region.requirements().size()) {
             pane.addItem(GuiButton.of(new ItemBuilder(Material.ARROW)
-                            .displayName(ColorUtils.color("<yellow>Next page")), event -> {
-                        event.setCancelled(true);
-                        page++;
-                        redraw();
-                        update();
-                    }), Slot.fromIndex(53));
+                    .displayName(ColorUtils.color("<yellow>Next page")), event -> {
+                event.setCancelled(true);
+                page++;
+                redraw();
+                update();
+            }), Slot.fromIndex(53));
         }
 
         final boolean canPurchase = !unlocked && reachable;
@@ -162,50 +155,47 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
                         .displayName(ColorUtils.color(unlocked ? "<green>Region unlocked"
                                 : canPurchase ? "<green><bold>Unlock region" : "<red>Region locked"))
                         .lore(ColorUtils.color(canPurchase
-                                ? List.of("<gray>Complete every requirement to unlock.",
-                                planet == null ? "<gray>Visit the planet border to unlock."
-                                        : "<yellow>Click to unlock!")
-                                : List.of("<gray>Requires a connected unlocked region."))),
+                                ? List.of("<gray>Complete every requirement to unlock.", "<yellow>Click to unlock!")
+                                : List.of("<gray>Requires a connected unlocked region.")
+                        )),
                 event -> {
                     event.setCancelled(true);
-                    if (canPurchase) attemptUnlock();
+                    if (canPurchase)
+                        this.attemptUnlock(
+                                event.getWhoClicked(),
+                                region,
+                                region.requirements().stream()
+                                        .map(PlanetRegionRequirement::requirement)
+                                        .toList()
+                        );
                 }), Slot.fromIndex(49));
 
         this.addPane(Slot.fromIndex(0), pane);
     }
 
-    private void attemptUnlock() {
-        final Player viewer = Bukkit.getPlayer(player.getPlayerId());
-        if (viewer == null) return;
-        if (planet == null) {
-            viewer.sendMessage(ColorUtils.color("<red>Visit this region's border to unlock it."));
-            return;
-        }
-
-        // Only owner/members can mutate island progression.
-        final var data = planet.getPlanetData();
-        if (!data.getMembersUUIDs(true).contains(player.getPlayerId())) {
-            viewer.sendMessage(ColorUtils.color("<red>Only planet members may unlock regions."));
-            return;
-        }
-        final PlanetRegion region = data.getPlanetConfig().regions().regions().get(regionId);
-        if (region == null || !data.getPlanetConfig().regions()
-                .canUnlock(data.getUnlockedRegions(), regionId)) {
+    private void attemptUnlock(HumanEntity viewer, PlanetRegion region, List<ActionRequirement> requirements) {
+        final RemotePlanetData planetData = getPlanetData(planetId);
+        if (!planetData.getPlanetConfig().regionsConfig().canUnlock(planetData.getUnlockedRegions(), regionId)) {
             viewer.sendMessage(ColorUtils.color("<red>This region is no longer available."));
             return;
         }
-        if (handleFailedRequirements(player, region.requirements(), RemotePlanetData.of(data)))
+
+        if (handleFailedRequirements(player, requirements, planetData))
             return;
+
+        final var planet = PRSkyblock.INSTANCE.getPlanetManager().get(planetId);
+        // FIXME add remote event for this!!
+        if (planet == null) {
+            viewer.sendMessage(ColorUtils.color("<red>Visit the planet to unlock this region."));
+            return;
+        }
+
         if (!planet.unlockRegion(regionId, false)) {
             viewer.sendMessage(ColorUtils.color("<red>The region could not be unlocked."));
             return;
         }
-        final RemotePlanetData updated = RemotePlanetData.of(planet.getPlanetData());
-        if (region.levelUpgrade() != null)
-            PlanetUpgradesActions.runRegionUpgradeActions(player, updated, region.levelUpgrade());
+        PlanetUpgradesActions.runRegionUpgradeActions(player, planetData, region);
 
-        viewer.sendMessage(ColorUtils.color("<green>Unlocked region <yellow>"
-                + displayName(updated, regionId) + "<green>!"));
-        new PlanetRegionUnlockGUI(player, updated, planet, regionId).show(viewer);
+        new PlanetRegionUnlockGUI(player, planetId, regionId).show(viewer);
     }
 }

@@ -13,7 +13,7 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-/** Region ID argument limited to regions that can currently be locked safely. */
+/** Region ID argument limited to regionsConfig that can currently be locked safely. */
 public final class LockablePlanetRegionArgument extends CustomArgument<String, String> {
     public LockablePlanetRegionArgument() {
         super(new StringArgument("regionId"), info -> {
@@ -30,7 +30,7 @@ public final class LockablePlanetRegionArgument extends CustomArgument<String, S
                 );
 
             final PlanetData data = instance.getPlanetData();
-            if (data.getPlanetConfig().regions().canLock(data.getUnlockedRegions(), regionId))
+            if (data.getPlanetConfig().regionsConfig().canLock(data.getUnlockedRegions(), regionId))
                 return regionId;
 
             throw CustomArgumentException.fromAdventureComponent(
@@ -47,7 +47,7 @@ public final class LockablePlanetRegionArgument extends CustomArgument<String, S
                 return List.of();
 
             final PlanetData data = instance.getPlanetData();
-            final var regions = data.getPlanetConfig().regions();
+            final var regions = data.getPlanetConfig().regionsConfig();
             return data.getUnlockedRegions().stream()
                     .filter(regionId -> regions.canLock(data.getUnlockedRegions(), regionId))
                     .sorted()

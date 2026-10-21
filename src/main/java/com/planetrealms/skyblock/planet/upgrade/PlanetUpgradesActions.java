@@ -2,13 +2,13 @@ package com.planetrealms.skyblock.planet.upgrade;
 
 import com.planetrealms.skyblock.actions.CustomActionManager;
 import com.planetrealms.skyblock.actions.context.RemotePlanetActionContext;
+import com.planetrealms.skyblock.planet.region.PlanetRegion;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -30,7 +30,6 @@ public class PlanetUpgradesActions {
         final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
-            case LEVEL -> List.of();
             case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForInitiator();
             case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForInitiator();
             case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForInitiator();
@@ -54,7 +53,6 @@ public class PlanetUpgradesActions {
         final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
-            case LEVEL -> List.of();
             case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForMembers();
             case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForMembers();
             case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForMembers();
@@ -96,13 +94,14 @@ public class PlanetUpgradesActions {
     /** Apply restored per-region reward actions after a successful local unlock. */
     public static void runRegionUpgradeActions(@NotNull PRPlayer player,
                                                @NotNull RemotePlanetData planetData,
-                                               @NotNull PlanetLevelUpgrade upgrade) {
+                                               @NotNull PlanetRegion planetRegion) {
+        
         INSTANCE.getCustomActionManager().runAction(
                 new RemotePlanetActionContext(player, planetData),
-                upgrade.actionsForInitiator(),
+                planetRegion.actionsForInitiator(),
                 new HashMap<>()
         );
-        runMemberActions(player.getPlayerId(), upgrade.actionsForMembers(), planetData);
+        runMemberActions(player.getPlayerId(), planetRegion.actionsForMembers(), planetData);
     }
 
 }

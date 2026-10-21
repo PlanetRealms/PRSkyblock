@@ -1,0 +1,14 @@
+{
+  "entityType": "PIG",
+  "spawnCooldown": 10,
+  "spawnRadius": 5,
+  "maxStack": 32,
+  "maxNearbyMobs": 5,
+  "item": {
+    "material": "SPAWNER",
+    "display": "<yellow>Pig Spawner",
+    "flags": [
+      "HIDE_ADDITIONAL_TOOLTIP"
+    ]
+  }
+}

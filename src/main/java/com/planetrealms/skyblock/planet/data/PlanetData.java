@@ -19,7 +19,7 @@ import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.member.PlanetMember;
-import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
+import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
@@ -28,7 +28,7 @@ import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent
 import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
-import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
+import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
@@ -142,7 +142,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
         this.upgrades = new PlanetUpgrades(templateName);
-        this.unlockedRegions = Set.of(this.getPlanetConfig().regions().startingRegion());
+        this.unlockedRegions = Set.of(this.getPlanetConfig().regionsConfig().getStartingRegion());
         this.seasonalData = new HashMap<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
@@ -444,7 +444,7 @@ public class PlanetData implements PlanetUpgradeView {
      */
     public void addItemsToBin(@NotNull ItemStack @NotNull ... itemStacks) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetBinConfig planetBinConfig = planetConfig.bin();
+        final PlanetBinConfig planetBinConfig = planetConfig.binConfig();
 
         this.addItemsToBin(Arrays.stream(itemStacks)
                 .map(itemStack -> new BinnedItem(
@@ -537,7 +537,6 @@ public class PlanetData implements PlanetUpgradeView {
      * Done this way to avoid exposing the internal upgrades map directly, which could lead to unintended modifications.
      */
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
-        if (upgrade == PlanetUpgrade.LEVEL) return false;
         final boolean upgraded = this.upgrades.upgrade(upgrade);
         if (upgraded) 
             this.postRemoteChange();
@@ -551,9 +550,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Override
     public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
-        return upgrade == PlanetUpgrade.LEVEL
-                ? this.unlockedRegions.size()
-                : this.upgrades.getUpgradeLevel(upgrade);
+        return this.upgrades.getUpgradeLevel(upgrade);
     }
 
     /**
@@ -576,16 +573,16 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Override
     public @NotNull PlanetBorder getPlanetBorder() {
-        return this.getPlanetConfig().regions().border(this.unlockedRegions);
+        return this.getPlanetConfig().regionsConfig().border(this.unlockedRegions);
     }
 
     /**
      * The only mutation path for region ownership. Directed unlock links are
-     * enforced even for administrative unlocks; requirements are checked by
+     * enforced even for administrative unlocksRegions; requirements are checked by
      * the caller unless explicitly bypassed.
      */
     public boolean unlockRegion(@NotNull String id) {
-        if (!this.getPlanetConfig().regions().canUnlock(this.unlockedRegions, id))
+        if (!this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id))
             return false;
 
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
@@ -597,10 +594,10 @@ public class PlanetData implements PlanetUpgradeView {
 
     /**
      * Revoke a region and any inaccessible descendants. This persists only
-     * unlocked regions, so admins or players can unlock them again later.
+     * unlocked regionsConfig, so admins or players can unlock them again later.
      */
     public boolean lockRegion(@NotNull String id) {
-        final var regions = this.getPlanetConfig().regions();
+        final var regions = this.getPlanetConfig().regionsConfig();
         if (!regions.canLock(this.unlockedRegions, id))
             return false;
 

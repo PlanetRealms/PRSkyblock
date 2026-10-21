@@ -1,0 +1,17 @@
+{
+  "id": "dirt",
+  "material": "DIRT",
+  "cooldownMaterial": "BEDROCK",
+  "dropMaterial": "DIRT",
+  "cooldown": 30,
+  "item": {
+    "material": "DIRT",
+    "display": "<#7ED957><bold>Dirt Generator",
+    "lore": [
+      "<white><bold>COOLDOWN</bold>",
+      "<gray>30s",
+      "",
+      "<white>Place this generator on your planet"
+    ]
+  }
+}

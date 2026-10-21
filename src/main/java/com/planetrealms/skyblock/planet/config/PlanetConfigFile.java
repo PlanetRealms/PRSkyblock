@@ -13,14 +13,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 /**
- * File representation of planet_config.json, excluding the separately exported regions.
+ * File representation of planet_config.json, excluding the separately exported regionsConfig.
  */
 public record PlanetConfigFile(
         @NotNull LocationData defaultSpawnLocation,
         int defaultOreGeneratorSlots,
         int visitorLimit,
         @NotNull PlanetPointPurchaseConfig pointPurchases,
-        @NotNull PlanetBinConfig bin,
+        @NotNull PlanetBinConfig binConfig,
         @NotNull PlanetUpgradesConfig upgrades,
         @NotNull Map<@NotNull Material, @NotNull CropData> crops,
         @NotNull NamespacedKey borderItemModel
@@ -32,7 +32,7 @@ public record PlanetConfigFile(
                 this.defaultOreGeneratorSlots,
                 this.visitorLimit,
                 this.pointPurchases,
-                this.bin,
+                this.binConfig,
                 this.upgrades,
                 this.crops,
                 this.borderItemModel
