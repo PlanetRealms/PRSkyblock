@@ -368,19 +368,26 @@ public class PlanetWorldManager {
                 final String worldName = WORLD_PREFIX + planetId;
                 final var world = Bukkit.getWorld(worldName);
                 if (world != null && !world.getPlayers().isEmpty()) {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
-                            "Cannot purge occupied planet world " + worldName);
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_INSTANCE,
+                            "Cannot purge occupied planet world " + worldName
+                    );
                     worldUnloaded.complete(false);
                 } else if (world != null && !Bukkit.unloadWorld(world, false)) {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
-                            "Cannot unload planet world " + worldName + " for purge");
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_INSTANCE,
+                            "Cannot unload planet world " + worldName + " for purge"
+                    );
                     worldUnloaded.complete(false);
                 } else {
                     worldUnloaded.complete(true);
                 }
             } catch (Exception ex) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
-                        "Failed to unload planet world for purge: " + planetId, ex);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_INSTANCE,
+                        "Failed to unload planet world for purge: " + planetId, 
+                        ex
+                );
                 worldUnloaded.complete(false);
             }
         }));
