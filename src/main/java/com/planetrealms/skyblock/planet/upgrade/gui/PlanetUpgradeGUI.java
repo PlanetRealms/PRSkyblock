@@ -357,7 +357,16 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         planetId,
                         planet ->
                                 handleUpgrade(playerId, planetId, upgrade)
-                                        .thenAccept(result -> handleUpgradeResult(upgrade, result)),
+                                        .thenAccept(result -> handleUpgradeResult(upgrade, result))
+                                        .exceptionally(ex -> {
+                                            DEBUG_LOGGER.error(
+                                                    DebugSourceImpl.PLANET_UPGRADES,
+                                                    "Exception occurred while performing local planet upgrade " + upgrade + " for planet " + planetId,
+                                                    ex
+                                            );
+                                            handleUpgradeResult(upgrade, false);
+                                            return null;
+                                        }),
                         (server, remotePlanetData) ->
                                 remoteEventBus.postToServerAndWaitForResponse(
                                         new RemotePlanetPlayerUpgradeEvent(
@@ -367,7 +376,16 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         ),
                                         server
                                 )
-                                .thenAccept(result -> handleUpgradeResult(upgrade, result)),
+                                .thenAccept(result -> handleUpgradeResult(upgrade, Boolean.TRUE.equals(result)))
+                                .exceptionally(ex -> {
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.PLANET_UPGRADES,
+                                            "Exception occurred while performing remote planet upgrade " + upgrade + " for planet " + planetId + " on server " + server,
+                                            ex
+                                    );
+                                    handleUpgradeResult(upgrade, false);
+                                    return null;
+                                }),
                         () -> {
                         },
                         true

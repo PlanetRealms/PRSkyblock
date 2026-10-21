@@ -17,3 +17,7 @@
 ## 2026-10-03 - Do Not Add Inline Comments Explaining Optimization Code Changes
 **Learning:** Adding explanatory comments inside method bodies for routine performance optimizations is discouraged in this codebase as it adds code clutter.
 **Action:** Omit inline optimization comments in method implementations unless explaining complex/non-obvious algorithm features or domain rules.
+
+## 2026-10-10 - In-Place Location Mutation Pitfall and Primitive Surface Search in Tick Tasks
+**Learning:** `Location#add(...)` in Bukkit mutates the instance in-place. When computing predicted coordinates in tick tasks, calling `current.add(...)` mutates `current`, causing subsequent checks on `current` to inspect the predicted position instead of the actual entity location. Constructing a `new Location` with primitive coordinate sums avoids mutating `current` and eliminates `Location.clone()`, `Vector.clone()`, and `new Vector(...)` allocations. Additionally, using primitive block coordinates `(x + dx, y, z + dz)` with `World#getBlockAt(...)` in spatial search loops eliminates hundreds of short-lived `Location` allocations per tick.
+**Action:** In high-frequency tick tasks, construct new locations using primitive coordinate arithmetic and perform spatial scans with integer block coordinates rather than cloning `Location` objects in loops.

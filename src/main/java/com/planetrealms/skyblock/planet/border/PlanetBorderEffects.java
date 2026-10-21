@@ -89,6 +89,7 @@ public final class PlanetBorderEffects {
         // Planet instances can be loaded from asynchronous callbacks. All
         // scheduler and entity operations are performed on the main thread.
         if (!Bukkit.isPrimaryThread()) {
+            // FIXME don'T use bukkit scheduler in this class!!
             Bukkit.getScheduler().runTask(INSTANCE, this::start);
             return;
         }

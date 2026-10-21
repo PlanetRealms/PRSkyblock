@@ -1,7 +1,1 @@
 trade-request-time: 60 #in seconds
-# FIXME probs convert to chat msg
-money-offer-sign-lines:
-  - ""
-  - "-----------"
-  - "Type the amount"
-  - "to trade!"

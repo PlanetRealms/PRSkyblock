@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Supplier;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
@@ -72,6 +73,49 @@ public class PlanetWorldManager {
     private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
     private final CountDownLatch templateWorldLoadLatch = new CountDownLatch(1);
     private volatile boolean templateWorldsLoaded = false;
+    // Keep the latest world load for each planet. A new load waits for the previous one.
+    private final Map<UUID, CompletableFuture<?>> pendingWorldLoads = new HashMap<>();
+
+    private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> trackWorldLoad(
+            @NotNull UUID planetId,
+            @NotNull Supplier<CompletableFuture<@Nullable SlimeWorldInstance>> operation
+    ) {
+        synchronized (pendingWorldLoads) {
+            if (plugin.getPlanetManager().isPlanetBeingPurged(planetId))
+                return CompletableFuture.completedFuture(null);
+
+            final CompletableFuture<?> previous = pendingWorldLoads.getOrDefault(
+                    planetId, CompletableFuture.completedFuture(null)
+            );
+            final CompletableFuture<SlimeWorldInstance> current = previous
+                    .handle((ignored, error) -> null)
+                    .thenCompose(ignored -> plugin.getPlanetManager().isPlanetBeingPurged(planetId)
+                            ? CompletableFuture.completedFuture(null)
+                            : operation.get());
+
+            pendingWorldLoads.put(planetId, current);
+            current.whenComplete((ignored, error) -> {
+                synchronized (pendingWorldLoads) {
+                    pendingWorldLoads.remove(planetId, current);
+                }
+            });
+            return current;
+        }
+    }
+
+    /**
+     * Waits for pending world loads to finish before purging this planet.
+     * Since loads run one after another, waiting for the latest one waits for all of them.
+     * Failed loads count as finished and do not prevent the purge.
+     */
+    public @NotNull CompletableFuture<Void> awaitPendingWorldLoadsAsync(@NotNull UUID planetId) {
+        synchronized (pendingWorldLoads) {
+            final CompletableFuture<?> lastLoad = pendingWorldLoads.get(planetId);
+            return lastLoad == null
+                    ? CompletableFuture.completedFuture(null)
+                    : lastLoad.handle((ignored, error) -> null);
+        }
+    }
 
     /**
      * Asynchronously loads the configured start world templates.
@@ -152,6 +196,10 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if the world is not found on the database or loading fails.
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorldAsync(@NotNull UUID uuid) {
+        return this.trackWorldLoad(uuid, () -> this.loadPlanetWorldAsync(uuid));
+    }
+
+    private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> loadPlanetWorldAsync(@NotNull UUID uuid) {
         final String worldName = WORLD_PREFIX + uuid;
         if (slimePaperAPI.getLoadedWorld(worldName) != null)
             // If the world is already loaded, return it immediately
@@ -193,6 +241,10 @@ public class PlanetWorldManager {
 
             taskScheduler.schedule(Tasks.sync(plugin, _ -> {
                 try {
+                    if (plugin.getPlanetManager().isPlanetBeingPurged(uuid)) {
+                        worldFuture.complete(null);
+                        return;
+                    }
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
                     worldFuture.complete(loadedWorld);
                 } catch (Exception e) {
@@ -217,9 +269,16 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if creation fails
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
+        return this.trackWorldLoad(uuid, () -> this.clonePlanetWorldAsync(uuid, templateName));
+    }
+
+    private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> clonePlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
         // First do the async work
         return CompletableFuture.supplyAsync(() -> {
             try {
+                if (plugin.getPlanetManager().isPlanetBeingPurged(uuid))
+                    return null;
+
                 if (!templateWorldsLoaded || templateWorlds.isEmpty()) {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,"No start worlds templates are loaded, cannot create player planet: " + uuid);
                     return null;
@@ -246,6 +305,10 @@ public class PlanetWorldManager {
             final CompletableFuture<SlimeWorldInstance> future = new CompletableFuture<>();
             taskScheduler.schedule(Tasks.sync(plugin, _ -> {
                 try {
+                    if (plugin.getPlanetManager().isPlanetBeingPurged(uuid)) {
+                        future.complete(null);
+                        return;
+                    }
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
                     DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE,"Created new planet for player: " + uuid + " using template: " + newWorld.getName());
                     future.complete(loadedWorld);
@@ -307,13 +370,70 @@ public class PlanetWorldManager {
                 } catch (Exception e) {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to unload world for player: " + uuid, e);
                     unloadFuture.complete(false);
-                }
+                } 
             }));
 
             return unloadFuture;
         }).exceptionally(ex -> {
             DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Error saving world for player: " + uuid, ex);
             return false;
+        });
+    }
+
+    /**
+     * Unloads a planet world once on the main thread, then deletes the stored
+     * Slime world asynchronously. The caller must first await player transfers
+     * and instance shutdown. An occupied or unload-cancelled world is not deleted.
+     *
+     * @return true when the world has been deleted or was already missing
+     */
+    public @NotNull CompletableFuture<Boolean> deletePlanetWorldAsync(@NotNull UUID planetId) {
+        final CompletableFuture<Boolean> worldUnloaded = new CompletableFuture<>();
+        taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+            try {
+                final String worldName = WORLD_PREFIX + planetId;
+                final var world = Bukkit.getWorld(worldName);
+                if (world != null && !world.getPlayers().isEmpty()) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_INSTANCE,
+                            "Cannot purge occupied planet world " + worldName
+                    );
+                    worldUnloaded.complete(false);
+                } else if (world != null && !Bukkit.unloadWorld(world, false)) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_INSTANCE,
+                            "Cannot unload planet world " + worldName + " for purge"
+                    );
+                    worldUnloaded.complete(false);
+                } else {
+                    worldUnloaded.complete(true);
+                }
+            } catch (Exception ex) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_INSTANCE,
+                        "Failed to unload planet world for purge: " + planetId, 
+                        ex
+                );
+                worldUnloaded.complete(false);
+            }
+        }));
+
+        return worldUnloaded.thenCompose(unloaded -> {
+            if (!unloaded)
+                return CompletableFuture.completedFuture(false);
+
+            return CompletableFuture.supplyAsync(() -> {
+                try {
+                    slimeLoader.deleteWorld(WORLD_PREFIX + planetId);
+                    return true;
+                } catch (UnknownWorldException ignored) {
+                    // A missing world is valid when retrying a partially completed purge.
+                    return true;
+                } catch (IOException ex) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to delete world for planet " + planetId, ex);
+                    return false;
+                }
+            });
         });
     }
 

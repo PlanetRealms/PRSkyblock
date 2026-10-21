@@ -41,7 +41,7 @@ public class PlayerChatManager {
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(ChatConfig.ANTI_SPAM_COOLDOWN_MS.get(), TimeUnit.MILLISECONDS)
+            .expireAfterAccess(ChatConfig.ANTI_SPAM_COOLDOWN_MS.get(), TimeUnit.MILLISECONDS)
             .build();
     @Getter
     private final AiChatFilterManager aiChatFilterManager;
