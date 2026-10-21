@@ -25,3 +25,9 @@
 **Learning:** Remote Event subscriber methods (`onEventInternal`) execute on RabbitMQ worker threads. Calling Bukkit API methods such as `Bukkit.getPlayer(uuid)` in these listeners introduces thread-safety hazards and potential `ConcurrentModificationException`s. Instead, look up cached plugin data objects directly via `PRPlayerManager.getFromCache(uuid)` or `PlanetDataManager.getFromCache(uuid)`.
 
 **Action:** Do not invoke `Bukkit.getPlayer(uuid)` in Remote Event subscriber threads to gate access to cached player data; look up `PRPlayer` directly via `playerManager.getFromCache(uuid)` and handle `null` cache results cleanly.
+
+## 2026-10-24 - Do Not Manually Execute Local Action Before Dispatching postToServer
+
+**Learning:** When dispatching a remote event via `RemoteEventBus.postToServer(event, targetServer)`, `postToServer` routes the event to `targetServer`'s RabbitMQ consumer queue. If `targetServer` is equal to the local server (`INSTANCE.getServerId()`), the local consumer receives the message and executes the event listener handler. Callers must not manually invoke local mutation handlers (such as `handlePurchasePoints`) before calling `postToServer`, as doing so results in double execution (e.g., adding bonus points twice and duplicating notifications) when the target server is local.
+
+**Action:** When using `postToServer`, do not execute local mutation handlers prior to posting the event. Allow the remote subscriber on the target server to process the event once.

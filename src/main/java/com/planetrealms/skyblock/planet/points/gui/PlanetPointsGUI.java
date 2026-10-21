@@ -143,33 +143,33 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
-                                        economyType.withdraw(playerId, context, finalPrice);
+                                        economyType.withdraw(playerId, context, finalPrice)
+                                                .thenAccept(withdrawSuccess -> {
+                                                    if (!Boolean.TRUE.equals(withdrawSuccess)) {
+                                                        player.sendMessage(ColorUtils.color(PRMessages.POINTS_NOT_ENOUGH_MONEY.get()));
+                                                        return;
+                                                    }
 
-                                        String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-                                        if (targetServer == null)
-                                            targetServer = INSTANCE.getServerId();
+                                                    String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+                                                    if (targetServer == null)
+                                                        targetServer = INSTANCE.getServerId();
 
-                                        final int finalAmount = Math.toIntExact(pointsToPurchase);
+                                                    final int finalAmount = Math.toIntExact(pointsToPurchase);
 
-                                        // planet is loaded here, so we also call the local bus
-                                        if (targetServer.equals(INSTANCE.getServerId())) {
-                                            final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
-                                            handlePurchasePoints(planetData, playerId, finalAmount);
-                                        }
+                                                    final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
+                                                            this.planetId,
+                                                            playerId,
+                                                            finalAmount
+                                                    );
 
-                                        final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
-                                                this.planetId,
-                                                playerId,
-                                                finalAmount
-                                        );
+                                                    final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
+                                                    eventBus.postToServer(remoteEvent, targetServer);
 
-                                        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                        eventBus.postToServer(remoteEvent, targetServer);
-
-                                        player.sendMessage(ColorUtils.color(
-                                                PRMessages.BONUS_POINTS_PURCHASED.get(),
-                                                Placeholder.parsed("points", finalAmount + "")
-                                        ));
+                                                    player.sendMessage(ColorUtils.color(
+                                                            PRMessages.BONUS_POINTS_PURCHASED.get(),
+                                                            Placeholder.parsed("points", finalAmount + "")
+                                                    ));
+                                                });
                                     }))
                             )
                             .display();
