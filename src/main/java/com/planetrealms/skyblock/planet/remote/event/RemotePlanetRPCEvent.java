@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.remote.event;
 import com.planetrealms.toolkit.message_queue.RemoteRPCEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
