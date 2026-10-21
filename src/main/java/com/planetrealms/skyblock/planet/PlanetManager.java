@@ -19,6 +19,7 @@ import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
+import com.planetrealms.skyblock.planet.remote.event.RemotePlanetPurgeEvent;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
@@ -26,15 +27,16 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -53,6 +55,14 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PRPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull ForwardPlanetManager forwardPlanetManager;
+    private final @NotNull Map<UUID, CompletableFuture<Boolean>> ongoingPurges = new ConcurrentHashMap<>();
+
+    /**
+     * The shared purge-state check for planet and world lifecycle operations.
+     */
+    public boolean isPlanetBeingPurged(@NotNull UUID planetId) {
+        return ongoingPurges.containsKey(planetId);
+    }
 
     public PlanetManager(@NotNull PRSkyblock plugin) {
         this.plugin = plugin;
@@ -68,6 +78,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private void runActiveCheckTask() {
         plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
                 this.getMap().entrySet().stream()
+                        // Ignore instances being shut down for purge.
+                        .filter(entry -> !ongoingPurges.containsKey(entry.getKey()))
                         // only check inactive planets
                         .filter(entry -> !entry.getValue().isPlanetActive())
                         // wait 20 seconds before checking activity
@@ -253,6 +265,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@Nullable CommandSender initiator, @NotNull UUID planetId) {
+        if (ongoingPurges.containsKey(planetId))
+            return CompletableFuture.completedFuture(null);
+
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
@@ -287,6 +302,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                     );
                                     return CompletableFuture.completedFuture(null);
                                 }
+
+                                if (ongoingPurges.containsKey(planetId))
+                                    return CompletableFuture.completedFuture(null);
 
                                 final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetId);
                                 this.add(planetId, planetInstance);
@@ -326,7 +344,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         return planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName())
                 .thenCompose(world -> {
-                    if (world == null)
+                    if (world == null || this.isPlanetBeingPurged(planetId))
                         return CompletableFuture.completedFuture(null);
 
                     planetData.setPlanetHomeLocation(
@@ -362,32 +380,44 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      *
      * @param planetInstance The PlanetInstance to shut down
      */
-    public void shutdownPlanet(@NotNull PlanetInstance planetInstance) {
+    public CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance) {
+        return this.shutdownPlanet(planetInstance, true);
+    }
+
+    private CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance, boolean releaseLock) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet with ID: " + planetInstance.getPlanetId()
         );
         final UUID planetId = planetInstance.getPlanetId();
-        planetInstance.shutdown();
+        final CompletableFuture<Void> playerTransfers = planetInstance.shutdownSync();
 
-        final PlanetData planetData = planetInstance.getPlanetData();
-        planetData.setLockedBy(null);
-        planetDataManager.saveValue(planetData);
-        planetDataManager.removeFromCache(planetId);
+        // The proxy replies after attempting the redirects. Even a non-null
+        // destination response is not proof that every player disconnected.
+        return playerTransfers.handle((ignored, error) -> {
+                    if (error != null)
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "Failed to transfer all players away from planet " + planetId,
+                                error
+                        );
+                    return null;
+                })
+                .thenCompose(ignored -> CompletableFuture.runAsync(() -> {
+                    final PlanetData planetData = planetInstance.getPlanetData();
+                    if (releaseLock)
+                        planetData.setLockedBy(null);
+                    planetDataManager.saveValue(planetData);
+                    planetDataManager.removeFromCache(planetId);
+                }))
+                .thenCompose(ignored -> planetWorldManager.saveWorldAsync(planetId, true))
+                .thenAccept(savedAndUnloaded -> {
+                    if (!savedAndUnloaded && !releaseLock)
+                        throw new IllegalStateException("Failed to save and unload planet world for purge: " + planetId);
 
-        planetWorldManager.saveWorldAsync(planetId, true)
-                .exceptionally(throwable -> {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_INSTANCE,
-                            "Failed to save planet world for ID: " + planetId,
-                            throwable
-                    );
-                    return false;
+                    this.remove(planetId);
+                    DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
                 });
-
-        this.remove(planetId);
-
-        DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
     }
 
     public void serverShutdown() {
@@ -407,43 +437,101 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     )
             );
             instance.getWorldInstance().getBukkitWorld().getPlayers().forEach(player ->
-                    PlanetDataListener.handlePlanetLeave(player, instance.getPlanetData(), LocationDataParser.fromBukkitLocation(player.getLocation()))
+                    PlanetDataListener.handlePlanetLeave(
+                            player, 
+                            instance.getPlanetData(), 
+                            LocationDataParser.fromBukkitLocation(player.getLocation())
+                    )
             );
-            instance.shutdown();
+            instance.shutdownSync();
 
             final PlanetData planetData = instance.getPlanetData();
             planetData.setLockedBy(null);
-
-            // this forces the active planets to save their data
-            // PlanetWorldManager will handle the final shutdown
-            this.planetDataManager.add(instance.getPlanetId(), planetData);
         }
 
         this.clear();
     }
 
-    public void purgePlanet(@NotNull UUID planetId) {
-        DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLANET_INSTANCE,
-                "Purging planet with ID: " + planetId
-        );
-        final PlanetInstance instance = this.getAndRemove(planetId);
-        if (instance != null) {
-            instance.shutdown();
-            if (Bukkit.isPrimaryThread())
-                this.unloadPlanetWorld(instance);
-            else taskScheduler.schedule(Tasks.sync(plugin, ctx -> this.unloadPlanetWorld(instance)));
+    /**
+     * Purges the planet on its hosting server. Wait for regular instance shutdown
+     * before unloading and deleting its world, then remove the database record.
+     *
+     * @return true only after the world and database have both been deleted
+     */
+    public @NotNull CompletableFuture<Boolean> purgePlanetAsync(@NotNull UUID planetId) {
+        final CompletableFuture<Boolean> result = new CompletableFuture<>();
+        final CompletableFuture<Boolean> running = ongoingPurges.putIfAbsent(planetId, result);
+        if (running != null)
+            return running;
+
+        try {
+            this.performPlanetPurgeAsync(planetId).whenComplete((success, error) -> {
+                if (error != null) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, error);
+                    result.complete(false);
+                } else {
+                    result.complete(Boolean.TRUE.equals(success));
+                }
+                ongoingPurges.remove(planetId, result);
+            });
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to start planet purge for " + planetId, ex);
+            result.complete(false);
+            ongoingPurges.remove(planetId, result);
         }
-        planetDataManager.remove(planetId);
-        planetDataManager.saveAction();
-        DEBUG_LOGGER.info(
-                DebugSourceImpl.PLANET_INSTANCE,
-                "Purged planet with ID: " + planetId
-        );
+        return result;
     }
 
-    private void unloadPlanetWorld(PlanetInstance instance) {
-        Bukkit.unloadWorld(instance.getWorldInstance().getName(), false);
+    private @NotNull CompletableFuture<Boolean> performPlanetPurgeAsync(@NotNull UUID planetId) {
+        final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
+        taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+            try {
+                final PlanetInstance instance = this.get(planetId);
+                if (instance == null) {
+                    // A planet may exist in storage without a loaded instance.
+                    shutdownComplete.complete(null);
+                } else {
+                    this.shutdownPlanet(instance, false).whenComplete((ignored, error) -> {
+                        if (error != null)
+                            shutdownComplete.completeExceptionally(error);
+                        else
+                            shutdownComplete.complete(null);
+                    });
+                }
+            } catch (Exception ex) {
+                shutdownComplete.completeExceptionally(ex);
+            }
+        }));
+
+        // Do not delete while an older asynchronous world read or clone can still
+        // schedule a Bukkit load after the purge has completed.
+        return planetWorldManager.awaitPendingWorldLoadsAsync(planetId)
+                .thenCompose(ignored -> shutdownComplete)
+                .thenCompose(ignored -> planetWorldManager.deletePlanetWorldAsync(planetId))
+                .thenCompose(worldDeleted -> {
+                    if (!worldDeleted)
+                        return CompletableFuture.completedFuture(false);
+
+                    return CompletableFuture.supplyAsync(() -> {
+                        this.remove(planetId);
+
+                        // remove() marks the ID for deletion even if it was never cached here.
+                        planetDataManager.remove(planetId);
+                        if (!planetDataManager.saveAction()) {
+                            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to delete database data for planet " + planetId);
+                            return false;
+                        }
+
+                        planetDataManager.setCachedPlanetTag(planetId, null);
+                        plugin.getRemoteEventBus().post(new RemotePlanetPurgeEvent(planetId));
+                        DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
+                        return true;
+                    });
+                })
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Planet purge failed for " + planetId, ex);
+                    return false;
+                });
     }
 
     /**

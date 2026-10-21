@@ -32,6 +32,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerTeleportManager {
     private final PlanetWorldManager planetWorldManager;
@@ -83,8 +84,9 @@ public class PlayerTeleportManager {
      *
      * @param sender     The player to teleport.
      * @param serverType The type of server to teleport to (e.g., LOBBY).
+     * @return A CompletableFuture that resolves to the server ID the player was teleported to, or null if teleportation failed.
      */
-    public void teleportToServerSpawn(@NotNull Player sender, @NotNull ProtocolServerType serverType) {
+    public @NotNull CompletableFuture<@Nullable String> teleportToServerSpawn(@NotNull Player sender, @NotNull ProtocolServerType serverType) {
         if (!remoteServerManager.isServerTypeAvailable(serverType)) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
@@ -92,7 +94,7 @@ public class PlayerTeleportManager {
                     "Attempted to teleport player " + sender.getUniqueId() + " to server type " + serverType +
                             " but no servers of that type are currently available."
             );
-            return;
+            return CompletableFuture.completedFuture(null);
         }
 
         if (serverType.isHostMode()) {
@@ -103,8 +105,7 @@ public class PlayerTeleportManager {
                             "This is not allowed since PLANETS servers don't have a spawn and players should instead be moved" +
                             "to the LOBBY server."
             );
-            this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
-            return;
+            return this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
         }
 
         if (serverType == ProtocolServerType.PROXY) {
@@ -115,16 +116,24 @@ public class PlayerTeleportManager {
                             "This is not allowed since the PROXY server is not an actual server and players should instead be moved" +
                             "to the LOBBY server."
             );
-            this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
-            return;
+            return this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
         }
 
         if (this.serverType == serverType) {
-            sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
-            return;
+            return sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get())
+                    .thenApply(success -> {
+                        if (!success) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_TP,
+                                    sender,
+                                    "Failed to teleport player " + sender.getUniqueId() + " to local spawn location on server type " + serverType
+                            );
+                        }
+                        return INSTANCE.getServerId();
+                    });
         }
 
-        remotePlayerManager.switchToRemoteServer(sender.getUniqueId(), serverType);
+        return remotePlayerManager.switchToRemoteServer(sender.getUniqueId(), serverType);
     }
 
     /**

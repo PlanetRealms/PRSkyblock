@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
+import com.planetrealms.toolkit.task.Tasks;
 import dev.krakenied.blocktracker.BlockTrackerAPI;
 import dev.krakenied.blocktracker.event.BlockChangeEvent;
 import lombok.RequiredArgsConstructor;
@@ -124,7 +125,10 @@ public final class PlanetBorderListener {
     private void updateRegistration() {
         // Loading and unloading a planet may originate on a worker thread.
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, this::updateRegistration);
+            planetInstance.getPlanetScheduler().schedule(
+                    "update_border_registartion", 
+                    Tasks.sync(INSTANCE, _ -> this.updateRegistration())
+            );
             return;
         }
 

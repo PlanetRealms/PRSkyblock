@@ -3,13 +3,14 @@ package com.planetrealms.skyblock.player.remote.event;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
  * Represents an event that is triggered when leaderboard points are updated on a remote server.
  */
 @Getter
-public class RemotePlayerLeaderboardPointsModifyEvent extends RemotePlayerEvent {
+public class RemotePlayerLeaderboardPointsModifyEvent extends RemotePlayerRPCEvent<Boolean> {
     private final @NotNull String leaderboardName;
     private final double previousValue;
     private final double newValue;
@@ -22,5 +23,10 @@ public class RemotePlayerLeaderboardPointsModifyEvent extends RemotePlayerEvent 
         this.leaderboardName = leaderboardName;
         this.previousValue = previousValue;
         this.newValue = newValue;
+    }
+
+    @Override
+    public @NotNull Type getResponseType() {
+        return Boolean.class;
     }
 }

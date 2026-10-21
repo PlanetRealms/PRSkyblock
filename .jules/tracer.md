@@ -27,3 +27,9 @@
 **Action:** When performing cross-server or local event-driven mutations, always check whether `targetServer` is the local instance:
 - `if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))`: target is a **remote server** -> publish the remote event via `eventBus.postToServer(event, targetServer)`.
 - `else`: target is the **current server** -> handle the state mutation locally on cached data instead.
+
+## 2026-10-18 - Avoid Bukkit API Calls in Remote Event Subscriber Threads
+
+**Learning:** Remote Event subscriber methods (`onEventInternal`) execute on RabbitMQ worker threads. Calling Bukkit API methods such as `Bukkit.getPlayer(uuid)` in these listeners introduces thread-safety hazards and potential `ConcurrentModificationException`s. Instead, look up cached plugin data objects directly via `PRPlayerManager.getFromCache(uuid)` or `PlanetDataManager.getFromCache(uuid)`.
+
+**Action:** Do not invoke `Bukkit.getPlayer(uuid)` in Remote Event subscriber threads to gate access to cached player data; look up `PRPlayer` directly via `playerManager.getFromCache(uuid)` and handle `null` cache results cleanly.
