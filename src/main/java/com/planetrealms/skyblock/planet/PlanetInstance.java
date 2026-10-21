@@ -19,6 +19,8 @@ import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
@@ -86,7 +88,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
-    private @NotNull PlanetBorder border;
+    private PlanetBorder border;
     private @Nullable PlanetBorderEffects borderEffects;
     @Getter
     private int remainingCropTicks;
@@ -338,7 +340,7 @@ public class PlanetInstance {
         // Initial construction does not have a renderer yet. Later upgrades
         // must switch collision and display geometry together on the main thread.
         if (this.borderEffects != null && !Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, () -> this.applyBorder(updated));
+            this.planetScheduler.schedule("apply_border", Tasks.sync(INSTANCE, _ -> this.applyBorder(updated)));
             return;
         }
 
@@ -574,7 +576,7 @@ public class PlanetInstance {
         player.setInvulnerable(true);
 
         // there's also a precaution in PlayerPrecautionsListener that removes any invulnerability on player join
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 60, ctx ->
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 60, _ ->
                 player.setInvulnerable(false)
         ));
     }
