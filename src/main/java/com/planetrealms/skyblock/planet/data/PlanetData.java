@@ -44,6 +44,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -175,9 +176,9 @@ public class PlanetData implements PlanetUpgradeView {
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull UUID, @NotNull LocationData> getSavedPlayerLocations() {
-        return Map.copyOf(savedPlayerLocations);
+        return Collections.unmodifiableMap(savedPlayerLocations);
     }
 
     public void addMember(@NotNull UUID memberId, @NotNull PlanetMember planetMember) {
@@ -195,16 +196,18 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull UUID, @NotNull PlanetMember> getMembers() {
-        return Map.copyOf(members);
+        return Collections.unmodifiableMap(members);
     }
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
-        final Set<UUID> allMembers = new HashSet<>(members.keySet());
-        if (includeOwner)
-            allMembers.add(planetId); // Include the owner
+        if (!includeOwner) return
+                Set.copyOf(members.keySet());
+        final Set<UUID> allMembers = new HashSet<>(members.size() + 1);
+        allMembers.addAll(members.keySet());
+        allMembers.add(planetId);
         return Set.copyOf(allMembers);
     }
 
