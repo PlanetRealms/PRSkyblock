@@ -337,6 +337,8 @@ xp-bottle-received: "<green>Condensed <xp> XP into a bottle!"
 xp-bottle-not-enough-xp: "<red>You do not have enough XP."
 
 collection-bin-reminder: "<green>You have <items> items available to collect in your /ah bin."
+trade-money-offer-prompt: "<yellow>Enter the amount of money you want to offer: <newline><gray>(Type 'cancel' to cancel the money offer process.)"
+trade-money-offer-cancelled: "<red>Money offer process cancelled."
 trade-not-enough-money: "<red>You do not have enough money for this offer."
 spawner-picked-up: "<red>Spawner picked up!"
 spawner-click-info: "<yellow><b>Stack Size:</b> <gold>1x"
