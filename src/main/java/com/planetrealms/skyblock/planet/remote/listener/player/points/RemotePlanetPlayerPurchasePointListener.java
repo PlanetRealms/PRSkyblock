@@ -31,6 +31,14 @@ public class RemotePlanetPlayerPurchasePointListener implements PlanetEventSubsc
             return;
         }
 
-        PlanetPointsGUI.handlePurchasePoints(planetData, event.getPlayerId(), event.getPointsPurchased());
+        try {
+            PlanetPointsGUI.handlePurchasePoints(planetData, event.getPlayerId(), event.getPointsPurchased());
+        } catch (Exception e) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_EVENTS,
+                    "Failed to process purchase points event for planet " + planetId,
+                    e
+            );
+        }
     }
 }

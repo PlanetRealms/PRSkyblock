@@ -20,6 +20,14 @@
 
 **Action:** Always check that `trade.getPlayerInstance(playerId)` is non-null before mutating trade instance state in Remote Trade event listeners, logging an error via `DEBUG_LOGGER.error` and returning early if null.
 
+## 2026-10-18 - Target Server Event Routing vs Local Execution [CRITICAL]
+
+**Learning:** **CRITICAL INVARIANT:** In `PREvents` (`PRToolkit`), publishing a remote event to the current instance (`INSTANCE.getServerId()`) will acknowledge the message in RabbitMQ but will **NOT** consume or deliver it to local `@PRRemoteListener` subscribers (due to `x-source-instance` self-filtering). Therefore, remote events must never be published to `INSTANCE.getServerId()`.
+
+**Action:** When performing cross-server or local event-driven mutations, always check whether `targetServer` is the local instance:
+- `if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))`: target is a **remote server** -> publish the remote event via `eventBus.postToServer(event, targetServer)`.
+- `else`: target is the **current server** -> handle the state mutation locally on cached data instead.
+
 ## 2026-10-18 - Avoid Bukkit API Calls in Remote Event Subscriber Threads
 
 **Learning:** Remote Event subscriber methods (`onEventInternal`) execute on RabbitMQ worker threads. Calling Bukkit API methods such as `Bukkit.getPlayer(uuid)` in these listeners introduces thread-safety hazards and potential `ConcurrentModificationException`s. Instead, look up cached plugin data objects directly via `PRPlayerManager.getFromCache(uuid)` or `PlanetDataManager.getFromCache(uuid)`.
