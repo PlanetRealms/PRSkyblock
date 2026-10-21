@@ -72,7 +72,7 @@ public class PlanetWorldManager {
     private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
     private final CountDownLatch templateWorldLoadLatch = new CountDownLatch(1);
     private volatile boolean templateWorldsLoaded = false;
-    // A per-planet async queue: the last future covers all earlier world loads.
+    // Keep the latest world load for each planet. A new load waits for the previous one.
     private final Map<UUID, CompletableFuture<?>> pendingWorldLoads = new HashMap<>();
 
     private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> trackWorldLoad(
@@ -103,8 +103,9 @@ public class PlanetWorldManager {
     }
 
     /**
-     * The last queued load finishes only after all preceding loads complete.
-     * An individual load failure does not block a purge.
+     * Waits for pending world loads to finish before purging this planet.
+     * Since loads run one after another, waiting for the latest one waits for all of them.
+     * Failed loads count as finished and do not prevent the purge.
      */
     public @NotNull CompletableFuture<Void> awaitPendingWorldLoadsAsync(@NotNull UUID planetId) {
         synchronized (pendingWorldLoads) {
