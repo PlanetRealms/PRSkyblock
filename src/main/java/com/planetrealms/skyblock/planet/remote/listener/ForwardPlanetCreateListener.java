@@ -16,6 +16,7 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+// FIXME this is just weird. We are returning an event as response + we are forwarding the whole planet data + we are returning null on some places too!
 @PRRemoteListener(ForwardPlanetCreateEvent.class)
 public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<ForwardPlanetCreateEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

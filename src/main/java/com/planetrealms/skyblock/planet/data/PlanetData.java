@@ -45,6 +45,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -160,7 +161,14 @@ public class PlanetData implements PlanetUpgradeView {
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
-    public void removeSavedPlayerLocation(@NotNull UUID playerId) {
+    /**
+     * Removes the saved location of a player on this planet.
+     * This method is package-private to restrict access to the PlanetDataManager.
+     * It does not trigger a remote change notification, as saved player locations are not part of RemotePlanetData.
+     *
+     * @param playerId The UUID of the player whose saved location is to be removed.
+     */
+    void removeSavedPlayerLocation(@NotNull UUID playerId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,
                 String.format(
@@ -173,9 +181,9 @@ public class PlanetData implements PlanetUpgradeView {
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull UUID, @NotNull LocationData> getSavedPlayerLocations() {
-        return Map.copyOf(savedPlayerLocations);
+        return Collections.unmodifiableMap(savedPlayerLocations);
     }
 
     public void addMember(@NotNull UUID memberId, @NotNull PlanetMember planetMember) {
@@ -183,21 +191,28 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    public void removeMember(@NotNull UUID memberId) {
+    /**
+     * Removes a member from the planet's member list.
+     * This method is package-private to restrict access to the PlanetDataManager.
+     * It also triggers a remote change notification to update other servers about the member removal.
+     */
+    void removeMember(@NotNull UUID memberId) {
         this.members.remove(memberId);
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull UUID, @NotNull PlanetMember> getMembers() {
-        return Map.copyOf(members);
+        return Collections.unmodifiableMap(members);
     }
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
-        final Set<UUID> allMembers = new HashSet<>(members.keySet());
-        if (includeOwner)
-            allMembers.add(planetId); // Include the owner
+        if (!includeOwner) return
+                Set.copyOf(members.keySet());
+        final Set<UUID> allMembers = new HashSet<>(members.size() + 1);
+        allMembers.addAll(members.keySet());
+        allMembers.add(planetId);
         return Set.copyOf(allMembers);
     }
 
@@ -328,6 +343,13 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
+    /**
+     * Sets the planet tag for this planet.
+     * This method is package-private to restrict access to the PlanetDataManager.
+     * It also triggers a remote change notification to update other servers about the tag change.
+     *
+     * @param planetTag The new tag for the planet, or null to remove the tag.
+     */
     void setPlanetTag(@Nullable String planetTag) {
         this.planetTag = planetTag;
         this.postRemoteChange();

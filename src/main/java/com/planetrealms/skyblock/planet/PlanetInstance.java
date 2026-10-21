@@ -19,6 +19,8 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
@@ -29,6 +31,8 @@ import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -43,6 +47,8 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -93,7 +99,7 @@ public class PlanetInstance {
      *
      * <p>Behavior</p>
      * <ul>
-     *   <li>The {@link PlanetInstance#shutdown()} method will iterate this set, execute each
+     *   <li>The {@link PlanetInstance#shutdownSync()} method will iterate this set, execute each
      *       {@code Runnable}, and then clear the set.</li>
      *   <li>The set is thread-safe (a concurrent set) so membership checks and removals are safe,
      *       but callers should follow the recommended claim protocol below to avoid races or
@@ -335,7 +341,7 @@ public class PlanetInstance {
         // Initial construction does not have a renderer yet. Later upgrades
         // must switch collision and display geometry together on the main thread.
         if (this.borderEffects != null && !Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, () -> this.applyBorder(updated));
+            this.planetScheduler.schedule("apply_border", Tasks.sync(INSTANCE, _ -> this.applyBorder(updated)));
             return;
         }
 
@@ -399,16 +405,30 @@ public class PlanetInstance {
         this.borderEffects.start();
     }
 
-    public void shutdown() {
+    /**
+     * Shuts down the planet instance, saving all active entities and executing any registered shutdown fallback actions.
+     * Also teleports players to the server spawn if the server is not shutting down.
+     * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
+     * Use {@link PlanetManager#shutdownPlanet(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
+     *
+     * @return A future completing when all requested player transfers have returned.
+     * Completion alone does not guarantee every player has left the world.
+     * @throws IllegalStateException if called from a non-main server thread.
+     */
+    @NotNull CompletableFuture<Void> shutdownSync() {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("shutdownSync() must be called from the main server thread");
+      
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_INSTANCE,
+                "Shutting down planet instance: " + this.planetId
+        );
+      
         if (this.borderEffects != null) {
             this.borderEffects.stop();
             this.borderEffects = null;
         }
 
-        DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLANET_INSTANCE,
-                "Shutting down planet instance: " + this.planetId
-        );
         this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
@@ -418,55 +438,38 @@ public class PlanetInstance {
         this.playerOwnedBlockTracker.unregister();
         this.planetBorderListener.unregister();
 
-        // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
+        // Notify other servers regardless of whether only the planet or the whole server is shutting down.
+        INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
+
+        // Already on the primary thread. Request transfers immediately instead of
+        // scheduling another Bukkit task that cannot be awaited by the caller.
         if (!Bukkit.isStopping()) {
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.PLANET_INSTANCE,
-                    "Server is not shutting down, scheduling planet shutdown tasks for planet: " + this.planetId
-            );
-            planetScheduler.schedule(
-                    "tp_members_to_spawn",
-                    Tasks.sync(INSTANCE, ctx -> {
-                        worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                                TELEPORT_MANAGER.teleportToServerSpawn(player, ProtocolServerType.LOBBY)
-                        );
-                        planetScheduler.cancelAllTasks();
-                    }),
-                    (id, existingCtx) -> {
-                        // should never happen twice at the same time
+            final CompletableFuture<?>[] transfers = worldInstance.getBukkitWorld().getPlayers().stream()
+                    .map(player -> TELEPORT_MANAGER.teleportToServerSpawn(player, ProtocolServerType.LOBBY))
+                    .toArray(CompletableFuture[]::new);
+
+            this.planetScheduler.cancelAllTasks();
+            this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
+            return CompletableFuture.allOf(transfers)
+                    .orTimeout(10, TimeUnit.SECONDS)
+                    .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLANET_INSTANCE,
-                                "Attempted to schedule planet shutdown task when one is already running for planet: " + this.planetId
+                                "Error during player transfer on planet shutdown: " + this.planetId,
+                                ex
                         );
-                    }
-            );
 
-            planetScheduler.schedule(
-                    "spawned_eggs_kill",
-                    Tasks.sync(INSTANCE, ctx ->
-                            this.getSpawnedPetEggs().forEach(PetEggInstance::kill)
-                    ),
-                    (id, existingCtx) -> {
-                        // should never happen twice at the same time
-                        DEBUG_LOGGER.error(
-                                DebugSourceImpl.PET_EGG,
-                                "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
-                        );
+                        worldInstance.getBukkitWorld().getPlayers().forEach(player -> player.kick(
+                                Component.text("Error during planet shutdown. Please reconnect", NamedTextColor.RED)
+                        ));
+                        return null;
                     });
-
-
-            return;
         }
 
-
-        // If we're here, server is shutting down therefore we can't schedule anything, so just cancel everything
-        // and kill all spawned pet eggs
-        DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLANET_INSTANCE,
-                "Server is shutting down, cancelling all planet tasks and killing spawned pet eggs for planet: " + this.planetId
-        );
+        // During server shutdown, Bukkit tasks cannot be scheduled.
         this.planetScheduler.cancelAllTasks();
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
+        return CompletableFuture.completedFuture(null);
     }
 
     private void resetCropTickTimer() {
@@ -509,7 +512,7 @@ public class PlanetInstance {
     public @NotNull PlanetData getPlanetData() {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
-    
+
     /**
      * Joins the player to the planet, teleporting them to their saved location
      * or the planet's home if no saved location exists.
@@ -574,7 +577,7 @@ public class PlanetInstance {
         player.setInvulnerable(true);
 
         // there's also a precaution in PlayerPrecautionsListener that removes any invulnerability on player join
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 60, ctx ->
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 60, _ ->
                 player.setInvulnerable(false)
         ));
     }
@@ -661,8 +664,7 @@ public class PlanetInstance {
         this.setBorder();
         // If members were standing in revoked territory, move them into
         // retained territory before they encounter the new collision border.
-        final Location home = LocationDataParser.toBukkitLocation(
-                this.getPlanetData().getPlanetHomeLocation());
+        final Location home = LocationDataParser.toBukkitLocation(this.getPlanetData().getPlanetHomeLocation());
         if (this.border.contains(home)) {
             for (final Player player : this.worldInstance.getBukkitWorld().getPlayers()) {
                 if (!this.border.contains(player.getLocation()))

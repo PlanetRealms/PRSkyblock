@@ -356,6 +356,8 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> XP_BOTTLE_RECEIVED = new ConfigProperty<>("xp-bottle-received");
     public static final ConfigProperty<String> XP_BOTTLE_NOT_ENOUGH_XP = new ConfigProperty<>("xp-bottle-not-enough-xp");
     public static final ConfigProperty<String> COLLECTION_BIN_REMINDER = new ConfigProperty<>("collection-bin-reminder");
+    public static final ConfigProperty<String> TRADE_MONEY_OFFER_PROMPT = new ConfigProperty<>("trade-money-offer-prompt");
+    public static final ConfigProperty<String> TRADE_MONEY_OFFER_CANCELLED = new ConfigProperty<>("trade-money-offer-cancelled");
     public static final ConfigProperty<String> TRADE_NOT_ENOUGH_MONEY = new ConfigProperty<>("trade-not-enough-money");
     public static final ConfigProperty<String> MOMENTUM_STREAK_END_SUMMARY_HEADER = new ConfigProperty<>("momentum-streak-end-summary-header");
     public static final ConfigProperty<String> MOMENTUM_STREAK_END_SUMMARY_ENTRY = new ConfigProperty<>("momentum-streak-end-summary-entry");

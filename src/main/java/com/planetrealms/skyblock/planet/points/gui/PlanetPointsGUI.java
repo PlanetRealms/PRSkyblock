@@ -4,6 +4,7 @@ import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.commons.utils.TimeUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
@@ -61,11 +63,11 @@ public class PlanetPointsGUI extends ConfigChestGUI {
             final PlanetPointsSource<?> source = points.getSource(sourceType);
 
             final String lowercase = sourceType.name().toLowerCase();
-            this.addResolver(Placeholder.parsed(lowercase + "_points", (int)source.getTotalPoints() + ""));
+            this.addResolver(Placeholder.parsed(lowercase + "_points", (int) source.getTotalPoints() + ""));
         }
 
-        this.addResolver(Placeholder.parsed("points", (int)points.getTotalPoints() + ""));
-        this.addResolver(Placeholder.parsed("bonus", (int)points.getBonusPoints() + ""));
+        this.addResolver(Placeholder.parsed("points", (int) points.getTotalPoints() + ""));
+        this.addResolver(Placeholder.parsed("bonus", (int) points.getBonusPoints() + ""));
         this.addResolver(Placeholder.parsed("points_bought_today", data.getPurchasedPointsToday() + ""));
         this.addResolver(Placeholder.parsed("max_points_day", purchaseConfig.maxPlanetPoints() + ""));
         this.addResolver(Placeholder.parsed("remaining_bonus", String.valueOf(purchaseConfig.maxPlanetPoints() - data.getPurchasedPointsToday())));
@@ -83,7 +85,8 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         this.setButton(this.pane,
                 "points",
                 new TagResolver[0],
-                event -> {}
+                event -> {
+                }
         );
 
         final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
@@ -145,26 +148,31 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
                                         economyType.withdraw(playerId, context, finalPrice);
 
-                                        String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-                                        if (targetServer == null)
-                                            targetServer = INSTANCE.getServerId();
-
+                                        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
                                         final int finalAmount = Math.toIntExact(pointsToPurchase);
 
-                                        // planet is loaded here, so we also call the local bus
-                                        if (targetServer.equals(INSTANCE.getServerId())) {
+                                        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+                                            final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
+                                                    this.planetId,
+                                                    playerId,
+                                                    finalAmount
+                                            );
+
+                                            final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
+                                            eventBus.postToServer(remoteEvent, targetServer);
+                                        } else {
                                             final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
+                                            if (planetData == null) {
+                                                DEBUG_LOGGER.error(
+                                                        DebugSourceImpl.PLANET_POINTS,
+                                                        player,
+                                                        "Could not handle local purchase points for planet " + planetId + " because planet data is null in cache"
+                                                );
+                                                return;
+                                            }
                                             handlePurchasePoints(planetData, playerId, finalAmount);
+
                                         }
-
-                                        final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
-                                                this.planetId,
-                                                playerId,
-                                                finalAmount
-                                        );
-
-                                        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                        eventBus.postToServer(remoteEvent, targetServer);
 
                                         player.sendMessage(ColorUtils.color(
                                                 PRMessages.BONUS_POINTS_PURCHASED.get(),

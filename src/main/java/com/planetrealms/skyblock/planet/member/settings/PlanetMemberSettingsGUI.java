@@ -136,7 +136,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
-                        // FIXME HERE
+//            // FIXME WE NEED TO REMOVE THE PLANET SETTINGS SO THAT WE DON'T HAVE THE EXACT SAME CLASS IN THE REMOTE DATA AND WE CANNOT CHANGE IT THERE! SOMETHING LIKE THE PlanetUpgradeView class
                         // kind of a workaround, since if the planet is on a remote server but we are modifying it here
                         // we want to send the event as if it was sent from the server where the planet is located
 //                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());

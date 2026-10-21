@@ -205,7 +205,7 @@ public class PRPlayer {
         return Collections.unmodifiableMap(this.customLeaderboardValues);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Set<@NotNull UUID> getBlockedPlayers() {
         return Collections.unmodifiableSet(this.blockedPlayers);
     }
