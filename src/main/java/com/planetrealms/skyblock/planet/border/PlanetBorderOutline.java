@@ -133,7 +133,7 @@ public final class PlanetBorderOutline {
         }
         return true;
     }
-    
+
     /**
      * Exact collision check, including the player's horizontal footprint.
      * This can never grant access through an approximated display segment.
@@ -145,7 +145,9 @@ public final class PlanetBorderOutline {
                 && this.border.contains(x + radius, z + radius);
     }
 
-    /** Find a wall contact and choose an inward-facing normal. */
+    /**
+     * Find a wall contact and choose an inward-facing normal.
+     */
     public @NotNull Contact nearest(double x, double z) {
         Segment nearest = null;
         double best = Double.POSITIVE_INFINITY;
@@ -225,7 +227,9 @@ public final class PlanetBorderOutline {
         return new Point(fromX + t * dx, fromZ + t * dz);
     }
 
-    /** Recover an exceptional player position outside the unlocked footprint. */
+    /**
+     * Recover an exceptional player position outside the unlocked footprint.
+     */
     public @NotNull Point recover(double x, double z, double radius) {
         Point best = null;
         double bestDistance = Double.POSITIVE_INFINITY;
@@ -238,7 +242,7 @@ public final class PlanetBorderOutline {
                             / (length * length)
                     , 0, 1);
             final double px = segment.startX + t * dx, pz = segment.startZ + t * dz;
-            for (int sign : new int[] {-1, 1}) {
+            for (int sign : new int[]{-1, 1}) {
                 for (double distance = radius + 0.15; distance <= 6; distance += 0.25) {
                     final double cx = px + sign * (-dz / length) * distance;
                     final double cz = pz + sign * (dx / length) * distance;
@@ -294,8 +298,9 @@ public final class PlanetBorderOutline {
             final double dx = this.endX - this.startX, dz = this.endZ - this.startZ;
             final double lengthSquared = dx * dx + dz * dz;
             final double t = Math.clamp(
-                    ((x - this.startX) * dx + (z - this.startZ) * dz) / lengthSquared
-                    , 0, 1);
+                    ((x - this.startX) * dx + (z - this.startZ) * dz) / lengthSquared,
+                    0, 1
+            );
             final double awayX = x - this.startX - t * dx;
             final double awayZ = z - this.startZ - t * dz;
             return awayX * awayX + awayZ * awayZ;

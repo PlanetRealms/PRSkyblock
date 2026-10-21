@@ -88,8 +88,12 @@ public final class PacketItemDisplay {
 
         this.metadataPacket = manager.createPacket(PacketType.Play.Server.ENTITY_METADATA);
         this.metadataPacket.getIntegers().write(0, entityId);
-        this.metadataPacket.getDataValueCollectionModifier().write(0,
-                trackedValues.stream().map(WrappedDataValue::new).toList());
+        this.metadataPacket.getDataValueCollectionModifier().write(
+                0,
+                trackedValues.stream()
+                        .map(WrappedDataValue::new)
+                        .toList()
+        );
     }
 
     public boolean isInChunk(int chunkX, int chunkZ) {

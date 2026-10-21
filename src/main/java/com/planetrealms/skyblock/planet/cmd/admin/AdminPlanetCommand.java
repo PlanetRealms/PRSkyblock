@@ -5,7 +5,6 @@ import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.cmd.admin.sub.*;
 import com.planetrealms.skyblock.planet.cmd.arg.LockablePlanetRegionArgument;
 import com.planetrealms.skyblock.planet.cmd.arg.UnlockablePlanetRegionArgument;
@@ -13,6 +12,7 @@ import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.toolkit.command.arg.PastesDevLinkArgument;
 import com.planetrealms.toolkit.command.arg.PatternArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.Bukkit;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -23,6 +23,8 @@ import java.util.Set;
 import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Administrative planet operations; region editing lives in PRRegionTool.
@@ -86,7 +88,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("info")
-                                .executesPlayer((player, args) -> {
+                                .executesPlayer((player, _) -> {
                                     this.regionInfo(player, null);
                                 })
                 )
@@ -105,7 +107,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
             @NotNull String regionId,
             boolean bypassRequirements
     ) {
-        final var instance = PRSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
+        final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
             player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
             return;
@@ -119,7 +121,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     }
 
     private void lockRegion(@NotNull Player player, @NotNull String regionId) {
-        final var instance = PRSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
+        final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
             player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
             return;
@@ -142,7 +144,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
 
     private void regionInfo(@NotNull Player sender, String playerName) {
         if (playerName == null) {
-            final var instance = PRSkyblock.INSTANCE.getPlanetManager()
+            final var instance = INSTANCE.getPlanetManager()
                     .getInstanceFromWorld(sender.getWorld().getName());
             if (instance == null) {
                 sender.sendMessage(ColorUtils.color(
@@ -155,24 +157,22 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
 
         // A named player's planet may only exist in the database.
         // Resolve that data asynchronously, then send chat on the main thread.
-        Bukkit.getScheduler().runTaskAsynchronously(PRSkyblock.INSTANCE, () -> {
-            final var playerManager = PRSkyblock.INSTANCE.getPlayerManager();
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+            final var playerManager = INSTANCE.getPlayerManager();
             final UUID playerId = playerManager.getPlayerIdByName(playerName);
             final UUID planetId = playerId == null
                     ? null : playerManager.getPlanetIdForPlayer(playerId);
             final RemotePlanetData data = planetId == null ? null
-                    : PRSkyblock.INSTANCE.getRemotePlanetManager()
+                    : INSTANCE.getRemotePlanetManager()
                     .getPlanetDataByPlanetId(planetId, true);
-            Bukkit.getScheduler().runTask(PRSkyblock.INSTANCE, () -> {
-                if (!sender.isOnline()) return;
-                if (data == null) {
-                    sender.sendMessage(ColorUtils.color(
-                            "<red>Could not find a planet for <white>" + playerName));
-                } else {
-                    this.sendRegionInfo(sender, data);
-                }
-            });
-        });
+
+            if (!sender.isOnline()) return;
+            if (data == null) {
+                sender.sendMessage(ColorUtils.color("<red>Could not find a planet for <white>" + playerName));
+            } else {
+                this.sendRegionInfo(sender, data);
+            }
+        }));
     }
 
     private void sendRegionInfo(@NotNull Player sender, @NotNull RemotePlanetData planet) {
@@ -194,15 +194,15 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                     final String status = unlocked.contains(id)
                             ? "<green>UNLOCKED"
                             : config.canUnlock(unlocked, id) ? "<yellow>AVAILABLE" : "<red>LOCKED";
-                    final String name = region.levelUpgrade() == null
-                            ? id : region.levelUpgrade().name();
+                    final String name = region.levelUpgrade() == null ? id : region.levelUpgrade().name();
                     sender.sendMessage(ColorUtils.color(
                             status + " <gray>[<white>" + id + "<gray>] <region>"
                                     + " <dark_gray>(unlocks: <gray>"
                                     + (region.unlocks().isEmpty()
                                     ? "-" : String.join(", ", region.unlocks()))
                                     + "<dark_gray>)",
-                            Placeholder.component("region", ColorUtils.color(name))));
+                            Placeholder.component("region", ColorUtils.color(name))
+                    ));
                 });
     }
 

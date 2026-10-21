@@ -21,7 +21,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
+
 import java.util.logging.Level;
+
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -190,8 +192,7 @@ public final class PlanetBorderEffects implements Listener {
     private void tick() {
         // Recover from any ownership mutation that did not go through the local
         // PlanetInstance, e.g. a remote data update, and remove stale labels.
-        if (!this.markerRegionSnapshot.equals(
-                this.planet.getPlanetData().getUnlockedRegions())) {
+        if (!this.markerRegionSnapshot.equals(this.planet.getPlanetData().getUnlockedRegions())) {
             this.planet.setBorder();
             return;
         }
@@ -484,19 +485,20 @@ public final class PlanetBorderEffects implements Listener {
      */
     @EventHandler
     public void onPlayerChunkLoad(@NotNull PlayerChunkLoadEvent event) {
-        this.onClientChunkChange(event.getPlayer(), event.getChunk().getX(),
-                event.getChunk().getZ());
+        this.onClientChunkChange(event.getPlayer(), event.getChunk().getX(), event.getChunk().getZ());
     }
 
     @EventHandler
     public void onPlayerChunkUnload(@NotNull PlayerChunkUnloadEvent event) {
-        this.onClientChunkChange(event.getPlayer(), event.getChunk().getX(),
-                event.getChunk().getZ());
+        this.onClientChunkChange(event.getPlayer(), event.getChunk().getX(), event.getChunk().getZ());
     }
 
     private void onClientChunkChange(@NotNull Player player, int x, int z) {
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(INSTANCE, () -> this.invalidateClientChunk(player, x, z));
+            planet.getPlanetScheduler().schedule(
+                    "planet_border_client_chunk",
+                    Tasks.sync(INSTANCE, _ -> this.invalidateClientChunk(player, x, z))
+            );
             return;
         }
         this.invalidateClientChunk(player, x, z);
@@ -536,10 +538,13 @@ public final class PlanetBorderEffects implements Listener {
     private void logPacketFailure(@NotNull RuntimeException exception) {
         if (this.packetFailureLogged) return;
         this.packetFailureLogged = true;
-        INSTANCE.getLogger().log(Level.SEVERE,
+        // FIXME remove usages of getLogger and instead use DEBUG_LOGGER
+        INSTANCE.getLogger().log(
+                Level.SEVERE,
                 "Failed to render packet-only planet border for " + this.planet.getPlanetId()
-                        + ". Check the installed ProtocolLib build against Paper 1.21.11.",
-                exception);
+                        + ". Check the installed ProtocolLib build against server version",
+                exception
+        );
     }
 
     private static long chunkKey(int x, int z) {
@@ -614,9 +619,9 @@ public final class PlanetBorderEffects implements Listener {
 
             if (edges.isEmpty()) continue;
             final String name = entry.getValue().levelUpgrade() == null
-                    ? target : entry.getValue().levelUpgrade().name();
-            this.regionBorders.put(target, new RegionBorder(name,
-                    entry.getValue().borderText(), List.copyOf(edges)));
+                    ? target
+                    : entry.getValue().levelUpgrade().name();
+            this.regionBorders.put(target, new RegionBorder(name, entry.getValue().borderText(), List.copyOf(edges)));
         }
     }
 
@@ -639,7 +644,8 @@ public final class PlanetBorderEffects implements Listener {
 
             if (nearest.distanceSquaredXZ(playerLocation) > radius * radius
                     || !world.isChunkLoaded(((int) Math.floor(nearest.x())) >> 4,
-                    ((int) Math.floor(nearest.z())) >> 4)) {
+                    ((int) Math.floor(nearest.z())) >> 4)
+            ) {
                 this.removeRegionMarker(viewer, id);
                 continue;
             }
@@ -663,9 +669,10 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
+    // FIXME can also be packet based
     private @NotNull RegionMarker spawnRegionMarker(@NotNull Player player,
-                                                     @NotNull RegionBorder border,
-                                                     @NotNull Location baseLocation) {
+                                                    @NotNull RegionBorder border,
+                                                    @NotNull Location baseLocation) {
         final World world = player.getWorld();
         final TextDisplay text = world.spawn(
                 baseLocation.clone().add(0, MARKER_TEXT_Y_OFFSET, 0),
@@ -737,16 +744,18 @@ public final class PlanetBorderEffects implements Listener {
                 this.removeRegionMarker(viewer, entry.getKey());
                 return;
             }
-            if (marker.interaction().getLocation()
-                    .distanceSquared(event.getPlayer().getLocation()) > 6 * 6)
+            if (marker.interaction().getLocation().distanceSquared(event.getPlayer().getLocation()) > 6 * 6)
                 return;
 
-            final var prPlayer = INSTANCE.getPlayerManager()
-                    .getFromCache(event.getPlayer().getUniqueId());
+            final var prPlayer = INSTANCE.getPlayerManager().getFromCache(event.getPlayer().getUniqueId());
             if (prPlayer == null) return;
 
-            new PlanetRegionUnlockGUI(prPlayer, RemotePlanetData.of(this.planet.getPlanetData()),
-                    this.planet, entry.getKey()).show(event.getPlayer());
+            new PlanetRegionUnlockGUI(
+                    prPlayer,
+                    RemotePlanetData.of(this.planet.getPlanetData()),
+                    this.planet,
+                    entry.getKey()
+            ).show(event.getPlayer());
             return;
         }
     }

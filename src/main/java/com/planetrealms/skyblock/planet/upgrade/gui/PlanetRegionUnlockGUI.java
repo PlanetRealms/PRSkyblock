@@ -45,8 +45,7 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
 
     public PlanetRegionUnlockGUI(@NotNull PRPlayer player, @NotNull RemotePlanetData data,
                                  @Nullable PlanetInstance planet, @NotNull String regionId) {
-        super(6, ComponentHolder.of(ColorUtils.color("<gold><bold>Region: <yellow>"
-                + displayName(data, regionId))));
+        super(6, ComponentHolder.of(ColorUtils.color("<gold><bold>Region: <yellow>" + displayName(data, regionId))));
         this.player = player;
         this.initialData = data;
         this.planet = planet;

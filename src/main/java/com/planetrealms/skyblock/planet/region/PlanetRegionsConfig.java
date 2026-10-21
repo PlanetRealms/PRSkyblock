@@ -98,8 +98,10 @@ public record PlanetRegionsConfig(
      * Return the new unlocked set after revoking a region. Regions no longer
      * reachable from spawn are also revoked; alternative paths are preserved.
      */
-    public @NotNull Set<String> regionsRemainingAfterLock(
-            @NotNull Set<String> unlocked, @NotNull String target) {
+    public @NotNull Set<@NotNull String> regionsRemainingAfterLock(
+            @NotNull Set<@NotNull String> unlocked,
+            @NotNull String target
+    ) {
         if (!this.canLock(unlocked, target))
             return Set.copyOf(unlocked);
 

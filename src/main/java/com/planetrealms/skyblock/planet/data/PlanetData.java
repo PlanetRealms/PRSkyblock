@@ -563,7 +563,7 @@ public class PlanetData implements PlanetUpgradeView {
      * views and always returns the starting region. Without this override,
      * callers such as region commands, GUI snapshots, remote synchronization
      * and locked-region markers all see stale starting-region-only data.
-     *
+     * <p>
      * The field is replaced with an immutable snapshot on each mutation.
      * Defensive copying also protects against mutable collections restored
      * by persistence.
@@ -571,7 +571,7 @@ public class PlanetData implements PlanetUpgradeView {
     @Override
     @Unmodifiable
     public @NotNull Set<@NotNull String> getUnlockedRegions() {
-        return Set.copyOf(this.unlockedRegions);
+        return this.unlockedRegions;
     }
 
     @Override
