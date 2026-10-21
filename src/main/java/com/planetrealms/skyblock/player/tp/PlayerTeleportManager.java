@@ -120,8 +120,17 @@ public class PlayerTeleportManager {
         }
 
         if (this.serverType == serverType) {
-            sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
-            return CompletableFuture.completedFuture(INSTANCE.getServerId());
+            return sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get())
+                    .thenApply(success -> {
+                        if (!success) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_TP,
+                                    sender,
+                                    "Failed to teleport player " + sender.getUniqueId() + " to local spawn location on server type " + serverType
+                            );
+                        }
+                        return INSTANCE.getServerId();
+                    });
         }
 
         return remotePlayerManager.switchToRemoteServer(sender.getUniqueId(), serverType);
