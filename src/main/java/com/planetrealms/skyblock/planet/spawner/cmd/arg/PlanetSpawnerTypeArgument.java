@@ -26,7 +26,7 @@ public class PlanetSpawnerTypeArgument extends CustomArgument<PlanetSpawnerType,
             return spawnerType;
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
                 TYPE_MANAGER.getKeys()
         ));
     }

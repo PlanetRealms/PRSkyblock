@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.planet.border;
 
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNullByDefault;
 
