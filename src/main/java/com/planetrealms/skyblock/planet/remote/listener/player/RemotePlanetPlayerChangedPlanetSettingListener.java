@@ -60,7 +60,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
 //        if (planetManager.has(planetId)) {
 //            final var planetInstance = planetManager.get(planetId);
 //            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
-//            // FIXME HERE
+//            // FIXME WE NEED TO REMOVE THE PLANET SETTINGS SO THAT WE DON'T HAVE THE EXACT SAME CLASS IN THE REMOTE DATA AND WE CANNOT CHANGE IT THERE! SOMETHING LIKE THE PlanetUpgradeView class
 //        } else setting.setValue(event.getValue());
 
         notifyMembers(
