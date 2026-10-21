@@ -20,8 +20,11 @@
 
 **Action:** Always check that `trade.getPlayerInstance(playerId)` is non-null before mutating trade instance state in Remote Trade event listeners, logging an error via `DEBUG_LOGGER.error` and returning early if null.
 
-## 2026-10-18 - Avoid Manual Local Event Execution Before Remote Event Bus Posting
+## 2026-10-18 - PREvents Self-Message Filtering and Target Server Event Routing [CRITICAL]
 
-**Learning:** When publishing a remote event using `eventBus.postToServer(event, targetServer)`, the remote event system dispatches the event to the target server's queue or message bus, where its corresponding remote listener (`@PRRemoteListener`) handles the mutation logic. If `targetServer` happens to be the local server (`INSTANCE.getServerId()`), calling the local mutation handler manually *before* calling `eventBus.postToServer(...)` causes the mutation (e.g. `handlePurchasePoints`) to be executed twice—once directly by the publisher and a second time when the local subscriber consumes the published event.
+**Learning:** **CRITICAL INVARIANT:** In `PREvents` (`PRToolkit`), RabbitMQ event consumers automatically inspect the message header `x-source-instance`. If `sourceInstance` matches the current server's instance ID (`this.instanceId.equals(sourceInstance.toString())`), `PREvents` immediately ACKs and drops the message (`this.safeAck(deliveryTag)`) without delivering it to local subscribers or `localEventBus`. Therefore, `eventBus.postToServer(event, INSTANCE.getServerId())` will **NEVER** trigger local `@PRRemoteListener` subscribers on the publishing server.
 
-**Action:** Never invoke local state mutation methods directly before calling `eventBus.postToServer(event, targetServer)`. Allow `eventBus.postToServer` to route the event to the target server's registered `@PRRemoteListener` subscriber, which will safely process the event exactly once whether `targetServer` is local or remote.
+**Action:** When performing event-driven mutations, always check `if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))`:
+1. If `targetServer` is a **remote server**, publish the event via `eventBus.postToServer(event, targetServer)` to let the remote server's listener process it.
+2. If `targetServer` is the **local server** (or `null`), invoke the local mutation/handler method directly on local cached state.
+Never assume a local `postToServer` call will be received by local listeners!
