@@ -41,6 +41,8 @@ import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -58,6 +60,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -409,13 +412,13 @@ public class PlanetInstance {
      * Use {@link PlanetManager#shutdownPlanet(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
      *
      * @return A future completing when all requested player transfers have returned.
-     *         Completion alone does not guarantee every player has left the world.
+     * Completion alone does not guarantee every player has left the world.
      * @throws IllegalStateException if called from a non-main server thread.
      */
     @NotNull CompletableFuture<Void> shutdownSync() {
-        if (!Bukkit.isPrimaryThread()) 
+        if (!Bukkit.isPrimaryThread())
             throw new IllegalStateException("shutdownSync() must be called from the main server thread");
-        
+
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet instance: " + this.planetId
@@ -441,7 +444,20 @@ public class PlanetInstance {
 
             this.planetScheduler.cancelAllTasks();
             this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
-            return CompletableFuture.allOf(transfers);
+            return CompletableFuture.allOf(transfers)
+                    .orTimeout(10, TimeUnit.SECONDS)
+                    .exceptionally(ex -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "Error during player transfer on planet shutdown: " + this.planetId,
+                                ex
+                        );
+
+                        worldInstance.getBukkitWorld().getPlayers().forEach(player -> player.kick(
+                                Component.text("Error during planet shutdown. Please reconnect", NamedTextColor.RED)
+                        ));
+                        return null;
+                    });
         }
 
         // During server shutdown, Bukkit tasks cannot be scheduled.
@@ -490,7 +506,7 @@ public class PlanetInstance {
     public @NotNull PlanetData getPlanetData() {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
-    
+
     /**
      * Joins the player to the planet, teleporting them to their saved location
      * or the planet's home if no saved location exists.
