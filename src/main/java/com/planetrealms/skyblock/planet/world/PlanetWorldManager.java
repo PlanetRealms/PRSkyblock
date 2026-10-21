@@ -23,10 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -74,62 +72,46 @@ public class PlanetWorldManager {
     private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
     private final CountDownLatch templateWorldLoadLatch = new CountDownLatch(1);
     private volatile boolean templateWorldsLoaded = false;
-    // These are actual unfinished loads, not a second copy of the purge state.
-    private final Map<UUID, Set<CompletableFuture<?>>> activeWorldLoads = new HashMap<>();
+    // A per-planet async queue: the last future covers all earlier world loads.
+    private final Map<UUID, CompletableFuture<?>> pendingWorldLoads = new HashMap<>();
 
-    /**
-     * Register each read/clone before it starts so purge can await its completion.
-     * The post-registration check closes the race with purge starting simultaneously.
-     */
     private @NotNull CompletableFuture<@Nullable SlimeWorldInstance> trackWorldLoad(
             @NotNull UUID planetId,
             @NotNull Supplier<CompletableFuture<@Nullable SlimeWorldInstance>> operation
     ) {
-        final CompletableFuture<SlimeWorldInstance> result = new CompletableFuture<>();
-        final CompletableFuture<SlimeWorldInstance> tracked = result.whenComplete((world, error) -> {
-            synchronized (activeWorldLoads) {
-                final Set<CompletableFuture<?>> loads = activeWorldLoads.get(planetId);
-                if (loads != null) {
-                    loads.remove(result);
-                    if (loads.isEmpty())
-                        activeWorldLoads.remove(planetId);
+        synchronized (pendingWorldLoads) {
+            if (plugin.getPlanetManager().isPlanetBeingPurged(planetId))
+                return CompletableFuture.completedFuture(null);
+
+            final CompletableFuture<?> previous = pendingWorldLoads.getOrDefault(
+                    planetId, CompletableFuture.completedFuture(null)
+            );
+            final CompletableFuture<SlimeWorldInstance> current = previous
+                    .handle((ignored, error) -> null)
+                    .thenCompose(ignored -> plugin.getPlanetManager().isPlanetBeingPurged(planetId)
+                            ? CompletableFuture.completedFuture(null)
+                            : operation.get());
+
+            pendingWorldLoads.put(planetId, current);
+            current.whenComplete((ignored, error) -> {
+                synchronized (pendingWorldLoads) {
+                    pendingWorldLoads.remove(planetId, current);
                 }
-            }
-        });
-
-        synchronized (activeWorldLoads) {
-            activeWorldLoads.computeIfAbsent(planetId, ignored -> new HashSet<>()).add(result);
-            if (plugin.getPlanetManager().isPlanetBeingPurged(planetId)) {
-                result.complete(null);
-                return tracked;
-            }
-        }
-
-        try {
-            operation.get().whenComplete((world, error) -> {
-                if (error != null)
-                    result.completeExceptionally(error);
-                else
-                    result.complete(world);
             });
-        } catch (Exception ex) {
-            result.completeExceptionally(ex);
+            return current;
         }
-        return tracked;
     }
 
     /**
-     * Wait for reads and clones that began before purge. Failures of those loads
-     * do not prevent cleanup; they must only finish before world deletion.
+     * The last queued load finishes only after all preceding loads complete.
+     * An individual load failure does not block a purge.
      */
     public @NotNull CompletableFuture<Void> awaitPendingWorldLoadsAsync(@NotNull UUID planetId) {
-        synchronized (activeWorldLoads) {
-            final Set<CompletableFuture<?>> loads = activeWorldLoads.get(planetId);
-            if (loads == null || loads.isEmpty())
-                return CompletableFuture.completedFuture(null);
-
-            return CompletableFuture.allOf(loads.toArray(new CompletableFuture<?>[0]))
-                    .handle((ignored, error) -> null);
+        synchronized (pendingWorldLoads) {
+            final CompletableFuture<?> lastLoad = pendingWorldLoads.get(planetId);
+            return lastLoad == null
+                    ? CompletableFuture.completedFuture(null)
+                    : lastLoad.handle((ignored, error) -> null);
         }
     }
 
