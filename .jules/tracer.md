@@ -19,3 +19,9 @@
 **Learning:** In cross-server trading, remote event listeners (`RemotePlayerTradeItemAddListener`, `RemotePlayerTradeItemRemoveListener`, `RemotePlayerTradeMoneyOfferListener`, and `RemotePlayerTradeSetAcceptListener`) receive events to mutate state for a specific player involved in a trade. Calling `trade.getPlayerInstance(playerId)` can return `null` if the player UUID in the event does not belong to the trade instance (e.g., due to invalid/malicious events, missing state, or cancelled trades). Listeners must explicitly validate `trade.getPlayerInstance(playerId)` for null before accessing fields or methods like `.getItems()`, `.setMoneyOffer()`, or `.setAccepted()`.
 
 **Action:** Always check that `trade.getPlayerInstance(playerId)` is non-null before mutating trade instance state in Remote Trade event listeners, logging an error via `DEBUG_LOGGER.error` and returning early if null.
+
+## 2026-10-18 - PREvents RabbitMQ Self-Message Filtering Behavior
+
+**Learning:** In PREvents (the underlying messaging system), incoming RabbitMQ messages that originate from the same server instance (`sourceInstance.equals(this.instanceId)`) are automatically filtered out and acknowledged (`safeAck`) without triggering local event subscribers. Consequently, when posting a remote event via `RemoteEventBus.postToServer` to a target server that happens to be the local server (`INSTANCE.getServerId()`), the local subscriber will NOT receive or process the event. Therefore, operations that target a server must explicitly check `if (targetServer.equals(INSTANCE.getServerId()))` and invoke the handler directly on the local server.
+
+**Action:** When dispatching events that may target the local server, explicitly handle local execution if `targetServer.equals(INSTANCE.getServerId())`, because `postToServer` published messages are ignored by PREvents when received on the publishing instance.

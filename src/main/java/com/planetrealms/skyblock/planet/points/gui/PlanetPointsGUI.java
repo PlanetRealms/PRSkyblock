@@ -151,6 +151,12 @@ public class PlanetPointsGUI extends ConfigChestGUI {
 
                                         final int finalAmount = Math.toIntExact(pointsToPurchase);
 
+                                        // planet is loaded here, so we also call the local bus
+                                        if (targetServer.equals(INSTANCE.getServerId())) {
+                                            final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
+                                            handlePurchasePoints(planetData, playerId, finalAmount);
+                                        }
+
                                         final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
                                                 this.planetId,
                                                 playerId,
