@@ -44,6 +44,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -168,7 +169,7 @@ public class PlanetData implements PlanetUpgradeView {
         // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Map<@NotNull UUID, @NotNull LocationData> getSavedPlayerLocations() {
         return Collections.unmodifiableMap(savedPlayerLocations);
     }
@@ -188,7 +189,7 @@ public class PlanetData implements PlanetUpgradeView {
         return Map.copyOf(members);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
         if (!includeOwner) return Collections.unmodifiableSet(members.keySet());
         final Set<UUID> allMembers = new HashSet<>(members.size() + 1);
