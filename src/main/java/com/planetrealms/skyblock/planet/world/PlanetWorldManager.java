@@ -362,7 +362,7 @@ public class PlanetWorldManager {
                 } catch (Exception e) {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Failed to unload world for player: " + uuid, e);
                     unloadFuture.complete(false);
-                }
+                } 
             }));
 
             return unloadFuture;
