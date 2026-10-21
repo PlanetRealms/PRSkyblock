@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.item.db.task;
 
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.player.inventory.PlayerInventorySnapshot;
 import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
@@ -26,8 +27,11 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 public class ItemScannerTask extends AbstractTask {
 
+    private final ItemTracker itemTracker;
+
     public ItemScannerTask(@NotNull PRSkyblock plugin) {
         super(plugin);
+        this.itemTracker = plugin.getItemTracker();
     }
 
     @Override
@@ -53,8 +57,9 @@ public class ItemScannerTask extends AbstractTask {
         final List<PlayerInventorySnapshot> snapshots = new ArrayList<>();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            final PlayerInventorySnapshot snapshot = PlayerInventorySnapshot.takeSnapshot(player);
-            snapshots.add(snapshot);
+            final PlayerInventorySnapshot snapshot = PlayerInventorySnapshot.takeSnapshot(player, itemTracker);
+            if (snapshot.hasTrackedItems())
+                snapshots.add(snapshot);
         }
 
         if (snapshots.isEmpty())
