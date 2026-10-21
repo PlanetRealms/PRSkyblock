@@ -41,21 +41,30 @@ public class RemotePlayerCurrencyModifyListener implements SkyblockRPCRequestSub
         final PREconomyType economyType = event.getEconomyType();
         final long value = event.getNewValue();
 
-        prPlayer.setCurrency(economyType, value);
+        try {
+            prPlayer.setCurrency(economyType, value);
 
-        if (event.getContext() instanceof PaymentEconomyContext economyContext) {
-            final Player player = prPlayer.getOnlinePlayer();
-            if (player != null) {
-                player.sendMessage(ColorUtils.color(
-                        PRMessages.PAYMENT_RECEIVED.get(),
-                        Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(economyContext.getSourceId())),
-                        Placeholder.parsed("amount", (event.getNewValue() - event.getPreviousValue()) + "")
-                ));
+            if (event.getContext() instanceof PaymentEconomyContext economyContext) {
+                final Player player = prPlayer.getOnlinePlayer();
+                if (player != null) {
+                    player.sendMessage(ColorUtils.color(
+                            PRMessages.PAYMENT_RECEIVED.get(),
+                            Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(economyContext.getSourceId())),
+                            Placeholder.parsed("amount", (event.getNewValue() - event.getPreviousValue()) + "")
+                    ));
 
-                INSTANCE.getSounds().get("player-currency-modified").play(player);
+                    INSTANCE.getSounds().get("player-currency-modified").play(player);
+                }
             }
-        }
 
-        return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_ECONOMY,
+                    "Failed to process currency modify event for player: " + playerId,
+                    ex
+            );
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+        }
     }
 }

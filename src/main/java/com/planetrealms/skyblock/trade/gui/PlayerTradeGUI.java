@@ -19,20 +19,19 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
-import com.planetrealms.skyblock.trade.config.TradeConfig;
 import com.planetrealms.skyblock.trade.remote.RemoteItemStack;
-import com.planetrealms.toolkit.callback.SignCallback;
+import com.planetrealms.toolkit.callback.ChatCallback;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.IntStream;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -153,30 +152,55 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 event -> {
                     if (this.localTradeInstance.isAccepted()) return;
 
-                    final List<String> lines = TradeConfig.MONEY_OFFER_SIGN_LINES.get();
-                    final int index = IntStream.range(0, 4)
-                            .filter(i -> lines.get(i).isEmpty())
-                            .findFirst()
-                            .orElse(0);
+                    final long playerBalance = PREconomyType.MONEY.getBalance(this.player.getUniqueId());
+
+                    this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_MONEY_OFFER_PROMPT.get()));
 
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        this.player.closeInventory();
-                        new SignCallback<>(SignCallback.Parser.FORMATTED_LONG, this.player)
+                        this.player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, this.player)
+                                .onCondition(moneyAmount -> {
+                                    if (moneyAmount <= 0) {
+                                        this.player.sendMessage(ColorUtils.color(PRMessages.POSITIVE_NUMBER.get()));
+                                        INSTANCE.getSounds().get("positive-number").play(this.player);
+                                        return false;
+                                    }
+
+                                    final long currentOffer = this.localTradeInstance.getMoneyOffer();
+                                    final long availableBalance = playerBalance + currentOffer;
+
+                                    if (moneyAmount > availableBalance) {
+                                        this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_NOT_ENOUGH_MONEY.get()));
+                                        INSTANCE.getSounds().get("positive-number").play(this.player);
+                                        return false;
+                                    }
+
+                                    return true;
+                                })
+                                .onFail(amountStr -> {
+                                    this.player.sendMessage(ColorUtils.color(
+                                            PRMessages.NOT_VALID_NUMBER.get(),
+                                            Placeholder.parsed("input", amountStr)
+                                    ));
+                                    INSTANCE.getSounds().get("not-valid-number").play(this.player);
+                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                        this.redraw();
+                                        this.show(this.player);
+                                    }));
+                                })
+                                .onCancel(() -> {
+                                    this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_MONEY_OFFER_CANCELLED.get()));
+                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                        this.redraw();
+                                        this.show(this.player);
+                                    }));
+                                })
                                 .onSuccess(moneyAmount ->
                                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                             final long local = this.localTradeInstance.getMoneyOffer();
                                             if (local != 0)
                                                 PREconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), local);
-
-                                            final long balance = PREconomyType.MONEY.getBalance(this.player.getUniqueId());
-                                            if (moneyAmount > balance) {
-                                                this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_NOT_ENOUGH_MONEY.get()));
-
-                                                this.redraw();
-                                                this.show(this.player);
-
-                                                return;
-                                            }
 
                                             this.tradeManager.changeMoneyOffer(this.trade, this.player.getUniqueId(), moneyAmount);
                                             PREconomyType.MONEY.withdraw(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyAmount);
@@ -185,10 +209,6 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                             this.show(this.player);
                                         }))
                                 )
-                                .withReadIndex(index)
-                                .withSignLines(lines)
-                                .onTimeout(this::cancelTrade)
-                                .onCancel(this::cancelTrade)
                                 .display();
                     }));
                 }

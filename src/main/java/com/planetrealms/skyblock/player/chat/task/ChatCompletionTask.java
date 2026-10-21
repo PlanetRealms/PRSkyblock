@@ -47,6 +47,9 @@ public final class ChatCompletionTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull final TaskContext taskContext) {
+        final Collection<? extends Player> online = Bukkit.getOnlinePlayers();
+        if (online.isEmpty()) return;
+
         final Set<String> onlinePlayerNames = INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
                 .map(Map::values)
                 .flatMap(Collection::stream)
@@ -54,9 +57,12 @@ public final class ChatCompletionTask extends AbstractTask {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toUnmodifiableSet());
 
-        for (final Player player : Bukkit.getOnlinePlayers()) {
+        for (final Player player : online) {
             final Set<String> current = this.createCompletions(player, onlinePlayerNames);
             final Set<String> previous = this.sentCompletions.getIfPresent(player);
+
+            if (previous != null && previous.equals(current)) continue;
+
             final Set<String> previousCompletions = previous == null ? Set.of() : previous;
 
             final Set<String> removed = new HashSet<>(previousCompletions);
@@ -87,10 +93,11 @@ public final class ChatCompletionTask extends AbstractTask {
             completions.addAll(group.mappings().keySet());
         }
 
-        if (ChatConfig.MENTIONS_ENABLED.get() && player.hasPermission("pr.chat.mentions"))
-            onlinePlayerNames.stream()
-                    .map(playerName -> ChatProcessor.getMentionCharacter() + playerName)
-                    .forEach(completions::add);
+        if (ChatConfig.MENTIONS_ENABLED.get() && player.hasPermission("pr.chat.mentions")) {
+            final String mentionChar = ChatProcessor.getMentionCharacter();
+            for (final String playerName : onlinePlayerNames)
+                completions.add(mentionChar + playerName);
+        }
 
         if (player.hasPermission("pr.chat.item"))
             completions.add(ChatProcessor.getItemToken());

@@ -6,7 +6,6 @@ import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.bukkit.Location;
 
 import java.io.File;
-import java.util.List;
 
 public class WorldManagerConfig extends ConfigPropertyClass {
 
@@ -26,6 +25,4 @@ public class WorldManagerConfig extends ConfigPropertyClass {
     }
 
     public static final ConfigProperty<Location> SPAWN_LOCATION = new ConfigProperty<>("spawn-location");
-
-    public static final ConfigProperty<List<String>> TEMPLATE_WORLD_NAMES = new ConfigProperty<>("template-world-names");
 }

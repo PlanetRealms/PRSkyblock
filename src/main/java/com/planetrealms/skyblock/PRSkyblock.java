@@ -40,6 +40,7 @@ import com.planetrealms.skyblock.cmd.custom.CustomCommandManager;
 import com.planetrealms.skyblock.config.PRConfig.MongoDB;
 import com.planetrealms.skyblock.config.PRConfig.RabbitMQ;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.economy.vault.LegacyVaultEconomy;
 import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
@@ -254,6 +255,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeMongoDatastore();
         this.initializeManagers();
         new VaultUnlockedEconomy(this).register();
+        new LegacyVaultEconomy(this).register();
 
         DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
         DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
@@ -290,8 +292,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
-
-        new Test();
 
         new PRPlaceholderHook().register();
 
@@ -380,7 +380,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customActionManager = new CustomActionManager();
         this.playerManager = new PRPlayerManager(this, mongoDatastore);
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
-        this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager);
+        this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
         this.planetDataManager = new PlanetDataManager(mongoDatastore);
@@ -521,6 +521,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     private void loadData() {
         this.requirementTemplateManager.loadAction(true);
+        this.planetConfigManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
         this.GUIConfigManager.loadFilesAction();
@@ -544,7 +545,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             this.auctionHistoryManager.loadAction();
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
-            this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.customLeaderboardTypeManager.loadAction(true);
             this.leaderboardManager.loadAction();

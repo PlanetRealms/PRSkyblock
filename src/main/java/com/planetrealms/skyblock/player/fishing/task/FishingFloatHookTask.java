@@ -119,7 +119,7 @@ public class FishingFloatHookTask extends AbstractTask {
             if (previousBobOffset < bobOffset && bobOffset < 0)
                 particles.spawnSplashEffect(fishHook.getLocation());
 
-            final Location newLocation = carrier.getLocation().clone();
+            final Location newLocation = carrier.getLocation();
             newLocation.setY(currY + bobOffset);
 
             carrier.teleport(newLocation);
