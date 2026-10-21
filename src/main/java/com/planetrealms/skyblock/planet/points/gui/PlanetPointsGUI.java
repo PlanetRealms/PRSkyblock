@@ -145,20 +145,24 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
                                         economyType.withdraw(playerId, context, finalPrice);
 
-                                        String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-                                        if (targetServer == null)
-                                            targetServer = INSTANCE.getServerId();
-
+                                        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
                                         final int finalAmount = Math.toIntExact(pointsToPurchase);
 
-                                        final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
-                                                this.planetId,
-                                                playerId,
-                                                finalAmount
-                                        );
+                                        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+                                            final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
+                                                    this.planetId,
+                                                    playerId,
+                                                    finalAmount
+                                            );
 
-                                        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                        eventBus.postToServer(remoteEvent, targetServer);
+                                            final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
+                                            eventBus.postToServer(remoteEvent, targetServer);
+                                        } else {
+                                            final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
+                                            if (planetData != null) {
+                                                handlePurchasePoints(planetData, playerId, finalAmount);
+                                            }
+                                        }
 
                                         player.sendMessage(ColorUtils.color(
                                                 PRMessages.BONUS_POINTS_PURCHASED.get(),
