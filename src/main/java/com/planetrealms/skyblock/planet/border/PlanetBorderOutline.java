@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Shared exposed boundary of all unlocked regionsConfig.
+ * Shared exposed boundary of all unlocked regions.
  *
  * <p>Every owned cell contributes only edges facing unowned columns. Internal
  * borders disappear automatically. Each resulting contour is simplified for
@@ -33,7 +33,7 @@ public final class PlanetBorderOutline {
         this.border = border;
 
         // Direct each edge with owned cells on its left. These orientations
-        // work for both outer contours and holes around still-locked regionsConfig.
+        // work for both outer contours and holes around still-locked regions.
         final Map<Long, List<Edge>> outgoing = new HashMap<>();
         final Set<Edge> remaining = new HashSet<>();
         for (final long cell : border.getCells()) {

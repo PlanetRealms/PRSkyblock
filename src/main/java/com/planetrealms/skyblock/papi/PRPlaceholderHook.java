@@ -88,10 +88,21 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         }
 
         return switch (params) {
-            case "stars" -> String.valueOf(prPlayer.getCurrency(PREconomyType.STARS));
-            case "stars_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.STARS));
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
             case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
+            case "planet_bank" -> {
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
+                    yield "0";
+                yield String.valueOf(planetData.getBankBalance());
+            }
+            // FIXME we can probs create the formatted variant universally
+            case "planet_bank_formatted" -> {
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
+                    yield "0";
+                yield numberFormat.format(planetData.getBankBalance());
+            }
             case "planet_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)

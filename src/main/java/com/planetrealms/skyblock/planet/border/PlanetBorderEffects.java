@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.planet.border;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
-import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
@@ -313,7 +312,7 @@ public final class PlanetBorderEffects implements Listener {
             ActivePanel panel = this.panels.get(key);
             if (panel == null) {
                 // Prefer reclaiming idle packet descriptions to starving new
-                // visible regionsConfig when players move to another area.
+                // visible regions when players move to another area.
                 if (this.panels.size() >= MAX_ACTIVE_PANELS)
                     this.reclaimIdlePanels();
                 if (this.panels.size() >= MAX_ACTIVE_PANELS) continue;

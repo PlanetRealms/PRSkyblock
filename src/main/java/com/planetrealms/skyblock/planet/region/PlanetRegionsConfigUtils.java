@@ -36,7 +36,7 @@ public class PlanetRegionsConfigUtils {
                 final String previous = ownership.putIfAbsent(cell, id);
                 if (previous != null)
                     throw new IllegalArgumentException(
-                            "Overlapping regionsConfig " + previous + " and " + id
+                            "Overlapping regions " + previous + " and " + id
                                     + " at " + PlanetBorder.x(cell) + "," + PlanetBorder.z(cell)
                     );
             }
@@ -57,7 +57,7 @@ public class PlanetRegionsConfigUtils {
         if (reached.size() != regions.keySet().size()) {
             final Set<String> unreachable = new HashSet<>(regions.keySet());
             unreachable.removeAll(reached);
-            throw new IllegalArgumentException("Unreachable regionsConfig: " + unreachable);
+            throw new IllegalArgumentException("Unreachable regions: " + unreachable);
         }
     }
 

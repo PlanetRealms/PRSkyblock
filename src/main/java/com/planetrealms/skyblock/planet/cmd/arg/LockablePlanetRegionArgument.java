@@ -13,7 +13,7 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-/** Region ID argument limited to regionsConfig that can currently be locked safely. */
+/** Region ID argument limited to regions that can currently be locked safely. */
 public final class LockablePlanetRegionArgument extends CustomArgument<String, String> {
     public LockablePlanetRegionArgument() {
         super(new StringArgument("regionId"), info -> {

@@ -136,7 +136,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         }
         final var revoked = new java.util.TreeSet<>(before);
         revoked.removeAll(instance.getPlanetData().getUnlockedRegions());
-        player.sendMessage(ColorUtils.color("<green>Revoked regionsConfig: <white>"
+        player.sendMessage(ColorUtils.color("<green>Revoked regions: <white>"
                 + String.join(", ", revoked)
                 + "<gray>. These can be unlocked again normally."));
     }
@@ -178,7 +178,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         final var config = planet.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = planet.getUnlockedRegions();
         sender.sendMessage(ColorUtils.color(
-                "<gold><bold>Planet regionsConfig <gray>(<green>" + unlocked.size()
+                "<gold><bold>Planet regions <gray>(<green>" + unlocked.size()
                         + " unlocked<gray> / <red>"
                         + (config.getRegions().size() - unlocked.size()) + " locked<gray>)"
         ));

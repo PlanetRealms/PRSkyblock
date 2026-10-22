@@ -586,7 +586,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     /**
      * Revoke a region and any inaccessible descendants. This persists only
-     * unlocked regionsConfig, so admins or players can unlock them again later.
+     * unlocked regions, so admins or players can unlock them again later.
      */
     public boolean lockRegion(String id) {
         final var regions = this.getPlanetConfig().regionsConfig();

@@ -13,7 +13,7 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-/** Region ID argument limited to regionsConfig currently available for unlocking. */
+/** Region ID argument limited to regions currently available for unlocking. */
 public final class UnlockablePlanetRegionArgument extends CustomArgument<String, String> {
     public UnlockablePlanetRegionArgument() {
         super(new StringArgument("regionId"), info -> {

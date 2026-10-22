@@ -61,7 +61,7 @@ public interface PlanetUpgradeView {
     }
 
     /**
-     * Compute the effective boundary from unlocked regionsConfig.
+     * Compute the effective boundary from unlocked regions.
      */
     default @NotNull PlanetBorder getPlanetBorder() {
         return this.getPlanetConfig().regionsConfig().border(this.getUnlockedRegions());
