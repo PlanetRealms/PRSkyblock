@@ -16,7 +16,6 @@ import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -36,7 +35,7 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.hand
 
 /**
  * Region requirements GUI driven by guis/planet_region_unlock.json.
- * Individual regions still supply their own lockStatusItems in their configs.
+ * Common status-item styling is shared in this GUI's config.
  */
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private final PRPlayer player;
@@ -118,10 +117,8 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 : regions.canUnlock(unlocked, regionId)
                         ? PlanetRegionLockStatus.IN_PROGRESS : PlanetRegionLockStatus.LOCKED;
 
-        // Region-specific status item; GUI config controls the location.
-        final ConfigItemBuilder configuredStatus = region.lockStatusItems().get(status);
-        final ConfigItemBuilder statusBuilder = configuredStatus != null
-                ? configuredStatus : this.items.get("status").itemBuilder();
+        final String statusItem = "status_" + status.name().toLowerCase(Locale.ROOT);
+        final var statusBuilder = this.items.get(statusItem).itemBuilder();
         for (final int slot : this.items.get("status").slots()) {
             this.contentPane.addItem(GuiButton.of(
                     statusBuilder.clone().addTagResolvers(resolvers).builder()), Slot.fromIndex(slot));

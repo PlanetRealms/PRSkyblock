@@ -5,7 +5,6 @@ import com.google.gson.reflect.TypeToken;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 
@@ -48,7 +47,11 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
 
         // Display
         final String displayName = getString(object, "displayName", id);
-        final String borderHologramText = getString(object, "borderHologramText", "");
+        // Legacy borderHologramText remains a fallback for existing exports.
+        final String memberText = getString(object, "memberBorderHologramText",
+                getString(object, "borderHologramText", "<yellow><region><newline><gray>Click to unlock"));
+        final String visitorText = getString(object, "visitorBorderHologramText",
+                "<red><region><newline><gray>Members only");
 
         if (displayName.isBlank())
             throw new JsonParseException("Empty displayName for region " + id);
@@ -119,24 +122,6 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 object, "actionsForMembers", context
         );
 
-        // Lock status items
-        final JsonElement rawStatusItems = object.get("lockStatusItems");
-
-        final Map<PlanetRegionLockStatus, ConfigItemBuilder> lockStatusItems;
-
-        if (rawStatusItems != null) {
-            lockStatusItems = context.deserialize(
-                    rawStatusItems,
-                    new TypeToken<Map<PlanetRegionLockStatus, ConfigItemBuilder>>() {
-                    }.getType()
-            );
-        } else {
-            lockStatusItems = Map.of();
-        }
-
-        if (lockStatusItems == null)
-            throw new JsonParseException("Null status items in region " + id);
-
         // Content unlocked by this region
         final Set<Material> unlockedMaterials = getMaterials(object, context);
         final Set<String> unlockedSpawners = getStringSet(
@@ -150,14 +135,14 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 id,
                 MINI_MESSAGE.deserialize(displayName),
                 PlanetBorder.fromCells(owned),
-                borderHologramText,
+                memberText,
+                visitorText,
                 Set.copyOf(unlocksRegions),
                 List.copyOf(requirements),
                 progressRequirements,
                 progressIntervals,
                 List.copyOf(initiatorActions),
                 List.copyOf(memberActions),
-                Map.copyOf(lockStatusItems),
                 Set.copyOf(unlockedMaterials),
                 Set.copyOf(unlockedSpawners),
                 Set.copyOf(unlockedGenerators)

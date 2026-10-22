@@ -19,10 +19,7 @@
       "slot": 4,
       "itemBuilder": {
         "material": "BOOK",
-        "display": "<yellow><bold><region>",
-        "lore": [
-          "<gray>Progress: <yellow><progress>%"
-        ]
+        "display": "<gray>Region status"
       }
     },
     "requirement_met": {
@@ -89,6 +86,38 @@
         "display": "<green>Region unlocked",
         "lore": [
           "<gray>This region has been unlocked."
+        ]
+      }
+    },
+    "status_unlocked": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>This region has been unlocked."
+        ]
+      }
+    },
+    "status_in_progress": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "YELLOW_STAINED_GLASS_PANE",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<gray>Complete the region requirements below.",
+          "",
+          "<gray>Total progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "status_locked": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red><bold><region>",
+        "lore": [
+          "<gray>Unlock a connected region first."
         ]
       }
     }
