@@ -34,10 +34,8 @@ public final class PlanetRegionsConfig {
     private final @UnknownNullability Map<PlanetOreGeneratorType, String> unlockedGenerators;
 
     public PlanetRegionsConfig(String startingRegion, Map<String, PlanetRegionConfig> regions) {
-        System.out.println("CONSTRUCTOREK");
-        
         this.startingRegion = startingRegion;
-        this.regions = regions;
+        this.regions = Map.copyOf(regions);
 
         this.unlockedMaterials = this.regions.values().stream()
                 .flatMap(region -> region.unlockedMaterials().stream()
