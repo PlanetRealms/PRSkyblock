@@ -1,9 +1,9 @@
 package com.planetrealms.skyblock.kit.gui;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.kit.config.KitConfig;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.gui.impl.StorageGUI;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -47,10 +47,10 @@ public class AdminKitContentsGUI extends StorageGUI implements Listener {
         for (int row = 0; row < pattern.length; row++) {
             for (int col = 0; col < pattern[row].length(); col++) {
                 final char c = pattern[row].charAt(col);
-                final ConfigItemBuilder itemBuilder = kitConfig.getGuiConfig().getButtonMappings().get(c);
-                if (itemBuilder != null) {
+                final GUIConfig.ButtonMapping mapping = kitConfig.getGuiConfig().getButtonMappings().get(c);
+                if (mapping != null) {
                     final int slot = col + (row * 9);
-                    contents[slot] = itemBuilder.build();
+                    contents[slot] = mapping.itemBuilder().build();
                 }
             }
         }

@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.player.vault.gui.config;
 
 import com.planetrealms.skyblock.gui.GUIConfig;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,7 +13,7 @@ public class PlayerVaultSearchGUIConfig extends GUIConfig {
 
     public PlayerVaultSearchGUIConfig(@NotNull String title,
                                       @NotNull String @NotNull[] pattern,
-                                      @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,
+                                      @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
                                       @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                                       @NotNull List<@NotNull String> entryLore) {
         super(title, pattern, buttonMappings, items);

@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.planet.bin;
 
 import com.planetrealms.skyblock.gui.GUIConfig;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +15,7 @@ public class PlanetBinGUIConfig extends GUIConfig {
 
     public PlanetBinGUIConfig(@NotNull String title,
                               @NotNull String @NotNull[] pattern,
-                              @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,
+                              @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
                               @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                               @NotNull String @NotNull[] itemPattern,
                               @NotNull List<@NotNull String> itemLore) {
