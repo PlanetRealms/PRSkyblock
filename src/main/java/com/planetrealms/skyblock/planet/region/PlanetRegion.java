@@ -19,8 +19,8 @@ public record PlanetRegion(
         String id,
         Component displayName,
         PlanetBorder border,
-        Component borderHologramText,
         // FIXME this might change to a packet based text display region text display class or custom data class idk.
+        Component borderHologramText,
         @Unmodifiable Set<String> unlocksRegions,
         @Unmodifiable List<PlanetRegionRequirement> requirements,
         int[] progressRequirements,
