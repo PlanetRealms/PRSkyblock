@@ -18,6 +18,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -72,6 +73,8 @@ public final class PlanetBorderEffects implements Listener {
     private static final double MARKER_ENTER_RADIUS = 24.0;
     private static final double MARKER_EXIT_RADIUS = 28.0;
     private static final double MARKER_FRONT_OFFSET = 0.75;
+    private static final float MARKER_TEXT_SCALE = 1.45f;
+    private static final Color MARKER_TEXT_BACKGROUND = Color.fromARGB(218, 12, 16, 25);
     private static final double MARKER_INTERACTION_Y = 0.6;
     private static final double MARKER_TEXT_Y = 1.1;
     private static final double MARKER_MOVE_SQUARED = 0.15 * 0.15;
@@ -537,7 +540,9 @@ public final class PlanetBorderEffects implements Listener {
 
     private RegionMarker spawnMarker(Player player, RegionText texts, Location textLocation,
                                      Location interactionLocation, boolean member) {
-        final PacketTextDisplay text = new PacketTextDisplay(textLocation, texts.forMember(member));
+        final PacketTextDisplay text = new PacketTextDisplay(
+                textLocation, texts.forMember(member),
+                MARKER_TEXT_SCALE, MARKER_TEXT_BACKGROUND);
         Interaction interaction = null;
         try {
             text.show(player);
