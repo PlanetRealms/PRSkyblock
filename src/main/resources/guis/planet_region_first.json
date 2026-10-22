@@ -1,0 +1,126 @@
+{
+  "title": "<green><bold><region> — Home",
+  "pattern": [
+    "111111111",
+    "111101111",
+    "111101111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GREEN_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "requirement_met": {
+      "slot": 9,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><requirement>",
+        "lore": [
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<green>Completed"
+        ]
+      }
+    },
+    "requirement_unmet": {
+      "slot": 10,
+      "itemBuilder": {
+        "material": "RED_DYE",
+        "display": "<red><requirement>",
+        "lore": [
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<red>Not completed"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 18,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Previous page"
+      }
+    },
+    "next_page": {
+      "slot": 26,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Next page"
+      }
+    },
+    "unlock_available": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green><bold>Unlock region",
+        "lore": [
+          "<gray>Complete all requirements to unlock.",
+          "<yellow>Click to unlock!"
+        ]
+      }
+    },
+    "unlock_locked": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Region locked",
+        "lore": [
+          "<gray>Unlock a connected region first."
+        ]
+      }
+    },
+    "unlock_complete": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "LIME_CONCRETE",
+        "display": "<green>Region unlocked",
+        "lore": [
+          "<gray>This region has been unlocked."
+        ]
+      }
+    },
+    "status_unlocked": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "EMERALD_BLOCK",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>This is your starting region.",
+          "<gray>Your planet's journey begins here."
+        ]
+      }
+    },
+    "status_in_progress": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<gray>Complete the region requirements below.",
+          "",
+          "<gray>Total progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "status_locked": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<red><bold><region>",
+        "lore": [
+          "<gray>Unlock a connected region first."
+        ]
+      }
+    },
+    "back_to_regions": {
+      "slot": 25,
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<yellow>All Regions",
+        "lore": [
+          "<gray>Back to progression map"
+        ]
+      }
+    }
+  }
+}
