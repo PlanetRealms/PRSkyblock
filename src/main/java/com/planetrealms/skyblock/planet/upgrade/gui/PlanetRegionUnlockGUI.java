@@ -6,6 +6,7 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
+import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
@@ -30,6 +31,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -47,11 +49,13 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private int page;
 
     private static String guiName(UUID planetId, String regionId) {
-        final RemotePlanetData data = java.util.Objects.requireNonNull(
+        final RemotePlanetData data = Objects.requireNonNull(
                 PRSkyblock.INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false),
-                "Planet data unavailable: " + planetId);
+                "Planet data unavailable: " + planetId
+        );
         final PlanetRegionConfig region = data.getPlanetConfig().regionsConfig().getRegions().get(regionId);
-        if (region == null) throw new IllegalArgumentException("Unknown region: " + regionId);
+        if (region == null) 
+            throw new IllegalArgumentException("Unknown region: " + regionId);
         return region.guiConfig();
     }
 
@@ -71,7 +75,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     }
 
     private @NotNull RemotePlanetData getPlanetData() {
-        return java.util.Objects.requireNonNull(
+        return Objects.requireNonNull(
                 PRSkyblock.INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false),
                 "Planet data unavailable: " + planetId
         );
@@ -90,7 +94,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             reserved.addAll(this.items.get(name).slots());
         }
 
-        for (final Map.Entry<String, com.planetrealms.skyblock.gui.GUIConfig.GUIButton> item
+        for (final Map.Entry<String, GUIConfig.GUIButton> item
                 : this.items.entrySet()) {
             if (item.getKey().matches("requirement_[0-9]+(_met|_unmet)?"))
                 reserved.addAll(item.getValue().slots());
