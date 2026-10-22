@@ -8,6 +8,8 @@ import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.planet.cmd.admin.sub.*;
 import com.planetrealms.skyblock.planet.cmd.arg.LockablePlanetRegionArgument;
 import com.planetrealms.skyblock.planet.cmd.arg.UnlockablePlanetRegionArgument;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
+import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.toolkit.command.arg.PastesDevLinkArgument;
 import com.planetrealms.toolkit.command.arg.PatternArgument;
@@ -15,11 +17,15 @@ import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
-import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Set;
-import java.util.Map;
+import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -165,45 +171,90 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                     : INSTANCE.getRemotePlanetManager()
                     .getPlanetDataByPlanetId(planetId, true);
 
-            if (!sender.isOnline()) return;
-            if (data == null) {
-                sender.sendMessage(ColorUtils.color("<red>Could not find a planet for <white>" + playerName));
-            } else {
-                this.sendRegionInfo(sender, data);
-            }
+            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                if (!sender.isOnline()) return;
+                if (data == null) {
+                    sender.sendMessage(ColorUtils.color("<red>Could not find a planet for <white><player>",
+                            Placeholder.unparsed("player", playerName)));
+                } else {
+                    this.sendRegionInfo(sender, data);
+                }
+            }));
         }));
     }
 
     private void sendRegionInfo(@NotNull Player sender, @NotNull RemotePlanetData planet) {
         final var config = planet.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = planet.getUnlockedRegions();
-        sender.sendMessage(ColorUtils.color(
-                "<gold><bold>Planet regions <gray>(<green>" + unlocked.size()
-                        + " unlocked<gray> / <red>"
-                        + (config.getRegions().size() - unlocked.size()) + " locked<gray>)"
-        ));
-        sender.sendMessage(ColorUtils.color(
-                "<gray>Planet: <white>" + planet.getPlanetId()
-                        + "<gray> | Starting region: <white>" + config.getStartingRegion()
-        ));
 
-        config.getRegions().entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> {
-                    final String id = entry.getKey();
-                    final var region = entry.getValue();
-                    final String status = unlocked.contains(id)
-                            ? "<green>UNLOCKED"
-                            : config.canUnlock(unlocked, id) ? "<yellow>AVAILABLE" : "<red>LOCKED";
-                    sender.sendMessage(ColorUtils.color(
-                            status + " <gray>[<white>" + id + "<gray>] <region>"
-                                    + " <dark_gray>(unlocksRegions: <gray>"
-                                    + (region.unlocksRegions().isEmpty()
-                                    ? "-" : String.join(", ", region.unlocksRegions()))
-                                    + "<dark_gray>)",
-                            Placeholder.component("region", region.displayName())
-                    ));
+        // Group by current state, then sort consistently within each group.
+        final var groups = new EnumMap<PlanetRegionLockStatus, List<PlanetRegionConfig>>(
+                PlanetRegionLockStatus.class);
+        for (final var status : PlanetRegionLockStatus.values())
+            groups.put(status, new ArrayList<>());
+
+        config.getRegions().values().stream()
+                .sorted(Comparator.comparing(PlanetRegionConfig::id))
+                .forEach(region -> {
+                    final PlanetRegionLockStatus status = unlocked.contains(region.id())
+                            ? PlanetRegionLockStatus.UNLOCKED
+                            : config.canUnlock(unlocked, region.id())
+                                    ? PlanetRegionLockStatus.IN_PROGRESS
+                                    : PlanetRegionLockStatus.LOCKED;
+                    groups.get(status).add(region);
                 });
+
+        final int total = config.getRegions().size();
+        final int available = groups.get(PlanetRegionLockStatus.IN_PROGRESS).size();
+        final int locked = groups.get(PlanetRegionLockStatus.LOCKED).size();
+
+        final var message = Component.text()
+                .append(ColorUtils.color("<dark_gray>━━━━━━━━ <gold><bold>Planet Regions</bold> <dark_gray>━━━━━━━━"))
+                .append(Component.newline())
+                .append(ColorUtils.color("<gray>Planet: <white><planet>",
+                        Placeholder.unparsed("planet", planet.getPlanetId().toString())))
+                .append(Component.newline())
+                .append(ColorUtils.color("<gray>Starting region: <yellow><starting>",
+                        Placeholder.unparsed("starting", config.getStartingRegion())))
+                .append(Component.newline())
+                .append(ColorUtils.color(
+                        "<gray>Progress: <green>" + unlocked.size() + "<gray>/" + total
+                                + " unlocked <dark_gray>• <yellow>" + available
+                                + " available <dark_gray>• <red>" + locked + " locked"));
+
+        for (final PlanetRegionLockStatus status : PlanetRegionLockStatus.values()) {
+            final List<PlanetRegionConfig> regions = groups.get(status);
+            if (regions.isEmpty()) continue;
+
+            final String heading = switch (status) {
+                case UNLOCKED -> "<green><bold>✔ Unlocked";
+                case IN_PROGRESS -> "<yellow><bold>◆ Available";
+                case LOCKED -> "<red><bold>✖ Locked";
+            };
+            message.append(Component.newline())
+                    .append(Component.newline())
+                    .append(ColorUtils.color(heading + "</bold> <dark_gray>(" + regions.size() + ")"));
+
+            for (final PlanetRegionConfig region : regions) {
+                final String starting = region.id().equals(config.getStartingRegion())
+                        ? " <gold>★ <gray>Starting" : "";
+                final String unlocks = region.unlocksRegions().isEmpty()
+                        ? "None"
+                        : region.unlocksRegions().stream().sorted()
+                                .collect(java.util.stream.Collectors.joining(", "));
+
+                message.append(Component.newline())
+                        .append(ColorUtils.color(
+                                "  <dark_gray>• <region> <dark_gray>[<gray><id><dark_gray>]" + starting,
+                                Placeholder.component("region", region.displayName()),
+                                Placeholder.unparsed("id", region.id())))
+                        .append(Component.newline())
+                        .append(ColorUtils.color("    <dark_gray>↳ <gray>Unlocks: <white><unlocks>",
+                                Placeholder.unparsed("unlocks", unlocks)));
+            }
+        }
+
+        sender.sendMessage(message.build());
     }
 
 }
