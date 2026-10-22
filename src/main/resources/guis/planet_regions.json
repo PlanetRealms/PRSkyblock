@@ -1,0 +1,79 @@
+{
+  "title": "<gold><bold>Planet Regions",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "region_unlocked": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>Unlocked",
+          "<gray>Region #<region_number>",
+          "<yellow>Click to view details"
+        ]
+      }
+    },
+    "region_in_progress": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "YELLOW_STAINED_GLASS_PANE",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<yellow>In progress",
+          "<gray>Finish requirements to unlock",
+          "<yellow>Click to view details"
+        ]
+      }
+    },
+    "region_locked": {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red><bold><region>",
+        "lore": [
+          "<red>Locked",
+          "<gray>Unlock an adjacent region first",
+          "<yellow>Click to view details"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Previous regions"
+      }
+    },
+    "next_page": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Next regions"
+      }
+    },
+    "back_to_upgrades": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "NETHER_STAR",
+        "display": "<aqua>Planet Upgrades",
+        "lore": [
+          "<gray>Return to upgrades"
+        ]
+      }
+    }
+  }
+}
