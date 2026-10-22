@@ -228,12 +228,12 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             }
 
             if (page > 0)
-                this.setButton(contentPane, "previous_page", resolvers, event -> {
+                this.setButton(contentPane, "previous_page", resolvers, _ -> {
                     page--;
                     this.updateDefaults();
                 });
             if (page + 1 < pageCount)
-                this.setButton(contentPane, "next_page", resolvers, event -> {
+                this.setButton(contentPane, "next_page", resolvers, _ -> {
                     page++;
                     this.updateDefaults();
                 });
@@ -360,13 +360,21 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             try {
                 INSTANCE.getPlanetManager().runActionLocalOrRemoteSync(
                         planetId,
-                        instance -> this.finishUnlock(
-                                handleUnlock(instance, viewerId, regionId), viewerId, region),
-                        (server, _) -> this.finishUnlock(
-                                INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                                        new ForwardPlanetRegionUnlockEvent(planetId, viewerId, regionId),
-                                        server
-                                ), viewerId, region)
+                        instance ->
+                                this.finishUnlock(
+                                        handleUnlock(instance, viewerId, regionId),
+                                        viewerId,
+                                        region
+                                ),
+                        (server, _) ->
+                                this.finishUnlock(
+                                        INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
+                                                new ForwardPlanetRegionUnlockEvent(planetId, viewerId, regionId),
+                                                server
+                                        ),
+                                        viewerId,
+                                        region
+                                )
                 );
             } catch (Exception exception) {
                 DEBUG_LOGGER.error(
@@ -400,6 +408,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                     return;
                 }
 
+                // FIXME no planet bank balance reduced when doing it from lobby
                 PlanetUpgradesActions.runRegionUnlockActions(player, data, region);
                 if (viewer != null)
                     new PlanetRegionUnlockGUI(player, planetId, regionId, data).show(viewer);

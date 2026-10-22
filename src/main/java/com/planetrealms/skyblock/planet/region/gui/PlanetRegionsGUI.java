@@ -82,6 +82,8 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     : PlanetRegionLockStatus.LOCKED;
 
             final String button = "region_" + status.name().toLowerCase(Locale.ROOT);
+            
+            // FIXME add progress and different button for 100% progress maybe?
             final TagResolver[] tags = {
                     Placeholder.component("region", region.displayName()),
                     Placeholder.parsed("region_id", id),

@@ -4,12 +4,13 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerRPCEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
 
 @Getter
-public final class ForwardPlanetRegionUnlockEvent extends RemotePlanetPlayerRPCEvent<RemotePlanetData> {
+public final class ForwardPlanetRegionUnlockEvent extends RemotePlanetPlayerRPCEvent<@Nullable RemotePlanetData> {
     private final @NotNull String regionId;
 
     public ForwardPlanetRegionUnlockEvent(@NotNull UUID planetId,

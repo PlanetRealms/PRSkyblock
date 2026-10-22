@@ -18,8 +18,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlanetRegionUnlockEvent.class)
-public final class ForwardPlanetRegionUnlockListener
-        implements PlanetEventRPCSubscriber<ForwardPlanetRegionUnlockEvent> {
+public final class ForwardPlanetRegionUnlockListener implements PlanetEventRPCSubscriber<ForwardPlanetRegionUnlockEvent> {
 
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(
@@ -46,7 +45,8 @@ public final class ForwardPlanetRegionUnlockListener
         return INSTANCE.getPlanetManager().resolveLocalPlanetInstanceAsync(null, planetId)
                 .thenCompose(instance -> instance == null
                         ? CompletableFuture.completedFuture(null)
-                        : handleUnlock(instance, playerId, regionId));
+                        : handleUnlock(instance, playerId, regionId)
+                );
     }
 
     public static @NotNull CompletableFuture<@Nullable RemotePlanetData> handleUnlock(
@@ -57,8 +57,9 @@ public final class ForwardPlanetRegionUnlockListener
         final CompletableFuture<RemotePlanetData> result = new CompletableFuture<>();
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             try {
-                if (!instance.getPlanetData().getMembersUUIDs(true).contains(playerId)
-                        || !instance.unlockRegion(regionId, false)) {
+                if (!instance.getPlanetData().getMembersUUIDs(true).contains(playerId) 
+                        || !instance.unlockRegion(regionId, false)
+                ) {
                     result.complete(null);
                     return;
                 }
