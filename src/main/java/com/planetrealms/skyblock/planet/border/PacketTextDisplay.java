@@ -47,6 +47,10 @@ public final class PacketTextDisplay {
         display.setShadowRadius(0);
         display.setShadowStrength(0);
         display.setViewRange(1.6f);
+        // Explicit culling dimensions are required for a detached display:
+        // an empty/zero bounding volume can disappear at the edge of view.
+        display.setDisplayWidth(4.0f);
+        display.setDisplayHeight(3.0f);
         display.setTeleportDuration(5);
 
         // Keep the text facing the unlocked side of the wall. Its orientation

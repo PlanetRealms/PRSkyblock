@@ -717,9 +717,13 @@ public final class PlanetBorderEffects implements Listener {
                     nearest.z() + MARKER_FRONT_OFFSET * nearest.insideZ());
             final Location textLocation = base.clone().add(0, MARKER_TEXT_Y_OFFSET, 0);
             if (current == null) {
-                final RegionMarker marker = this.spawnRegionMarker(
-                        player, border, textLocation, base, nearest, member);
-                viewer.markers.put(id, marker);
+                try {
+                    final RegionMarker marker = this.spawnRegionMarker(
+                            player, border, textLocation, base, nearest, member);
+                    viewer.markers.put(id, marker);
+                } catch (RuntimeException exception) {
+                    this.logPacketFailure(exception);
+                }
                 continue;
             }
 
@@ -746,7 +750,18 @@ public final class PlanetBorderEffects implements Listener {
         final RegionText texts = this.regionTexts.get(border.region().id());
         final PacketTextDisplay text = new PacketTextDisplay(
                 textLocation, texts.forMember(member), edge.insideX(), edge.insideZ());
-        text.show(player);
+        try {
+            text.show(player);
+        } catch (RuntimeException exception) {
+            // If only the spawn packet was delivered, make sure it cannot
+            // leave an orphan client-side text entity.
+            try {
+                text.hide(player);
+            } catch (RuntimeException ignored) {
+                exception.addSuppressed(ignored);
+            }
+            throw exception;
+        }
 
         if (!member)
             return new RegionMarker(text, null, false, edge.insideX(), edge.insideZ());
