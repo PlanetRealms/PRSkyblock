@@ -16,9 +16,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Interaction;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -88,6 +86,7 @@ public final class PlanetBorderEffects implements Listener {
     private static final double MARKER_EXIT_RADIUS = 28.0;
     private static final double MARKER_INTERACTION_Y_OFFSET = 0.6;
     private static final double MARKER_TEXT_Y_OFFSET = 1.1;
+    private static final double MARKER_FRONT_OFFSET = 0.75;
     private static final double MARKER_MOVE_EPSILON_SQUARED = 0.15 * 0.15;
 
     private final @NotNull PlanetInstance planet;
@@ -96,7 +95,7 @@ public final class PlanetBorderEffects implements Listener {
     private final @NotNull Map<Long, List<Integer>> runsByChunk = new HashMap<>();
     private final @NotNull Map<PanelKey, ActivePanel> panels = new HashMap<>();
     private final @NotNull Map<String, RegionBorder> regionBorders = new HashMap<>();
-    private final @NotNull Map<String, Component> regionTexts = new HashMap<>();
+    private final @NotNull Map<String, RegionText> regionTexts = new HashMap<>();
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
 
     private @NotNull PlanetBorder border;
@@ -531,6 +530,13 @@ public final class PlanetBorderEffects implements Listener {
                 panel.emptySinceTick = this.refreshCount;
             removed = true;
         }
+        // Packet-only text has no vanilla entity tracker to respawn it after
+        // a client chunk reload. Recreate the affected viewer's marker.
+        for (final String id : List.copyOf(viewer.markers.keySet())) {
+            final RegionMarker marker = viewer.markers.get(id);
+            if (marker != null && marker.text().isInChunk(x, z))
+                this.removeRegionMarker(viewer, id);
+        }
         if (removed)
             viewer.lastRefresh = Long.MIN_VALUE;
     }
@@ -612,14 +618,16 @@ public final class PlanetBorderEffects implements Listener {
                 for (final long cell : unlockedRegion.border().getCells()) {
                     final int x = PlanetBorder.x(cell);
                     final int z = PlanetBorder.z(cell);
+                    // Point inward, toward the owned region, so the text
+                    // sits in front of the visual wall and faces its visitors.
                     if (targetCells.contains(PlanetBorder.key(x + 1, z)))
-                        edges.add(new BoundaryPoint(x + 1, z + 0.5));
+                        edges.add(new BoundaryPoint(x + 1, z + 0.5, -1, 0));
                     if (targetCells.contains(PlanetBorder.key(x - 1, z)))
-                        edges.add(new BoundaryPoint(x, z + 0.5));
+                        edges.add(new BoundaryPoint(x, z + 0.5, 1, 0));
                     if (targetCells.contains(PlanetBorder.key(x, z + 1)))
-                        edges.add(new BoundaryPoint(x + 0.5, z + 1));
+                        edges.add(new BoundaryPoint(x + 0.5, z + 1, 0, -1));
                     if (targetCells.contains(PlanetBorder.key(x, z - 1)))
-                        edges.add(new BoundaryPoint(x + 0.5, z));
+                        edges.add(new BoundaryPoint(x + 0.5, z, 0, 1));
                 }
             }
 
@@ -630,9 +638,9 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     /**
-     * Requirement progress belongs to the planet, not an individual viewer.
-     * Resolve it once per region, once a second, and send entity metadata
-     * only when the rendered text actually changed.
+     * Resolve planet-wide requirement progress once per region per second.
+     * Each viewer receives their role's version, and only changed text results
+     * in a packet. No TextDisplay is ever registered with the world.
      */
     private void refreshRegionMarkerTexts() {
         final var context = new PlanetInstanceRequirementContext(this.planet);
@@ -642,101 +650,116 @@ public final class PlanetBorderEffects implements Listener {
             final List<Requirement> requirements = region.requirements().stream()
                     .map(requirement -> (Requirement) requirement.requirement())
                     .toList();
-            final Component text = ColorUtils.color(
-                    region.borderHologramText(),
-                    RequirementUtils.parseRequirementPlaceholders(requirements, context)
-                            .toArray(TagResolver[]::new)
-            );
-            final Component previous = this.regionTexts.put(id, text);
-            if (text.equals(previous)) continue;
+            final TagResolver[] resolvers = RequirementUtils
+                    .parseRequirementPlaceholders(requirements, context)
+                    .toArray(TagResolver[]::new);
+            final Component member = ColorUtils.color(region.memberBorderHologramText(), resolvers);
+            final Component visitor = ColorUtils.color(region.visitorBorderHologramText(),
+                    net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.component(
+                            "region", region.displayName()));
+            final RegionText newText = new RegionText(member, visitor);
+            if (newText.equals(this.regionTexts.put(id, newText))) continue;
 
             for (final Viewer viewer : this.viewers.values()) {
                 final RegionMarker marker = viewer.markers.get(id);
-                if (marker != null)
-                    marker.text().text(text);
+                if (marker == null) continue;
+                final Player player = Bukkit.getPlayer(viewer.playerId);
+                if (player == null || !player.isOnline()) continue;
+                try {
+                    marker.text().updateText(player, newText.forMember(marker.member()));
+                } catch (RuntimeException exception) {
+                    this.logPacketFailure(exception);
+                }
             }
         }
     }
 
-    /**
-     * Each player gets their own short-lived marker entities. Their X/Z stay
-     * on the shared locked-region edge nearest that player, and their Y tracks
-     * the player rather than the planet's home or the world's average height.
-     * A per-player marker also keeps players at different altitudes independent.
-     */
+    /** Private text per viewer. Only members receive a clickable Interaction. */
     private void updateRegionMarkers(@NotNull Player player, @NotNull Viewer viewer,
                                      @NotNull Location playerLocation) {
         final World world = player.getWorld();
+        final boolean member = this.planet.getPlanetData()
+                .getMembersUUIDs(true).contains(player.getUniqueId());
 
         for (final var entry : this.regionBorders.entrySet()) {
             final String id = entry.getKey();
             final RegionBorder border = entry.getValue();
-            final RegionMarker current = viewer.markers.get(id);
+            RegionMarker current = viewer.markers.get(id);
             final BoundaryPoint nearest = border.closestPoint(playerLocation);
             final double radius = current == null ? MARKER_ENTER_RADIUS : MARKER_EXIT_RADIUS;
 
             if (nearest.distanceSquaredXZ(playerLocation) > radius * radius
                     || !world.isChunkLoaded(((int) Math.floor(nearest.x())) >> 4,
-                    ((int) Math.floor(nearest.z())) >> 4)
-            ) {
+                    ((int) Math.floor(nearest.z())) >> 4)) {
                 this.removeRegionMarker(viewer, id);
                 continue;
             }
 
-            final Location baseLocation = new Location(world, nearest.x(),
-                    playerLocation.getY() + MARKER_INTERACTION_Y_OFFSET, nearest.z());
+            // Membership changes may happen while a visitor is watching the
+            // border. Rebuild the viewer marker so they gain/lose their hitbox.
+            if (current != null && current.member() != member) {
+                this.removeRegionMarker(viewer, id);
+                current = null;
+            }
+
+            final Location base = new Location(world,
+                    nearest.x() + MARKER_FRONT_OFFSET * nearest.insideX(),
+                    playerLocation.getY() + MARKER_INTERACTION_Y_OFFSET,
+                    nearest.z() + MARKER_FRONT_OFFSET * nearest.insideZ());
+            final Location textLocation = base.clone().add(0, MARKER_TEXT_Y_OFFSET, 0);
             if (current == null) {
-                final RegionMarker marker = this.spawnRegionMarker(player, border, baseLocation);
+                final RegionMarker marker = this.spawnRegionMarker(
+                        player, border, textLocation, base, nearest, member);
                 viewer.markers.put(id, marker);
                 continue;
             }
 
-            final Location old = current.interaction().getLocation();
-            if (old.distanceSquared(baseLocation) <= MARKER_MOVE_EPSILON_SQUARED)
-                continue;
+            if (current.text().getLocation().distanceSquared(textLocation)
+                    <= MARKER_MOVE_EPSILON_SQUARED) continue;
 
-            // Both entities must move together, otherwise the visible text and
-            // the server-side clickbox can drift apart as the player changes Y.
-            current.interaction().teleport(baseLocation);
-            current.text().teleport(baseLocation.clone().add(0, MARKER_TEXT_Y_OFFSET, 0));
+            try {
+                current.text().move(player, textLocation);
+                if (current.interaction() != null)
+                    current.interaction().teleport(base);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+                this.removeRegionMarker(viewer, id);
+            }
         }
     }
 
     private @NotNull RegionMarker spawnRegionMarker(@NotNull Player player,
                                                     @NotNull RegionBorder border,
-                                                    @NotNull Location baseLocation) {
-        final World world = player.getWorld();
-        final TextDisplay text = world.spawn(
-                baseLocation.clone().add(0, MARKER_TEXT_Y_OFFSET, 0),
-                TextDisplay.class, entity -> {
-                    entity.setPersistent(false);
-                    entity.setVisibleByDefault(false);
-                    entity.setBillboard(Display.Billboard.CENTER);
-                    entity.setSeeThrough(true);
-                    entity.setTeleportDuration(UPDATE_INTERVAL_TICKS);
-                    entity.text(this.regionTexts.get(border.region().id()));
-                }
-        );
+                                                    @NotNull Location textLocation,
+                                                    @NotNull Location interactionLocation,
+                                                    @NotNull BoundaryPoint edge,
+                                                    boolean member) {
+        final RegionText texts = this.regionTexts.get(border.region().id());
+        final PacketTextDisplay text = new PacketTextDisplay(
+                textLocation, texts.forMember(member), edge.insideX(), edge.insideZ());
+        text.show(player);
+
+        if (!member)
+            return new RegionMarker(text, null, false);
 
         try {
-            final Interaction interaction = world.spawn(baseLocation, Interaction.class, entity -> {
-                entity.setPersistent(false);
-                entity.setVisibleByDefault(false);
-                entity.setInteractionWidth(2.4f);
-                entity.setInteractionHeight(2.0f);
-                entity.setResponsive(true);
-            });
+            final Interaction interaction = player.getWorld().spawn(
+                    interactionLocation, Interaction.class, entity -> {
+                        entity.setPersistent(false);
+                        entity.setVisibleByDefault(false);
+                        entity.setInteractionWidth(2.4f);
+                        entity.setInteractionHeight(2.0f);
+                        entity.setResponsive(true);
+                    });
             try {
-                // Both entities are explicitly visible only to this viewer.
-                player.showEntity(INSTANCE, text);
                 player.showEntity(INSTANCE, interaction);
-                return new RegionMarker(text, interaction);
+                return new RegionMarker(text, interaction, true);
             } catch (RuntimeException exception) {
                 interaction.remove();
                 throw exception;
             }
         } catch (RuntimeException exception) {
-            text.remove();
+            text.hide(player);
             throw exception;
         }
     }
@@ -746,11 +769,16 @@ public final class PlanetBorderEffects implements Listener {
         if (marker == null) return;
         final Player player = Bukkit.getPlayer(viewer.playerId);
         if (player != null && player.isOnline()) {
-            player.hideEntity(INSTANCE, marker.text());
-            player.hideEntity(INSTANCE, marker.interaction());
+            try {
+                marker.text().hide(player);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+            }
+            if (marker.interaction() != null)
+                player.hideEntity(INSTANCE, marker.interaction());
         }
-        marker.text().remove();
-        marker.interaction().remove();
+        if (marker.interaction() != null)
+            marker.interaction().remove();
     }
 
     private void removeAllRegionMarkers(@NotNull Viewer viewer) {
@@ -768,7 +796,8 @@ public final class PlanetBorderEffects implements Listener {
 
         for (final var entry : viewer.markers.entrySet()) {
             final RegionMarker marker = entry.getValue();
-            if (!marker.interaction().equals(event.getRightClicked())) continue;
+            if (marker.interaction() == null
+                    || !marker.interaction().equals(event.getRightClicked())) continue;
 
             event.setCancelled(true);
             if (this.planet.getPlanetData().getUnlockedRegions().contains(entry.getKey())) {
@@ -790,10 +819,17 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private record RegionMarker(TextDisplay text, Interaction interaction) {
+    private record RegionText(Component memberText, Component visitorText) {
+        Component forMember(boolean member) {
+            return member ? memberText : visitorText;
+        }
     }
 
-    private record BoundaryPoint(double x, double z) {
+    private record RegionMarker(PacketTextDisplay text, @Nullable Interaction interaction,
+                                boolean member) {
+    }
+
+    private record BoundaryPoint(double x, double z, double insideX, double insideZ) {
         double distanceSquaredXZ(@NotNull Location location) {
             final double dx = x - location.getX();
             final double dz = z - location.getZ();
