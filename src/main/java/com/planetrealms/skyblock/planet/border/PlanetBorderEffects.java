@@ -824,6 +824,13 @@ public final class PlanetBorderEffects implements Listener {
                     || !marker.interaction().equals(event.getRightClicked())) continue;
 
             event.setCancelled(true);
+            // The menu is member-only. A stale click can arrive just after
+            // membership is revoked but before the next marker refresh.
+            if (!this.planet.getPlanetData().getMembersUUIDs(true)
+                    .contains(event.getPlayer().getUniqueId())) {
+                this.removeRegionMarker(viewer, entry.getKey());
+                return;
+            }
             if (this.planet.getPlanetData().getUnlockedRegions().contains(entry.getKey())) {
                 this.removeRegionMarker(viewer, entry.getKey());
                 return;

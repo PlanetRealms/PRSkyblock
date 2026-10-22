@@ -133,6 +133,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         ))),
                 event -> {
                     event.setCancelled(true);
+                    // This menu can also be opened from Planet Upgrades, not
+                    // only from the region border's member-only Interaction.
+                    if (!this.getPlanetData().getMembersUUIDs(true)
+                            .contains(event.getWhoClicked().getUniqueId())) return;
                     new PlanetRegionUnlockGUI(player, planetId, regionId)
                             .show(event.getWhoClicked());
                 });
