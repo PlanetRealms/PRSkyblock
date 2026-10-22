@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.remote.listener.player.region;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.player.region.ForwardPlanetRegionUnlockEvent;
@@ -43,24 +44,29 @@ public final class ForwardPlanetRegionUnlockListener
             @NotNull String regionId
     ) {
         return INSTANCE.getPlanetManager().resolveLocalPlanetInstanceAsync(null, planetId)
-                .thenCompose(instance -> {
-                    if (instance == null)
-                        return CompletableFuture.completedFuture(null);
+                .thenCompose(instance -> instance == null
+                        ? CompletableFuture.completedFuture(null)
+                        : handleUnlock(instance, playerId, regionId));
+    }
 
-                    final CompletableFuture<RemotePlanetData> result = new CompletableFuture<>();
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-                        try {
-                            if (!instance.getPlanetData().getMembersUUIDs(true).contains(playerId)
-                                    || !instance.unlockRegion(regionId, false)) {
-                                result.complete(null);
-                                return;
-                            }
-                            result.complete(RemotePlanetData.of(instance));
-                        } catch (Exception error) {
-                            result.completeExceptionally(error);
-                        }
-                    }));
-                    return result;
-                });
+    public static @NotNull CompletableFuture<@Nullable RemotePlanetData> handleUnlock(
+            @NotNull PlanetInstance instance,
+            @NotNull UUID playerId,
+            @NotNull String regionId
+    ) {
+        final CompletableFuture<RemotePlanetData> result = new CompletableFuture<>();
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+            try {
+                if (!instance.getPlanetData().getMembersUUIDs(true).contains(playerId)
+                        || !instance.unlockRegion(regionId, false)) {
+                    result.complete(null);
+                    return;
+                }
+                result.complete(RemotePlanetData.of(instance));
+            } catch (Exception error) {
+                result.completeExceptionally(error);
+            }
+        }));
+        return result;
     }
 }

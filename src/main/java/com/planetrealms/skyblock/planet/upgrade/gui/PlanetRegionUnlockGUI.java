@@ -361,7 +361,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 INSTANCE.getPlanetManager().runActionLocalOrRemoteSync(
                         planetId,
                         instance -> this.finishUnlock(
-                                handleUnlock(viewerId, planetId, regionId), viewerId, region),
+                                handleUnlock(instance, viewerId, regionId), viewerId, region),
                         (server, _) -> this.finishUnlock(
                                 INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
                                         new ForwardPlanetRegionUnlockEvent(planetId, viewerId, regionId),
