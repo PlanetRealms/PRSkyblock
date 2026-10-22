@@ -4,7 +4,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
@@ -49,7 +49,7 @@ public class PlanetRegionUnlockProgressListener implements Listener {
         for (final var entry : config.getRegions().entrySet()) {
             final String regionId = entry.getKey();
             if (!config.canUnlock(saved, regionId)) continue;
-            final PlanetRegion region = entry.getValue();
+            final PlanetRegionConfig region = entry.getValue();
             if (region.progressRequirements().length == 0) continue;
 
             final boolean firstObservation = !tracked.containsKey(regionId);

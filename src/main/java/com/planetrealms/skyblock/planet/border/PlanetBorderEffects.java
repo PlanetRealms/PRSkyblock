@@ -1,11 +1,16 @@
 package com.planetrealms.skyblock.planet.border;
 
+import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.planet.PlanetInstance;
-import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
-import net.kyori.adventure.text.Component;
+import com.planetrealms.skyblock.requirement.Requirement;
+import com.planetrealms.skyblock.requirement.RequirementUtils;
+import com.planetrealms.skyblock.requirement.planet.PlanetInstanceRequirementContext;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -598,7 +603,7 @@ public final class PlanetBorderEffects implements Listener {
             final Set<Long> targetCells = loopRegion.border().getCells();
             final List<BoundaryPoint> edges = new ArrayList<>();
             for (final String owned : unlocked) {
-                final PlanetRegion unlockedRegion = config.getRegions().get(owned);
+                final PlanetRegionConfig unlockedRegion = config.getRegions().get(owned);
                 if (unlockedRegion == null || !unlockedRegion.unlocksRegions().contains(loopRegionId)) continue;
 
                 for (final long cell : unlockedRegion.border().getCells()) {
@@ -616,7 +621,7 @@ public final class PlanetBorderEffects implements Listener {
             }
 
             if (edges.isEmpty()) continue;
-            this.regionBorders.put(loopRegionId, new RegionBorder(loopRegion.borderHologramText(), List.copyOf(edges)));
+            this.regionBorders.put(loopRegionId, new RegionBorder(loopRegion, List.copyOf(edges)));
         }
     }
 
@@ -668,6 +673,9 @@ public final class PlanetBorderEffects implements Listener {
     private @NotNull RegionMarker spawnRegionMarker(@NotNull Player player,
                                                     @NotNull RegionBorder border,
                                                     @NotNull Location baseLocation) {
+
+        final PlanetInstanceRequirementContext context = new PlanetInstanceRequirementContext(planet);
+
         final World world = player.getWorld();
         final TextDisplay text = world.spawn(
                 baseLocation.clone().add(0, MARKER_TEXT_Y_OFFSET, 0),
@@ -677,7 +685,13 @@ public final class PlanetBorderEffects implements Listener {
                     entity.setBillboard(Display.Billboard.CENTER);
                     entity.setSeeThrough(true);
                     entity.setTeleportDuration(UPDATE_INTERVAL_TICKS);
-                    entity.text(border.text());
+                    entity.text(ColorUtils.color(
+                            border.region.borderHologramText(),
+                            RequirementUtils.parseRequirementPlaceholders(
+                                    border.region.requirements().stream().map(r -> (Requirement) r.requirement()).toList(),
+                                    context
+                            ).toArray(TagResolver[]::new)
+                    ));
                 }
         );
 
@@ -746,7 +760,7 @@ public final class PlanetBorderEffects implements Listener {
 
             new PlanetRegionUnlockGUI(
                     prPlayer,
-                    this.planet.getPlanetId(), 
+                    this.planet.getPlanetId(),
                     entry.getKey()
             ).show(event.getPlayer());
             return;
@@ -764,7 +778,7 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private record RegionBorder(Component text, List<BoundaryPoint> edges) {
+    private record RegionBorder(PlanetRegionConfig region, List<BoundaryPoint> edges) {
         BoundaryPoint closestPoint(@NotNull Location location) {
             BoundaryPoint nearest = null;
             double best = Double.POSITIVE_INFINITY;

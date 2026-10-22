@@ -7,7 +7,7 @@ import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -72,14 +72,14 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
     }
 
     private static Component displayName(UUID planetId, String regionId) {
-        final PlanetRegion region = getPlanetData(planetId).getPlanetConfig().regionsConfig().getRegions().get(regionId);
+        final PlanetRegionConfig region = getPlanetData(planetId).getPlanetConfig().regionsConfig().getRegions().get(regionId);
         return region.displayName();
     }
 
     private void redraw() {
         final RemotePlanetData planetData = getPlanetData(planetId);
         final var regionConfig = planetData.getPlanetConfig().regionsConfig();
-        final PlanetRegion region = regionConfig.getRegions().get(regionId);
+        final PlanetRegionConfig region = regionConfig.getRegions().get(regionId);
         if (region == null) return;
 
         final var progressContext = new RemotePlanetRequirementContext(planetData);
@@ -105,6 +105,7 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
                 Integer.toString(planetData.getUnlockedRegions().size() + 1));
         statusResolvers[resolvers.length + 1] = Placeholder.component("region", region.displayName());
         final var custom = region.lockStatusItems().get(status);
+        
         pane.addItem(GuiButton.of(
                         custom.clone()
                                 .setTagResolvers(statusResolvers)
@@ -173,7 +174,7 @@ public final class PlanetRegionUnlockGUI extends ChestGui {
         this.addPane(Slot.fromIndex(0), pane);
     }
 
-    private void attemptUnlock(HumanEntity viewer, PlanetRegion region, List<ActionRequirement> requirements) {
+    private void attemptUnlock(HumanEntity viewer, PlanetRegionConfig region, List<ActionRequirement> requirements) {
         final RemotePlanetData planetData = getPlanetData(planetId);
         if (!planetData.getPlanetConfig().regionsConfig().canUnlock(planetData.getUnlockedRegions(), regionId)) {
             viewer.sendMessage(ColorUtils.color("<red>This region is no longer available."));

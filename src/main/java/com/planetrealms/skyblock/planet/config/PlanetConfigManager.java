@@ -5,7 +5,6 @@ import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -23,7 +22,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * Each planet template has its own folder containing `planet_config.json` and `planet_regions.json`.
  */
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
-
+    
     public PlanetConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin.getFileLoader(),
@@ -53,22 +52,14 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
         final List<File> worldFolders = this.getWorldFolders();
 
         for (File subFolder : worldFolders) {
-            final File configFile = new File(subFolder, "planet_config.json");
-            // FIXME THIS IS NO LONGER VALID!
-            final File regionsFile = new File(subFolder, "planet_regions.json");
+            final File file = new File(subFolder, "planet_config.json");
 
-            try (
-                    FileReader configReader = new FileReader(configFile);
-                    FileReader regionsReader = new FileReader(regionsFile)
-            ) {
-                final PlanetConfigFile settings = this.getGson().fromJson(configReader, PlanetConfigFile.class);
-                final PlanetRegionsConfig regions = this.getGson().fromJson(regionsReader, PlanetRegionsConfig.class);
-                if (settings == null || regions == null)
-                    throw new IllegalArgumentException("Missing planet settings or regionsConfig for template: " + subFolder.getName());
-
-                regions.validate();
-                final PlanetConfig config = settings.withRegions(regions);
-                this.add(subFolder.getName(), config);
+            try {
+                try (FileReader reader = new FileReader(file)) {
+                    final PlanetConfig config = this.getGson().fromJson(reader, this.getMapType());
+                    if (config == null) continue;
+                    this.add(subFolder.getName(), config);
+                }
             } catch (Exception e) {
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.CONFIG,

@@ -10,45 +10,42 @@ import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-/**
- * Immutable template region graph compatible with PRRegionTool's JSON export.
- *
- * <p>Columns are exclusively owned by one region. Adjacency is physical,
- * while directed unlock links control gameplay progression independently.</p>
- */
 @NotNullByDefault
+@Getter
 public final class PlanetRegionsConfig {
-    @Getter
     private final String startingRegion;
-    @Getter
+    private final Map<String, PlanetRegionConfig> regions;
+    
     @Unmodifiable
-    private final Map<String, PlanetRegion> regions;
+    private final @UnknownNullability Map<Material, String> unlockedMaterials;
     @Unmodifiable
-    private final Map<Material, String> unlockedMaterials;
+    private final @UnknownNullability Map<PlanetSpawnerType, String> unlockedSpawners;
     @Unmodifiable
-    private final Map<PlanetSpawnerType, String> unlockedSpawners;
-    @Unmodifiable
-    private final Map<PlanetOreGeneratorType, String> unlockedGenerators;
+    private final @UnknownNullability Map<PlanetOreGeneratorType, String> unlockedGenerators;
 
-    public PlanetRegionsConfig(String startingRegion, @Unmodifiable Map<String, PlanetRegion> regions) {
-        regions = Map.copyOf(regions);
+    public PlanetRegionsConfig(String startingRegion, Map<String, PlanetRegionConfig> regions) {
+        System.out.println("CONSTRUCTOREK");
+        
         this.startingRegion = startingRegion;
         this.regions = regions;
 
-        this.unlockedMaterials = regions.values().stream()
+        this.unlockedMaterials = this.regions.values().stream()
                 .flatMap(region -> region.unlockedMaterials().stream()
                         .map(material -> Map.entry(material, region.id()))
                 )
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
-        this.unlockedSpawners = regions.values().stream()
+        this.unlockedSpawners = this.regions.values().stream()
                 .flatMap(region -> region.unlockedSpawners().stream()
                         .map(spawner -> Map.entry(
                                 INSTANCE.getPlanetSpawnerTypeManager().getOrThrow(spawner),
@@ -57,7 +54,7 @@ public final class PlanetRegionsConfig {
                 )
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
-        this.unlockedGenerators = regions.values().stream()
+        this.unlockedGenerators = this.regions.values().stream()
                 .flatMap(region -> region.unlockedGenerators().stream()
                         .map(generator -> Map.entry(
                                 INSTANCE.getPlanetOreGeneratorTypeManager().getOrThrow(generator),
@@ -65,8 +62,9 @@ public final class PlanetRegionsConfig {
                         ))
                 )
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
-    }
 
+        PlanetRegionsConfigUtils.validate(this);
+    }
 
     /**
      * Get the required region ID for a given material and item meta.
@@ -94,61 +92,12 @@ public final class PlanetRegionsConfig {
         return null;
     }
 
-    /**
-     * Validate the entire layout, not only individual region polygons.
-     */
-    public void validate() {
-        if (!this.regions.containsKey(this.startingRegion))
-            throw new IllegalArgumentException("Unknown starting region: " + this.startingRegion);
-
-        final Map<Long, String> ownership = new HashMap<>();
-        for (final var entry : this.regions.entrySet()) {
-            final String id = entry.getKey();
-            final PlanetRegion region = entry.getValue();
-            if (!id.matches("[a-z0-9_-]{1,40}"))
-                throw new IllegalArgumentException("Invalid region ID: " + id);
-            if (region.border().getCells().isEmpty())
-                throw new IllegalArgumentException("Empty region: " + id);
-
-            // Region polygons are already individually checked by the editor.
-            // Repeat the important connectivity check on server load.
-            validateConnected(id, region.border().getCells());
-
-            for (final long cell : region.border().getCells()) {
-                final String previous = ownership.putIfAbsent(cell, id);
-                if (previous != null)
-                    throw new IllegalArgumentException(
-                            "Overlapping regionsConfig " + previous + " and " + id
-                                    + " at " + PlanetBorder.x(cell) + "," + PlanetBorder.z(cell)
-                    );
-            }
-        }
-
-        for (final var entry : this.regions.entrySet()) {
-            final String from = entry.getKey();
-            for (final String target : entry.getValue().unlocksRegions()) {
-                if (from.equals(target) || !this.regions.containsKey(target))
-                    throw new IllegalArgumentException("Unknown/self unlock link: " + from + " -> " + target);
-                if (!adjacent(entry.getValue().border().getCells(), this.regions.get(target).border().getCells()))
-                    throw new IllegalArgumentException("Nonadjacent unlock link: " + from + " -> " + target);
-            }
-        }
-
-        final Set<String> reached = this.reachable(this.regions.keySet());
-
-        if (reached.size() != this.regions.size()) {
-            final Set<String> unreachable = new HashSet<>(this.regions.keySet());
-            unreachable.removeAll(reached);
-            throw new IllegalArgumentException("Unreachable regionsConfig: " + unreachable);
-        }
-    }
-
     public boolean canUnlock(Set<String> unlocked, String target) {
-        if (unlocked.contains(target) || !this.regions.containsKey(target))
+        if (unlocked.contains(target) || !regions.containsKey(target))
             return false;
 
         for (final String id : unlocked) {
-            final PlanetRegion source = this.regions.get(id);
+            final PlanetRegionConfig source = regions.get(id);
             if (source != null && source.unlocksRegions().contains(target))
                 return true;
         }
@@ -159,8 +108,8 @@ public final class PlanetRegionsConfig {
      * Locking revokes the unlocked status, never the future ability to unlock.
      */
     public boolean canLock(Set<String> unlocked, String target) {
-        return !this.startingRegion.equals(target)
-                && this.regions.containsKey(target)
+        return !startingRegion.equals(target)
+                && regions.containsKey(target)
                 && unlocked.contains(target);
     }
 
@@ -177,77 +126,23 @@ public final class PlanetRegionsConfig {
 
         final Set<String> remaining = new HashSet<>(unlocked);
         remaining.remove(target);
-        return Set.copyOf(this.reachable(remaining));
-    }
-
-    private Set<String> reachable(Set<String> allowed) {
-        final Set<String> reached = new HashSet<>();
-        if (!allowed.contains(this.startingRegion))
-            return reached;
-
-        final ArrayDeque<String> pending = new ArrayDeque<>();
-        pending.add(this.startingRegion);
-
-        while (!pending.isEmpty()) {
-            final String from = pending.removeFirst();
-            if (!reached.add(from)) continue;
-
-            for (final String target : this.regions.get(from).unlocksRegions()) {
-                if (allowed.contains(target) && !reached.contains(target))
-                    pending.add(target);
-            }
-        }
-
-        return reached;
+        return Set.copyOf(PlanetRegionsConfigUtils.reachable(this, remaining));
     }
 
     /**
      * Rebuild once on an unlock or lock; never on PlayerMoveEvent.
      */
     public PlanetBorder border(Set<String> unlocked) {
-        if (!unlocked.contains(this.startingRegion))
+        if (!unlocked.contains(startingRegion))
             throw new IllegalArgumentException("Starting region is not unlocked");
 
         final Set<Long> columns = new HashSet<>();
         for (final String id : unlocked) {
-            final PlanetRegion region = this.regions.get(id);
+            final PlanetRegionConfig region = regions.get(id);
             if (region == null)
                 throw new IllegalArgumentException("Unknown saved region: " + id);
             columns.addAll(region.border().getCells());
         }
         return PlanetBorder.fromCells(columns);
-    }
-
-    private static boolean adjacent(Set<Long> first, Set<Long> second) {
-        for (final long cell : first) {
-            final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
-            if (second.contains(PlanetBorder.key(x + 1, z))
-                    || second.contains(PlanetBorder.key(x - 1, z))
-                    || second.contains(PlanetBorder.key(x, z + 1))
-                    || second.contains(PlanetBorder.key(x, z - 1)))
-                return true;
-        }
-        return false;
-    }
-
-    private static void validateConnected(String id, Set<Long> columns) {
-        final Set<Long> visited = new HashSet<>();
-        final ArrayDeque<Long> queue = new ArrayDeque<>();
-        queue.add(columns.iterator().next());
-        while (!queue.isEmpty()) {
-            final long cell = queue.removeFirst();
-            if (!visited.add(cell)) continue;
-            final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
-            for (final long candidate : new long[]{
-                    PlanetBorder.key(x + 1, z), PlanetBorder.key(x - 1, z),
-                    PlanetBorder.key(x, z + 1), PlanetBorder.key(x, z - 1)
-            }) {
-                if (columns.contains(candidate) && !visited.contains(candidate))
-                    queue.add(candidate);
-            }
-        }
-
-        if (visited.size() != columns.size())
-            throw new IllegalArgumentException("Disconnected region columns: " + id);
     }
 }

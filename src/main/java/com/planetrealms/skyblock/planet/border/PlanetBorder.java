@@ -19,6 +19,7 @@ public final class PlanetBorder {
     
     @Getter
     private final Set<Long> cells;
+    
     private final int originX;
     private final int originZ;
     private final int width;
@@ -64,7 +65,7 @@ public final class PlanetBorder {
 
         this.outline = new PlanetBorderOutline(this);
     }
-
+    
     public static PlanetBorder fromCells(Set<Long> columns) {
         return new PlanetBorder(columns);
     }

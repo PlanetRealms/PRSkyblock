@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.upgrade.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
-import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
@@ -93,7 +93,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
         // Restore the old level-button row, but link to region-specific upgrades.
         this.remotePlanetData.getPlanetConfig().regionsConfig().getRegions().values().stream()
-                .sorted(Comparator.comparing(PlanetRegion::id))
+                .sorted(Comparator.comparing(PlanetRegionConfig::id))
                 .forEach(region -> this.levelsPane.addItem(this.getRegionButton(region.id())));
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");

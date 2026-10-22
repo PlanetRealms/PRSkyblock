@@ -26,13 +26,13 @@ public interface PlanetUpgradeView {
     default @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         return switch (upgrade) {
-            case MEMBER_LIMIT -> planetConfig.upgrades().memberLimitUpgrades();
-            case BANK_LIMIT -> planetConfig.upgrades().bankLimitUpgrades();
-            case CROPS_GROWTH_SPEED -> planetConfig.upgrades().cropsGrowthUpgrades();
-            case GENERATOR_COOLDOWN -> planetConfig.upgrades().generatorCooldownUpgrades();
-            case SPAWNER_TIME -> planetConfig.upgrades().spawnerTimeUpgrades();
-            case FISHING_TIME -> planetConfig.upgrades().fishingTimeUpgrades();
-            case SPAWNER_AMOUNT -> planetConfig.upgrades().spawnerAmountUpgrades();
+            case MEMBER_LIMIT -> planetConfig.upgradesConfig().memberLimitUpgrades();
+            case BANK_LIMIT -> planetConfig.upgradesConfig().bankLimitUpgrades();
+            case CROPS_GROWTH_SPEED -> planetConfig.upgradesConfig().cropsGrowthUpgrades();
+            case GENERATOR_COOLDOWN -> planetConfig.upgradesConfig().generatorCooldownUpgrades();
+            case SPAWNER_TIME -> planetConfig.upgradesConfig().spawnerTimeUpgrades();
+            case FISHING_TIME -> planetConfig.upgradesConfig().fishingTimeUpgrades();
+            case SPAWNER_AMOUNT -> planetConfig.upgradesConfig().spawnerAmountUpgrades();
         };
     }
 
@@ -70,7 +70,7 @@ public interface PlanetUpgradeView {
     default float getGeneratorCooldownMultiplier() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int generatorCooldownUpgrade = this.getUpgradeLevel(PlanetUpgrade.GENERATOR_COOLDOWN);
-        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
+        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgradesConfig().generatorCooldownUpgrades();
 
         if (generatorCooldownUpgrade == PlanetUpgrade.GENERATOR_COOLDOWN.getStartingLevel())
             // If no upgrades have been applied, return the default cooldown multiplier
@@ -82,7 +82,7 @@ public interface PlanetUpgradeView {
     default float getSpawnerTimeMultiplier() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int spawnerTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_TIME);
-        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
+        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgradesConfig().generatorCooldownUpgrades();
 
         if (spawnerTimeUpgrade == PlanetUpgrade.SPAWNER_TIME.getStartingLevel())
             // If no upgrades have been applied, return the default cooldown multiplier
@@ -93,7 +93,7 @@ public interface PlanetUpgradeView {
 
     default int getMemberLimit() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
+        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgradesConfig().memberLimitUpgrades();
         final int memberLimitUpgrade = this.getUpgradeLevel(PlanetUpgrade.MEMBER_LIMIT);
 
         if (memberLimitUpgrade == PlanetUpgrade.MEMBER_LIMIT.getStartingLevel())
@@ -108,14 +108,14 @@ public interface PlanetUpgradeView {
         final int bankLimitUpgrade = this.getUpgradeLevel(PlanetUpgrade.BANK_LIMIT);
         if (bankLimitUpgrade == PlanetUpgrade.BANK_LIMIT.getStartingLevel())
             // If no upgrades have been applied, return the default bank limit
-            return planetConfig.upgrades().bankLimitUpgrades().getDefaultBankLimit();
+            return planetConfig.upgradesConfig().bankLimitUpgrades().getDefaultBankLimit();
 
-        return planetConfig.upgrades().bankLimitUpgrades().get(bankLimitUpgrade).bankLimit();
+        return planetConfig.upgradesConfig().bankLimitUpgrades().get(bankLimitUpgrade).bankLimit();
     }
 
     default int getCropsGrowthTickSpeed() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
+        final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgradesConfig().cropsGrowthUpgrades();
         final int cropsGrowthUpgrade = this.getUpgradeLevel(PlanetUpgrade.CROPS_GROWTH_SPEED);
 
         if (cropsGrowthUpgrade == PlanetUpgrade.CROPS_GROWTH_SPEED.getStartingLevel())
@@ -127,7 +127,7 @@ public interface PlanetUpgradeView {
 
     default float getCropsGrowthMultiplier() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
+        final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgradesConfig().cropsGrowthUpgrades();
         final int cropsGrowthUpgrade = this.getUpgradeLevel(PlanetUpgrade.CROPS_GROWTH_SPEED);
 
         if (cropsGrowthUpgrade == PlanetUpgrade.CROPS_GROWTH_SPEED.getStartingLevel())
@@ -142,9 +142,9 @@ public interface PlanetUpgradeView {
         final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
         if (fishingTimeUpgrade == PlanetUpgrade.FISHING_TIME.getStartingLevel())
             // If no upgrades have been applied, return the default min wait ticks
-            return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMinWaitTicks();
+            return planetConfig.upgradesConfig().fishingTimeUpgrades().getDefaultMinWaitTicks();
 
-        return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).minWaitTicks();
+        return planetConfig.upgradesConfig().fishingTimeUpgrades().get(fishingTimeUpgrade).minWaitTicks();
     }
 
     default int getFishingMaxWaitTicks() {
@@ -152,9 +152,9 @@ public interface PlanetUpgradeView {
         final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
         if (fishingTimeUpgrade == PlanetUpgrade.FISHING_TIME.getStartingLevel())
             // If no upgrades have been applied, return the default max wait ticks
-            return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMaxWaitTicks();
+            return planetConfig.upgradesConfig().fishingTimeUpgrades().getDefaultMaxWaitTicks();
 
-        return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).maxWaitTicks();
+        return planetConfig.upgradesConfig().fishingTimeUpgrades().get(fishingTimeUpgrade).maxWaitTicks();
     }
 
     default int getMaxSpawners() {
@@ -162,8 +162,8 @@ public interface PlanetUpgradeView {
         final int spawnerAmountUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_AMOUNT);
         if (spawnerAmountUpgrade == PlanetUpgrade.SPAWNER_AMOUNT.getStartingLevel())
             // If no upgrades have been applied, return the default max spawners
-            return planetConfig.upgrades().spawnerAmountUpgrades().getDefaultMaxSpawners();
+            return planetConfig.upgradesConfig().spawnerAmountUpgrades().getDefaultMaxSpawners();
 
-        return planetConfig.upgrades().spawnerAmountUpgrades().get(spawnerAmountUpgrade).maxSpawners();
+        return planetConfig.upgradesConfig().spawnerAmountUpgrades().get(spawnerAmountUpgrade).maxSpawners();
     }
 }

@@ -15,12 +15,11 @@ import java.util.Set;
  * One immutable region, its outgoing progression links and unlock requirements.
  */
 @NotNullByDefault
-public record PlanetRegion(
+public record PlanetRegionConfig(
         String id,
         Component displayName,
         PlanetBorder border,
-        // FIXME this might change to a packet based text display region text display class or custom data class idk.
-        Component borderHologramText,
+        String borderHologramText,
         @Unmodifiable Set<String> unlocksRegions,
         @Unmodifiable List<PlanetRegionRequirement> requirements,
         int[] progressRequirements,
@@ -33,7 +32,7 @@ public record PlanetRegion(
         @Unmodifiable Set<String> unlockedGenerators
 ) {
 
-    public PlanetRegion {
+    public PlanetRegionConfig {
         if (id.isBlank())
             throw new IllegalArgumentException("Region ID cannot be null or blank");
         

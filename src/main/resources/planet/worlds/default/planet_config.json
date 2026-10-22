@@ -6,6 +6,13 @@
     "z": 0,
     "yaw": 0
   },
+  "regionsConfig": {
+    "startingRegion": "first",
+    "map": {
+      "first": "/planet/worlds/default/regions/first.json",
+      "second": "/planet/worlds/default/regions/second.json"
+    }
+  },
   "borderItemModel": "pr:ia_auto/planet_barrier",
   "defaultOreGeneratorSlots": 5,
   "visitorLimit": 10,
@@ -13,11 +20,11 @@
     "planetPointPrice": 500,
     "maxPlanetPoints": 5
   },
-  "bin": {
+  "binConfig": {
     "yLevel": -63,
     "itemExpiryMillis": 60000
   },
-  "upgrades": {
+  "upgradesConfig": {
     "bankLimitUpgrades": {
       "defaultBankLimit": 30000,
       "map": {

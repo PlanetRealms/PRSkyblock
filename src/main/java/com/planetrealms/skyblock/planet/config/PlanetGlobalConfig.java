@@ -1,10 +1,11 @@
 package com.planetrealms.skyblock.planet.config;
 
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 
 import java.io.File;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Global configuration for planets.
@@ -13,7 +14,7 @@ import java.io.File;
 public class PlanetGlobalConfig extends ConfigPropertyClass {
 
     public PlanetGlobalConfig() {
-        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "planet/planet_global_config.yml")));
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "planet/planet_global_config.yml")));
     }
 
     public static class PlanetInvite {

@@ -42,10 +42,7 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.Unmodifiable;
-import org.jetbrains.annotations.UnmodifiableView;
+import org.jetbrains.annotations.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -75,6 +72,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @SuppressWarnings("FieldMayBeFinal")
 @Entity(value = "planets", useDiscriminator = false)
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
+@NotNullByDefault
 public class PlanetData implements PlanetUpgradeView {
     private static final int MAX_BINNED_ITEMS = 45;
 
@@ -85,39 +83,43 @@ public class PlanetData implements PlanetUpgradeView {
     // the same UUID as the owner's player UUID
     @Id
     @Getter
+    @UnknownNullability
     private UUID planetId;
     @Getter
+    @UnknownNullability
     private String templateName;
-    private HashMap<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
-    private HashMap<@NotNull UUID, @NotNull PlanetMember> members;
-    private ArrayList<@NotNull BinnedItem> binnedItems;
+    private HashMap<UUID, LocationData> savedPlayerLocations = new HashMap<>();
+    private HashMap<UUID, PlanetMember> members = new HashMap<>();
+    private ArrayList<BinnedItem> binnedItems = new ArrayList<>();
     private transient final Object binnedItemsLock = new Object();
     @Getter
+    @UnknownNullability
     private LocationData planetHomeLocation;  // will be set later when the planet world is created
     @Getter
-    private PlanetPoints points;
+    private PlanetPoints points = new PlanetPoints();
     @Getter
-    private PlanetSettings settings;
+    private PlanetSettings settings = new PlanetSettings(new HashMap<>());
     @Getter
     private long bankBalance;
     // no getter here! Should only be accessed through wrapper methods to ensure modifications are tracked and remote updates are posted.
-    private PlanetUpgrades upgrades;
+    private @UnknownNullability PlanetUpgrades upgrades;
     // Persistent region ownership. The computed border is never saved.
     @Unmodifiable
-    private volatile @NotNull Set<@NotNull String> unlockedRegions = Set.of();
-    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
-    private HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
-    private @NotNull Set<@NotNull PetEgg> petEggs = Sets.newConcurrentHashSet();
-    private @NotNull Set<@NotNull PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
+    @UnknownNullability
+    private Set<String> unlockedRegions;
+    private Set<Booster> boosters = Sets.newConcurrentHashSet();
+    private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
+    private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
+    private Set<PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
     @Getter
     private int oreGeneratorSlots;
     @Getter
     private int purchasedPointsToday;
     @Getter
     private long purchasePointTimestamp;
-    private @NotNull Set<@NotNull LocationData> playerOwnedBlocks = Sets.newConcurrentHashSet();
-    private @NotNull Set<@NotNull PlanetSpawner> spawners = Sets.newConcurrentHashSet();
-    private @NotNull Set<@NotNull PlanetCrop> crops = Sets.newConcurrentHashSet();
+    private Set<LocationData> playerOwnedBlocks = Sets.newConcurrentHashSet();
+    private Set<PlanetSpawner> spawners = Sets.newConcurrentHashSet();
+    private Set<PlanetCrop> crops = Sets.newConcurrentHashSet();
     @Getter
     private @Nullable String planetTag;
     /*
@@ -127,27 +129,18 @@ public class PlanetData implements PlanetUpgradeView {
     */
     @Getter
     private long lastMemberActivityTimestamp;
-    private final @Transient
-    @NotNull Set<@NotNull Player> playersInWorld = Sets.newConcurrentHashSet();
-    private @NotNull Set<@NotNull UUID> bannedVisitors = Sets.newConcurrentHashSet();
+    private final @Transient Set<Player> playersInWorld = Sets.newConcurrentHashSet();
+    private Set<UUID> bannedVisitors = Sets.newConcurrentHashSet();
 
-    public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
+    public PlanetData(UUID planetId, String templateName) {
         this.planetId = planetId;
         this.templateName = templateName;
-        this.savedPlayerLocations = new HashMap<>();
-        this.members = new HashMap<>();
-        this.binnedItems = new ArrayList<>();
-        this.planetHomeLocation = null;
-        this.points = new PlanetPoints();
-        this.settings = new PlanetSettings(new HashMap<>());
-        this.bankBalance = 0;
         this.upgrades = new PlanetUpgrades(templateName);
         this.unlockedRegions = Set.of(this.getPlanetConfig().regionsConfig().getStartingRegion());
-        this.seasonalData = new HashMap<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
 
-    public void savePlayerLocation(@NotNull UUID playerId, @NotNull LocationData locationData) {
+    public void savePlayerLocation(UUID playerId, LocationData locationData) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,
                 String.format(
@@ -168,7 +161,7 @@ public class PlanetData implements PlanetUpgradeView {
      *
      * @param playerId The UUID of the player whose saved location is to be removed.
      */
-    void removeSavedPlayerLocation(@NotNull UUID playerId) {
+    void removeSavedPlayerLocation(UUID playerId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_DATA,
                 String.format(
@@ -182,11 +175,11 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @UnmodifiableView
-    public @NotNull Map<@NotNull UUID, @NotNull LocationData> getSavedPlayerLocations() {
+    public Map<UUID, LocationData> getSavedPlayerLocations() {
         return Collections.unmodifiableMap(savedPlayerLocations);
     }
 
-    public void addMember(@NotNull UUID memberId, @NotNull PlanetMember planetMember) {
+    public void addMember(UUID memberId, PlanetMember planetMember) {
         this.members.put(memberId, planetMember);
         this.postRemoteChange();
     }
@@ -196,18 +189,18 @@ public class PlanetData implements PlanetUpgradeView {
      * This method is package-private to restrict access to the PlanetDataManager.
      * It also triggers a remote change notification to update other servers about the member removal.
      */
-    void removeMember(@NotNull UUID memberId) {
+    void removeMember(UUID memberId) {
         this.members.remove(memberId);
         this.postRemoteChange();
     }
 
     @UnmodifiableView
-    public @NotNull Map<@NotNull UUID, @NotNull PlanetMember> getMembers() {
+    public Map<UUID, PlanetMember> getMembers() {
         return Collections.unmodifiableMap(members);
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
+    public Set<UUID> getMembersUUIDs(boolean includeOwner) {
         if (!includeOwner) return
                 Set.copyOf(members.keySet());
         final Set<UUID> allMembers = new HashSet<>(members.size() + 1);
@@ -217,7 +210,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
+    public Set<Player> getOnlineMembers(boolean includeOwner) {
         final Set<Player> onlineMembers = new HashSet<>();
         for (UUID memberId : this.getMembersUUIDs(includeOwner)) {
             final Player onlinePlayer = Bukkit.getPlayer(memberId);
@@ -234,7 +227,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getRemoteOnlineMembers(boolean includeOwner) {
+    public Set<UUID> getRemoteOnlineMembers(boolean includeOwner) {
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
         final Set<UUID> onlineMembers = new HashSet<>();
@@ -257,7 +250,7 @@ public class PlanetData implements PlanetUpgradeView {
      * @return true if the item was successfully removed, false otherwise.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
-    public boolean removeBinnedItem(@NotNull BinnedItem item) {
+    public boolean removeBinnedItem(BinnedItem item) {
         synchronized (binnedItemsLock) {
             return binnedItems.remove(item);
         }
@@ -271,7 +264,7 @@ public class PlanetData implements PlanetUpgradeView {
      * @return true if any items were successfully removed, false otherwise.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
-    public boolean removeBinnedItems(@NotNull Collection<@NotNull BinnedItem> items) {
+    public boolean removeBinnedItems(Collection<BinnedItem> items) {
         boolean removed;
         synchronized (binnedItemsLock) {
             removed = binnedItems.removeAll(items);
@@ -288,39 +281,39 @@ public class PlanetData implements PlanetUpgradeView {
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull BinnedItem> getBinnedItems() {
+    public Set<BinnedItem> getBinnedItems() {
         synchronized (binnedItemsLock) {
             return Set.copyOf(binnedItems);
         }
     }
 
-    public void addPlayerToWorld(@NotNull Player player) {
+    public void addPlayerToWorld(Player player) {
         this.playersInWorld.add(player);
         this.postRemoteChange();
     }
 
-    public void removePlayerFromWorld(@NotNull Player player) {
+    public void removePlayerFromWorld(Player player) {
         this.playersInWorld.remove(player);
         this.postRemoteChange();
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull Player> getPlayersInWorld() {
+    public Set<Player> getPlayersInWorld() {
         return Collections.unmodifiableSet(this.playersInWorld);
     }
 
-    public void banVisitor(@NotNull UUID visitorId) {
+    public void banVisitor(UUID visitorId) {
         this.bannedVisitors.add(visitorId);
         this.postRemoteChange();
     }
 
-    public void unBanVisitor(@NotNull UUID visitorId) {
+    public void unBanVisitor(UUID visitorId) {
         this.bannedVisitors.remove(visitorId);
         this.postRemoteChange();
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getBannedVisitors() {
+    public Set<UUID> getBannedVisitors() {
         return Collections.unmodifiableSet(this.bannedVisitors);
     }
 
@@ -331,14 +324,14 @@ public class PlanetData implements PlanetUpgradeView {
      * @return An unmodifiable set of players who are visitors in the planet's world.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull Player> getVisitors() {
+    public Set<Player> getVisitors() {
         final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
         return this.getPlayersInWorld().stream()
                 .filter(player -> !memberUUIDs.contains(player.getUniqueId()))
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
+    public void setPlanetHomeLocation(LocationData planetHomeLocation) {
         this.planetHomeLocation = planetHomeLocation;
         this.postRemoteChange();
     }
@@ -356,63 +349,63 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
 
-    public void addBooster(@NotNull Booster booster) {
+    public void addBooster(Booster booster) {
         this.boosters.add(booster);
         this.postRemoteChange();
     }
 
-    public void removeBooster(@NotNull UUID boosterId) {
+    public void removeBooster(UUID boosterId) {
         final boolean result = this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId));
         if (result)
             this.postRemoteChange();
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull Booster> getBoosters() {
+    public Set<Booster> getBoosters() {
         return Collections.unmodifiableSet(boosters);
     }
 
-    public void addSeasonalData(int seasonNumber, @NotNull SeasonalPlanetData data) {
+    public void addSeasonalData(int seasonNumber, SeasonalPlanetData data) {
         this.seasonalData.put(seasonNumber, data);
         this.postRemoteChange();
     }
 
     @Unmodifiable
-    public @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> getSeasonalData() {
+    public Map<Integer, SeasonalPlanetData> getSeasonalData() {
         return Map.copyOf(seasonalData);
     }
 
-    public void addPetEgg(@NotNull PetEgg petEgg) {
+    public void addPetEgg(PetEgg petEgg) {
         this.petEggs.add(petEgg);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    public void removePetEgg(@NotNull PetEgg petEgg) {
+    public void removePetEgg(PetEgg petEgg) {
         this.petEggs.remove(petEgg);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PetEgg> getPetEggs() {
+    public Set<PetEgg> getPetEggs() {
         return Collections.unmodifiableSet(petEggs);
     }
 
-    public void addOreGenerator(@NotNull PlanetOreGenerator oreGenerator) {
+    public void addOreGenerator(PlanetOreGenerator oreGenerator) {
         this.oreGenerators.add(oreGenerator);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    public void removeOreGenerator(@NotNull PlanetOreGenerator oreGenerator) {
+    public void removeOreGenerator(PlanetOreGenerator oreGenerator) {
         this.oreGenerators.remove(oreGenerator);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetOreGenerator> getOreGenerators() {
+    public Set<PlanetOreGenerator> getOreGenerators() {
         return Collections.unmodifiableSet(oreGenerators);
     }
 
-    public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
+    public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {
         points.addPoints(this, source, context);
         this.postRemoteChange();
     }
@@ -426,7 +419,7 @@ public class PlanetData implements PlanetUpgradeView {
         return INSTANCE.getGlobalSeasonManager().getSeasonInfo().maxAmplifiedPointsPerDay() - this.points.getAmplifiedPointsEarnedToday();
     }
 
-    public @NotNull PlanetConfig getPlanetConfig() {
+    public PlanetConfig getPlanetConfig() {
         final PlanetConfigManager planetConfigManager = INSTANCE.getPlanetConfigManager();
 
         return planetConfigManager.getOrThrow(
@@ -442,7 +435,7 @@ public class PlanetData implements PlanetUpgradeView {
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      * @see #addItemsToBin(BinnedItem...)
      */
-    public void addItemsToBin(@NotNull ItemStack @NotNull ... itemStacks) {
+    public void addItemsToBin(ItemStack... itemStacks) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetBinConfig planetBinConfig = planetConfig.binConfig();
 
@@ -463,7 +456,7 @@ public class PlanetData implements PlanetUpgradeView {
      * @param items The items to add to the bin.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
-    public void addItemsToBin(@NotNull BinnedItem @NotNull ... items) {
+    public void addItemsToBin(BinnedItem... items) {
         this.filterBinnedItems();
 
         synchronized (binnedItemsLock) {
@@ -515,7 +508,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    public void modifySlots(@NotNull RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
+    public void modifySlots(RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
         switch (operation) {
             case ADD -> this.oreGeneratorSlots += slots;
             case SET -> this.oreGeneratorSlots = slots;
@@ -528,34 +521,33 @@ public class PlanetData implements PlanetUpgradeView {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
-        // if this is a projection, upgrades can be null
-        if (this.templateName != null && this.upgrades != null)
+        if (this.templateName != null)
             this.upgrades.setTemplateName(this.templateName);
     }
 
     /*
      * Done this way to avoid exposing the internal upgrades map directly, which could lead to unintended modifications.
      */
-    public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
+    public boolean upgrade(PlanetUpgrade upgrade) {
         final boolean upgraded = this.upgrades.upgrade(upgrade);
-        if (upgraded) 
+        if (upgraded)
             this.postRemoteChange();
         return upgraded;
     }
-    
+
     @Unmodifiable
-    public @NotNull Map<@NotNull PlanetUpgrade, @NotNull Integer> getUpgradesMap() {
+    public Map<PlanetUpgrade, Integer> getUpgradesMap() {
         return this.upgrades.getUpgradesMap();
     }
 
     @Override
-    public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
+    public int getUpgradeLevel(final PlanetUpgrade upgrade) {
         return this.upgrades.getUpgradeLevel(upgrade);
     }
 
     /**
      * Return the actual persisted unlocked-region state.
-     *
+     * <p>
      * PlanetUpgradeView's default implementation is only for config-only
      * views and always returns the starting region. Without this override,
      * callers such as region commands, GUI snapshots, remote synchronization
@@ -567,12 +559,12 @@ public class PlanetData implements PlanetUpgradeView {
      */
     @Override
     @Unmodifiable
-    public @NotNull Set<@NotNull String> getUnlockedRegions() {
+    public Set<String> getUnlockedRegions() {
         return this.unlockedRegions;
     }
 
     @Override
-    public @NotNull PlanetBorder getPlanetBorder() {
+    public PlanetBorder getPlanetBorder() {
         return this.getPlanetConfig().regionsConfig().border(this.unlockedRegions);
     }
 
@@ -581,7 +573,7 @@ public class PlanetData implements PlanetUpgradeView {
      * enforced even for administrative unlocksRegions; requirements are checked by
      * the caller unless explicitly bypassed.
      */
-    public boolean unlockRegion(@NotNull String id) {
+    public boolean unlockRegion(String id) {
         if (!this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id))
             return false;
 
@@ -596,7 +588,7 @@ public class PlanetData implements PlanetUpgradeView {
      * Revoke a region and any inaccessible descendants. This persists only
      * unlocked regionsConfig, so admins or players can unlock them again later.
      */
-    public boolean lockRegion(@NotNull String id) {
+    public boolean lockRegion(String id) {
         final var regions = this.getPlanetConfig().regionsConfig();
         if (!regions.canLock(this.unlockedRegions, id))
             return false;
@@ -619,48 +611,48 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    public void addPlayerOwnedBlock(@NotNull LocationData locationData) {
+    public void addPlayerOwnedBlock(LocationData locationData) {
         this.playerOwnedBlocks.add(locationData);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    public void removePlayerOwnedBlock(@NotNull LocationData locationData) {
+    public void removePlayerOwnedBlock(LocationData locationData) {
         this.playerOwnedBlocks.remove(locationData);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull LocationData> getPlayerOwnedBlocks() {
+    public Set<LocationData> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(playerOwnedBlocks);
     }
 
-    public void addSpawner(@NotNull PlanetSpawner spawner) {
+    public void addSpawner(PlanetSpawner spawner) {
         this.spawners.add(spawner);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    public void removeSpawner(@NotNull PlanetSpawner spawner) {
+    public void removeSpawner(PlanetSpawner spawner) {
         this.spawners.remove(spawner);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetSpawner> getSpawners() {
+    public Set<PlanetSpawner> getSpawners() {
         return Collections.unmodifiableSet(spawners);
     }
 
-    public void addCrop(@NotNull PlanetCrop crop) {
+    public void addCrop(PlanetCrop crop) {
         this.crops.add(crop);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    public void removeCrop(@NotNull PlanetCrop crop) {
+    public void removeCrop(PlanetCrop crop) {
         this.crops.remove(crop);
         // postRemote not needed because it's not in RemotePlanetData
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetCrop> getCrops() {
+    public Set<PlanetCrop> getCrops() {
         return Collections.unmodifiableSet(crops);
     }
 

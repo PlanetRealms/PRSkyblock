@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.upgrade;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Transient;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
+import com.planetrealms.skyblock.planet.data.PlanetData;
 import lombok.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -13,7 +14,7 @@ import java.util.Map;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Persistent upgrade storage owned by {@link com.planetrealms.skyblock.planet.data.PlanetData}.
+ * Persistent upgrade storage owned by {@link PlanetData}.
  * This object must not be exposed from PlanetData: its upgrade operation changes state.
  * Upgrade calculations are supplied by {@link PlanetUpgradeView}.
  */

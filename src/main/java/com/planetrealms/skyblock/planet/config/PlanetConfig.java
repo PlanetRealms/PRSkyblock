@@ -4,26 +4,27 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.planet.bin.PlanetBinConfig;
 import com.planetrealms.skyblock.planet.crops.data.CropData;
 import com.planetrealms.skyblock.planet.points.config.PlanetPointPurchaseConfig;
+import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
 
 /**
  * Represents the configuration for each planet template
  */
+@NotNullByDefault
 public record PlanetConfig(
-        @NotNull LocationData defaultSpawnLocation,
-        @NotNull PlanetRegionsConfig regionsConfig,
+        LocationData defaultSpawnLocation,
         int defaultOreGeneratorSlots,
         int visitorLimit,
-        @NotNull PlanetPointPurchaseConfig pointPurchaseConfig,
-        @NotNull PlanetBinConfig binConfig,
-        @NotNull PlanetUpgradesConfig upgrades,
-        @NotNull Map<@NotNull Material, @NotNull CropData> crops,
-        @NotNull NamespacedKey borderItemModel
+        PlanetPointPurchaseConfig pointPurchaseConfig,
+        PlanetBinConfig binConfig,
+        PlanetUpgradesConfig upgradesConfig,
+        Map<Material, CropData> crops,
+        NamespacedKey borderItemModel,
+        PlanetRegionsConfig regionsConfig
 ) {
 }

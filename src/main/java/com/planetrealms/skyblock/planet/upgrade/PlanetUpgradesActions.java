@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.upgrade;
 
 import com.planetrealms.skyblock.actions.CustomActionManager;
 import com.planetrealms.skyblock.actions.context.RemotePlanetActionContext;
-import com.planetrealms.skyblock.planet.region.PlanetRegion;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
@@ -94,14 +94,14 @@ public class PlanetUpgradesActions {
     /** Apply restored per-region reward actions after a successful local unlock. */
     public static void runRegionUpgradeActions(@NotNull PRPlayer player,
                                                @NotNull RemotePlanetData planetData,
-                                               @NotNull PlanetRegion planetRegion) {
+                                               @NotNull PlanetRegionConfig planetRegionConfig) {
         
         INSTANCE.getCustomActionManager().runAction(
                 new RemotePlanetActionContext(player, planetData),
-                planetRegion.actionsForInitiator(),
+                planetRegionConfig.actionsForInitiator(),
                 new HashMap<>()
         );
-        runMemberActions(player.getPlayerId(), planetRegion.actionsForMembers(), planetData);
+        runMemberActions(player.getPlayerId(), planetRegionConfig.actionsForMembers(), planetData);
     }
 
 }
