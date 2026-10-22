@@ -27,6 +27,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_vault_list.json", GUIConfig.class),
             Map.entry("planet_settings.json", GUIConfig.class),
             Map.entry("planet_upgrades.json", GUIConfig.class),
+            Map.entry("planet_region_unlock.json", GUIConfig.class),
             Map.entry("planet_history.json", GUIConfig.class),
             Map.entry("planet_history_skill.json", GUIConfig.class),
             Map.entry("pet_egg.json", GUIConfig.class),
