@@ -5,11 +5,13 @@ import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.remote.event.player.region.ForwardPlanetRegionUnlockEvent;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
@@ -18,9 +20,12 @@ import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
 import com.planetrealms.toolkit.gui.button.GuiButton;
+import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +37,11 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.planet.remote.listener.player.region.ForwardPlanetRegionUnlockListener.handleUnlock;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**
@@ -44,8 +53,10 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private final PRPlayer player;
     private final UUID planetId;
     private final String regionId;
+    private final @Nullable RemotePlanetData updatedPlanetData;
     private @Nullable StaticPane contentPane;
     private int page;
+    private boolean unlocking;
 
     // Because we have the gui config for this in the gui folder and we just have the relative path here from the plugin root folder
     private static String guiName(UUID planetId, String regionId) {
@@ -59,10 +70,18 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     public PlanetRegionUnlockGUI(@NotNull PRPlayer player,
                                  @NotNull UUID planetId,
                                  @NotNull String regionId) {
+        this(player, planetId, regionId, null);
+    }
+
+    private PlanetRegionUnlockGUI(@NotNull PRPlayer player,
+                                  @NotNull UUID planetId,
+                                  @NotNull String regionId,
+                                  @Nullable RemotePlanetData updatedPlanetData) {
         super(guiName(planetId, regionId));
         this.player = player;
         this.planetId = planetId;
         this.regionId = regionId;
+        this.updatedPlanetData = updatedPlanetData;
 
         final var region = getPlanetData(planetId).getPlanetConfig().regionsConfig().getRegions().get(regionId);
         if (region == null)
@@ -112,7 +131,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
         this.contentPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
 
-        final RemotePlanetData planetData = getPlanetData(planetId);
+        final RemotePlanetData planetData = updatedPlanetData != null ? updatedPlanetData : getPlanetData(planetId);
         final var regions = planetData.getPlanetConfig().regionsConfig();
         final PlanetRegionConfig region = regions.getRegions().get(this.regionId);
         if (region == null) return;
@@ -324,32 +343,67 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                @NotNull PlanetRegionConfig region,
                                @NotNull List<ActionRequirement> requirements
     ) {
+        if (unlocking) return;
+
         final RemotePlanetData planetData = getPlanetData(planetId);
         if (!planetData.getPlanetConfig().regionsConfig()
-                .canUnlock(planetData.getUnlockedRegions(), regionId)
-        ) {
+                .canUnlock(planetData.getUnlockedRegions(), regionId)) {
             viewer.sendMessage(ColorUtils.color("<red>This region is no longer available."));
             return;
         }
         if (handleFailedRequirements(player, requirements, planetData))
             return;
 
-        final var planet = PRSkyblock.INSTANCE.getPlanetManager().get(planetId);
-        // FIXME: Support unlocking on a remote planet host via the normal remote action flow.
-        if (planet == null) {
-            viewer.sendMessage(ColorUtils.color("<red>Visit the planet to unlock this region."));
-            return;
-        }
-        if (!planet.unlockRegion(regionId, false)) {
-            viewer.sendMessage(ColorUtils.color("<red>The region could not be unlocked."));
-            return;
-        }
+        unlocking = true;
+        final UUID viewerId = viewer.getUniqueId();
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+            try {
+                INSTANCE.getPlanetManager().runActionLocalOrRemoteSync(
+                        planetId,
+                        instance -> this.finishUnlock(
+                                handleUnlock(viewerId, planetId, regionId), viewerId, region),
+                        (server, _) -> this.finishUnlock(
+                                INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
+                                        new ForwardPlanetRegionUnlockEvent(planetId, viewerId, regionId),
+                                        server
+                                ), viewerId, region)
+                );
+            } catch (Exception exception) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_UPGRADES,
+                        "Failed to route region unlock " + regionId + " for planet " + planetId,
+                        exception
+                );
+                this.finishUnlock(CompletableFuture.completedFuture(null), viewerId, region);
+            }
+        }));
+    }
 
-        PlanetUpgradesActions.runRegionUnlockActions(
-                player,
-                RemotePlanetData.of(planet.getPlanetData()),
-                region
-        );
-        new PlanetRegionUnlockGUI(player, planetId, regionId).show(viewer);
+    private void finishUnlock(@NotNull CompletableFuture<RemotePlanetData> future,
+                              @NotNull UUID viewerId,
+                              @NotNull PlanetRegionConfig region
+    ) {
+        future.whenComplete((data, error) -> {
+            if (error != null)
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_UPGRADES,
+                        "Failed to unlock region " + regionId + " for planet " + planetId,
+                        error
+                );
+
+            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                unlocking = false;
+                final Player viewer = Bukkit.getPlayer(viewerId);
+                if (data == null || error != null) {
+                    if (viewer != null)
+                        viewer.sendMessage(ColorUtils.color("<red>The region could not be unlocked."));
+                    return;
+                }
+
+                PlanetUpgradesActions.runRegionUnlockActions(player, data, region);
+                if (viewer != null)
+                    new PlanetRegionUnlockGUI(player, planetId, regionId, data).show(viewer);
+            }));
+        });
     }
 }
