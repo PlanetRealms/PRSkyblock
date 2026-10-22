@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -44,9 +46,19 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private @Nullable StaticPane contentPane;
     private int page;
 
+    private static String guiName(UUID planetId, String regionId) {
+        final RemotePlanetData data = java.util.Objects.requireNonNull(
+                PRSkyblock.INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false),
+                "Planet data unavailable: " + planetId);
+        final PlanetRegionConfig region = data.getPlanetConfig().regionsConfig().getRegions().get(regionId);
+        if (region == null) throw new IllegalArgumentException("Unknown region: " + regionId);
+        return region.guiConfig();
+    }
+
+
     public PlanetRegionUnlockGUI(@NotNull PRPlayer player, @NotNull UUID planetId,
                                  @NotNull String regionId) {
-        super("planet_region_unlock");
+        super(guiName(planetId, regionId));
         this.player = player;
         this.planetId = planetId;
         this.regionId = regionId;
@@ -67,7 +79,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
     /**
      * Requirement slots are the free (0) cells in the GUI pattern that are
-     * not reserved by the named status, unlock and navigation buttons.
+     * not reserved by controls or explicitly positioned requirements.
      */
     private @NotNull List<Integer> requirementSlots() {
         final Set<Integer> reserved = new HashSet<>();
@@ -76,6 +88,12 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 "previous_page", "next_page",
                 "unlock_available", "unlock_locked", "unlock_complete")) {
             reserved.addAll(this.items.get(name).slots());
+        }
+
+        for (final Map.Entry<String, com.planetrealms.skyblock.gui.GUIConfig.GUIButton> item
+                : this.items.entrySet()) {
+            if (item.getKey().matches("requirement_[0-9]+(_met|_unmet)?"))
+                reserved.addAll(item.getValue().slots());
         }
 
         final List<Integer> slots = new ArrayList<>();
@@ -125,42 +143,44 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                     statusBuilder.clone().addTagResolvers(resolvers).builder()), Slot.fromIndex(slot));
         }
 
+        // Requirements with named item definitions are always drawn at their
+        // configured slots. Only the remaining ones enter the auto-layout.
+        final List<Integer> automatic = new ArrayList<>();
+        for (int index = 0; index < region.requirements().size(); index++) {
+            final boolean met = region.requirements().get(index).requirement().isMet(context);
+            final String explicit = customRequirementItem(index, met);
+            if (explicit == null) {
+                automatic.add(index);
+            } else {
+                for (final int slot : this.items.get(explicit).slots())
+                    this.drawRequirement(region, index, explicit, slot, planetData,
+                            context, requirementResolvers, resolvers);
+            }
+        }
+
         final List<Integer> slots = this.requirementSlots();
         if (!slots.isEmpty()) {
             final int pageCount = Math.max(1,
-                    (region.requirements().size() + slots.size() - 1) / slots.size());
+                    (automatic.size() + slots.size() - 1) / slots.size());
             this.page = Math.clamp(this.page, 0, pageCount - 1);
             final int first = this.page * slots.size();
-            for (int index = first; index < Math.min(region.requirements().size(),
-                    first + slots.size()); index++) {
-                final ActionRequirement requirement = region.requirements().get(index).requirement();
-                final boolean met = requirement.isMet(context);
-                final float percent = Math.clamp(requirement.getProgress(context), 0, 1) * 100;
-                final TagResolver[] entryResolvers = Arrays.copyOf(resolvers, resolvers.length + 4);
-                entryResolvers[resolvers.length] = Placeholder.component("requirement",
-                        ColorUtils.color("<requirement_" + (index + 1) + ">", requirementResolvers));
-                entryResolvers[resolvers.length + 1] = Placeholder.parsed("requirement_index",
-                        Integer.toString(index + 1));
-                entryResolvers[resolvers.length + 2] = Placeholder.parsed("requirement_progress",
-                        String.format(Locale.ROOT, "%.1f", percent));
-                entryResolvers[resolvers.length + 3] = Placeholder.parsed("requirement_status",
-                        met ? "<green>Completed" : "<red>Not completed");
-                final String itemName = met ? "requirement_met" : "requirement_unmet";
-                this.contentPane.addItem(GuiButton.of(this.items.get(itemName).itemBuilder()
-                                .clone().addTagResolvers(entryResolvers).builder()),
-                        Slot.fromIndex(slots.get(index - first)));
+            for (int position = first; position < Math.min(automatic.size(),
+                    first + slots.size()); position++) {
+                final int index = automatic.get(position);
+                final boolean met = region.requirements().get(index).requirement().isMet(context);
+                this.drawRequirement(region, index, met ? "requirement_met" : "requirement_unmet",
+                        slots.get(position - first), planetData, context,
+                        requirementResolvers, resolvers);
             }
 
-            if (this.page > 0)
-                this.setButton(this.contentPane, "previous_page", resolvers, event -> {
-                    event.setCancelled(true);
-                    this.page--;
+            if (page > 0)
+                this.setButton(contentPane, "previous_page", resolvers, event -> {
+                    page--;
                     this.updateDefaults();
                 });
-            if (this.page + 1 < pageCount)
-                this.setButton(this.contentPane, "next_page", resolvers, event -> {
-                    event.setCancelled(true);
-                    this.page++;
+            if (page + 1 < pageCount)
+                this.setButton(contentPane, "next_page", resolvers, event -> {
+                    page++;
                     this.updateDefaults();
                 });
         }
@@ -179,6 +199,45 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         });
 
         this.addPane(Slot.fromIndex(0), this.contentPane);
+    }
+
+    private @Nullable String customRequirementItem(int index, boolean met) {
+        final String base = "requirement_" + (index + 1);
+        final String specific = base + (met ? "_met" : "_unmet");
+        if (this.items.containsKey(specific)) return specific;
+        if (this.items.containsKey(base)) return base;
+        final String other = base + (met ? "_unmet" : "_met");
+        return this.items.containsKey(other) ? other : null;
+    }
+
+    private void drawRequirement(PlanetRegionConfig region, int index, String itemName, int slot,
+                                 RemotePlanetData planetData, RemotePlanetRequirementContext context,
+                                 TagResolver[] requirementResolvers, TagResolver[] commonResolvers) {
+        final ActionRequirement requirement = region.requirements().get(index).requirement();
+        final boolean met = requirement.isMet(context);
+        final float percent = Math.clamp(requirement.getProgress(context), 0, 1) * 100;
+        final TagResolver[] tags = Arrays.copyOf(commonResolvers, commonResolvers.length + 6);
+        final int start = commonResolvers.length;
+        tags[start] = Placeholder.component("requirement",
+                ColorUtils.color("<requirement_" + (index + 1) + ">", requirementResolvers));
+        tags[start + 1] = Placeholder.parsed("requirement_index", Integer.toString(index + 1));
+        tags[start + 2] = Placeholder.parsed("requirement_progress",
+                String.format(Locale.ROOT, "%.1f", percent));
+        tags[start + 3] = Placeholder.component("requirement_status",
+                ColorUtils.color(met ? "<green>Completed" : "<red>Not completed"));
+        final String current, target;
+        if (requirement instanceof RemotePlanetBankBalanceRequirement bank) {
+            current = String.format(Locale.US, "%,d", planetData.getBankBalance());
+            target = String.format(Locale.US, "%,d", bank.getBalance());
+        } else {
+            current = requirement.getCurrentValueString(context);
+            target = "";
+        }
+        tags[start + 4] = Placeholder.parsed("requirement_current", current);
+        tags[start + 5] = Placeholder.parsed("requirement_target", target);
+        this.contentPane.addItem(GuiButton.of(
+                this.items.get(itemName).itemBuilder().clone().addTagResolvers(tags).builder()),
+                Slot.fromIndex(slot));
     }
 
     private void attemptUnlock(@NotNull HumanEntity viewer, @NotNull PlanetRegionConfig region,
