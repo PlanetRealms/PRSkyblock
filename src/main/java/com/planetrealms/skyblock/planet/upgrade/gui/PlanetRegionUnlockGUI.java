@@ -39,8 +39,8 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.hand
  * Region requirements GUI driven by guis/planet_region_unlock.json.
  * Common status-item styling is shared in this GUI's config.
  */
-// FIXME use PRSkyblock.INSTANCE.getCompactNumberFormat() for numbers
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
+
     private final PRPlayer player;
     private final UUID planetId;
     private final String regionId;
@@ -263,7 +263,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                  int slot,
                                  RemotePlanetData planetData,
                                  RemotePlanetRequirementContext context,
-                                 TagResolver[] requirementResolvers, 
+                                 TagResolver[] requirementResolvers,
                                  TagResolver[] commonResolvers
     ) {
         final ActionRequirement requirement = region.requirements().get(index).requirement();
@@ -293,8 +293,9 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
         final String current, target;
         if (requirement instanceof RemotePlanetBankBalanceRequirement bank) {
-            current = String.format(Locale.US, "%,d", planetData.getBankBalance());
-            target = String.format(Locale.US, "%,d", bank.getBalance());
+            final var format = PRSkyblock.INSTANCE.getCompactNumberFormat();
+            current = format.format(planetData.getBankBalance());
+            target = format.format(bank.getBalance());
         } else {
             current = requirement.getCurrentValueString(context);
             target = "";
@@ -324,7 +325,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                @NotNull List<ActionRequirement> requirements
     ) {
         final RemotePlanetData planetData = getPlanetData(planetId);
-
         if (!planetData.getPlanetConfig().regionsConfig()
                 .canUnlock(planetData.getUnlockedRegions(), regionId)
         ) {
@@ -335,7 +335,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             return;
 
         final var planet = PRSkyblock.INSTANCE.getPlanetManager().get(planetId);
-        
         // FIXME: Support unlocking on a remote planet host via the normal remote action flow.
         if (planet == null) {
             viewer.sendMessage(ColorUtils.color("<red>Visit the planet to unlock this region."));
