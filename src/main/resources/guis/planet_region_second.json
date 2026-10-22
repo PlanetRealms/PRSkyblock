@@ -115,16 +115,6 @@
         ]
       }
     },
-    "back_to_regions": {
-      "slot": 46,
-      "itemBuilder": {
-        "material": "COMPASS",
-        "display": "<yellow>All Regions",
-        "lore": [
-          "<gray>Back to progression map"
-        ]
-      }
-    },
     "requirement_1": {
       "slot": 20,
       "itemBuilder": {

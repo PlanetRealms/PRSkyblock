@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
-import com.planetrealms.skyblock.planet.region.gui.PlanetRegionsGUI;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -96,9 +95,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             if (item.getKey().matches("requirement_[0-9]+(_met|_unmet)?"))
                 reserved.addAll(item.getValue().slots());
         }
-
-        if (this.items.containsKey("back_to_regions"))
-            reserved.addAll(this.items.get("back_to_regions").slots());
 
         final List<Integer> slots = new ArrayList<>();
         for (int index = 0; index < this.getRows() * 9; index++) {
@@ -201,10 +197,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                         region.requirements().stream()
                                 .map(PlanetRegionRequirement::requirement).toList());
         });
-
-        if (this.items.containsKey("back_to_regions"))
-            this.setButton(contentPane, "back_to_regions", resolvers, event ->
-                    new PlanetRegionsGUI(player, planetId).show(event.getWhoClicked()));
 
         this.addPane(Slot.fromIndex(0), this.contentPane);
     }

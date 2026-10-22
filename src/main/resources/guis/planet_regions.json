@@ -64,16 +64,6 @@
         "material": "ARROW",
         "display": "<yellow>Next regions"
       }
-    },
-    "back_to_upgrades": {
-      "slot": 49,
-      "itemBuilder": {
-        "material": "NETHER_STAR",
-        "display": "<aqua>Planet Upgrades",
-        "lore": [
-          "<gray>Return to upgrades"
-        ]
-      }
     }
   }
 }

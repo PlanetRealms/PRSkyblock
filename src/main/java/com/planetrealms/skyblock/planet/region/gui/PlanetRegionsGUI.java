@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
-import com.planetrealms.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -103,8 +102,6 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                 this.updateDefaults();
             });
 
-        this.setButton(contentPane, "back_to_upgrades", new TagResolver[0], event ->
-                new PlanetUpgradeGUI(player, getPlanetData()).show(event.getWhoClicked()));
         this.addPane(Slot.fromIndex(0), contentPane);
     }
 
@@ -130,7 +127,7 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
 
     private List<Integer> radialSlots() {
         final Set<Integer> reserved = new HashSet<>();
-        for (final String key : List.of("previous_page", "next_page", "back_to_upgrades"))
+        for (final String key : List.of("previous_page", "next_page"))
             reserved.addAll(this.items.get(key).slots());
 
         final var slots = new ArrayList<Integer>();

@@ -190,8 +190,8 @@ movement on the deployed Paper/ProtocolLib versions.
 available area, and further regions are laid out in breadth-first unlock
 order, extending outward by Manhattan distance. The three `region_*`
 templates control unlocked, in-progress, and locked appearances. A large
-progression graph paginates instead of overflowing; the menu includes a
-shortcut back to ordinary upgrades.
+progression graph paginates instead of overflowing. Back-navigation will be
+handled by the separate button-mapping actions feature.
 
 ### Each region selects its own detail GUI
 
@@ -233,9 +233,9 @@ current and required balances separately rather than burying the funding goal
 among ordinary tasks. Changing the bank balance requirement in the region
 config still controls the purchase amount/check; this menu is presentation-only.
 
-An optional `back_to_regions` button returns to the region overview.
-All existing `status_*`, `unlock_*` and pagination templates remain
-configurable in each region style.
+Back-navigation buttons are intentionally not included; the upcoming
+button-mapping actions feature will handle navigation. Existing `status_*`,
+`unlock_*` and pagination templates remain configurable in each region style.
 
 ### GUI test checklist
 

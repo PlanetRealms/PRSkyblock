@@ -111,16 +111,6 @@
           "<gray>Unlock a connected region first."
         ]
       }
-    },
-    "back_to_regions": {
-      "slot": 25,
-      "itemBuilder": {
-        "material": "COMPASS",
-        "display": "<yellow>All Regions",
-        "lore": [
-          "<gray>Back to progression map"
-        ]
-      }
     }
   }
 }
