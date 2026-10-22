@@ -16,6 +16,7 @@ import java.util.Set;
 public record PlanetRegionConfig(
         String id,
         Component displayName,
+        String guiConfig,
         PlanetBorder border,
         String memberBorderHologramText,
         String visitorBorderHologramText,

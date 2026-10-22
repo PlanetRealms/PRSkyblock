@@ -1,12 +1,9 @@
 {
-  "title": "<blue>Planet Upgrades",
+  "title": "<blue><bold>Planet Upgrades",
   "pattern": [
+    "111111111",
     "100000001",
-    "100000001",
-    "100000001",
-    "100001111",
-    "111222111",
-    "112212211"
+    "110000011"
   ],
   "buttonMappings": {
     "1": {
@@ -16,52 +13,52 @@
   },
   "items": {
     "members": {
-      "slot": 48,
+      "slot": 10,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Member Limit"
       }
     },
     "spawner": {
-      "slot": 39,
+      "slot": 12,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Spawner Time"
       }
     },
     "generator": {
-      "slot": 41,
+      "slot": 14,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Generator Cooldown"
       }
     },
     "bank_limit": {
-      "slot": 50,
+      "slot": 16,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Bank Limit"
       }
     },
     "crops": {
-      "slot": 40,
+      "slot": 20,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Crop Growth"
       }
     },
     "fishing": {
-      "slot": 47,
+      "slot": 22,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Fishing Speed"
       }
     },
     "spawner_amount": {
-      "slot": 51,
+      "slot": 24,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "display": "<gold>Spawner Amount"
       }
     }
   }

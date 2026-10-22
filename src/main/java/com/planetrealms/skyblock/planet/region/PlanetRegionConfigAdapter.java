@@ -47,6 +47,7 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
 
         // Display
         final String displayName = getString(object, "displayName", id);
+        final String guiConfig = getString(object, "guiConfig", "planet_region_unlock");
         // Legacy borderHologramText remains a fallback for existing exports.
         final String memberText = getString(object, "memberBorderHologramText",
                 getString(object, "borderHologramText", "<yellow><region><newline><gray>Click to unlock"));
@@ -134,6 +135,7 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
         return new PlanetRegionConfig(
                 id,
                 MINI_MESSAGE.deserialize(displayName),
+                guiConfig,
                 PlanetBorder.fromCells(owned),
                 memberText,
                 visitorText,
