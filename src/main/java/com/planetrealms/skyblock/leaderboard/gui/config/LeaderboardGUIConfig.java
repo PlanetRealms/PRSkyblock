@@ -1,25 +1,25 @@
 package com.planetrealms.skyblock.leaderboard.gui.config;
 
 import com.planetrealms.skyblock.gui.GUIConfig;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
 
 @Getter
+@NotNullByDefault
 public class LeaderboardGUIConfig extends GUIConfig {
     private final int ownEntrySlot;
     private final int maxLeaderboardEntries;
-    private final @NotNull Map<@NotNull Integer, @NotNull String> entryColors;
+    private final Map<Integer, String> entryColors;
 
-    public LeaderboardGUIConfig(@NotNull String title,
-                                @NotNull String @NotNull [] pattern,
-                                @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,
-                                @NotNull Map<@NotNull String, @NotNull GUIButton> items,
+    public LeaderboardGUIConfig(String title,
+                                String[] pattern,
+                                Map<Character, GUIConfig.ButtonMapping> buttonMappings,
+                                Map<String, GUIButton> items,
                                 int ownEntrySlot,
                                 int maxLeaderboardEntries,
-                                @NotNull Map<@NotNull Integer, @NotNull String> entryColors) {
+                                Map<Integer, String> entryColors) {
         super(title, pattern, buttonMappings, items);
         this.ownEntrySlot = ownEntrySlot;
         this.maxLeaderboardEntries = maxLeaderboardEntries;

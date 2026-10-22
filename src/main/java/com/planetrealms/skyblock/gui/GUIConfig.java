@@ -3,21 +3,30 @@ package com.planetrealms.skyblock.gui;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 @RequiredArgsConstructor
 @Getter
+@NotNullByDefault
 public class GUIConfig {
-    private final @NotNull String title;
-    private final @NotNull String @NotNull[] pattern;
-    private final @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings;
-    private final @NotNull Map<@NotNull String, @NotNull GUIButton> items;
+    private final String title;
+    private final String[] pattern;
+    private final Map<Character, ButtonMapping> buttonMappings;
+    private final Map<String, GUIButton> items;
+
+    public record ButtonMapping(
+            ConfigItemBuilder itemBuilder,
+            List<String> actions
+    ) {
+    }
 
     public record GUIButton(
-            @NotNull Set<@NotNull Integer> slots,
-            @NotNull ConfigItemBuilder itemBuilder) {
+            Set<Integer> slots,
+            ConfigItemBuilder itemBuilder
+    ) {
     }
 }

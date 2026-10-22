@@ -14,7 +14,7 @@ public class RankGUIConfig extends GUIConfig {
 
     public RankGUIConfig(@NotNull String title,
                          @NotNull String @NotNull[] pattern,
-                         @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,
+                         @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
                          @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                          @NotNull List<@NotNull RankEntry> rankEntries) {
         super(title, pattern, buttonMappings, items);

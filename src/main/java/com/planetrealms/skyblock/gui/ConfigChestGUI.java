@@ -10,10 +10,13 @@ import com.planetrealms.IF.pane.util.Mask;
 import com.planetrealms.IF.pane.util.Pattern;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.skyblock.actions.context.PlayerActionContext;
+import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -126,10 +129,23 @@ public abstract class ConfigChestGUI extends ChestGui {
             return new GUIConfig.GUIButton(value.slots(), builder.addTagResolvers(array));
         });
 
-        this.config.getButtonMappings().forEach((key, value) ->
+        this.config.getButtonMappings().forEach((key, mapping) ->
                 this.patternPane.bindItem(
                         key,
-                        GuiButton.of(value.builder())
+                        GuiButton.of(mapping.itemBuilder().builder(), event -> {
+                            event.setCancelled(true);
+                            if (mapping.actions().isEmpty() || !(event.getWhoClicked() instanceof Player player))
+                                return;
+
+                            final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+                            if (prPlayer == null) return;
+
+                            INSTANCE.getCustomActionManager().runAction(
+                                    new PlayerActionContext(prPlayer),
+                                    mapping.actions(),
+                                    new HashMap<>()
+                            );
+                        })
                 )
         );
 

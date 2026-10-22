@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.trade.gui;
 
 import com.planetrealms.skyblock.gui.GUIConfig;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +14,7 @@ public class PlayerTradeConfigGUI extends GUIConfig {
 
     public PlayerTradeConfigGUI(@NotNull String title,
                                 @NotNull String @NotNull[] pattern,
-                                @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,
+                                @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
                                 @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                                 @NotNull String @NotNull[] leftPattern,
                                 @NotNull String @NotNull[] rightPattern,

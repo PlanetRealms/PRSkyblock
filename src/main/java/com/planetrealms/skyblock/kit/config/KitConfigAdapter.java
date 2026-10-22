@@ -14,14 +14,11 @@ import org.bukkit.inventory.ItemStack;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @PRJsonAdapter(KitConfig.class)
 public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserializer<KitConfig> {
-    private final Type buttonMappingType = new TypeToken<Map<Character, ConfigItemBuilder>>() {
-    }.getType();
     private final Type requirementListType = new TypeToken<List<ActionRequirement>>() {
     }.getType();
 
