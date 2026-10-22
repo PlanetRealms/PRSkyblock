@@ -102,3 +102,43 @@ GUI, confirm their TextDisplays disappear, verify `/adminplanet region info`
 reports both as unlocked, then immediately lock each region and confirm
 its marker and collision boundary are restored. Confirm the operation remains
 reversible after persistence/reload. Build and server execution still required.
+
+
+## Configurable region requirements GUI
+
+`PlanetRegionUnlockGUI` uses the shared `ConfigChestGUI` system. Edit
+`guis/planet_region_unlock.json` for the title, background pattern, item
+materials/names/lores, and all named button slots. The named buttons are:
+
+- `status`: status slot; the actual item normally comes from the region's
+  `lockStatusItems` map, with this template as fallback.
+- `requirement_met` / `requirement_unmet`: templates for requirements.
+- `previous_page` / `next_page`: shown only when a page exists.
+- `unlock_available` / `unlock_locked` / `unlock_complete`: the purchase
+  button for each region state.
+
+Requirement slots are the `0` (free) cells in the pattern, excluding
+configured status, navigation, and unlock-button slots. Page capacity follows
+those free cells automatically: the default layout provides 36 slots.
+A filler item may be bound to `1` through `buttonMappings`.
+
+Templates support `<region>` (styled region display name), `<index>`,
+`<progress>` (overall percent), and all usual requirement placeholders
+such as `<requirement_1>` and `<requirements_progress:1,2>`. Each
+requirement item additionally supports `<requirement>` (description),
+`<requirement_index>`, `<requirement_progress>` and
+`<requirement_status>`.
+
+The border hologram uses `borderHologramText` from the region file.
+Progress is evaluated once per region every 20 ticks (one second), not once
+per viewer. When the rendered Adventure component changes, the existing
+viewer-specific TextDisplays receive metadata updates through Bukkit. Their
+position is still adjusted every five ticks to follow player height. This
+avoids unnecessary entity respawns and a second packet lifecycle while the
+real Interaction hitbox remains clickable.
+
+### Outstanding work
+
+The current GUI still restricts purchasing to a locally loaded planet.
+The cross-server unlock RPC marked FIXME is a separate change and needs
+server-side permission/requirement validation on the host before enabling it.
