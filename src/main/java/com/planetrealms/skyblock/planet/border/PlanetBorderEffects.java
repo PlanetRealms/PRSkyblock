@@ -650,9 +650,14 @@ public final class PlanetBorderEffects implements Listener {
             final List<Requirement> requirements = region.requirements().stream()
                     .map(requirement -> (Requirement) requirement.requirement())
                     .toList();
-            final TagResolver[] resolvers = RequirementUtils
+            final TagResolver[] requirementResolvers = RequirementUtils
                     .parseRequirementPlaceholders(requirements, context)
                     .toArray(TagResolver[]::new);
+            final TagResolver[] resolvers = java.util.Arrays.copyOf(
+                    requirementResolvers, requirementResolvers.length + 1);
+            resolvers[requirementResolvers.length] =
+                    net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.component(
+                            "region", region.displayName());
             final Component member = ColorUtils.color(region.memberBorderHologramText(), resolvers);
             final Component visitor = ColorUtils.color(region.visitorBorderHologramText(),
                     net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.component(
@@ -697,7 +702,11 @@ public final class PlanetBorderEffects implements Listener {
 
             // Membership changes may happen while a visitor is watching the
             // border. Rebuild the viewer marker so they gain/lose their hitbox.
-            if (current != null && current.member() != member) {
+            if (current != null && (current.member() != member
+                    || current.insideX() != nearest.insideX()
+                    || current.insideZ() != nearest.insideZ())) {
+                // Reorient only when crossing to a differently facing wall,
+                // never merely because the player moves or looks around.
                 this.removeRegionMarker(viewer, id);
                 current = null;
             }
@@ -740,7 +749,7 @@ public final class PlanetBorderEffects implements Listener {
         text.show(player);
 
         if (!member)
-            return new RegionMarker(text, null, false);
+            return new RegionMarker(text, null, false, edge.insideX(), edge.insideZ());
 
         try {
             final Interaction interaction = player.getWorld().spawn(
@@ -753,7 +762,7 @@ public final class PlanetBorderEffects implements Listener {
                     });
             try {
                 player.showEntity(INSTANCE, interaction);
-                return new RegionMarker(text, interaction, true);
+                return new RegionMarker(text, interaction, true, edge.insideX(), edge.insideZ());
             } catch (RuntimeException exception) {
                 interaction.remove();
                 throw exception;
@@ -826,7 +835,7 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private record RegionMarker(PacketTextDisplay text, @Nullable Interaction interaction,
-                                boolean member) {
+                                boolean member, double insideX, double insideZ) {
     }
 
     private record BoundaryPoint(double x, double z, double insideX, double insideZ) {
