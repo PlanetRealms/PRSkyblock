@@ -1,6 +1,8 @@
 package com.planetrealms.skyblock.planet.border;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+import net.kyori.adventure.text.Component;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -25,8 +27,6 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
 
-import java.util.logging.Level;
-
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -46,6 +46,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 /**
  * Renders the planet border as nearby, double-sided Deep Tint panels.
@@ -63,6 +64,7 @@ public final class PlanetBorderEffects implements Listener {
     // Spawn slightly before the barrier becomes close; keep already-visible
     // sections longer so walking around the threshold does not cause flicker.
     private static final int UPDATE_INTERVAL_TICKS = 5;
+    private static final int MARKER_TEXT_REFRESH_TICKS = 20;
     private static final int ENTER_RADIUS = 23;
     private static final int EXIT_RADIUS = 28;
     private static final double MOVEMENT_REFRESH_DISTANCE_SQUARED = 0.5 * 0.5;
@@ -95,6 +97,7 @@ public final class PlanetBorderEffects implements Listener {
     private final @NotNull Map<Long, List<Integer>> runsByChunk = new HashMap<>();
     private final @NotNull Map<PanelKey, ActivePanel> panels = new HashMap<>();
     private final @NotNull Map<String, RegionBorder> regionBorders = new HashMap<>();
+    private final @NotNull Map<String, Component> regionTexts = new HashMap<>();
     private final @NotNull Map<UUID, Viewer> viewers = new HashMap<>();
 
     private @NotNull PlanetBorder border;
@@ -179,6 +182,7 @@ public final class PlanetBorderEffects implements Listener {
         for (final Viewer viewer : this.viewers.values())
             this.removeAllRegionMarkers(viewer);
         this.regionBorders.clear();
+        this.regionTexts.clear();
         this.markerRegionSnapshot = Set.of();
         this.panels.clear();
         this.viewers.clear();
@@ -200,6 +204,8 @@ public final class PlanetBorderEffects implements Listener {
             return;
         }
         this.refreshCount += UPDATE_INTERVAL_TICKS;
+        if (this.refreshCount % MARKER_TEXT_REFRESH_TICKS == 0)
+            this.refreshRegionMarkerTexts();
         this.removeExpiredPanels();
 
         final World world = this.planet.getWorldInstance().getBukkitWorld();
@@ -541,11 +547,9 @@ public final class PlanetBorderEffects implements Listener {
     private void logPacketFailure(@NotNull RuntimeException exception) {
         if (this.packetFailureLogged) return;
         this.packetFailureLogged = true;
-        // FIXME remove usages of getLogger and instead use DEBUG_LOGGER
-        INSTANCE.getLogger().log(
-                Level.SEVERE,
-                "Failed to render packet-only planet border for " + this.planet.getPlanetId()
-                        + ". Check the installed ProtocolLib build against server version",
+        DEBUG_LOGGER.error(
+                DebugSourceImpl.PLANET_REGIONS,
+                "Failed to render packet-only planet border for " + this.planet.getPlanetId(),
                 exception
         );
     }
@@ -623,6 +627,36 @@ public final class PlanetBorderEffects implements Listener {
             if (edges.isEmpty()) continue;
             this.regionBorders.put(loopRegionId, new RegionBorder(loopRegion, List.copyOf(edges)));
         }
+        this.refreshRegionMarkerTexts();
+    }
+
+    /**
+     * Requirement progress belongs to the planet, not an individual viewer.
+     * Resolve it once per region, once a second, and send entity metadata
+     * only when the rendered text actually changed.
+     */
+    private void refreshRegionMarkerTexts() {
+        final var context = new PlanetInstanceRequirementContext(this.planet);
+        for (final var entry : this.regionBorders.entrySet()) {
+            final String id = entry.getKey();
+            final PlanetRegionConfig region = entry.getValue().region();
+            final List<Requirement> requirements = region.requirements().stream()
+                    .map(requirement -> (Requirement) requirement.requirement())
+                    .toList();
+            final Component text = ColorUtils.color(
+                    region.borderHologramText(),
+                    RequirementUtils.parseRequirementPlaceholders(requirements, context)
+                            .toArray(TagResolver[]::new)
+            );
+            final Component previous = this.regionTexts.put(id, text);
+            if (text.equals(previous)) continue;
+
+            for (final Viewer viewer : this.viewers.values()) {
+                final RegionMarker marker = viewer.markers.get(id);
+                if (marker != null)
+                    marker.text().text(text);
+            }
+        }
     }
 
     /**
@@ -669,13 +703,9 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    // FIXME can also be packet based
     private @NotNull RegionMarker spawnRegionMarker(@NotNull Player player,
                                                     @NotNull RegionBorder border,
                                                     @NotNull Location baseLocation) {
-
-        final PlanetInstanceRequirementContext context = new PlanetInstanceRequirementContext(planet);
-
         final World world = player.getWorld();
         final TextDisplay text = world.spawn(
                 baseLocation.clone().add(0, MARKER_TEXT_Y_OFFSET, 0),
@@ -685,13 +715,7 @@ public final class PlanetBorderEffects implements Listener {
                     entity.setBillboard(Display.Billboard.CENTER);
                     entity.setSeeThrough(true);
                     entity.setTeleportDuration(UPDATE_INTERVAL_TICKS);
-                    entity.text(ColorUtils.color(
-                            border.region.borderHologramText(),
-                            RequirementUtils.parseRequirementPlaceholders(
-                                    border.region.requirements().stream().map(r -> (Requirement) r.requirement()).toList(),
-                                    context
-                            ).toArray(TagResolver[]::new)
-                    ));
+                    entity.text(this.regionTexts.get(border.region().id()));
                 }
         );
 
