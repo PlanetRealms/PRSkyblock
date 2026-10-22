@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 
@@ -96,21 +95,6 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             return false;
         }
 
-        // Preserve customized flat files when upgrading from old releases.
-        for (final String name : List.of("planet_region_first.json", "planet_region_second.json")) {
-            final Path oldPath = new File(folder, name).toPath();
-            final Path nestedPath = new File(folder, "regions/" + name).toPath();
-            if (!Files.isRegularFile(oldPath) || Files.exists(nestedPath))
-                continue;
-            try {
-                Files.createDirectories(nestedPath.getParent());
-                Files.move(oldPath, nestedPath);
-            } catch (IOException exception) {
-                this.getLogger().log(Level.SEVERE, "Cannot migrate GUI " + oldPath, exception);
-                return false;
-            }
-        }
-
         if (folderMissing || this.isForceDefaults()) {
             for (final String filename : this.getDefaultFiles())
                 this.getFileLoader().loadSingleFile(new File(folder, filename));
@@ -151,29 +135,6 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String path) {
-        final String filename = path.substring(path.lastIndexOf('/') + 1);
-        return DEFAULT_FILES.getOrDefault(path,
-                DEFAULT_FILES.getOrDefault(filename, GUIConfig.class));
-    }
-
-    /**
-     * Old region configs still referring to e.g. "planet_region_second"
-     * resolve as long as exactly one nested GUI has that filename.
-     */
-    @Override
-    public @NotNull GUIConfig getOrThrow(@NotNull String key) {
-        final GUIConfig exact = this.get(key);
-        if (exact != null)
-            return exact;
-
-        final List<String> matches = this.getKeys().stream()
-                .filter(candidate -> candidate.endsWith("/" + key))
-                .toList();
-        if (matches.size() == 1)
-            return super.getOrThrow(matches.getFirst());
-        if (matches.size() > 1)
-            throw new IllegalArgumentException("Ambiguous GUI '" + key
-                    + "'. Use its path relative to guis/ instead.");
-        throw new NoSuchElementException("GUI config not found: " + key);
+        return DEFAULT_FILES.getOrDefault(path, GUIConfig.class);
     }
 }

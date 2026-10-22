@@ -202,7 +202,7 @@ Region files now support `guiConfig`, the name of a registered
 "guiConfig": "regions/planet_region_second"
 ```
 
-The default falls back to `planet_region_unlock` for existing region files.
+Regions without an explicit `guiConfig` use `planet_region_unlock`.
 Bundled `first` and `second` use completely separate, editable configs:
 `guis/regions/planet_region_first.json` and
 `guis/regions/planet_region_second.json`.
@@ -214,12 +214,10 @@ For example, `guis/regions/custom.json` is referenced as
 default and do not need registration. Register bundled defaults in
 `GUIConfigManager.DEFAULT_FILES` so they are extracted from the JAR.
 
-Existing customized flat `planet_region_first.json` and
-`planet_region_second.json` files are moved to `regions/` on load
-(unless the nested target already exists); their contents are preserved.
-Legacy unqualified GUI names still resolve when there is only one matching
-file name. If several folders contain the same name, use the qualified path.
-When saving, each GUI returns to its original subfolder.
+GUI names use their exact relative path, so files in different folders can
+have the same base filename without collisions. No automatic migration or
+unqualified-name lookup is performed. When saving, each GUI returns to
+its original subfolder.
 
 Each style can define `requirement_1`, `requirement_2`, etc., to place a
 specific requirement directly in one or more configured slots. Optionally
