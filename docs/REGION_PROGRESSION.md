@@ -149,7 +149,7 @@ Only changed Adventure components send metadata updates to affected viewers.
 Members receive the live requirements text and the separate Bukkit Interaction
 hitbox, which opens the GUI. Visitors receive their visitor message, with **no
 Interaction**. Menu access is restricted at its opening points (the border
-Interaction and Planet Upgrades), not inside the purchase GUI. Membership
+Interaction and Planet Regions), not inside the purchase GUI. Membership
 changes recreate the role-appropriate marker; chunk loads/unloads invalidate
 fake entity state so it can be sent again on the next update.
 
@@ -164,8 +164,8 @@ server-side permission/requirement validation on the host before enabling it.
 
 - With an island member and a visitor at the same boundary, verify the two
   configured text formats; only the member should be able to open the menu.
-- Fly and fall next to the wall; verify text stays ahead of the border without
-  rotating toward the player's camera, and the clickable hitbox follows Y.
+- Fly and fall next to the wall; verify text stays ahead of the border while
+  facing the player's camera, and the clickable hitbox follows Y.
 - Move around a corner and verify the label keeps facing the viewer without
   unnecessarily respawning. Cross a chunk boundary and fly more than 8 blocks
   vertically in one update interval; the fake display must remain visible.
@@ -178,3 +178,75 @@ server-side permission/requirement validation on the host before enabling it.
 
 **Note:** Build and in-game verification are required for ProtocolLib relative
 movement on the deployed Paper/ProtocolLib versions.
+
+
+## Regions and upgrades menus (October 22, 2026)
+
+`/planet upgrades` now shows only the seven non-region upgrades. Its
+`guis/planet_upgrades.json` default is a compact three-row layout.
+
+`/planet regions` opens `PlanetRegionsGUI`, controlled by
+`guis/planet_regions.json`. The starting region occupies the center of the
+available area, and further regions are laid out in breadth-first unlock
+order, extending outward by Manhattan distance. The three `region_*`
+templates control unlocked, in-progress, and locked appearances. A large
+progression graph paginates instead of overflowing; the menu includes a
+shortcut back to ordinary upgrades.
+
+### Each region selects its own detail GUI
+
+Region files now support `guiConfig`, the name of a registered
+`GUIConfigManager` menu. For example:
+
+```json
+"guiConfig": "planet_region_second"
+```
+
+The default falls back to `planet_region_unlock` for existing region files.
+Bundled `first` and `second` use completely separate, editable configs:
+`guis/planet_region_first.json` and
+`guis/planet_region_second.json`. To add further named GUI styles, add
+their JSON template to the `guis` resources and register the filename in
+`GUIConfigManager.DEFAULT_FILES`, as with other server GUI configs.
+
+Each style can define `requirement_1`, `requirement_2`, etc., to place a
+specific requirement directly in one or more configured slots. Optionally
+define `requirement_1_met` and `requirement_1_unmet` for state-specific
+styles. Any requirement without a specific item uses the existing
+`requirement_met` / `requirement_unmet` auto-layout and pagination. Named
+requirement slots are excluded from auto-placement. The full set of
+requirements is always validated at purchase; styling does not skip them.
+
+Per-requirement placeholders:
+
+- `<requirement>`: the formatted description according to its completion state.
+- `<requirement_index>`: 1-based index in the region's requirements array.
+- `<requirement_progress>`: percentage complete for that requirement.
+- `<requirement_status>`: colored completion status.
+- `<requirement_current>`: current amount reported by the requirement.
+- `<requirement_target>`: target bank balance for a
+  `PLANET_BANK_BALANCE` requirement.
+
+The bundled second-region layout places hunting at slot 20, mining at 24,
+and the Planet Bank funding card at slot 40. The bank card presents actual
+current and required balances separately rather than burying the funding goal
+among ordinary tasks. Changing the bank balance requirement in the region
+config still controls the purchase amount/check; this menu is presentation-only.
+
+An optional `back_to_regions` button returns to the region overview.
+All existing `status_*`, `unlock_*` and pagination templates remain
+configurable in each region style.
+
+### GUI test checklist
+
+- Open both `/planet upgrades` and `/planet regions`; verify the former
+  has no region icons and the latter begins from the starting region at center.
+- Unlock the second region, revisit the overview, and verify its status changes.
+- Open both region detail layouts and check title/slots/fillers/pagination.
+- Change the Bank balance; verify the funding card shows updated values and
+  the original purchase requirement still blocks insufficient funds.
+- Add a third region with a new `guiConfig` or the default fallback.
+- Test longer or branching progression graphs and the overview page controls.
+- Test GUI resource extraction and server startup on a clean data folder.
+
+No Gradle build or in-game test was performed through the GitHub connector.
