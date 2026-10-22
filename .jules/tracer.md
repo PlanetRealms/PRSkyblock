@@ -33,3 +33,9 @@
 **Learning:** Remote Event subscriber methods (`onEventInternal`) execute on RabbitMQ worker threads. Calling Bukkit API methods such as `Bukkit.getPlayer(uuid)` in these listeners introduces thread-safety hazards and potential `ConcurrentModificationException`s. Instead, look up cached plugin data objects directly via `PRPlayerManager.getFromCache(uuid)` or `PlanetDataManager.getFromCache(uuid)`.
 
 **Action:** Do not invoke `Bukkit.getPlayer(uuid)` in Remote Event subscriber threads to gate access to cached player data; look up `PRPlayer` directly via `playerManager.getFromCache(uuid)` and handle `null` cache results cleanly.
+
+## 2026-10-24 - Planet Point Purchase Operations Require RPC Validation and Refund Handling
+
+**Learning:** Planet point purchases (`RemotePlanetPlayerPurchasePointEvent`) involve player money deductions and cross-server planet state updates. When a player purchases planet points from a server other than the server hosting the planet, `RemotePlanetPlayerPurchasePointEvent` must be a Remote RPC Event (`RemotePlanetPlayerRPCEvent<Boolean>`). Callers must handle `PREconomyType.MONEY.withdraw` asynchronously, dispatch `postToServerAndWaitForResponse`, and verify `Boolean.TRUE` before notifying the player. If the remote server fails to process the point purchase (due to missing planet cache or exception) or if local execution fails, caller code must refund the player's money via `PREconomyType.MONEY.deposit`.
+
+**Action:** Always use RPC events (`RemotePlanetPlayerRPCEvent<Boolean>`) for cross-server point purchases and provide automatic player refunds on remote operation failure, exceptions, or missing local cache.
