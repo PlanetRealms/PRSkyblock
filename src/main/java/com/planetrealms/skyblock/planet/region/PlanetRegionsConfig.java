@@ -36,6 +36,7 @@ public final class PlanetRegionsConfig {
     public PlanetRegionsConfig(String startingRegion, Map<String, PlanetRegionConfig> regions) {
         this.startingRegion = startingRegion;
         this.regions = Map.copyOf(regions);
+        this.validate();
 
         this.unlockedMaterials = this.regions.values().stream()
                 .flatMap(region -> region.unlockedMaterials().stream()
@@ -61,7 +62,51 @@ public final class PlanetRegionsConfig {
                 )
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
-        PlanetRegionsConfigUtils.validate(this);
+    }
+
+    /**
+     * Validate relationships across regions. Each PlanetRegionConfig already
+     * validates its own fields and border connectivity.
+     */
+    private void validate() {
+        if (!regions.containsKey(startingRegion))
+            throw new IllegalArgumentException("Unknown starting region: " + startingRegion);
+
+        final Map<Long, String> ownership = new java.util.HashMap<>();
+        for (final var entry : regions.entrySet()) {
+            final String id = entry.getKey();
+            final PlanetRegionConfig region = entry.getValue();
+            if (!id.equals(region.id()))
+                throw new IllegalArgumentException(
+                        "Region map key " + id + " does not match region ID " + region.id());
+
+            for (final long cell : region.border().getCells()) {
+                final String previous = ownership.putIfAbsent(cell, id);
+                if (previous != null)
+                    throw new IllegalArgumentException(
+                            "Overlapping regions " + previous + " and " + id
+                                    + " at " + PlanetBorder.x(cell) + "," + PlanetBorder.z(cell));
+            }
+        }
+
+        for (final var region : regions.values()) {
+            for (final String target : region.unlocksRegions()) {
+                if (region.id().equals(target) || !regions.containsKey(target))
+                    throw new IllegalArgumentException(
+                            "Unknown/self unlock link: " + region.id() + " -> " + target);
+                if (!PlanetRegionsConfigUtils.adjacent(
+                        region.border().getCells(), regions.get(target).border().getCells()))
+                    throw new IllegalArgumentException(
+                            "Nonadjacent unlock link: " + region.id() + " -> " + target);
+            }
+        }
+
+        final Set<String> reached = PlanetRegionsConfigUtils.reachable(this, regions.keySet());
+        if (reached.size() != regions.size()) {
+            final Set<String> missing = new HashSet<>(regions.keySet());
+            missing.removeAll(reached);
+            throw new IllegalArgumentException("Unreachable regions: " + missing);
+        }
     }
 
     /**

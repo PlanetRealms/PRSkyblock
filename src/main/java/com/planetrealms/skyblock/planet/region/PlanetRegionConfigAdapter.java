@@ -1,6 +1,11 @@
 package com.planetrealms.skyblock.planet.region;
 
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
@@ -9,215 +14,55 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 
 import java.lang.reflect.Type;
-import java.util.*;
-import java.util.stream.IntStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 @PRJsonAdapter(PlanetRegionConfig.class)
 public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetRegionConfig> {
 
-    private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+    private static final Type STRING_LIST = new TypeToken<List<String>>() {}.getType();
+    private static final Type STRING_SET = new TypeToken<Set<String>>() {}.getType();
+    private static final Type MATERIAL_SET = new TypeToken<Set<Material>>() {}.getType();
 
     @Override
     public PlanetRegionConfig deserialize(JsonElement json, Type type, JsonDeserializationContext context) {
         final JsonObject object = json.getAsJsonObject();
-
         final String id = object.get("id").getAsString();
 
-        // Region geometry
-        final JsonArray columns = object.getAsJsonArray("columns");
-        if (columns == null || columns.isEmpty())
-            throw new JsonParseException("Missing columns for region " + id);
-
-        final Set<Long> owned = new HashSet<>(columns.size());
-
-        for (final JsonElement column : columns) {
-            final JsonArray pair = column.getAsJsonArray();
-
+        final List<Long> columns = new ArrayList<>();
+        for (final JsonElement element : object.getAsJsonArray("columns")) {
+            final JsonArray pair = element.getAsJsonArray();
             if (pair.size() != 2)
                 throw new JsonParseException("Expected [x, z] in region " + id);
-
-            final long key = PlanetBorder.key(
-                    pair.get(0).getAsInt(),
-                    pair.get(1).getAsInt()
-            );
-
-            if (!owned.add(key))
-                throw new JsonParseException("Duplicate column in region " + id);
+            columns.add(PlanetBorder.key(pair.get(0).getAsInt(), pair.get(1).getAsInt()));
         }
 
-        // Display
-        final String displayName = getString(object, "displayName", id);
-        final String guiConfig = getString(object, "guiConfig", "planet_region_unlock");
-        // Legacy borderHologramText remains a fallback for existing exports.
-        final String memberText = getString(object, "memberBorderHologramText",
-                getString(object, "borderHologramText", "<yellow><region><newline><gray>Click to unlock"));
-        final String visitorText = getString(object, "visitorBorderHologramText",
-                "<red><region><newline><gray>Members only");
-
-        if (displayName.isBlank())
-            throw new JsonParseException("Empty displayName for region " + id);
-
-        // Unlock connections
-        final Set<String> unlocksRegions = getStringSet(object, "unlocksRegions", context);
-
-        // Requirements
         final List<PlanetRegionRequirement> requirements = new ArrayList<>();
-        final JsonArray rawRequirements = object.getAsJsonArray("requirements");
-
-        if (rawRequirements != null) {
-            for (final JsonElement raw : rawRequirements) {
-                final JsonObject requirementJson = raw.getAsJsonObject();
-                final boolean wrapped = requirementJson.has("requirement");
-
-                final ActionRequirement requirement = context.deserialize(
-                        wrapped ? requirementJson.get("requirement") : raw,
-                        ActionRequirement.class
-                );
-
-                if (requirement == null)
-                    throw new JsonParseException("Null requirement in region " + id);
-
-                final String thresholdMessage = wrapped
-                        ? getString(requirementJson, "thresholdMessage", "")
-                        : "";
-
-                requirements.add(new PlanetRegionRequirement(
-                        requirement,
-                        thresholdMessage
-                ));
-            }
+        for (final JsonElement element : object.getAsJsonArray("requirements")) {
+            final JsonObject entry = element.getAsJsonObject();
+            requirements.add(new PlanetRegionRequirement(
+                    context.deserialize(entry.get("requirement"), ActionRequirement.class),
+                    entry.get("thresholdMessage").getAsString()
+            ));
         }
-
-        // Progress configuration
-        final int[] progressRequirements = object.has("progressRequirements")
-                ? context.deserialize(object.get("progressRequirements"), int[].class)
-                : IntStream.rangeClosed(1, requirements.size()).toArray();
-
-        final float[] progressIntervals = object.has("progressIntervals")
-                ? context.deserialize(object.get("progressIntervals"), float[].class)
-                : new float[]{25f, 50f, 75f, 100f};
-
-        if (progressRequirements == null || progressIntervals == null)
-            throw new JsonParseException("Null progress configuration in region " + id);
-
-        for (final int index : progressRequirements) {
-            if (index < 1 || index > requirements.size())
-                throw new JsonParseException(
-                        "Invalid progress requirement index " + index + " in region " + id
-                );
-        }
-
-        for (final float threshold : progressIntervals) {
-            if (!Float.isFinite(threshold) || threshold < 0 || threshold > 100)
-                throw new JsonParseException(
-                        "Invalid progress threshold " + threshold + " in region " + id
-                );
-        }
-
-        // Unlock actions
-        final List<String> initiatorActions = getStringList(
-                object, "actionsForInitiator", context
-        );
-
-        final List<String> memberActions = getStringList(
-                object, "actionsForMembers", context
-        );
-
-        // Content unlocked by this region
-        final Set<Material> unlockedMaterials = getMaterials(object, context);
-        final Set<String> unlockedSpawners = getStringSet(
-                object, "unlockedSpawners", context
-        );
-        final Set<String> unlockedGenerators = getStringSet(
-                object, "unlockedGenerators", context
-        );
 
         return new PlanetRegionConfig(
                 id,
-                MINI_MESSAGE.deserialize(displayName),
-                guiConfig,
-                PlanetBorder.fromCells(owned),
-                memberText,
-                visitorText,
-                unlocksRegions,
+                MiniMessage.miniMessage().deserialize(object.get("displayName").getAsString()),
+                object.get("guiConfig").getAsString(),
+                PlanetRegionConfig.borderFromColumns(id, columns),
+                object.get("memberBorderHologramText").getAsString(),
+                object.get("visitorBorderHologramText").getAsString(),
+                context.deserialize(object.get("unlocksRegions"), STRING_SET),
                 requirements,
-                progressRequirements,
-                progressIntervals,
-                initiatorActions,
-                memberActions,
-                unlockedMaterials,
-                unlockedSpawners,
-                unlockedGenerators
+                context.deserialize(object.get("progressRequirements"), int[].class),
+                context.deserialize(object.get("progressIntervals"), float[].class),
+                context.deserialize(object.get("actionsForInitiator"), STRING_LIST),
+                context.deserialize(object.get("actionsForMembers"), STRING_LIST),
+                context.deserialize(object.get("unlockedMaterials"), MATERIAL_SET),
+                context.deserialize(object.get("unlockedSpawners"), STRING_SET),
+                context.deserialize(object.get("unlockedGenerators"), STRING_SET)
         );
-    }
-
-    private static String getString(JsonObject object, String key, String fallback) {
-        if (!object.has(key))
-            return fallback;
-
-        final JsonElement value = object.get(key);
-        if (value == null || value.isJsonNull())
-            throw new JsonParseException("Null value for " + key);
-
-        return value.getAsString();
-    }
-
-    private static List<String> getStringList(
-            JsonObject object,
-            String key,
-            JsonDeserializationContext context
-    ) {
-        if (!object.has(key))
-            return List.of();
-
-        final List<String> values = context.deserialize(
-                object.get(key),
-                new TypeToken<List<String>>() {
-                }.getType()
-        );
-
-        if (values == null)
-            throw new JsonParseException("Null list for " + key);
-
-        return List.copyOf(values);
-    }
-
-    private static Set<String> getStringSet(
-            JsonObject object,
-            String key,
-            JsonDeserializationContext context
-    ) {
-        if (!object.has(key))
-            return Set.of();
-
-        final Set<String> values = context.deserialize(
-                object.get(key),
-                new TypeToken<Set<String>>() {
-                }.getType()
-        );
-
-        if (values == null)
-            throw new JsonParseException("Null set for " + key);
-
-        return Set.copyOf(values);
-    }
-
-    private static Set<Material> getMaterials(
-            JsonObject object,
-            JsonDeserializationContext context
-    ) {
-        if (!object.has("unlockedMaterials"))
-            return Set.of();
-
-        final Set<Material> materials = context.deserialize(
-                object.get("unlockedMaterials"),
-                new TypeToken<Set<Material>>() {
-                }.getType()
-        );
-
-        if (materials == null || materials.contains(null))
-            throw new JsonParseException("Invalid unlockedMaterials configuration");
-
-        return Set.copyOf(materials);
     }
 }
