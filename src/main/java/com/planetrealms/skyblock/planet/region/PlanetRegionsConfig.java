@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -94,19 +95,50 @@ public final class PlanetRegionsConfig {
                 if (region.id().equals(target) || !regions.containsKey(target))
                     throw new IllegalArgumentException(
                             "Unknown/self unlock link: " + region.id() + " -> " + target);
-                if (!PlanetRegionsConfigUtils.adjacent(
+                if (!adjacent(
                         region.border().getCells(), regions.get(target).border().getCells()))
                     throw new IllegalArgumentException(
                             "Nonadjacent unlock link: " + region.id() + " -> " + target);
             }
         }
 
-        final Set<String> reached = PlanetRegionsConfigUtils.reachable(this, regions.keySet());
+        final Set<String> reached = this.reachable(regions.keySet());
         if (reached.size() != regions.size()) {
             final Set<String> missing = new HashSet<>(regions.keySet());
             missing.removeAll(reached);
             throw new IllegalArgumentException("Unreachable regions: " + missing);
         }
+    }
+
+    private static boolean adjacent(Set<Long> first, Set<Long> second) {
+        for (final long cell : first) {
+            final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
+            if (second.contains(PlanetBorder.key(x + 1, z))
+                    || second.contains(PlanetBorder.key(x - 1, z))
+                    || second.contains(PlanetBorder.key(x, z + 1))
+                    || second.contains(PlanetBorder.key(x, z - 1)))
+                return true;
+        }
+        return false;
+    }
+
+    private Set<String> reachable(Set<String> allowed) {
+        final Set<String> reached = new HashSet<>();
+        if (!allowed.contains(startingRegion))
+            return reached;
+
+        final ArrayDeque<String> pending = new ArrayDeque<>();
+        pending.add(startingRegion);
+        while (!pending.isEmpty()) {
+            final String from = pending.removeFirst();
+            if (!reached.add(from)) continue;
+
+            for (final String target : regions.get(from).unlocksRegions()) {
+                if (allowed.contains(target) && !reached.contains(target))
+                    pending.add(target);
+            }
+        }
+        return reached;
     }
 
     /**
@@ -169,7 +201,7 @@ public final class PlanetRegionsConfig {
 
         final Set<String> remaining = new HashSet<>(unlocked);
         remaining.remove(target);
-        return Set.copyOf(PlanetRegionsConfigUtils.reachable(this, remaining));
+        return Set.copyOf(this.reachable(remaining));
     }
 
     /**
