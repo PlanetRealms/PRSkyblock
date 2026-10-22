@@ -138,9 +138,9 @@ fallback by the adapter, but bundled configs use the explicit fields.
 The label is now a detached, **packet-only** TextDisplay, using the same
 ProtocolLib/native-metadata approach as `PacketItemDisplay`. No Bukkit
 TextDisplay entity is spawned. It renders in front of the wall, 0.75 blocks
-into unlocked territory, using a fixed rotation toward that side rather than
-billboarding toward the player's camera. On crossing a differently oriented
-wall edge, the per-viewer display is recreated with the new fixed orientation.
+into unlocked territory, using center billboard rotation so the label follows the viewer's camera,
+just like the earlier region labels. Switching edges only changes the
+position; it does not respawn a display for orientation changes.
 Position updates every five ticks follow the player's Y using relative entity
 movement packets; very large moves resynchronize with a destroy/spawn pair.
 
@@ -166,8 +166,8 @@ server-side permission/requirement validation on the host before enabling it.
   configured text formats; only the member should be able to open the menu.
 - Fly and fall next to the wall; verify text stays ahead of the border without
   rotating toward the player's camera, and the clickable hitbox follows Y.
-- Move around a corner and verify the fixed orientation updates to the new
-  inside-facing normal. Cross a chunk boundary and fly more than 8 blocks
+- Move around a corner and verify the label keeps facing the viewer without
+  unnecessarily respawning. Cross a chunk boundary and fly more than 8 blocks
   vertically in one update interval; the fake display must remain visible.
 - Modify a requirement while standing at the border: the member's text should
   update within one second without duplicate labels or blinking.

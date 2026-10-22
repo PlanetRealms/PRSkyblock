@@ -10,10 +10,7 @@ import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.List;
 
@@ -34,7 +31,7 @@ public final class PacketTextDisplay {
     private final PacketContainer spawnPacket;
     private Location location;
 
-    public PacketTextDisplay(@NotNull Location location, @NotNull Component text, double insideX, double insideZ) {
+    public PacketTextDisplay(@NotNull Location location, @NotNull Component text) {
         if (location.getWorld() == null)
             throw new IllegalArgumentException("PacketTextDisplay needs a world");
 
@@ -42,7 +39,7 @@ public final class PacketTextDisplay {
         this.display = location.getWorld().createEntity(location, TextDisplay.class);
         display.setGravity(false);
         display.setInvulnerable(true);
-        display.setBillboard(Display.Billboard.FIXED);
+        display.setBillboard(Display.Billboard.CENTER);
         display.setSeeThrough(true);
         display.setShadowRadius(0);
         display.setShadowStrength(0);
@@ -53,13 +50,6 @@ public final class PacketTextDisplay {
         display.setDisplayHeight(3.0f);
         display.setTeleportDuration(5);
 
-        // Keep the text facing the unlocked side of the wall. Its orientation
-        // never changes with the viewer, unlike a CENTER billboard.
-        final float rotation = (float) Math.atan2(insideX, insideZ);
-        display.setTransformation(new Transformation(
-                new Vector3f(), new Quaternionf().rotationY(rotation),
-                new Vector3f(1, 1, 1), new Quaternionf()
-        ));
         display.text(text);
 
         final var handle = ((CraftEntity) display).getHandle();
