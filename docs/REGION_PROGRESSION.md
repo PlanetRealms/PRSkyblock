@@ -110,8 +110,9 @@ reversible after persistence/reload. Build and server execution still required.
 `guis/planet_region_unlock.json` for the title, background pattern, item
 materials/names/lores, and all named button slots. The named buttons are:
 
-- `status`: status slot; the actual item normally comes from the region's
-  `lockStatusItems` map, with this template as fallback.
+- `status_unlocked`, `status_in_progress`, `status_locked`: shared
+  status-item templates with their own configurable slots. Per-region
+  `lockStatusItems` have been removed.
 - `requirement_met` / `requirement_unmet`: templates for requirements.
 - `previous_page` / `next_page`: shown only when a page exists.
 - `unlock_available` / `unlock_locked` / `unlock_complete`: the purchase
@@ -129,16 +130,51 @@ requirement item additionally supports `<requirement>` (description),
 `<requirement_index>`, `<requirement_progress>` and
 `<requirement_status>`.
 
-The border hologram uses `borderHologramText` from the region file.
-Progress is evaluated once per region every 20 ticks (one second), not once
-per viewer. When the rendered Adventure component changes, the existing
-viewer-specific TextDisplays receive metadata updates through Bukkit. Their
-position is still adjusted every five ticks to follow player height. This
-avoids unnecessary entity respawns and a second packet lifecycle while the
-real Interaction hitbox remains clickable.
+Border label text comes from `memberBorderHologramText` and
+`visitorBorderHologramText` in each region file (MiniMessage; both support
+`<region>`). The legacy `borderHologramText` is accepted as a member-text
+fallback by the adapter, but bundled configs use the explicit fields.
+
+The label is now a detached, **packet-only** TextDisplay, using the same
+ProtocolLib/native-metadata approach as `PacketItemDisplay`. No Bukkit
+TextDisplay entity is spawned. It renders in front of the wall, 0.75 blocks
+into unlocked territory, using a fixed rotation toward that side rather than
+billboarding toward the player's camera. On crossing a differently oriented
+wall edge, the per-viewer display is recreated with the new fixed orientation.
+Position updates every five ticks follow the player's Y using relative entity
+movement packets; very large moves resynchronize with a destroy/spawn pair.
+
+Requirement progress is calculated once per region every 20 ticks (one second).
+Only changed Adventure components send metadata updates to affected viewers.
+Members receive the live requirements text and the separate Bukkit Interaction
+hitbox, which opens the GUI. Visitors receive their visitor message, with **no
+Interaction**. Menu access is restricted at its opening points (the border
+Interaction and Planet Upgrades), not inside the purchase GUI. Membership
+changes recreate the role-appropriate marker; chunk loads/unloads invalidate
+fake entity state so it can be sent again on the next update.
 
 ### Outstanding work
 
 The current GUI still restricts purchasing to a locally loaded planet.
 The cross-server unlock RPC marked FIXME is a separate change and needs
 server-side permission/requirement validation on the host before enabling it.
+
+
+### Packet label / GUI regression checklist
+
+- With an island member and a visitor at the same boundary, verify the two
+  configured text formats; only the member should be able to open the menu.
+- Fly and fall next to the wall; verify text stays ahead of the border without
+  rotating toward the player's camera, and the clickable hitbox follows Y.
+- Move around a corner and verify the fixed orientation updates to the new
+  inside-facing normal. Cross a chunk boundary and fly more than 8 blocks
+  vertically in one update interval; the fake display must remain visible.
+- Modify a requirement while standing at the border: the member's text should
+  update within one second without duplicate labels or blinking.
+- Unlock a region, lock it, remove membership and leave the world; verify
+  proper packet cleanup and absence of lingering Interactions.
+- Customize the three GUI status-item appearances/slots through
+  `planet_region_unlock.json` and verify pagination still avoids them.
+
+**Note:** Build and in-game verification are required for ProtocolLib relative
+movement on the deployed Paper/ProtocolLib versions.
