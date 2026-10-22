@@ -186,6 +186,10 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private void attemptUnlock(@NotNull HumanEntity viewer, @NotNull PlanetRegionConfig region,
                                @NotNull List<ActionRequirement> requirements) {
         final RemotePlanetData planetData = this.getPlanetData();
+        if (!planetData.getMembersUUIDs(true).contains(player.getPlayerId())) {
+            viewer.sendMessage(ColorUtils.color("<red>Only planet members can unlock regions."));
+            return;
+        }
         if (!planetData.getPlanetConfig().regionsConfig()
                 .canUnlock(planetData.getUnlockedRegions(), regionId)) {
             viewer.sendMessage(ColorUtils.color("<red>This region is no longer available."));
@@ -204,7 +208,11 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             viewer.sendMessage(ColorUtils.color("<red>The region could not be unlocked."));
             return;
         }
-        PlanetUpgradesActions.runRegionUpgradeActions(player, planetData, region);
+        // The unlock changed persistent planet ownership. Reward actions must
+        // receive the post-unlock snapshot, not the pre-purchase view.
+        PlanetUpgradesActions.runRegionUpgradeActions(
+                player, RemotePlanetData.of(planet.getPlanetData()), region
+        );
         new PlanetRegionUnlockGUI(player, planetId, regionId).show(viewer);
     }
 }
