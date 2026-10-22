@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -44,28 +46,32 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
     }
 
     private @NotNull RemotePlanetData getPlanetData() {
-        return java.util.Objects.requireNonNull(
+        return Objects.requireNonNull(
                 INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false),
-                "Planet data unavailable: " + planetId);
+                "Planet data unavailable: " + planetId
+        );
     }
 
     @Override
     protected void fill() {
         if (contentPane != null)
             this.getPanes().remove(contentPane);
+
         contentPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
 
         final RemotePlanetData data = getPlanetData();
         final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = data.getUnlockedRegions();
         final List<String> regions = progressionOrder(config);
-        final List<Integer> slots = radialSlots();
+        final List<Integer> slots = this.radialSlots();
         if (slots.isEmpty())
             throw new IllegalStateException("The planet_regions GUI has no available region slots");
 
         final int pages = Math.max(1, (regions.size() + slots.size() - 1) / slots.size());
         page = Math.clamp(page, 0, pages - 1);
+
         final int first = page * slots.size();
+
         for (int i = first; i < Math.min(first + slots.size(), regions.size()); i++) {
             final String id = regions.get(i);
             final PlanetRegionConfig region = config.getRegions().get(id);
@@ -74,30 +80,36 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     : config.canUnlock(unlocked, id)
                     ? PlanetRegionLockStatus.IN_PROGRESS
                     : PlanetRegionLockStatus.LOCKED;
-            final String button = "region_" + status.name().toLowerCase(java.util.Locale.ROOT);
+
+            final String button = "region_" + status.name().toLowerCase(Locale.ROOT);
             final TagResolver[] tags = {
                     Placeholder.component("region", region.displayName()),
                     Placeholder.parsed("region_id", id),
                     Placeholder.parsed("region_number", Integer.toString(i + 1))
             };
+
             contentPane.addItem(GuiButton.of(
-                    this.items.get(button).itemBuilder().clone()
-                            .addTagResolvers(tags).builder(),
-                    event -> {
-                        event.setCancelled(true);
-                        if (!getPlanetData().getMembersUUIDs(true).contains(event.getWhoClicked().getUniqueId()))
-                            return;
-                        new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
-                    }), Slot.fromIndex(slots.get(i - first)));
+                            this.items.get(button)
+                                    .itemBuilder()
+                                    .clone()
+                                    .addTagResolvers(tags)
+                                    .builder(),
+                            event -> {
+                                event.setCancelled(true);
+                                new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
+                            }
+                    ),
+                    Slot.fromIndex(slots.get(i - first))
+            );
         }
 
         if (page > 0)
-            this.setButton(contentPane, "previous_page", new TagResolver[0], event -> {
+            this.setButton(contentPane, "previous_page", new TagResolver[0], _ -> {
                 page--;
                 this.updateDefaults();
             });
         if (page + 1 < pages)
-            this.setButton(contentPane, "next_page", new TagResolver[0], event -> {
+            this.setButton(contentPane, "next_page", new TagResolver[0], _ -> {
                 page++;
                 this.updateDefaults();
             });
@@ -119,14 +131,18 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
             final String id = pending.removeFirst();
             if (!seen.add(id)) continue;
             ordered.add(id);
-            config.getRegions().get(id).unlocksRegions().stream()
-                    .sorted().forEach(pending::addLast);
+
+            final var region = config.getRegions().get(id);
+            region.unlocksRegions().stream()
+                    .sorted()
+                    .forEach(pending::addLast);
         }
         return ordered;
     }
 
     private List<Integer> radialSlots() {
         final Set<Integer> reserved = new HashSet<>();
+
         for (final String key : List.of("previous_page", "next_page"))
             reserved.addAll(this.items.get(key).slots());
 
@@ -135,14 +151,18 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
             if (mask.isEnabled(index % 9, index / 9) && !reserved.contains(index))
                 slots.add(index);
         }
+
         final int centerX = 4;
         final int centerY = (this.getRows() - 1) / 2;
         slots.sort(Comparator
                 .comparingInt((Integer index) ->
-                        Math.abs(index % 9 - centerX) + Math.abs(index / 9 - centerY))
+                        Math.abs(index % 9 - centerX) + Math.abs(index / 9 - centerY)
+                )
                 .thenComparingInt(index -> index % 9 < centerX ? 1 : 0)
                 .thenComparingInt(index -> Math.abs(index / 9 - centerY))
-                .thenComparingInt(index -> index));
+                .thenComparingInt(index -> index)
+        );
+
         return slots;
     }
 }
