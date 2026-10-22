@@ -16,7 +16,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -27,6 +29,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMember
  */
 @PRListener
 public class PlanetRegionUnlockProgressListener implements Listener {
+
     // Only the most recently observed milestone levels need caching. This is a
     // transient notification cache, not the source of truth for GUI progress.
     private final Map<UUID, Map<String, float[]>> progressByPlanet = new HashMap<>();
@@ -39,6 +42,7 @@ public class PlanetRegionUnlockProgressListener implements Listener {
             ));
             return;
         }
+
         this.update(event.getPlanetData());
     }
 
@@ -50,36 +54,52 @@ public class PlanetRegionUnlockProgressListener implements Listener {
     private void update(PlanetData data) {
         final var config = data.getPlanetConfig().regionsConfig();
         final var saved = data.getUnlockedRegions();
+        final UUID planetId = data.getPlanetId();
 
-        final Map<String, float[]> tracked = progressByPlanet.computeIfAbsent(data.getPlanetId(), _ -> new HashMap<>());
+        final Map<String, float[]> tracked = progressByPlanet.computeIfAbsent(planetId, _ -> new HashMap<>());
 
-        tracked.keySet().removeIf(id -> !config.canUnlock(saved, id));
+        final Set<String> unlockableRegions = new HashSet<>();
+        for (final String regionId : config.getRegions().keySet()) {
+            if (config.canUnlock(saved, regionId)) 
+                unlockableRegions.add(regionId);
+        }
+
+        tracked.keySet().removeIf(id -> !unlockableRegions.contains(id));
+
         final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
 
         for (final var entry : config.getRegions().entrySet()) {
             final String regionId = entry.getKey();
-            if (!config.canUnlock(saved, regionId)) continue;
+            if (!unlockableRegions.contains(regionId)) continue;
 
             final PlanetRegionConfig region = entry.getValue();
             if (region.progressRequirements().length == 0) continue;
 
-            final boolean firstObservation = !tracked.containsKey(regionId);
-            final float[] previous = tracked.computeIfAbsent(regionId, _ -> new float[region.requirements().size()]);
+            final int requirementCount = region.requirements().size();
+            float[] previous = tracked.get(regionId);
+            final boolean firstObservation = previous == null || previous.length != requirementCount;
+
+            if (firstObservation) {
+                previous = new float[requirementCount];
+                tracked.put(regionId, previous);
+            }
 
             for (final int index : region.progressRequirements()) {
                 final PlanetRegionRequirement requirement = region.requirements().get(index - 1);
                 if (requirement.thresholdMessage().isBlank()) continue;
 
                 final float progress = Math.clamp(requirement.requirement().getProgress(context) * 100f, 0f, 100f);
-                float reached = -1;
 
-                for (float threshold : region.progressIntervals()) {
-                    if (previous[index - 1] < threshold && progress >= threshold)
+                float reached = -1;
+                for (final float threshold : region.progressIntervals()) {
+                    if (previous[index - 1] < threshold && progress >= threshold) {
                         reached = Math.max(reached, threshold);
+                    }
                 }
+
                 // Do not repeat past thresholds when the server first observes
-                // an already-progressed region (e.g. after restart).
-                if (!firstObservation && reached >= 0)
+                // an already-progressed region (e.g. after restart or config shape change).
+                if (!firstObservation && reached >= 0) {
                     notifyAllOnlineMembers(
                             data.getMembersUUIDs(true),
                             null,
@@ -89,11 +109,13 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                             ),
                             INSTANCE.getSounds().get("planet-level-threshold-reached")
                     );
+                }
+
                 previous[index - 1] = progress;
             }
         }
 
-        if (tracked.isEmpty())
-            progressByPlanet.remove(data.getPlanetId());
+        if (tracked.isEmpty()) 
+            progressByPlanet.remove(planetId);
     }
 }
