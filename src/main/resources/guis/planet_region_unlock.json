@@ -1,0 +1,96 @@
+{
+  "title": "<gold><bold>Region: <region>",
+  "pattern": [
+    "111101111",
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "011101110"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "status": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<gray>Progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "requirement_met": {
+      "slot": 9,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><requirement>",
+        "lore": [
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<green>Completed"
+        ]
+      }
+    },
+    "requirement_unmet": {
+      "slot": 10,
+      "itemBuilder": {
+        "material": "RED_DYE",
+        "display": "<red><requirement>",
+        "lore": [
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<red>Not completed"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 45,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Previous page"
+      }
+    },
+    "next_page": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Next page"
+      }
+    },
+    "unlock_available": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green><bold>Unlock region",
+        "lore": [
+          "<gray>Complete all requirements to unlock.",
+          "<yellow>Click to unlock!"
+        ]
+      }
+    },
+    "unlock_locked": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Region locked",
+        "lore": [
+          "<gray>Unlock a connected region first."
+        ]
+      }
+    },
+    "unlock_complete": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "LIME_CONCRETE",
+        "display": "<green>Region unlocked",
+        "lore": [
+          "<gray>This region has been unlocked."
+        ]
+      }
+    }
+  }
+}
