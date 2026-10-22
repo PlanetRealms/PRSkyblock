@@ -16,10 +16,10 @@ import java.util.Set;
 @NotNullByDefault
 public final class PlanetBorder {
     private static final int MAX_AREA = 4_000_000;
-    
+
     @Getter
     private final Set<Long> cells;
-    
+
     private final int originX;
     private final int originZ;
     private final int width;
@@ -50,8 +50,12 @@ public final class PlanetBorder {
 
         final long rangeX = (long) maxX - minX + 1;
         final long rangeZ = (long) maxZ - minZ + 1;
-        if (rangeX <= 0 || rangeZ <= 0 || rangeX > Integer.MAX_VALUE
-                || rangeZ > Integer.MAX_VALUE || rangeX * rangeZ > MAX_AREA)
+        if (rangeX <= 0
+                || rangeZ <= 0
+                || rangeX > Integer.MAX_VALUE
+                || rangeZ > Integer.MAX_VALUE
+                || rangeX * rangeZ > MAX_AREA
+        )
             throw new IllegalArgumentException("Planet region area exceeds the supported X/Z range");
 
         this.originX = minX;
@@ -65,11 +69,11 @@ public final class PlanetBorder {
 
         this.outline = new PlanetBorderOutline(this);
     }
-    
+
     public static PlanetBorder fromCells(Set<Long> columns) {
         return new PlanetBorder(columns);
     }
-    
+
     public boolean contains(int x, int z) {
         final int index = this.index(x, z);
         return index >= 0 && this.occupied.get(index);
@@ -89,7 +93,7 @@ public final class PlanetBorder {
     public boolean isBorder(int x, int z) {
         return this.contains(x, z)
                 && (!this.contains(x + 1, z) || !this.contains(x - 1, z)
-                    || !this.contains(x, z + 1) || !this.contains(x, z - 1));
+                || !this.contains(x, z + 1) || !this.contains(x, z - 1));
     }
 
     private int index(int x, int z) {

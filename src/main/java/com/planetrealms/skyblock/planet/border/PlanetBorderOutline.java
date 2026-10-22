@@ -2,7 +2,8 @@ package com.planetrealms.skyblock.planet.border;
 
 import lombok.Getter;
 import org.bukkit.Location;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +19,7 @@ import java.util.Set;
  * borders disappear automatically. Each resulting contour is simplified for
  * rendering; precise collision always uses {@link PlanetBorder#contains}.</p>
  */
+@NotNullByDefault
 public final class PlanetBorderOutline {
     private static final int MAX_RUN_LENGTH = 16;
     private static final double MAX_DEVIATION_SQUARED = 0.72 * 0.72;
@@ -25,11 +27,11 @@ public final class PlanetBorderOutline {
     // It is not an inward velocity impulse.
     private static final double CONTACT_EPSILON = 0.002;
 
-    private final @NotNull PlanetBorder border;
+    private final PlanetBorder border;
     @Getter
-    private final @NotNull List<@NotNull Segment> segments;
+    private final List<Segment> segments;
 
-    PlanetBorderOutline(@NotNull PlanetBorder border) {
+    PlanetBorderOutline(PlanetBorder border) {
         this.border = border;
 
         // Direct each edge with owned cells on its left. These orientations
@@ -79,7 +81,7 @@ public final class PlanetBorderOutline {
         outgoing.computeIfAbsent(PlanetBorder.key(ax, az), ignored -> new ArrayList<>()).add(edge);
     }
 
-    private static Edge next(
+    private static @Nullable Edge next(
             Edge previous, Map<Long, List<Edge>> outgoing, Set<Edge> remaining, Edge first
     ) {
         Edge best = null;
@@ -148,7 +150,7 @@ public final class PlanetBorderOutline {
     /**
      * Find a wall contact and choose an inward-facing normal.
      */
-    public @NotNull Contact nearest(double x, double z) {
+    public Contact nearest(double x, double z) {
         Segment nearest = null;
         double best = Double.POSITIVE_INFINITY;
         for (final Segment segment : this.segments) {
@@ -165,7 +167,8 @@ public final class PlanetBorderOutline {
         final double dz = nearest.endZ - nearest.startZ;
         final double t = Math.clamp(
                 ((x - nearest.startX) * dx + (z - nearest.startZ) * dz) / (dx * dx + dz * dz)
-                , 0, 1);
+                , 0, 1
+        );
         final double px = nearest.startX + t * dx, pz = nearest.startZ + t * dz;
         final double length = nearest.length();
         double nx = -dz / length, nz = dx / length;
@@ -180,7 +183,7 @@ public final class PlanetBorderOutline {
      * Preserve movement parallel to the border, stopping at the last valid
      * position when a turn or narrow locked passage prevents sliding.
      */
-    public @NotNull Point constrain(
+    public Point constrain(
             double fromX, double fromZ, double toX, double toZ, double radius
     ) {
         if (!this.contains(fromX, fromZ, radius))
@@ -230,7 +233,7 @@ public final class PlanetBorderOutline {
     /**
      * Recover an exceptional player position outside the unlocked footprint.
      */
-    public @NotNull Point recover(double x, double z, double radius) {
+    public Point recover(double x, double z, double radius) {
         Point best = null;
         double bestDistance = Double.POSITIVE_INFINITY;
         for (final Segment segment : this.segments) {
@@ -290,7 +293,7 @@ public final class PlanetBorderOutline {
             return Math.hypot(this.endX - this.startX, this.endZ - this.startZ);
         }
 
-        public double distanceSquared(@NotNull Location location) {
+        public double distanceSquared(Location location) {
             return this.distanceSquared(location.getX(), location.getZ());
         }
 

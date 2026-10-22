@@ -137,15 +137,15 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 PlanetBorder.fromCells(owned),
                 memberText,
                 visitorText,
-                Set.copyOf(unlocksRegions),
-                List.copyOf(requirements),
+                unlocksRegions,
+                requirements,
                 progressRequirements,
                 progressIntervals,
-                List.copyOf(initiatorActions),
-                List.copyOf(memberActions),
-                Set.copyOf(unlockedMaterials),
-                Set.copyOf(unlockedSpawners),
-                Set.copyOf(unlockedGenerators)
+                initiatorActions,
+                memberActions,
+                unlockedMaterials,
+                unlockedSpawners,
+                unlockedGenerators
         );
     }
 
