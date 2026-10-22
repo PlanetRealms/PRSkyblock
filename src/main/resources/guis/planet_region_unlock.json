@@ -15,13 +15,6 @@
     }
   },
   "items": {
-    "status": {
-      "slot": 4,
-      "itemBuilder": {
-        "material": "BOOK",
-        "display": "<gray>Region status"
-      }
-    },
     "requirement_met": {
       "slot": 9,
       "itemBuilder": {

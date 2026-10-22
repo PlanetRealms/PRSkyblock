@@ -72,7 +72,8 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private @NotNull List<Integer> requirementSlots() {
         final Set<Integer> reserved = new HashSet<>();
         for (final String name : List.of(
-                "status", "previous_page", "next_page",
+                "status_unlocked", "status_in_progress", "status_locked",
+                "previous_page", "next_page",
                 "unlock_available", "unlock_locked", "unlock_complete")) {
             reserved.addAll(this.items.get(name).slots());
         }
@@ -119,7 +120,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
         final String statusItem = "status_" + status.name().toLowerCase(Locale.ROOT);
         final var statusBuilder = this.items.get(statusItem).itemBuilder();
-        for (final int slot : this.items.get("status").slots()) {
+        for (final int slot : this.items.get(statusItem).slots()) {
             this.contentPane.addItem(GuiButton.of(
                     statusBuilder.clone().addTagResolvers(resolvers).builder()), Slot.fromIndex(slot));
         }
