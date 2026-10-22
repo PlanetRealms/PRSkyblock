@@ -667,7 +667,7 @@ public class PlanetInstance {
         if (this.border.contains(home)) {
             for (final Player player : this.worldInstance.getBukkitWorld().getPlayers()) {
                 if (!this.border.contains(player.getLocation()))
-                    player.teleport(home);
+                    player.teleportAsync(home);
             }
         }
         return true;

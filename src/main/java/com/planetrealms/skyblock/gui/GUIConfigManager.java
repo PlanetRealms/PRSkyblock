@@ -105,7 +105,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         try (Stream<Path> stream = Files.walk(folder.toPath())) {
             final List<Path> paths = stream
                     .filter(path -> Files.isRegularFile(path)
-                            && path.getFileName().toString().endsWith(".json"))
+                            && path.getFileName().toString().endsWith(".json")
+                    )
                     .sorted()
                     .toList();
 

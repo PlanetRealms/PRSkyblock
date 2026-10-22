@@ -21,7 +21,9 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
-/** Restores level-upgrade milestone alerts for current region frontier requirements. */
+/**
+ * Restores level-upgrade milestone alerts for current region frontier requirements.
+ */
 @PRListener
 public class PlanetRegionUnlockProgressListener implements Listener {
     // Only the most recently observed milestone levels need caching. This is a
@@ -32,7 +34,8 @@ public class PlanetRegionUnlockProgressListener implements Listener {
     public void onUpdate(PlanetDataUpdateEvent event) {
         if (!Bukkit.isPrimaryThread()) {
             INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
-                    this.update(event.getPlanetData())));
+                    this.update(event.getPlanetData())
+            ));
             return;
         }
         this.update(event.getPlanetData());
@@ -41,8 +44,8 @@ public class PlanetRegionUnlockProgressListener implements Listener {
     private void update(PlanetData data) {
         final var config = data.getPlanetConfig().regionsConfig();
         final var saved = data.getUnlockedRegions();
-        final Map<String, float[]> tracked = progressByPlanet.computeIfAbsent(
-                data.getPlanetId(), _ -> new HashMap<>());
+        final Map<String, float[]> tracked = progressByPlanet.computeIfAbsent(data.getPlanetId(), _ -> new HashMap<>());
+        
         tracked.keySet().removeIf(id -> !config.canUnlock(saved, id));
         final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
 

@@ -23,19 +23,23 @@ public final class PlanetRegionsCmdExecutor extends PlanetCommandExecutor {
                 || !cooldown.addAndHandleActionCooldown(sender, "planet-regions-gui-open", 1500))
             return;
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
-            final var players = INSTANCE.getPlayerManager();
-            final UUID planetId = players.getPlanetIdForPlayer(playerId);
-            final PRPlayer player = players.getFromCache(playerId);
 
-            INSTANCE.getPlanetManager().runActionLocalOrRemoteSync(
-                    "planet_regions_cmd", sender, planetId,
-                    planet -> this.openGui(player, RemotePlanetData.of(planet.getPlanetData()), sender),
-                    (server, data) -> this.openGui(player, data, sender),
-                    () -> cooldown.addActionCooldown(sender, "planet-not-created-regions", 3000),
-                    true
-            );
-        }));
+        final var players = INSTANCE.getPlayerManager();
+        final UUID planetId = players.getPlanetIdForPlayer(playerId);
+        final PRPlayer player = players.getFromCache(playerId);
+
+        INSTANCE.getPlanetManager().runActionLocalOrRemoteSync(
+                "planet_regions_cmd",
+                sender,
+                planetId,
+                planet ->
+                        this.openGui(player, RemotePlanetData.of(planet.getPlanetData()), sender),
+                (_, data) ->
+                        this.openGui(player, data, sender),
+                () ->
+                        cooldown.addActionCooldown(sender, "planet-not-created-regions", 3000),
+                true
+        );
     }
 
     private void openGui(PRPlayer player, RemotePlanetData data, Player viewer) {

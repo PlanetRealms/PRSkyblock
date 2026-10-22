@@ -91,11 +91,15 @@ public class PlanetUpgradesActions {
                     );
                 });
     }
-    /** Apply restored per-region reward actions after a successful local unlock. */
-    public static void runRegionUpgradeActions(@NotNull PRPlayer player,
-                                               @NotNull RemotePlanetData planetData,
-                                               @NotNull PlanetRegionConfig planetRegionConfig) {
-        
+
+    /**
+     * Apply restored per-region reward actions after a successful local unlock.
+     */
+    // FIXME this is a little out of place but also fits here due to the member actions?? idk
+    public static void runRegionUnlockActions(@NotNull PRPlayer player,
+                                              @NotNull RemotePlanetData planetData,
+                                              @NotNull PlanetRegionConfig planetRegionConfig) {
+
         INSTANCE.getCustomActionManager().runAction(
                 new RemotePlanetActionContext(player, planetData),
                 planetRegionConfig.actionsForInitiator(),

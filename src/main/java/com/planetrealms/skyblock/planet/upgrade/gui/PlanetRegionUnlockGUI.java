@@ -263,7 +263,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         }
         // The unlock changed persistent planet ownership. Reward actions must
         // receive the post-unlock snapshot, not the pre-purchase view.
-        PlanetUpgradesActions.runRegionUpgradeActions(
+        PlanetUpgradesActions.runRegionUnlockActions(
                 player, RemotePlanetData.of(planet.getPlanetData()), region
         );
         new PlanetRegionUnlockGUI(player, planetId, regionId).show(viewer);

@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.planet.listener;
 
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
 import com.planetrealms.toolkit.task.Tasks;
@@ -25,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -89,8 +87,7 @@ public final class PlanetBorderListener {
         // positional recovery. Always accept movement BACK into the planet.
         if (!fromInside) {
             if (toInside) return;
-            final PlanetBorderOutline.Point recovered =
-                    outline.recover(to.getX(), to.getZ(), PLAYER_RADIUS);
+            final PlanetBorderOutline.Point recovered = outline.recover(to.getX(), to.getZ(), PLAYER_RADIUS);
             this.correctHorizontal(event, recovered);
             this.cancelOutwardVelocity(event, recovered, to);
             return;
@@ -106,7 +103,8 @@ public final class PlanetBorderListener {
             return;
 
         final PlanetBorderOutline.Point safe = outline.constrain(
-                from.getX(), from.getZ(), to.getX(), to.getZ(), PLAYER_RADIUS);
+                from.getX(), from.getZ(), to.getX(), to.getZ(), PLAYER_RADIUS
+        );
         if (safe.x() == to.getX() && safe.z() == to.getZ()) return;
 
         // This is necessary for client-directed walking input: cancelling
@@ -116,9 +114,12 @@ public final class PlanetBorderListener {
         this.cancelOutwardVelocity(event, safe, to);
     }
 
-    /** Restrict only X/Z and keep the client-provided falling/jumping Y. */
+    /**
+     * Restrict only X/Z and keep the client-provided falling/jumping Y.
+     */
     private void correctHorizontal(@NotNull PlayerMoveEvent event,
-                                   @NotNull PlanetBorderOutline.Point safe) {
+                                   @NotNull PlanetBorderOutline.Point safe
+    ) {
         final Location corrected = event.getTo().clone();
         corrected.setX(safe.x());
         corrected.setZ(safe.z());
