@@ -69,6 +69,7 @@ public final class PlanetBorderEffects implements Listener {
     private static final int EXIT_RADIUS = 28;
     private static final int MAX_RUNS_PER_PLAYER = 32;
     private static final int MAX_ACTIVE_PANELS = 192;
+    private static final int MAX_ADDITIONAL_TRANSITION_PANELS = 96;
     private static final double RETAINED_RUN_PRIORITY = 20.0;
     private static final double MOVE_REFRESH_SQUARED = 0.25;
 
@@ -170,15 +171,183 @@ public final class PlanetBorderEffects implements Listener {
                         geometry.rotation(), geometry.scale(), geometry.width(),
                         geometry.height(), UNLOCK_ANIMATION_TICKS);
             }
+            this.prepareIncomingPanels(nextRuns, matches);
         } catch (RuntimeException exception) {
             this.logPacketFailure(exception);
             this.refreshBorder();
             return;
         }
 
+        // Let the client render the initial incoming displays before sending
+        // their final transform; a spawn and animation in the same tick snaps.
+        this.incomingStartTask = this.planet.getPlanetScheduler().schedule(
+                "planet_border_incoming_start",
+                Tasks.later(INSTANCE, INCOMING_PANEL_START_DELAY, _ -> this.startIncomingMovement()));
         this.borderTransition = this.planet.getPlanetScheduler().schedule(
                 "planet_border_transition", Tasks.later(INSTANCE, UNLOCK_ANIMATION_TICKS,
                         _ -> this.finishBorderAnimation(nextRuns, matches)));
+    }
+
+    /**
+     * Spawn panels representing the new outline while the old wall is still
+     * visible. Each starts near the previous boundary and moves to its final
+     * location. This avoids popping in the entire final outline at the end.
+     */
+    private void prepareIncomingPanels(List<PlanetBorderOutline.Segment> nextRuns,
+                                       Map<Integer, Integer> matches) {
+        final World world = this.planet.getWorldInstance().getBukkitWorld();
+        final Set<PanelKey> reusable = new HashSet<>();
+        for (final var entry : this.panels.entrySet()) {
+            final Integer nextIndex = matches.get(entry.getKey().runIndex());
+            if (nextIndex != null && canReuse(entry.getValue(),
+                    this.runs.get(entry.getKey().runIndex()), nextRuns.get(nextIndex)))
+                reusable.add(new PanelKey(nextIndex, entry.getKey().band()));
+        }
+
+        final Map<Integer, PlanetBorderOutline.Point> starts = new HashMap<>();
+        for (final Player player : world.getPlayers()) {
+            final Viewer viewer = this.viewers.get(player.getUniqueId());
+            if (viewer == null) continue;
+
+            final Location location = player.getLocation();
+            final int centerBand = (int) Math.floor(location.getY() / PANEL_HEIGHT);
+            final int otherBand = location.getY() - centerBand * PANEL_HEIGHT < PANEL_HEIGHT / 2
+                    ? centerBand - 1 : centerBand + 1;
+            final List<Integer> candidates = new ArrayList<>();
+            final Map<Integer, Double> distances = new HashMap<>();
+
+            for (int index = 0; index < nextRuns.size(); index++) {
+                final var run = nextRuns.get(index);
+                final var start = starts.computeIfAbsent(index,
+                        i -> incomingStart(nextRuns.get(i), this.runs));
+                final double dx = start.x() - location.getX();
+                final double dz = start.z() - location.getZ();
+                final double distance = Math.min(run.distanceSquared(location), dx * dx + dz * dz);
+                if (distance > EXIT_RADIUS * EXIT_RADIUS) continue;
+                candidates.add(index);
+                distances.put(index, distance);
+            }
+
+            candidates.sort(Comparator.comparingDouble(distances::get));
+            for (int i = 0; i < Math.min(candidates.size(), MAX_RUNS_PER_PLAYER); i++) {
+                final int index = candidates.get(i);
+                for (final int band : new int[]{centerBand, otherBand}) {
+                    if ((band + 1) * PANEL_HEIGHT <= world.getMinHeight()
+                            || band * PANEL_HEIGHT >= world.getMaxHeight())
+                        continue;
+                    final PanelKey key = new PanelKey(index, band);
+                    if (reusable.contains(key)) continue;
+
+                    ActivePanel panel = this.incomingPanels.get(key);
+                    if (panel == null) {
+                        if (this.panels.size() + this.incomingPanels.size()
+                                >= MAX_ACTIVE_PANELS + MAX_ADDITIONAL_TRANSITION_PANELS)
+                            continue;
+                        panel = this.createIncomingPanel(world, nextRuns.get(index),
+                                band, starts.get(index));
+                        if (panel == null) continue;
+                        this.incomingPanels.put(key, panel);
+                    }
+                    if (panel.viewers.contains(player.getUniqueId())) continue;
+                    try {
+                        panel.display.show(player);
+                        panel.viewers.add(player.getUniqueId());
+                    } catch (RuntimeException exception) {
+                        this.hidePanel(panel, player);
+                        this.logPacketFailure(exception);
+                    }
+                }
+            }
+        }
+    }
+
+    private static PlanetBorderOutline.Point incomingStart(
+            PlanetBorderOutline.Segment target, List<PlanetBorderOutline.Segment> oldRuns) {
+        final double targetX = (target.startX() + target.endX()) / 2;
+        final double targetZ = (target.startZ() + target.endZ()) / 2;
+        double closestX = targetX;
+        double closestZ = targetZ;
+        double closestDistance = Double.POSITIVE_INFINITY;
+
+        for (final var old : oldRuns) {
+            final double dx = old.endX() - old.startX();
+            final double dz = old.endZ() - old.startZ();
+            final double t = Math.clamp(
+                    ((targetX - old.startX()) * dx + (targetZ - old.startZ()) * dz)
+                            / (dx * dx + dz * dz), 0.0, 1.0);
+            final double x = old.startX() + t * dx;
+            final double z = old.startZ() + t * dz;
+            final double distance = Math.pow(targetX - x, 2) + Math.pow(targetZ - z, 2);
+            if (distance >= closestDistance) continue;
+            closestDistance = distance;
+            closestX = x;
+            closestZ = z;
+        }
+        final double displacement = Math.sqrt(closestDistance);
+        final double factor = displacement > MAX_INCOMING_TRAVEL
+                ? MAX_INCOMING_TRAVEL / displacement : 1.0;
+        return new PlanetBorderOutline.Point(
+                targetX + (closestX - targetX) * factor,
+                targetZ + (closestZ - targetZ) * factor);
+    }
+
+    private @Nullable ActivePanel createIncomingPanel(
+            World world, PlanetBorderOutline.Segment target, int band,
+            PlanetBorderOutline.Point start) {
+        final double endX = (target.startX() + target.endX()) / 2;
+        final double endZ = (target.startZ() + target.endZ()) / 2;
+        double x = start.x();
+        double z = start.z();
+        if (!world.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4)) {
+            x = endX;
+            z = endZ;
+            if (!world.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4))
+                return null;
+        }
+
+        final float yaw = (float) -Math.atan2(target.endZ() - target.startZ(),
+                target.endX() - target.startX());
+        final Quaternionf rotation = new Quaternionf().rotationY(yaw);
+        final float length = (float) target.length();
+        final float bounds = (float) (2 * (length
+                + Math.max(Math.hypot(start.x() - x, start.z() - z),
+                        Math.hypot(endX - x, endZ - z))) + 2);
+        final PacketItemDisplay display = new PacketItemDisplay(
+                new Location(world, x, band * PANEL_HEIGHT + PANEL_HEIGHT / 2, z),
+                this.panelItem,
+                new Vector3f((float) (start.x() - x), 0, (float) (start.z() - z)),
+                rotation,
+                new Vector3f(length, (float) PANEL_HEIGHT, PANEL_DEPTH),
+                bounds, (float) PANEL_HEIGHT + 1);
+        final PanelGeometry destination = new PanelGeometry(
+                new Vector3f((float) (endX - x), 0, (float) (endZ - z)),
+                rotation, new Vector3f(length, (float) PANEL_HEIGHT, PANEL_DEPTH),
+                bounds, (float) PANEL_HEIGHT + 1);
+        return new ActivePanel(display, destination);
+    }
+
+    private void startIncomingMovement() {
+        this.incomingStartTask = null;
+        if (this.borderTransition == null) return;
+        for (final ActivePanel panel : this.incomingPanels.values()) {
+            if (panel.destination == null || panel.viewers.isEmpty()) continue;
+            final List<Player> recipients = new ArrayList<>();
+            for (final UUID id : panel.viewers) {
+                final Player player = Bukkit.getPlayer(id);
+                if (player != null && player.isOnline()
+                        && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                    recipients.add(player);
+            }
+            if (recipients.isEmpty()) continue;
+            final PanelGeometry geometry = panel.destination;
+            try {
+                panel.display.updateTransformation(recipients, geometry.translation(),
+                        geometry.rotation(), geometry.scale(), geometry.width(),
+                        geometry.height(), UNLOCK_ANIMATION_TICKS - INCOMING_PANEL_START_DELAY);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+            }
+        }
     }
 
     private void finishBorderAnimation(List<PlanetBorderOutline.Segment> nextRuns,
@@ -222,11 +391,30 @@ public final class PlanetBorderEffects implements Listener {
             viewer.lastRefresh = Long.MIN_VALUE;
         }
 
+        // Incoming displays have already been visible and moving for the whole
+        // transition, so keep them rather than recreating a full border here.
+        for (final var entry : this.incomingPanels.entrySet()) {
+            final PanelKey key = entry.getKey();
+            final ActivePanel panel = entry.getValue();
+            if (retained.putIfAbsent(key, panel) != null) {
+                for (final UUID id : panel.viewers) {
+                    final Player player = Bukkit.getPlayer(id);
+                    if (player != null && player.isOnline()) this.hidePanel(panel, player);
+                }
+                continue;
+            }
+            panel.destination = null;
+            for (final UUID id : panel.viewers) {
+                final Viewer viewer = this.viewers.get(id);
+                if (viewer != null) viewer.visible.add(key);
+            }
+        }
+        this.incomingPanels.clear();
+
         this.panels.clear();
         this.panels.putAll(retained);
         this.indexBorder();
         this.indexRegions();
-        this.revealUntilTick = this.tickCount + NEW_PANEL_REVEAL_TICKS;
     }
 
     /** Prefer exact matches; then reuse only short, nearly parallel moves. */
@@ -347,7 +535,10 @@ public final class PlanetBorderEffects implements Listener {
             this.borderTransition.cancel();
             this.borderTransition = null;
         }
-        this.revealUntilTick = 0;
+        if (this.incomingStartTask != null) {
+            this.incomingStartTask.cancel();
+            this.incomingStartTask = null;
+        }
         HandlerList.unregisterAll(this);
 
         for (final Viewer viewer : this.viewers.values()) {
@@ -360,6 +551,13 @@ public final class PlanetBorderEffects implements Listener {
             }
             this.clearMarkers(viewer);
         }
+        for (final ActivePanel panel : this.incomingPanels.values()) {
+            for (final UUID id : panel.viewers) {
+                final Player player = Bukkit.getPlayer(id);
+                if (player != null && player.isOnline()) this.hidePanel(panel, player);
+            }
+        }
+        this.incomingPanels.clear();
         this.viewers.clear();
         this.panels.clear();
         this.regionBorders.clear();
@@ -636,6 +834,12 @@ public final class PlanetBorderEffects implements Listener {
         }
         if (changed) viewer.lastRefresh = Long.MIN_VALUE;
 
+        // A client chunk unload also destroys any in-flight new border panel
+        // anchored there. Do not migrate such a panel into viewer.visible.
+        for (final ActivePanel panel : this.incomingPanels.values())
+            if (panel.display.isInChunk(chunkX, chunkZ))
+                panel.viewers.remove(player.getUniqueId());
+
         for (final String id : List.copyOf(viewer.markers.keySet())) {
             final RegionMarker marker = viewer.markers.get(id);
             if (marker != null && marker.text.isInChunk(chunkX, chunkZ))
@@ -898,10 +1102,16 @@ public final class PlanetBorderEffects implements Listener {
     private static final class ActivePanel {
         private final PacketItemDisplay display;
         private final Set<UUID> viewers = new HashSet<>();
+        private @Nullable PanelGeometry destination;
         private long emptySince = Long.MIN_VALUE;
 
         private ActivePanel(PacketItemDisplay display) {
+            this(display, null);
+        }
+
+        private ActivePanel(PacketItemDisplay display, @Nullable PanelGeometry destination) {
             this.display = display;
+            this.destination = destination;
         }
     }
 
