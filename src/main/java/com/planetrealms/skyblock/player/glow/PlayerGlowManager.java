@@ -95,6 +95,15 @@ public class PlayerGlowManager {
         return activeGlows.get(playerId);
     }
 
+    /**
+     * The current animation color used by nametag/team plugins such as TAB.
+     * Null means the glow is disabled (or currently at an off keyframe).
+     */
+    public @Nullable ChatColor getCurrentGlowColor(UUID playerId) {
+        final AnimationState state = activeGlows.get(playerId);
+        return state == null ? null : state.color;
+    }
+
     void removeActiveGlow(Player player) {
         if (activeGlows.remove(player.getUniqueId()) != null)
             this.unsetForViewers(player);
@@ -109,6 +118,10 @@ public class PlayerGlowManager {
         try {
             if (color == null)
                 api.unsetGlowing(target, viewer);
+            else if (Bukkit.getPluginManager().isPluginEnabled("TAB"))
+                // TAB owns the player's scoreboard team. Only send the glowing
+                // metadata flag; TAB applies the current color through %pr_glow_color%.
+                api.setGlowing(target, viewer);
             else
                 api.setGlowing(target, viewer, color);
         } catch (ReflectiveOperationException exception) {
