@@ -22,7 +22,9 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * Per-player, client-side collision along the exact cell boundary (not the
  * simplified visual outline). Never changes blocks in the actual world.
  *
- * Only nearby exposed columns are sent, in a moving vertical window.
+ * Only air blocks in nearby exposed columns are spoofed. This preserves
+ * real terrain, fluids and other client-visible block states. Swimmers in
+ * water rely on the server-side escape recovery instead of a solid fake wall.
  * PlayerChunkLoadEvent invalidates the cache so new chunk data cannot erase
  * the fake barrier without it being restored.
  */
@@ -71,7 +73,11 @@ public final class PlanetBorderFakeBlocks {
                             && Math.abs(bz + 0.5 - position.getZ()) < 0.8)
                         continue;
 
-                    wanted.add(new Position(bx, by, bz));
+                    // Never replace real terrain, water or other non-air blocks
+                    // with a client-side barrier. Existing solid blocks already
+                    // have vanilla collision; fluids must remain visible.
+                    if (world.getBlockAt(bx, by, bz).getType().isAir())
+                        wanted.add(new Position(bx, by, bz));
                 }
             }
         }
@@ -144,8 +150,17 @@ public final class PlanetBorderFakeBlocks {
         for (final var entry : this.viewers.entrySet()) {
             final Player player = org.bukkit.Bukkit.getPlayer(entry.getKey());
             if (player == null || player.getWorld() != world) continue;
+
+            // Real blocks may have changed while the player stood still (water
+            // flow, growth, block placement). Rebuild the air-only wall first,
+            // restoring any formerly fake locations now occupied by real blocks.
+            final Viewer viewer = entry.getValue();
+            viewer.invalidate();
+            this.update(player, player.getLocation());
+            if (viewer.x == Integer.MIN_VALUE) continue;
+
             final Map<Location, BlockData> changes = new HashMap<>();
-            for (final Position pos : entry.getValue().blocks) {
+            for (final Position pos : viewer.blocks) {
                 if (sent(player, world, pos.x, pos.z))
                     changes.put(pos.location(world), BARRIER);
             }
