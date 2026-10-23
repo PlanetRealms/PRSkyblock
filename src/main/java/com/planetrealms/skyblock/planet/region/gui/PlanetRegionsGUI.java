@@ -86,23 +86,23 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     ? PlanetRegionLockStatus.IN_PROGRESS
                     : PlanetRegionLockStatus.LOCKED;
 
-            final String button = "region_" + status.name().toLowerCase(Locale.ROOT);
+            final List<Requirement> requirements = region.requirements().stream()
+                    .map(entry -> (Requirement) entry.requirement())
+                    .toList();
+            final String button = status == PlanetRegionLockStatus.IN_PROGRESS
+                    && requirements.stream().allMatch(requirement -> requirement.isMet(requirementContext))
+                    ? "region_available"
+                    : "region_" + status.name().toLowerCase(Locale.ROOT);
 
             final float progress = status == PlanetRegionLockStatus.UNLOCKED
                     ? 1.0f
-                    : RequirementUtils.getRequirementsProgress(
-                            region.requirements().stream()
-                                    .map(entry -> (Requirement) entry.requirement())
-                                    .toList(),
-                            requirementContext
-                    );
+                    : RequirementUtils.getRequirementsProgress(requirements, requirementContext);
 
             final TagResolver[] tags = {
                     Placeholder.component("region", region.displayName()),
                     Placeholder.parsed("region_id", id),
                     Placeholder.parsed("region_number", Integer.toString(i + 1)),
-                    Placeholder.parsed("progress",
-                            String.format(Locale.ROOT, "%.1f", Math.clamp(progress, 0, 1) * 100))
+                    Placeholder.parsed("progress", RequirementUtils.formatProgressPercentage(progress))
             };
 
             contentPane.addItem(GuiButton.of(

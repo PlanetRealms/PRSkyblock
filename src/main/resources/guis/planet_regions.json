@@ -40,19 +40,6 @@
         ]
       }
     },
-    "region_locked": {
-      "slot": 24,
-      "itemBuilder": {
-        "material": "RED_STAINED_GLASS_PANE",
-        "display": "<red><bold><region>",
-        "lore": [
-          "<red>Locked",
-          "<gray>Unlock an adjacent region first",
-          "<gray>Requirements: <yellow><progress>%",
-          "<yellow>Click to view details"
-        ]
-      }
-    },
     "previous_page": {
       "slot": 48,
       "itemBuilder": {
@@ -65,6 +52,32 @@
       "itemBuilder": {
         "material": "ARROW",
         "display": "<yellow>Next regions"
+      }
+    },
+    "region_available": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>Ready to unlock!",
+          "<gray>All requirements completed",
+          "<gray>Progress: <green><progress>%",
+          "<yellow>Click to open unlock menu"
+        ]
+      }
+    },
+    "region_locked": {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red><bold><region>",
+        "lore": [
+          "<red>Locked",
+          "<gray>Unlock an adjacent region first",
+          "<gray>Requirements: <yellow><progress>%",
+          "<yellow>Click to view details"
+        ]
       }
     }
   }

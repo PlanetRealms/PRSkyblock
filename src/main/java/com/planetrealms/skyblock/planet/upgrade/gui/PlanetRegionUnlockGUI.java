@@ -158,10 +158,8 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         );
         resolvers[requirementResolvers.length + 2] = Placeholder.parsed(
                 "progress",
-                String.format(
-                        Locale.ROOT,
-                        "%.1f",
-                        Math.clamp(RequirementUtils.getRequirementsProgress(requirements, context), 0, 1) * 100
+                RequirementUtils.formatProgressPercentage(
+                        RequirementUtils.getRequirementsProgress(requirements, context)
                 )
         );
 
@@ -289,7 +287,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         final ActionRequirement requirement = region.requirements().get(index).requirement();
 
         final boolean met = requirement.isMet(context);
-        final float percent = Math.clamp(requirement.getProgress(context), 0, 1) * 100;
 
         final TagResolver[] tags = Arrays.copyOf(commonResolvers, commonResolvers.length + 6);
         final int start = commonResolvers.length;
@@ -304,7 +301,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         );
         tags[start + 2] = Placeholder.parsed(
                 "requirement_progress",
-                String.format(Locale.ROOT, "%.1f", percent)
+                RequirementUtils.formatProgressPercentage(requirement.getProgress(context))
         );
         tags[start + 3] = Placeholder.component(
                 "requirement_status",
