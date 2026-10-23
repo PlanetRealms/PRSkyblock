@@ -438,20 +438,41 @@ public final class PlanetBorderEffects implements Listener {
             panel.viewers.clear();
         }
 
-        // A display anchored to its old chunk may disappear when that chunk
-        // unloads. Only such cross-chunk moves are replaced after animation.
+        // Cross-chunk moves need a new spawn origin. Replace the display in
+        // the same tick rather than leaving a visible hole until the next
+        // periodic viewer update (which can take another five ticks).
+        final World world = this.planet.getWorldInstance().getBukkitWorld();
         for (final PanelKey key : completed.reanchor) {
             final ActivePanel panel = this.panels.remove(key);
             if (panel == null) continue;
-            for (final UUID id : panel.viewers) {
+
+            final Set<UUID> recipients = Set.copyOf(panel.viewers);
+            for (final UUID id : recipients) {
                 final Player player = Bukkit.getPlayer(id);
-                if (player != null && player.isOnline()
-                        && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                if (player != null && player.isOnline() && player.getWorld() == world)
                     this.hidePanel(panel, player);
                 final Viewer viewer = this.viewers.get(id);
                 if (viewer != null) viewer.visible.remove(key);
             }
             panel.viewers.clear();
+
+            final ActivePanel anchored = this.obtainPanel(world, key);
+            if (anchored == null) continue;
+            for (final UUID id : recipients) {
+                final Viewer viewer = this.viewers.get(id);
+                final Player player = Bukkit.getPlayer(id);
+                if (viewer == null || player == null || !player.isOnline()
+                        || player.getWorld() != world) continue;
+                try {
+                    anchored.display.show(player);
+                    anchored.viewers.add(id);
+                    viewer.visible.add(key);
+                    anchored.emptySince = Long.MIN_VALUE;
+                } catch (RuntimeException exception) {
+                    this.logPacketFailure(exception);
+                    this.hidePanel(anchored, player);
+                }
+            }
         }
 
         // Wide culling bounds are needed during travel, but must not remain
