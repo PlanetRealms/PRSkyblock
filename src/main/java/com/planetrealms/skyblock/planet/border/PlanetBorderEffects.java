@@ -68,7 +68,6 @@ public final class PlanetBorderEffects implements Listener {
     private static final int EXIT_RADIUS = 28;
     private static final int MAX_RUNS_PER_PLAYER = 32;
     private static final int MAX_ACTIVE_PANELS = 192;
-    private static final int MAX_ADDITIONAL_TRANSITION_PANELS = 96;
     private static final double RETAINED_RUN_PRIORITY = 20.0;
     private static final double MOVE_REFRESH_SQUARED = 0.25;
 
@@ -225,6 +224,16 @@ public final class PlanetBorderEffects implements Listener {
             final Viewer viewer = this.viewers.get(player.getUniqueId());
             if (viewer == null) continue;
 
+            // Reused panels are already visible and consume the usual visual
+            // budget. Don't select another 32 incoming runs on top of them.
+            final Set<Integer> retainedRuns = new HashSet<>();
+            for (final PanelKey visible : viewer.visible) {
+                final Integer mapped = matches.get(visible.runIndex());
+                if (mapped != null) retainedRuns.add(mapped);
+            }
+            final int availableRuns = MAX_RUNS_PER_PLAYER - retainedRuns.size();
+            if (availableRuns <= 0) continue;
+
             final Location location = player.getLocation();
             final int centerBand = (int) Math.floor(location.getY() / PANEL_HEIGHT);
             final int otherBand = location.getY() - centerBand * PANEL_HEIGHT < PANEL_HEIGHT / 2
@@ -239,13 +248,13 @@ public final class PlanetBorderEffects implements Listener {
                 final double dx = start.x() - location.getX();
                 final double dz = start.z() - location.getZ();
                 final double distance = Math.min(run.distanceSquared(location), dx * dx + dz * dz);
-                if (distance > EXIT_RADIUS * EXIT_RADIUS) continue;
+                if (distance > ENTER_RADIUS * ENTER_RADIUS) continue;
                 candidates.add(index);
                 distances.put(index, distance);
             }
 
             candidates.sort(Comparator.comparingDouble(distances::get));
-            for (int i = 0; i < Math.min(candidates.size(), MAX_RUNS_PER_PLAYER); i++) {
+            for (int i = 0; i < Math.min(candidates.size(), availableRuns); i++) {
                 final int index = candidates.get(i);
                 for (final int band : new int[]{centerBand, otherBand}) {
                     if ((band + 1) * PANEL_HEIGHT <= world.getMinHeight()
@@ -257,7 +266,7 @@ public final class PlanetBorderEffects implements Listener {
                     ActivePanel panel = this.incomingPanels.get(key);
                     if (panel == null) {
                         if (this.panels.size() + this.incomingPanels.size()
-                                >= MAX_ACTIVE_PANELS + MAX_ADDITIONAL_TRANSITION_PANELS)
+                                >= MAX_ACTIVE_PANELS)
                             continue;
                         panel = this.createIncomingPanel(world, nextRuns.get(index),
                                 band, starts.get(index));
@@ -688,7 +697,6 @@ public final class PlanetBorderEffects implements Listener {
                 panel.viewers.add(viewer.playerId);
                 panel.emptySince = Long.MIN_VALUE;
                 viewer.visible.add(key);
- 
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
                 // A partially delivered spawn must not remain client-side.
