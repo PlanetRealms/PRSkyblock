@@ -331,7 +331,7 @@ public final class PlanetBorderEffects implements Listener {
         this.incomingStartTask = null;
         if (this.borderTransition == null) return;
         for (final ActivePanel panel : this.incomingPanels.values()) {
-            if (panel.destination == null || panel.viewers.isEmpty()) continue;
+            if (panel.destination == null) continue;
             final List<Player> recipients = new ArrayList<>();
             for (final UUID id : panel.viewers) {
                 final Player player = Bukkit.getPlayer(id);
@@ -339,7 +339,8 @@ public final class PlanetBorderEffects implements Listener {
                         && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
                     recipients.add(player);
             }
-            if (recipients.isEmpty()) continue;
+            // Also update panels with no viewers. They may be reused after
+            // the transition, so their cached metadata must be at the target.
             final PanelGeometry geometry = panel.destination;
             try {
                 panel.display.updateTransformation(recipients, geometry.translation(),
@@ -347,6 +348,9 @@ public final class PlanetBorderEffects implements Listener {
                         geometry.height(), UNLOCK_ANIMATION_TICKS - INCOMING_PANEL_START_DELAY);
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
+                // Never retain a display whose cached final transform failed.
+                this.refreshBorder();
+                return;
             }
         }
     }
