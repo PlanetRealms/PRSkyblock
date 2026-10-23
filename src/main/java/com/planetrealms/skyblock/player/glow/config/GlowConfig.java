@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.glow.config;
 
 import org.bukkit.ChatColor;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -10,12 +10,13 @@ import java.util.List;
  * One repeating animation. A single keyframe represents a static glow.
  * The last keyframe's color is held until the cycle restarts.
  */
-public record GlowConfig(int durationTicks, @NotNull List<@NotNull GlowKeyframe> keyframes) {
+@NotNullByDefault
+public record GlowConfig(int durationTicks, List<GlowKeyframe> keyframes) {
 
     public GlowConfig {
         if (durationTicks <= 0)
             throw new IllegalArgumentException("Glow animation durationTicks must be positive");
-        if (keyframes == null || keyframes.isEmpty())
+        if (keyframes.isEmpty())
             throw new IllegalArgumentException("Glow animation must contain at least one keyframe");
 
         keyframes = List.copyOf(keyframes);
