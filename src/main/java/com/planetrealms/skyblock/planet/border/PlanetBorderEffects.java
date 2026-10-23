@@ -278,7 +278,7 @@ public final class PlanetBorderEffects implements Listener {
         this.panels.putAll(reused);
         this.indexBorder();
         this.indexRegions();
-        this.growNewPanels(new HashSet<>(matched.values()));
+        resized.addAll(this.growNewPanels(new HashSet<>(matched.values())));
         for (final Viewer viewer : this.viewers.values()) {
             // Remove old unlock markers immediately. They are unrelated to
             // the rendered panel transition.
@@ -288,8 +288,14 @@ public final class PlanetBorderEffects implements Listener {
             }
         }
 
+        // Force each viewer to reconcile the *new* outline immediately. Some
+        // viewers never received the old display matched to a particular run,
+        // and must not wait until the whole animation finishes to see it.
+        for (final Viewer viewer : this.viewers.values())
+            viewer.lastRefresh = Long.MIN_VALUE;
+
         this.transition = new BorderTransition(this.tickCount + EXPANSION_TICKS,
-                Set.copyOf(this.viewers.keySet()), retiring, reanchor, resized);
+                retiring, reanchor, resized);
     }
 
     /**
@@ -297,8 +303,9 @@ public final class PlanetBorderEffects implements Listener {
      * reuse. Spawn only currently visible new runs at almost-zero width,
      * then expand them client-side using the same interpolation interval.
      */
-    private void growNewPanels(Set<Integer> matchedTargets) {
+    private Set<PanelKey> growNewPanels(Set<Integer> matchedTargets) {
         final Map<PanelKey, List<Player>> recipients = new HashMap<>();
+        final Set<PanelKey> grown = new HashSet<>();
         for (final Viewer viewer : this.viewers.values()) {
             final Player player = Bukkit.getPlayer(viewer.playerId);
             if (player == null || !player.isOnline()
@@ -360,6 +367,7 @@ public final class PlanetBorderEffects implements Listener {
             }
             if (shown.isEmpty()) continue;
             this.panels.put(key, panel);
+            grown.add(key);
             final var run = this.runs.get(key.runIndex());
             try {
                 panel.display.interpolateTo(shown,
@@ -373,6 +381,7 @@ public final class PlanetBorderEffects implements Listener {
                 this.logPacketFailure(exception);
             }
         }
+        return grown;
     }
 
     private void animatePanel(ActivePanel panel, Location center, float yaw, float length,
@@ -538,15 +547,10 @@ public final class PlanetBorderEffects implements Listener {
         for (final Player player : this.planet.getWorldInstance().getBukkitWorld().getPlayers()) {
             final Viewer viewer = this.viewers.computeIfAbsent(player.getUniqueId(), Viewer::new);
             viewer.seenAt = this.tickCount;
-            if (this.transition != null
-                    && this.transition.existingViewers.contains(player.getUniqueId())) {
-                // The existing panels are animating. New arrivals may see the
-                // finished target geometry without disrupting those panels.
-                this.updateMarkers(player, viewer, player.getLocation(),
-                        members.contains(player.getUniqueId()));
-            } else {
-                this.updatePlayer(player, viewer, members.contains(player.getUniqueId()));
-            }
+            // Keep normal visibility reconciliation running during animations.
+            // Otherwise segments that are matched globally but missing for a
+            // particular viewer remain invisible until the animation ends.
+            this.updatePlayer(player, viewer, members.contains(player.getUniqueId()));
         }
 
         final Iterator<Viewer> iterator = this.viewers.values().iterator();
@@ -999,7 +1003,7 @@ public final class PlanetBorderEffects implements Listener {
     private record RunMatch(int oldIndex, int newIndex, double score) {
     }
 
-    private record BorderTransition(long endTick, Set<UUID> existingViewers,
+    private record BorderTransition(long endTick,
                                     List<ActivePanel> retiring, Set<PanelKey> reanchor,
                                     Set<PanelKey> resized) {
     }
