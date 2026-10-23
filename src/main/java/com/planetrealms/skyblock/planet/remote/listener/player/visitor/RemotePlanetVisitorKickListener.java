@@ -1,12 +1,13 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.visitor;
 
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorKickEvent;
+import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -26,23 +27,25 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
         final UUID planetId = event.getPlanetId();
         final UUID visitorId = event.getKickedVisitorId();
 
-        final Player visitorPlayer = Bukkit.getPlayer(visitorId);
-        final PlanetInstance planetInstance = planetManager.get(planetId);
-        if (visitorPlayer == null || planetInstance == null) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_INSTANCE,
-                    "Kicking visitor from local planet but visitor or planet is null: visitorId=%s, planetId=%s, kickerId=%s".formatted(
-                            visitorId,
-                            planetId,
-                            playerId
-                    )
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            final Player visitorPlayer = Bukkit.getPlayer(visitorId);
+            final PlanetInstance planetInstance = planetManager.get(planetId);
+            if (visitorPlayer == null || planetInstance == null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_INSTANCE,
+                        "Kicking visitor from local planet but visitor or planet is null: visitorId=%s, planetId=%s, kickerId=%s".formatted(
+                                visitorId,
+                                planetId,
+                                playerId
+                        )
+                );
+                return;
+            }
+            PlanetVisitorKickCmdExecutor.handleVisitorKick(
+                    planetInstance,
+                    playerId,
+                    visitorPlayer
             );
-            return;
-        }
-        PlanetVisitorKickCmdExecutor.handleVisitorKick(
-                planetInstance,
-                playerId,
-                visitorPlayer
-        );
+        }));
     }
 }
