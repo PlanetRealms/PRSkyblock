@@ -265,7 +265,14 @@ public final class PlanetBorderEffects implements Listener {
                 resized.add(nextKey);
 
                 final Location origin = panel.display.getOrigin();
-                if ((origin.getBlockX() >> 4) != ((int) Math.floor(midpointX(next)) >> 4)
+                final double moved = Math.hypot(origin.getX() - midpointX(next),
+                        origin.getZ() - midpointZ(next));
+                // Display culling is centered on the entity's spawn position,
+                // not its transform translation. Large same-chunk movements
+                // need reanchoring too, or the panel can disappear entirely
+                // despite being visible within the player's view.
+                if (moved > Math.max(2.0, next.length() * 0.25)
+                        || (origin.getBlockX() >> 4) != ((int) Math.floor(midpointX(next)) >> 4)
                         || (origin.getBlockZ() >> 4) != ((int) Math.floor(midpointZ(next)) >> 4))
                     reanchor.add(nextKey);
             }
