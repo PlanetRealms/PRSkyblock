@@ -124,9 +124,9 @@ public final class PlanetBorderEffects implements Listener {
     /**
      * Animate an unlock without throwing away every packet entity. The actual
      * planet border has already changed; only the visual outline is delayed.
-     * Unchanged panels keep their IDs, nearby parallel panels move/resize, and
-     * unmatched old panels retract. Newly needed panels grow into view after
-     * the transition.
+     * Unchanged panels keep their IDs, nearby parallel panels move/resize,
+     * unmatched old panels retreat at full size, and incoming panels move
+     * towards the final outline in parallel.
      */
     public void animateBorder() {
         if (!Bukkit.isPrimaryThread())
@@ -191,7 +191,8 @@ public final class PlanetBorderEffects implements Listener {
     /**
      * Spawn panels representing the new outline while the old wall is still
      * visible. Each starts near the previous boundary and moves to its final
-     * location. This avoids popping in the entire final outline at the end.
+     * location. New panels keep their full width: the effect is outward
+     * movement, not collapsing old walls or expanding new ones from zero.
      */
     private void prepareIncomingPanels(List<PlanetBorderOutline.Segment> nextRuns,
                                        Map<Integer, Integer> matches) {
@@ -578,8 +579,8 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private void tick() {
-        // Old panels stay visible during the short visual transition; collision
-        // already uses the new border. Resume viewer selection at completion.
+        // Keep the initial and incoming panels visible while the client animates.
+        // Collision already uses the new border. Resume selection on completion.
         if (this.borderTransition != null) {
             this.tickCount += UPDATE_TICKS;
             return;
