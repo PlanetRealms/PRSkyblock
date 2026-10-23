@@ -58,9 +58,8 @@ public final class PlanetBorderEffects implements Listener {
     private static final int UPDATE_TICKS = 5;
     private static final int UNLOCK_ANIMATION_TICKS = 32;
     private static final int INCOMING_PANEL_START_DELAY = 2;
-    private static final double MAX_INCOMING_TRAVEL = 12.0;
+    private static final double MAX_INCOMING_TRAVEL = 4.0;
     private static final double MAX_REUSE_DISTANCE = 7.0;
-    private static final double RETREAT_DISTANCE = 6.0;
     private static final int TEXT_UPDATE_TICKS = 20;
     private static final int STATIONARY_REFRESH_TICKS = 40;
     private static final int IDLE_RETENTION_TICKS = 40;
@@ -125,8 +124,9 @@ public final class PlanetBorderEffects implements Listener {
      * Animate an unlock without throwing away every packet entity. The actual
      * planet border has already changed; only the visual outline is delayed.
      * Unchanged panels keep their IDs, nearby parallel panels move/resize,
-     * unmatched old panels retreat at full size, and incoming panels move
-     * towards the final outline in parallel.
+     * while panels without a target are replaced in the same tick. Only one
+     * representation of each changed section remains visible: incoming panels
+     * slide into place without overlapping outgoing panels.
      */
     public void animateBorder() {
         if (!Bukkit.isPrimaryThread())
@@ -148,18 +148,34 @@ public final class PlanetBorderEffects implements Listener {
         this.regionTexts.clear();
 
         try {
-            for (final var entry : this.panels.entrySet()) {
+            // Replace unmatched geometry in the SAME tick. Keeping both old
+            // and new walls for the full transition renders several layers
+            // of large translucent panels on top of each other.
+            final Iterator<Map.Entry<PanelKey, ActivePanel>> iterator =
+                    this.panels.entrySet().iterator();
+            while (iterator.hasNext()) {
+                final var entry = iterator.next();
+                final PanelKey key = entry.getKey();
                 final ActivePanel panel = entry.getValue();
-                final PlanetBorderOutline.Segment old = this.runs.get(entry.getKey().runIndex());
-                final Integer targetIndex = matches.get(entry.getKey().runIndex());
+                final PlanetBorderOutline.Segment old = this.runs.get(key.runIndex());
+                final Integer targetIndex = matches.get(key.runIndex());
                 final PlanetBorderOutline.Segment target =
                         targetIndex == null ? null : nextRuns.get(targetIndex);
+                if (target == null || !canReuse(panel, old, target)) {
+                    // Retire it now, not after the animation. Its replacement
+                    // will start moving this tick, without rendering both.
+                    for (final UUID id : panel.viewers) {
+                        final Player player = Bukkit.getPlayer(id);
+                        if (player != null && player.isOnline()) this.hidePanel(panel, player);
+                        final Viewer viewer = this.viewers.get(id);
+                        if (viewer != null) viewer.visible.remove(key);
+                    }
+                    iterator.remove();
+                    continue;
+                }
+                if (old.equals(target)) continue;
 
-                if (target != null && old.equals(target)) continue;
-
-                final PanelGeometry geometry = target != null && canReuse(panel, old, target)
-                        ? geometryAt(target, panel.display.getLocation())
-                        : retreatGeometry(old, panel.display.getLocation());
+                final PanelGeometry geometry = geometryAt(target, panel.display.getLocation());
                 final List<Player> recipients = new ArrayList<>();
                 for (final UUID id : panel.viewers) {
                     final Player viewer = Bukkit.getPlayer(id);
@@ -189,10 +205,9 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     /**
-     * Spawn panels representing the new outline while the old wall is still
-     * visible. Each starts near the previous boundary and moves to its final
-     * location. New panels keep their full width: the effect is outward
-     * movement, not collapsing old walls or expanding new ones from zero.
+     * Create only the missing panels of the target outline after unmatched
+     * old panels have been removed. The short inward offset makes them glide
+     * outward, without piling up distant panels on the previous boundary.
      */
     private void prepareIncomingPanels(List<PlanetBorderOutline.Segment> nextRuns,
                                        Map<Integer, Integer> matches) {
@@ -396,8 +411,8 @@ public final class PlanetBorderEffects implements Listener {
             viewer.lastRefresh = Long.MIN_VALUE;
         }
 
-        // Incoming displays have already been visible and moving for the whole
-        // transition, so keep them rather than recreating a full border here.
+        // Incoming displays already replaced obsolete segments at the start
+        // of the transition. Adopt them without a second spawn.
         for (final var entry : this.incomingPanels.entrySet()) {
             final PanelKey key = entry.getKey();
             final ActivePanel panel = entry.getValue();
@@ -499,21 +514,6 @@ public final class PlanetBorderEffects implements Listener {
                 new Vector3f((float) (x - origin.getX()), 0, (float) (z - origin.getZ())),
                 new Quaternionf().rotationY(yaw),
                 new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
-                width, (float) PANEL_HEIGHT + 1);
-    }
-
-    private static PanelGeometry retreatGeometry(PlanetBorderOutline.Segment run, Location origin) {
-        final double dx = run.endX() - run.startX();
-        final double dz = run.endZ() - run.startZ();
-        final double length = run.length();
-        final double x = (run.startX() + run.endX()) / 2 + RETREAT_DISTANCE * dz / length;
-        final double z = (run.startZ() + run.endZ()) / 2 - RETREAT_DISTANCE * dx / length;
-        final float width = (float) (2 * (length
-                + Math.hypot(x - origin.getX(), z - origin.getZ())) + 2);
-        return new PanelGeometry(
-                new Vector3f((float) (x - origin.getX()), 0, (float) (z - origin.getZ())),
-                new Quaternionf().rotationY((float) -Math.atan2(dz, dx)),
-                new Vector3f((float) length, (float) PANEL_HEIGHT, PANEL_DEPTH),
                 width, (float) PANEL_HEIGHT + 1);
     }
 
