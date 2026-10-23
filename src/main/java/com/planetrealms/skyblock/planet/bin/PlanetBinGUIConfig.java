@@ -15,7 +15,7 @@ public class PlanetBinGUIConfig extends GUIConfig {
 
     public PlanetBinGUIConfig(@NotNull String title,
                               @NotNull String @NotNull[] pattern,
-                              @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
+                              @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
                               @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                               @NotNull String @NotNull[] itemPattern,
                               @NotNull List<@NotNull String> itemLore) {

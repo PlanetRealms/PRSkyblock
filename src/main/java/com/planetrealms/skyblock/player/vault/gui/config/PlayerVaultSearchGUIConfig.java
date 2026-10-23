@@ -13,7 +13,7 @@ public class PlayerVaultSearchGUIConfig extends GUIConfig {
 
     public PlayerVaultSearchGUIConfig(@NotNull String title,
                                       @NotNull String @NotNull[] pattern,
-                                      @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
+                                      @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
                                       @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                                       @NotNull List<@NotNull String> entryLore) {
         super(title, pattern, buttonMappings, items);

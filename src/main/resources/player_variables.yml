@@ -1,0 +1,9 @@
+# The only player variables allowed in commands and PlaceholderAPI.
+# Each variable must have a default string value. The default is used
+# whenever the player has no custom override (including after /playervar remove).
+# Edit this file and run /adminpr reload to update the definitions.
+variables:
+  name_color:
+    default: "<white>"
+  chat_color:
+    default: "<white>"

@@ -29,6 +29,7 @@ import com.planetrealms.skyblock.player.momentum.MomentumData;
 import com.planetrealms.skyblock.player.pet.PlayerPet;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import com.planetrealms.skyblock.player.vault.PlayerVault;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
@@ -48,6 +49,7 @@ import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -135,6 +137,8 @@ public class PRPlayer {
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
+    @Getter(AccessLevel.NONE)
+    private volatile @NotNull ConcurrentHashMap<@NotNull String, @NotNull String> playerVariables = new ConcurrentHashMap<>();
     @Setter
     private boolean teamChatEnabled;
     private @Transient
@@ -184,6 +188,44 @@ public class PRPlayer {
         if (this.expiredAuctionItems.contains(item)) return;
 
         this.expiredAuctionItems.add(item);
+    }
+
+    /**
+     * Arbitrary, persistent string values used by cosmetics and other integrations.
+     * A null map is tolerated for player documents saved before this field existed.
+     */
+    @Unmodifiable
+    public @NotNull Map<String, String> getPlayerVariables() {
+        return this.playerVariables.entrySet().stream()
+                .filter(entry -> PlayerVariablesConfig.isDefined(entry.getKey()))
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    /**
+     * Returns a stored override, or its configured default when no override exists.
+     * Undefined keys return null.
+     */
+    public @Nullable String getPlayerVariable(@NotNull String key) {
+        final String defaultValue = PlayerVariablesConfig.getDefaultValue(key);
+        if (defaultValue == null) return null;
+
+        return this.playerVariables.getOrDefault(key, defaultValue);
+    }
+
+    public void setPlayerVariable(@NotNull String key, @NotNull String value) {
+        if (!PlayerVariablesConfig.isDefined(key))
+            throw new IllegalArgumentException("Undefined player variable: " + key);
+
+        if (!Objects.equals(this.playerVariables.put(key, value), value))
+            this.postRemoteChange();
+    }
+
+    public void removePlayerVariable(@NotNull String key) {
+        if (!PlayerVariablesConfig.isDefined(key))
+            throw new IllegalArgumentException("Undefined player variable: " + key);
+
+        if (this.playerVariables.remove(key) != null)
+            this.postRemoteChange();
     }
 
     public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
@@ -239,7 +281,7 @@ public class PRPlayer {
      */
     public long modifyCurrencySafely(@NotNull PREconomyType economyType, long delta) {
         // Atomically compute new value in the map and avoid race conditions.
-        this.currencies.compute(economyType, (k, curr) -> {
+        this.currencies.compute(economyType, (_, curr) -> {
             long current = (curr == null) ? 0L : curr;
             long newVal;
             try {
@@ -289,6 +331,11 @@ public class PRPlayer {
     }
 
     public void postRemoteChange() {
+        /*
+         Don't post remote changes if player is not online
+         This can happen when we do a modification on an offline player and we don't need to notify other servers about it
+        */
+        if (Bukkit.getPlayer(this.playerId) == null) return;
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }
