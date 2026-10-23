@@ -14,7 +14,7 @@ public class PlayerTradeConfigGUI extends GUIConfig {
 
     public PlayerTradeConfigGUI(@NotNull String title,
                                 @NotNull String @NotNull[] pattern,
-                                @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
+                                @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
                                 @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                                 @NotNull String @NotNull[] leftPattern,
                                 @NotNull String @NotNull[] rightPattern,

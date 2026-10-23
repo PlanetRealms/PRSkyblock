@@ -12,7 +12,7 @@ public class PlanetLeaderboardGUIConfig extends LeaderboardGUIConfig {
 
     public PlanetLeaderboardGUIConfig(@NotNull String title,
                                       @NotNull String @NotNull [] pattern,
-                                      @NotNull Map<@NotNull Character, @NotNull GUIConfig.ButtonMapping> buttonMappings,
+                                      @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
                                       @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                                       int ownEntrySlot,
                                       int maxLeaderboardEntries,

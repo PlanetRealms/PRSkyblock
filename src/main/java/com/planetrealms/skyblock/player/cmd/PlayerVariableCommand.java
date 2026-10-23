@@ -81,8 +81,11 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
 
     private void get(CommandSender sender, CommandArguments args) {
         final String key = args.getUnchecked(1);
+        assert key != null;
 
         final String playerName = args.getUnchecked(0);
+        assert playerName != null;
+        
         final UUID playerId = this.playerManager.getPlayerIdByName(playerName);
         if (playerId == null) {
             sender.sendMessage(ColorUtils.color("<red>Unknown player."));
@@ -94,7 +97,8 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
             final RemotePlayerData remote = cached == null
                     ? this.playerManager.getRemotePlayerData(playerId, true)
                     : null;
-            final String value = cached != null ? cached.getPlayerVariable(key)
+            final String value = cached != null
+                    ? cached.getPlayerVariable(key)
                     : remote == null ? PlayerVariablesConfig.getDefaultValue(key) : remote.getPlayerVariable(key);
 
             sender.sendMessage(ColorUtils.color(

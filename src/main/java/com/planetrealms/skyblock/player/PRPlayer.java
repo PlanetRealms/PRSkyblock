@@ -49,6 +49,7 @@ import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -193,18 +194,11 @@ public class PRPlayer {
      * Arbitrary, persistent string values used by cosmetics and other integrations.
      * A null map is tolerated for player documents saved before this field existed.
      */
-    @UnmodifiableView
+    @Unmodifiable
     public @NotNull Map<String, String> getPlayerVariables() {
-        final Map<String, String> values = this.playerVariables;
-        if (values == null) return Map.of();
-
-        // Keep stale overrides in MongoDB, but do not expose removed config keys.
-        final Map<String, String> activeValues = new HashMap<>();
-        values.forEach((key, value) -> {
-            if (PlayerVariablesConfig.isDefined(key))
-                activeValues.put(key, value);
-        });
-        return Collections.unmodifiableMap(activeValues);
+        return this.playerVariables.entrySet().stream()
+                .filter(entry -> PlayerVariablesConfig.isDefined(entry.getKey()))
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     /**
@@ -212,43 +206,25 @@ public class PRPlayer {
      * Undefined keys return null.
      */
     public @Nullable String getPlayerVariable(@NotNull String key) {
-        final String normalizedKey = key.toLowerCase(Locale.ROOT);
-        final String defaultValue = PlayerVariablesConfig.getDefaultValue(normalizedKey);
+        final String defaultValue = PlayerVariablesConfig.getDefaultValue(key);
         if (defaultValue == null) return null;
 
-        final Map<String, String> values = this.playerVariables;
-        return values == null ? defaultValue : values.getOrDefault(normalizedKey, defaultValue);
+        return this.playerVariables.getOrDefault(key, defaultValue);
     }
 
     public void setPlayerVariable(@NotNull String key, @NotNull String value) {
-        final String normalizedKey = key.toLowerCase(Locale.ROOT);
-        if (!PlayerVariablesConfig.isDefined(normalizedKey))
+        if (!PlayerVariablesConfig.isDefined(key))
             throw new IllegalArgumentException("Undefined player variable: " + key);
 
-        if (this.playerVariables == null) {
-            synchronized (this) {
-                if (this.playerVariables == null)
-                    this.playerVariables = new ConcurrentHashMap<>();
-            }
-        }
-
-        if (!Objects.equals(this.playerVariables.put(normalizedKey, value), value))
-            this.broadcastPlayerVariables();
+        if (!Objects.equals(this.playerVariables.put(key, value), value))
+            this.postRemoteChange();
     }
 
     public void removePlayerVariable(@NotNull String key) {
-        final String normalizedKey = key.toLowerCase(Locale.ROOT);
-        if (!PlayerVariablesConfig.isDefined(normalizedKey))
+        if (!PlayerVariablesConfig.isDefined(key))
             throw new IllegalArgumentException("Undefined player variable: " + key);
 
-        final Map<String, String> values = this.playerVariables;
-        if (values != null && values.remove(normalizedKey) != null)
-            this.broadcastPlayerVariables();
-    }
-
-    private void broadcastPlayerVariables() {
-        // Only online players have a network snapshot to update.
-        if (INSTANCE.getPlayerManager().getServerByPlayerId(this.playerId) != null)
+        if (this.playerVariables.remove(key) != null)
             this.postRemoteChange();
     }
 
@@ -305,7 +281,7 @@ public class PRPlayer {
      */
     public long modifyCurrencySafely(@NotNull PREconomyType economyType, long delta) {
         // Atomically compute new value in the map and avoid race conditions.
-        this.currencies.compute(economyType, (k, curr) -> {
+        this.currencies.compute(economyType, (_, curr) -> {
             long current = (curr == null) ? 0L : curr;
             long newVal;
             try {
@@ -355,6 +331,11 @@ public class PRPlayer {
     }
 
     public void postRemoteChange() {
+        /*
+         Don't post remote changes if player is not online
+         This can happen when we do a modification on an offline player and we don't need to notify other servers about it
+        */
+        if (Bukkit.getPlayer(this.playerId) == null) return;
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }

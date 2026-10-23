@@ -28,8 +28,10 @@ public class RemotePlayerVariableModifyListener implements SkyblockRPCRequestSub
         if (player == null || Bukkit.getPlayer(event.getPlayerId()) == null)
             return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
 
-        if (event.getValue() == null) player.removePlayerVariable(event.getKey());
-        else player.setPlayerVariable(event.getKey(), event.getValue());
+        if (event.getValue() == null) 
+            player.removePlayerVariable(event.getKey());
+        else 
+            player.setPlayerVariable(event.getKey(), event.getValue());
 
         return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
     }

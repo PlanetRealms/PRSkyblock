@@ -104,36 +104,45 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {
             return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                    new RemotePlayerVariableModifyEvent(playerId, key, value), server
-            ).exceptionally(ex -> {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLAYER_DATA,
-                        "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
-                        ex
-                );
-                return false;
-            });
+                            new RemotePlayerVariableModifyEvent(playerId, key, value),
+                            server
+                    )
+                    .exceptionally(ex -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
+                                ex
+                        );
+                        return false;
+                    });
         }
 
         // An online player's data is owned by the local cache. It is saved by the
         // existing player save/quit lifecycle; never load a second DB instance.
         if (server != null) {
             final PRPlayer player = this.getFromCache(playerId);
-            if (player == null) return CompletableFuture.completedFuture(false);
+            if (player == null) 
+                return CompletableFuture.completedFuture(false);
 
-            if (value == null) player.removePlayerVariable(key);
-            else player.setPlayerVariable(key, value);
+            if (value == null) 
+                player.removePlayerVariable(key);
+            else 
+                player.setPlayerVariable(key, value);
             return CompletableFuture.completedFuture(true);
         }
 
         return CompletableFuture.supplyAsync(() -> {
             // Do not overwrite data if the player connected while this command was queued.
-            if (this.getServerByPlayerId(playerId) != null) return false;
+            if (this.getServerByPlayerId(playerId) != null) 
+                return false;
             final PRPlayer player = this.get(playerId, false);
-            if (player == null || this.getServerByPlayerId(playerId) != null) return false;
+            if (player == null || this.getServerByPlayerId(playerId) != null) 
+                return false;
 
-            if (value == null) player.removePlayerVariable(key);
-            else player.setPlayerVariable(key, value);
+            if (value == null) 
+                player.removePlayerVariable(key);
+            else 
+                player.setPlayerVariable(key, value);
             this.saveValue(player);
             return true;
         }).exceptionally(ex -> {
@@ -288,7 +297,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                     DebugSourceImpl.PLAYER_DATA,
                     "purgePlayerSync() method should not be called on the main thread! This can cause server lag. Player ID: " + prPlayer.getPlayerId()
             );
-        
+
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
         final UUID targetId = prPlayer.getPlayerId();
 

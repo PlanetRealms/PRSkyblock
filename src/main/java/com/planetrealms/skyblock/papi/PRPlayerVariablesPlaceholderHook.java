@@ -6,7 +6,7 @@ import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -17,19 +17,20 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * %prvar_<key>%: a raw persistent player string variable.
  * Never performs database I/O in PlaceholderAPI's synchronous callbacks.
  */
+@NotNullByDefault
 public class PRPlayerVariablesPlaceholderHook extends PlaceholderExpansion {
     @Override
-    public @NotNull String getIdentifier() {
+    public String getIdentifier() {
         return "prvar";
     }
 
     @Override
-    public @NotNull String getAuthor() {
+    public String getAuthor() {
         return "Wega";
     }
 
     @Override
-    public @NotNull String getVersion() {
+    public String getVersion() {
         return "1.0";
     }
 
@@ -39,7 +40,7 @@ public class PRPlayerVariablesPlaceholderHook extends PlaceholderExpansion {
     }
 
     @Override
-    public @NotNull String onRequest(@Nullable OfflinePlayer player, @NotNull String params) {
+    public @Nullable String onRequest(@Nullable OfflinePlayer player, String params) {
         if (player == null || params.isEmpty()) return "";
 
         final String key = params.toLowerCase(Locale.ROOT);
