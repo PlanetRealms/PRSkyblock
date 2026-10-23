@@ -10,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -58,7 +59,7 @@ public class PlayerGlowTask extends AbstractTask {
 
             final PlayerGlowManager.AnimationState state = entry.getValue();
             state.tick = (state.tick + 1) % state.config.durationTicks();
-            final ChatColor next = state.config.colorAt(state.tick);
+            final @Nullable ChatColor next = state.config.colorAt(state.tick);
             if (next == state.color)
                 continue;
 

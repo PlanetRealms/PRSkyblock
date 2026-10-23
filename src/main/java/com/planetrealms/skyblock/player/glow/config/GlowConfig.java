@@ -33,7 +33,7 @@ public record GlowConfig(int durationTicks, @Unmodifiable List<GlowKeyframe> key
 
     public @Nullable ChatColor colorAt(int elapsedTicks) {
         final int tick = Math.floorMod(elapsedTicks, durationTicks);
-        ChatColor color = keyframes.getFirst().color();
+        @Nullable ChatColor color = keyframes.getFirst().color();
         for (int i = 1; i < keyframes.size(); i++) {
             final GlowKeyframe keyframe = keyframes.get(i);
             if (keyframe.tick() > tick)
