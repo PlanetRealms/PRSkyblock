@@ -57,10 +57,6 @@ public final class PlanetBorderListener {
             final Location destination = event.getTo();
             if (destination.getWorld() == null) return;
 
-            final PlanetBorderListener old = BY_WORLD.get(event.getFrom().getWorld().getUID());
-            if (old != null && event.getFrom().getWorld() != destination.getWorld())
-                old.forget(event.getPlayer().getUniqueId());
-
             final PlanetBorderListener next = BY_WORLD.get(destination.getWorld().getUID());
             if (next != null)
                 next.handleTeleport(event);

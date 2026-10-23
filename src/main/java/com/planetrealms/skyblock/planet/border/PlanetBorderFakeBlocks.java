@@ -149,8 +149,14 @@ public final class PlanetBorderFakeBlocks {
                 if (sent(player, world, pos.x, pos.z))
                     changes.put(pos.location(world), BARRIER);
             }
-            if (!changes.isEmpty())
-                player.sendMultiBlockChange(changes);
+            if (!changes.isEmpty()) {
+                try {
+                    player.sendMultiBlockChange(changes);
+                } catch (RuntimeException ex) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
+                            "Could not resend fake border blocks for " + player.getUniqueId(), ex);
+                }
+            }
         }
     }
 
@@ -169,8 +175,14 @@ public final class PlanetBorderFakeBlocks {
                 if (sent(player, world, pos.x, pos.z))
                     changes.put(pos.location(world), world.getBlockAt(pos.x, pos.y, pos.z).getBlockData());
             }
-            if (!changes.isEmpty())
-                player.sendMultiBlockChange(changes);
+            if (!changes.isEmpty()) {
+                try {
+                    player.sendMultiBlockChange(changes);
+                } catch (RuntimeException ex) {
+                    DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE,
+                            "Could not restore fake border blocks for " + player.getUniqueId(), ex);
+                }
+            }
         }
         this.viewers.clear();
     }
