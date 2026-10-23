@@ -18,7 +18,7 @@ public class GlowConfigManager extends SavingDataFilesMapManager<String, GlowCon
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "player/glows"),
-                List.of("red.json", "rainbow.json"),
+                List.of("red.json", "rainbow.json", "blink.json"),
                 false
         );
     }

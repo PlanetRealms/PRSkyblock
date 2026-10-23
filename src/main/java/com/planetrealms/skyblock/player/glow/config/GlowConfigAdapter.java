@@ -26,7 +26,8 @@ public class GlowConfigAdapter implements JsonDeserializer<GlowConfig> {
             for (JsonElement element : object.getAsJsonArray("keyframes")) {
                 final JsonObject frame = element.getAsJsonObject();
                 final int tick = frame.get("tick").getAsInt();
-                final ChatColor color = ChatColor.valueOf(frame.get("color").getAsString().toUpperCase(Locale.ROOT));
+                final String colorName = frame.get("color").getAsString().toUpperCase(Locale.ROOT);
+                final ChatColor color = colorName.equals("NONE") ? null : ChatColor.valueOf(colorName);
                 keyframes.add(new GlowKeyframe(tick, color));
             }
 

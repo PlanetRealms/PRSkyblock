@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.player.glow.config;
 
 import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -28,7 +29,7 @@ public record GlowConfig(int durationTicks, @NotNull List<@NotNull GlowKeyframe>
             throw new IllegalArgumentException("The first glow keyframe must start at tick 0");
     }
 
-    public @NotNull ChatColor colorAt(int elapsedTicks) {
+    public @Nullable ChatColor colorAt(int elapsedTicks) {
         final int tick = Math.floorMod(elapsedTicks, durationTicks);
         ChatColor color = keyframes.getFirst().color();
         for (int i = 1; i < keyframes.size(); i++) {

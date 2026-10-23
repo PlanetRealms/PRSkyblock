@@ -139,14 +139,17 @@ public class PlayerGlowManager {
         return state;
     }
 
-    private void setForViewers(@NotNull Player target, @NotNull ChatColor color) {
+    private void setForViewers(@NotNull Player target, @Nullable ChatColor color) {
         for (Player viewer : Bukkit.getOnlinePlayers())
             setForViewer(target, viewer, color);
     }
 
-    private void setForViewer(@NotNull Player target, @NotNull Player viewer, @NotNull ChatColor color) {
+    private void setForViewer(@NotNull Player target, @NotNull Player viewer, @Nullable ChatColor color) {
         try {
-            api.setGlowing(target, viewer, color);
+            if (color == null)
+                api.unsetGlowing(target, viewer);
+            else
+                api.setGlowing(target, viewer, color);
         } catch (ReflectiveOperationException exception) {
             DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
                     "Failed to apply glow for " + target.getName() + " to " + viewer.getName(), exception);
@@ -167,7 +170,7 @@ public class PlayerGlowManager {
     private static final class AnimationState {
         private final GlowConfig config;
         private int tick;
-        private ChatColor color;
+        private @Nullable ChatColor color;
 
         private AnimationState(@NotNull GlowConfig config) {
             this.config = Objects.requireNonNull(config);
