@@ -2,21 +2,20 @@ package com.planetrealms.skyblock.player.cmd;
 
 import com.planetrealms.commandapi.arguments.GreedyStringArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
-import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import com.planetrealms.skyblock.player.cmd.arg.PlayerVariableArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -32,24 +31,23 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("set"),
                         new KnownPlayerNameArgument("player", false),
-                        new StringArgument("key"),
+                        new PlayerVariableArgument(),
                         new GreedyStringArgument("value").executes(this::set)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("remove"),
                         new KnownPlayerNameArgument("player", false),
-                        new StringArgument("key").executes(this::remove)
+                        new PlayerVariableArgument().executes(this::remove)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("get"),
                         new KnownPlayerNameArgument("player", false),
-                        new StringArgument("key").executes(this::get)
+                        new PlayerVariableArgument().executes(this::get)
                 );
     }
 
     private void set(CommandSender sender, CommandArguments args) {
-        final String key = this.keyOrNotify(sender, args.getUnchecked(1));
-        if (key == null) return;
+        final String key = args.getUnchecked(1);
 
         final String value = args.getUnchecked(2);
         if (value == null || value.length() > 1024) {
@@ -61,8 +59,8 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
     }
 
     private void remove(CommandSender sender, CommandArguments args) {
-        final String key = this.keyOrNotify(sender, args.getUnchecked(1));
-        if (key != null) this.modify(sender, args.getUnchecked(0), key, null);
+        final String key = args.getUnchecked(1);
+        this.modify(sender, args.getUnchecked(0), key, null);
     }
 
     private void modify(CommandSender sender, String playerName, String key, String value) {
@@ -82,8 +80,7 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
     }
 
     private void get(CommandSender sender, CommandArguments args) {
-        final String key = this.keyOrNotify(sender, args.getUnchecked(1));
-        if (key == null) return;
+        final String key = args.getUnchecked(1);
 
         final String playerName = args.getUnchecked(0);
         final UUID playerId = this.playerManager.getPlayerIdByName(playerName);
@@ -98,11 +95,10 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
                     ? this.playerManager.getRemotePlayerData(playerId, true)
                     : null;
             final String value = cached != null ? cached.getPlayerVariable(key)
-                    : remote == null ? null : remote.getPlayerVariable(key);
+                    : remote == null ? PlayerVariablesConfig.getDefaultValue(key) : remote.getPlayerVariable(key);
 
             sender.sendMessage(ColorUtils.color(
-                    value == null ? "<yellow><player> has no variable <key>."
-                            : "<green><player>'s <key>: <white><value>",
+                    "<green><player>'s <key>: <white><value>",
                     Placeholder.unparsed("player", playerName),
                     Placeholder.unparsed("key", key),
                     Placeholder.unparsed("value", value == null ? "" : value)
@@ -110,13 +106,4 @@ public class PlayerVariableCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private String keyOrNotify(@NotNull CommandSender sender, String input) {
-        if (input == null || !input.matches("[A-Za-z0-9_.-]{1,64}")) {
-            sender.sendMessage(ColorUtils.color(
-                    "<red>Variable keys must be 1-64 letters, numbers, underscores, dots or hyphens."
-            ));
-            return null;
-        }
-        return input.toLowerCase(Locale.ROOT);
-    }
 }

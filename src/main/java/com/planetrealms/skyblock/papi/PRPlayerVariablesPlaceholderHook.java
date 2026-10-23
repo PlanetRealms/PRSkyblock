@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.papi;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -42,6 +43,8 @@ public class PRPlayerVariablesPlaceholderHook extends PlaceholderExpansion {
         if (player == null || params.isEmpty()) return "";
 
         final String key = params.toLowerCase(Locale.ROOT);
+        if (!PlayerVariablesConfig.isDefined(key)) return null;
+
         final PRPlayerManager manager = INSTANCE.getPlayerManager();
         final PRPlayer localPlayer = manager.getFromCache(player.getUniqueId());
         if (localPlayer != null) {
@@ -50,9 +53,9 @@ public class PRPlayerVariablesPlaceholderHook extends PlaceholderExpansion {
         }
 
         final RemotePlayerData remotePlayer = manager.getRemotePlayerData(player.getUniqueId());
-        if (remotePlayer == null) return "";
+        if (remotePlayer == null) return PlayerVariablesConfig.getDefaultValue(key);
 
         final String value = remotePlayer.getPlayerVariable(key);
-        return value != null ? value : "";
+        return value != null ? value : PlayerVariablesConfig.getDefaultValue(key);
     }
 }

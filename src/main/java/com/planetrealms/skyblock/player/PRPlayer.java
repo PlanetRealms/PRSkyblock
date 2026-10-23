@@ -29,6 +29,7 @@ import com.planetrealms.skyblock.player.momentum.MomentumData;
 import com.planetrealms.skyblock.player.pet.PlayerPet;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import com.planetrealms.skyblock.player.vault.PlayerVault;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
@@ -195,15 +196,35 @@ public class PRPlayer {
     @UnmodifiableView
     public @NotNull Map<String, String> getPlayerVariables() {
         final Map<String, String> values = this.playerVariables;
-        return values == null ? Map.of() : Collections.unmodifiableMap(values);
+        if (values == null) return Map.of();
+
+        // Keep stale overrides in MongoDB, but do not expose removed config keys.
+        final Map<String, String> activeValues = new HashMap<>();
+        values.forEach((key, value) -> {
+            if (PlayerVariablesConfig.isDefined(key))
+                activeValues.put(key, value);
+        });
+        return Collections.unmodifiableMap(activeValues);
     }
 
+    /**
+     * Returns a stored override, or its configured default when no override exists.
+     * Undefined keys return null.
+     */
     public @Nullable String getPlayerVariable(@NotNull String key) {
+        final String normalizedKey = key.toLowerCase(Locale.ROOT);
+        final String defaultValue = PlayerVariablesConfig.getDefaultValue(normalizedKey);
+        if (defaultValue == null) return null;
+
         final Map<String, String> values = this.playerVariables;
-        return values == null ? null : values.get(key);
+        return values == null ? defaultValue : values.getOrDefault(normalizedKey, defaultValue);
     }
 
     public void setPlayerVariable(@NotNull String key, @NotNull String value) {
+        final String normalizedKey = key.toLowerCase(Locale.ROOT);
+        if (!PlayerVariablesConfig.isDefined(normalizedKey))
+            throw new IllegalArgumentException("Undefined player variable: " + key);
+
         if (this.playerVariables == null) {
             synchronized (this) {
                 if (this.playerVariables == null)
@@ -211,13 +232,17 @@ public class PRPlayer {
             }
         }
 
-        if (!Objects.equals(this.playerVariables.put(key, value), value))
+        if (!Objects.equals(this.playerVariables.put(normalizedKey, value), value))
             this.broadcastPlayerVariables();
     }
 
     public void removePlayerVariable(@NotNull String key) {
+        final String normalizedKey = key.toLowerCase(Locale.ROOT);
+        if (!PlayerVariablesConfig.isDefined(normalizedKey))
+            throw new IllegalArgumentException("Undefined player variable: " + key);
+
         final Map<String, String> values = this.playerVariables;
-        if (values != null && values.remove(key) != null)
+        if (values != null && values.remove(normalizedKey) != null)
             this.broadcastPlayerVariables();
     }
 

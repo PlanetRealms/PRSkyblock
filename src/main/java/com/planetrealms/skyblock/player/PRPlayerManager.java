@@ -18,6 +18,7 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerVariableModifyEvent;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
@@ -96,6 +97,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     public @NotNull CompletableFuture<Boolean> modifyPlayerVariable(
             @NotNull UUID playerId, @NotNull String key, @Nullable String value
     ) {
+        if (!PlayerVariablesConfig.isDefined(key))
+            return CompletableFuture.completedFuture(false);
+
         final String server = this.getServerByPlayerId(playerId);
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {

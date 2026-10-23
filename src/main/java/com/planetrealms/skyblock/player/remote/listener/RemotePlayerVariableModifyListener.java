@@ -5,6 +5,7 @@ import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerVariableModifyEvent;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.skyblock.server.remote.SkyblockRPCRequestSubscriber;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -19,6 +20,9 @@ public class RemotePlayerVariableModifyListener implements SkyblockRPCRequestSub
 
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull RemotePlayerVariableModifyEvent event) {
+        if (!PlayerVariablesConfig.isDefined(event.getKey()))
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+
         // The data must be owned by this server, not loaded as a second MongoDB copy.
         final PRPlayer player = this.playerManager.getFromCache(event.getPlayerId());
         if (player == null || Bukkit.getPlayer(event.getPlayerId()) == null)

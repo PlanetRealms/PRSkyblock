@@ -4,6 +4,7 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.booster.Booster;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -50,7 +52,11 @@ public final class RemotePlayerData {
     }
 
     public @Nullable String getPlayerVariable(@NotNull String key) {
-        return this.playerVariables == null ? null : this.playerVariables.get(key);
+        final String normalizedKey = key.toLowerCase(Locale.ROOT);
+        final String defaultValue = PlayerVariablesConfig.getDefaultValue(normalizedKey);
+        if (defaultValue == null) return null;
+        return this.playerVariables == null ? defaultValue
+                : this.playerVariables.getOrDefault(normalizedKey, defaultValue);
     }
 
     public static @NotNull RemotePlayerData of(@NotNull PRPlayer player) {
