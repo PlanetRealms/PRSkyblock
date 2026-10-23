@@ -5,6 +5,8 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.glow.config.GlowConfig;
 import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -29,6 +31,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 public class PlayerGlowManager {
     private final GlowConfigManager configs;
     private final GlowingEntities api;
+    @Getter(AccessLevel.PACKAGE)
     private final Map<UUID, AnimationState> activeGlows = new HashMap<>();
 
     /**
@@ -53,8 +56,6 @@ public class PlayerGlowManager {
         if (glowId != null) {
             if (configs.get(glowId) == null)
                 throw new IllegalArgumentException("Unknown glow ID: " + glowId);
-            if (player == null || !ownsGlow(player, glowId))
-                throw new IllegalArgumentException("Player does not own glow: " + glowId);
         }
 
         prPlayer.setGlowId(glowId);
@@ -67,7 +68,7 @@ public class PlayerGlowManager {
      * and current configuration. An unchanged animation is left running.
      */
     void refreshActiveGlow(Player player, @Nullable String glowId) {
-        final GlowConfig config = glowId != null && ownsGlow(player, glowId)
+        final GlowConfig config = glowId != null && this.ownsGlow(player, glowId)
                 ? configs.get(glowId)
                 : null;
 
@@ -88,14 +89,6 @@ public class PlayerGlowManager {
         activeGlows.put(playerId, state);
         if (state.color != null)
             this.setForViewers(player, state.color);
-    }
-
-    /**
-     * The animation task iterates this live map on the server thread.
-     * Keep access package-private so other systems use the glow manager's public API.
-     */
-    Map<UUID, AnimationState> getActiveGlows() {
-        return activeGlows;
     }
 
     @Nullable AnimationState getActiveGlow(UUID playerId) {
