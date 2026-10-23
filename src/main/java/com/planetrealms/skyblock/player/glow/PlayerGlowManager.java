@@ -138,7 +138,7 @@ public class PlayerGlowManager {
 
     /**
      * TAB refreshes %pr_glow_color% separately from the glow metadata. Never
-     * enable the flag before TAB has had a chance to send the colored team.
+     * enable the native glowing flag before TAB can send the colored team.
      */
     private void showWhenTeamColorIsReady(Player target, AnimationState state) {
         if (!isTabEnabled()) {
@@ -154,13 +154,15 @@ public class PlayerGlowManager {
     }
 
     /**
-     * Paper fires PlayerTrackEntityEvent when a viewer starts receiving an entity.
-     * Wait until after the spawn packet, then reapply the current glow to this
-     * viewer. GlowingEntities caches per-viewer colors, so a simple setGlowing()
-     * could otherwise be a no-op if an earlier packet was sent before tracking.
+     * For TAB, the server's normal entity metadata already keeps newly tracking
+     * viewers in sync. Only the per-viewer GlowingEntities fallback needs a
+     * resync after its entity starts being tracked.
      */
     void showToTrackingViewer(Player target, Player viewer) {
-        final long delay = isTabEnabled() ? TAB_TEAM_COLOR_DELAY_TICKS : 1L;
+        if (isTabEnabled())
+            return;
+
+        final long delay = 1L;
         Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
             if (!target.isOnline() || !viewer.isOnline() || !target.isTrackedBy(viewer))
                 return;
@@ -188,8 +190,16 @@ public class PlayerGlowManager {
     }
 
     void setForViewers(Player target, @Nullable ChatColor color) {
-        // Do not initialize packet glow for viewers that have not received this
-        // entity yet. The tracking event initializes those viewers later.
+        if (isTabEnabled()) {
+            // Everyone sees the same glow. Let Minecraft synchronize the
+            // entity flag to trackers and the player themself; TAB owns its color.
+            // Per-viewer metadata packets can become stale on the local player.
+            target.setGlowing(color != null);
+            return;
+        }
+
+        // Without TAB the GlowingEntities API provides the colored team.
+        // Avoid initializing packet glow for players not yet tracking the target.
         for (Player viewer : target.getTrackedBy())
             this.setForViewer(target, viewer, color);
         this.setForViewer(target, target, color);
@@ -199,10 +209,6 @@ public class PlayerGlowManager {
         try {
             if (color == null)
                 api.unsetGlowing(target, viewer);
-            else if (isTabEnabled())
-                // TAB owns the player's scoreboard team. Only send the glowing
-                // metadata flag; TAB applies the current color through %pr_glow_color%.
-                api.setGlowing(target, viewer);
             else
                 api.setGlowing(target, viewer, color);
         } catch (ReflectiveOperationException exception) {
@@ -214,6 +220,11 @@ public class PlayerGlowManager {
     }
 
     private void unsetForViewers(Player target) {
+        if (isTabEnabled()) {
+            target.setGlowing(false);
+            return;
+        }
+
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             try {
                 api.unsetGlowing(target, viewer);
