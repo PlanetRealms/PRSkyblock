@@ -56,6 +56,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 public final class PlanetBorderEffects implements Listener {
     private static final int UPDATE_TICKS = 5;
+    private static final int EXPANSION_TICKS = 25;
+    private static final double MAX_MATCH_DISTANCE = 48.0;
     private static final int TEXT_UPDATE_TICKS = 20;
     private static final int STATIONARY_REFRESH_TICKS = 40;
     private static final int IDLE_RETENTION_TICKS = 40;
@@ -90,6 +92,7 @@ public final class PlanetBorderEffects implements Listener {
     private List<PlanetBorderOutline.Segment> runs;
     private Set<String> unlockedSnapshot = Set.of();
     private @Nullable TaskContext task;
+    private @Nullable BorderTransition transition;
     private long tickCount;
     private boolean packetFailureLogged;
 
@@ -117,9 +120,21 @@ public final class PlanetBorderEffects implements Listener {
             this.scheduleSync("planet_border_refresh", this::refreshBorder);
             return;
         }
-        this.stop();
-        this.indexBorder();
-        this.start();
+        // Region locks (or initial/idle refreshes) keep the existing instant
+        // update. Only expanding the unlocked area uses the panel animation.
+        if (this.transition != null)
+            this.finishTransition();
+
+        final Set<String> unlocked = this.planet.getPlanetData().getUnlockedRegions();
+        if (this.task == null || !unlocked.containsAll(this.unlockedSnapshot)
+                || unlocked.size() <= this.unlockedSnapshot.size()
+                || this.panels.values().stream().noneMatch(panel -> !panel.viewers.isEmpty())) {
+            this.stop();
+            this.indexBorder();
+            this.start();
+            return;
+        }
+        this.animateExpansion();
     }
 
     public void stop() {
@@ -132,6 +147,8 @@ public final class PlanetBorderEffects implements Listener {
             this.task = null;
         }
         HandlerList.unregisterAll(this);
+        if (this.transition != null)
+            this.finishTransition();
 
         for (final Viewer viewer : this.viewers.values()) {
             final Player player = Bukkit.getPlayer(viewer.playerId);
@@ -148,6 +165,237 @@ public final class PlanetBorderEffects implements Listener {
         this.regionBorders.clear();
         this.regionTexts.clear();
         this.unlockedSnapshot = Set.of();
+    }
+
+    /**
+     * Match active old runs to new runs once on unlock. The panels remain
+     * shared between viewers and each receives only one interpolation packet.
+     * An unmatched old panel shrinks as it travels toward the new perimeter;
+     * newly introduced segments become visible once the motion completes.
+     */
+    private void animateExpansion() {
+        final List<PlanetBorderOutline.Segment> oldRuns = this.runs;
+        final List<PlanetBorderOutline.Segment> newRuns =
+                this.planet.getBorder().getOutline().getSegments();
+
+        final Set<Integer> visibleRuns = new HashSet<>();
+        for (final var entry : this.panels.entrySet()) {
+            if (!entry.getValue().viewers.isEmpty())
+                visibleRuns.add(entry.getKey().runIndex());
+        }
+
+        final List<RunMatch> candidates = new ArrayList<>();
+        for (final int oldIndex : visibleRuns) {
+            final var old = oldRuns.get(oldIndex);
+            final double oldX = midpointX(old), oldZ = midpointZ(old);
+            for (int newIndex = 0; newIndex < newRuns.size(); newIndex++) {
+                final var next = newRuns.get(newIndex);
+                final double distance = Math.hypot(midpointX(next) - oldX, midpointZ(next) - oldZ);
+                if (distance > MAX_MATCH_DISTANCE) continue;
+
+                final double alignment = Math.abs(
+                        ((old.endX() - old.startX()) * (next.endX() - next.startX())
+                                + (old.endZ() - old.startZ()) * (next.endZ() - next.startZ()))
+                                / (old.length() * next.length()));
+                if (alignment < 0.7) continue;
+                // Exact runs must match first; otherwise prefer parallel,
+                // nearby runs with similar lengths.
+                final double score = distance * distance
+                        + (1 - alignment) * 64
+                        + Math.abs(old.length() - next.length()) * 0.2;
+                candidates.add(new RunMatch(oldIndex, newIndex, score));
+            }
+        }
+        candidates.sort(Comparator.comparingDouble(RunMatch::score));
+        final Map<Integer, Integer> matched = new HashMap<>();
+        final Set<Integer> usedNew = new HashSet<>();
+        for (final RunMatch candidate : candidates) {
+            if (!matched.containsKey(candidate.oldIndex()) && usedNew.add(candidate.newIndex()))
+                matched.put(candidate.oldIndex(), candidate.newIndex());
+        }
+
+        final World world = this.planet.getWorldInstance().getBukkitWorld();
+        final Map<PanelKey, ActivePanel> reused = new HashMap<>();
+        final List<ActivePanel> retiring = new ArrayList<>();
+        final Set<PanelKey> reanchor = new HashSet<>();
+        for (final var entry : this.panels.entrySet()) {
+            final ActivePanel panel = entry.getValue();
+            if (panel.viewers.isEmpty()) continue;
+
+            final PanelKey oldKey = entry.getKey();
+            final var oldRun = oldRuns.get(oldKey.runIndex());
+            final Integer newIndex = matched.get(oldKey.runIndex());
+            if (newIndex == null) {
+                retiring.add(panel);
+                final var target = closestRun(oldRun, newRuns);
+                final double distance = target == null ? 0 : Math.hypot(
+                        midpointX(target) - midpointX(oldRun),
+                        midpointZ(target) - midpointZ(oldRun));
+                final double part = distance == 0 ? 0 : Math.min(1, 12.0 / distance);
+                final double centerX = midpointX(oldRun)
+                        + (target == null ? 0 : (midpointX(target) - midpointX(oldRun)) * part);
+                final double centerZ = midpointZ(oldRun)
+                        + (target == null ? 0 : (midpointZ(target) - midpointZ(oldRun)) * part);
+                this.animatePanel(panel, new Location(world, centerX,
+                                oldKey.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, centerZ),
+                        angle(oldRun), 0.02f, oldRun.length(), false);
+                continue;
+            }
+
+            final var next = newRuns.get(newIndex);
+            final PanelKey nextKey = new PanelKey(newIndex, oldKey.band());
+            reused.put(nextKey, panel);
+            if (!sameGeometry(oldRun, next)) {
+                this.animatePanel(panel, new Location(world, midpointX(next),
+                                nextKey.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, midpointZ(next)),
+                        closestAngle(oldRun, next), (float) next.length(),
+                        oldRun.length(), true);
+
+                final Location origin = panel.display.getOrigin();
+                if ((origin.getBlockX() >> 4) != ((int) Math.floor(midpointX(next)) >> 4)
+                        || (origin.getBlockZ() >> 4) != ((int) Math.floor(midpointZ(next)) >> 4))
+                    reanchor.add(nextKey);
+            }
+        }
+
+        for (final Viewer viewer : this.viewers.values()) {
+            final Set<PanelKey> visible = new HashSet<>();
+            for (final PanelKey oldKey : viewer.visible) {
+                final Integer nextIndex = matched.get(oldKey.runIndex());
+                if (nextIndex != null)
+                    visible.add(new PanelKey(nextIndex, oldKey.band()));
+            }
+            viewer.visible.clear();
+            viewer.visible.addAll(visible);
+            viewer.selectedRuns.clear();
+            for (final PanelKey key : visible)
+                viewer.selectedRuns.add(key.runIndex());
+        }
+
+        this.panels.clear();
+        this.panels.putAll(reused);
+        this.indexBorder();
+        this.indexRegions();
+        for (final Viewer viewer : this.viewers.values()) {
+            // Remove old unlock markers immediately. They are unrelated to
+            // the rendered panel transition.
+            for (final String id : List.copyOf(viewer.markers.keySet())) {
+                if (!this.regionBorders.containsKey(id))
+                    this.removeMarker(viewer, id);
+            }
+        }
+
+        this.transition = new BorderTransition(this.tickCount + EXPANSION_TICKS,
+                Set.copyOf(this.viewers.keySet()), retiring, reanchor);
+    }
+
+    private void animatePanel(ActivePanel panel, Location center, float yaw, float length,
+                              double oldLength, boolean keep) {
+        final List<Player> recipients = new ArrayList<>();
+        for (final UUID id : panel.viewers) {
+            final Player player = Bukkit.getPlayer(id);
+            if (player != null && player.isOnline()
+                    && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                recipients.add(player);
+        }
+        if (recipients.isEmpty()) return;
+
+        final Location origin = panel.display.getOrigin();
+        final float extent = (float) (Math.max(oldLength, length)
+                + 2 * origin.distance(center) + 2);
+        try {
+            panel.display.interpolateTo(
+                    recipients, center, new Quaternionf().rotationY(yaw),
+                    new Vector3f(length, (float) PANEL_HEIGHT, PANEL_DEPTH),
+                    extent, (float) PANEL_HEIGHT + 1, EXPANSION_TICKS
+            );
+        } catch (RuntimeException exception) {
+            this.logPacketFailure(exception);
+        }
+    }
+
+    private void finishTransition() {
+        final BorderTransition completed = this.transition;
+        if (completed == null) return;
+        this.transition = null;
+
+        // Retiring panels are no longer part of the new outline, but their
+        // original viewers must receive a destroy after the interpolation.
+        for (final ActivePanel panel : completed.retiring) {
+            for (final UUID id : panel.viewers) {
+                final Player player = Bukkit.getPlayer(id);
+                if (player != null && player.isOnline()
+                        && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                    this.hidePanel(panel, player);
+            }
+            panel.viewers.clear();
+        }
+
+        // A display anchored to its old chunk may disappear when that chunk
+        // unloads. Only such cross-chunk moves are replaced after animation.
+        for (final PanelKey key : completed.reanchor) {
+            final ActivePanel panel = this.panels.remove(key);
+            if (panel == null) continue;
+            for (final UUID id : panel.viewers) {
+                final Player player = Bukkit.getPlayer(id);
+                if (player != null && player.isOnline()
+                        && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                    this.hidePanel(panel, player);
+                final Viewer viewer = this.viewers.get(id);
+                if (viewer != null) viewer.visible.remove(key);
+            }
+            panel.viewers.clear();
+        }
+
+        for (final Viewer viewer : this.viewers.values()) {
+            viewer.lastRefresh = Long.MIN_VALUE;
+            viewer.selectedRuns.clear();
+        }
+    }
+
+    private static boolean sameGeometry(PlanetBorderOutline.Segment first,
+                                        PlanetBorderOutline.Segment second) {
+        return (first.startX() == second.startX() && first.startZ() == second.startZ()
+                && first.endX() == second.endX() && first.endZ() == second.endZ())
+                || (first.startX() == second.endX() && first.startZ() == second.endZ()
+                && first.endX() == second.startX() && first.endZ() == second.startZ());
+    }
+
+    private static double midpointX(PlanetBorderOutline.Segment run) {
+        return (run.startX() + run.endX()) / 2;
+    }
+
+    private static double midpointZ(PlanetBorderOutline.Segment run) {
+        return (run.startZ() + run.endZ()) / 2;
+    }
+
+    private static float angle(PlanetBorderOutline.Segment run) {
+        return (float) -Math.atan2(run.endZ() - run.startZ(), run.endX() - run.startX());
+    }
+
+    private static float closestAngle(PlanetBorderOutline.Segment old,
+                                      PlanetBorderOutline.Segment next) {
+        final float previous = angle(old);
+        float target = angle(next);
+        while (target - previous > Math.PI / 2) target -= (float) Math.PI;
+        while (previous - target > Math.PI / 2) target += (float) Math.PI;
+        return target;
+    }
+
+    private static @Nullable PlanetBorderOutline.Segment closestRun(
+            PlanetBorderOutline.Segment from, List<PlanetBorderOutline.Segment> targets) {
+        PlanetBorderOutline.Segment nearest = null;
+        double distance = Double.POSITIVE_INFINITY;
+        for (final var target : targets) {
+            final double dx = midpointX(target) - midpointX(from);
+            final double dz = midpointZ(target) - midpointZ(from);
+            final double squared = dx * dx + dz * dz;
+            if (squared < distance) {
+                nearest = target;
+                distance = squared;
+            }
+        }
+        return nearest;
     }
 
     private void scheduleSync(String name, Runnable action) {
@@ -171,6 +419,9 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         this.tickCount += UPDATE_TICKS;
+        if (this.transition != null && this.tickCount >= this.transition.endTick)
+            this.finishTransition();
+
         if (this.tickCount % TEXT_UPDATE_TICKS == 0)
             this.refreshTexts();
         this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty()
@@ -180,7 +431,15 @@ public final class PlanetBorderEffects implements Listener {
         for (final Player player : this.planet.getWorldInstance().getBukkitWorld().getPlayers()) {
             final Viewer viewer = this.viewers.computeIfAbsent(player.getUniqueId(), Viewer::new);
             viewer.seenAt = this.tickCount;
-            this.updatePlayer(player, viewer, members.contains(player.getUniqueId()));
+            if (this.transition != null
+                    && this.transition.existingViewers.contains(player.getUniqueId())) {
+                // The existing panels are animating. New arrivals may see the
+                // finished target geometry without disrupting those panels.
+                this.updateMarkers(player, viewer, player.getLocation(),
+                        members.contains(player.getUniqueId()));
+            } else {
+                this.updatePlayer(player, viewer, members.contains(player.getUniqueId()));
+            }
         }
 
         final Iterator<Viewer> iterator = this.viewers.values().iterator();
@@ -623,6 +882,13 @@ public final class PlanetBorderEffects implements Listener {
 
     private static long chunkKey(int x, int z) {
         return ((long) x << 32) ^ (z & 0xffffffffL);
+    }
+
+    private record RunMatch(int oldIndex, int newIndex, double score) {
+    }
+
+    private record BorderTransition(long endTick, Set<UUID> existingViewers,
+                                    List<ActivePanel> retiring, Set<PanelKey> reanchor) {
     }
 
     private record PanelKey(int runIndex, int band) {
