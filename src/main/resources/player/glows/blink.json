@@ -2,6 +2,6 @@
   "durationTicks": 20,
   "keyframes": [
     { "tick": 0, "color": "RED" },
-    { "tick": 10, "color": "NONE" }
+    { "tick": 10, "color": null }
   ]
 }
