@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.player.glow;
 
 import com.planetrealms.glowingentities.GlowingEntities;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.glow.config.GlowConfig;
 import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
@@ -14,7 +13,6 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -32,8 +30,6 @@ public class PlayerGlowManager {
     private final GlowConfigManager configs;
     private final GlowingEntities api;
     private final Map<UUID, AnimationState> activeGlows = new HashMap<>();
-    private static final int PERMISSION_CHECK_INTERVAL_TICKS = 20;
-    private int permissionCheckTicks;
 
     /**
      * Owning a glow is determined by a permission, not by any saved collection.
@@ -66,71 +62,7 @@ public class PlayerGlowManager {
             this.synchronizeSelection(player, glowId);
     }
 
-    /**
-     * Restore this player's selected glow and synchronize already-online glowing
-     * players for the new receiver.
-     */
-    public void onJoin(PRPlayer data) {
-        final Player viewer = data.getOnlinePlayer();
-        if (viewer == null)
-            return;
-
-        this.synchronizeSelection(viewer, data.getGlowId());
-
-        for (Player target : Bukkit.getOnlinePlayers()) {
-            if (target.equals(viewer)) continue;
-
-            final PRPlayer targetData = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
-            if (targetData != null)
-                this.synchronizeSelection(target, targetData.getGlowId());
-
-            final AnimationState state = activeGlows.get(target.getUniqueId());
-            if (state != null && state.color != null)
-                this.setForViewer(target, viewer, state.color);
-        }
-    }
-
-    public void onQuit(Player player) {
-        if (activeGlows.remove(player.getUniqueId()) != null)
-            this.unsetForViewers(player);
-    }
-
-    /**
-     * Advance all active animations by one server tick. Send changes only when
-     * crossing a keyframe that actually changes the color.
-     */
-    public void tick() {
-        // Permissions can change while the player remains online. Recheck occasionally,
-        // including players whose saved glow is currently locked, so granting it reactivates it.
-        if (++permissionCheckTicks >= PERMISSION_CHECK_INTERVAL_TICKS) {
-            permissionCheckTicks = 0;
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                final PRPlayer data = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-                if (data != null)
-                    this.synchronizeSelection(player, data.getGlowId());
-            }
-        }
-
-        final Iterator<Map.Entry<UUID, AnimationState>> iterator = activeGlows.entrySet().iterator();
-        while (iterator.hasNext()) {
-            final Map.Entry<UUID, AnimationState> entry = iterator.next();
-            final Player target = Bukkit.getPlayer(entry.getKey());
-            if (target == null) {
-                iterator.remove();
-                continue;
-            }
-
-            final AnimationState state = entry.getValue();
-            state.tick = (state.tick + 1) % state.config.durationTicks();
-            final ChatColor next = state.config.colorAt(state.tick);
-            if (next == state.color)
-                continue;
-
-            state.color = next;
-            this.setForViewers(target, next);
-        }
-    }
-
+    // FIXME rename since I don't understand what this is doing from the name
     private void synchronizeSelection(Player player, @Nullable String glowId) {
         final GlowConfig config = glowId != null && ownsGlow(player, glowId)
                 ? configs.get(glowId)

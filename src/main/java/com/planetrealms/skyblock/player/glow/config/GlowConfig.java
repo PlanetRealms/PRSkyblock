@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.player.glow.config;
 import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
 
@@ -11,7 +12,7 @@ import java.util.List;
  * The last keyframe's color is held until the cycle restarts.
  */
 @NotNullByDefault
-public record GlowConfig(int durationTicks, List<GlowKeyframe> keyframes) {
+public record GlowConfig(int durationTicks, @Unmodifiable List<GlowKeyframe> keyframes) {
 
     public GlowConfig {
         if (durationTicks <= 0)
