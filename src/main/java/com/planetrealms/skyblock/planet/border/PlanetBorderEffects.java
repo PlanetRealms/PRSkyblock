@@ -289,7 +289,7 @@ public final class PlanetBorderEffects implements Listener {
         this.panels.putAll(reused);
         this.indexBorder();
         this.indexRegions();
-        resized.addAll(this.growNewPanels(new HashSet<>(matched.values())));
+        resized.addAll(this.growNewPanels(new HashSet<>(matched.values()), oldRuns));
         for (final Viewer viewer : this.viewers.values()) {
             // Remove old unlock markers immediately. They are unrelated to
             // the rendered panel transition.
@@ -314,7 +314,8 @@ public final class PlanetBorderEffects implements Listener {
      * reuse. Spawn only currently visible new runs at almost-zero width,
      * then expand them client-side using the same interpolation interval.
      */
-    private Set<PanelKey> growNewPanels(Set<Integer> matchedTargets) {
+    private Set<PanelKey> growNewPanels(Set<Integer> matchedTargets,
+                                      List<PlanetBorderOutline.Segment> oldRuns) {
         final Map<PanelKey, List<Player>> recipients = new HashMap<>();
         final Set<PanelKey> grown = new HashSet<>();
         for (final Viewer viewer : this.viewers.values()) {
@@ -328,13 +329,16 @@ public final class PlanetBorderEffects implements Listener {
             final int other = at.getY() - band * PANEL_HEIGHT < PANEL_HEIGHT / 2
                     ? band - 1 : band + 1;
             final List<Integer> nearby = this.nearbyRuns(at);
-            nearby.removeIf(index -> matchedTargets.contains(index)
-                    || this.runs.get(index).distanceSquared(at) > ENTER_RADIUS * ENTER_RADIUS);
+            nearby.removeIf(index -> this.runs.get(index).distanceSquared(at)
+                    > ENTER_RADIUS * ENTER_RADIUS);
             nearby.sort(Comparator.comparingDouble(index -> this.runs.get(index).distanceSquared(at)));
 
-            int remaining = Math.max(0, MAX_RUNS_PER_PLAYER - viewer.selectedRuns.size());
-            for (final int index : nearby) {
-                if (remaining-- <= 0) break;
+            // Use the same closest-run budget as normal rendering. Filtering
+            // matched runs *before* taking that budget could leave new gaps or
+            // cause a new panel to pop into existence on the next update.
+            for (int i = 0; i < Math.min(MAX_RUNS_PER_PLAYER, nearby.size()); i++) {
+                final int index = nearby.get(i);
+                if (matchedTargets.contains(index)) continue;
                 for (final int slice : new int[]{band, other}) {
                     final double bottom = slice * PANEL_HEIGHT;
                     if (bottom + PANEL_HEIGHT <= at.getWorld().getMinHeight()
@@ -353,7 +357,8 @@ public final class PlanetBorderEffects implements Listener {
             final PanelKey key = entry.getKey();
             final ActivePanel panel;
             try {
-                panel = this.createPanel(world, key, true);
+                panel = this.createPanel(world, key,
+                        closestOldEndpoint(this.runs.get(key.runIndex()), oldRuns));
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
                 continue;
@@ -394,6 +399,29 @@ public final class PlanetBorderEffects implements Listener {
             }
         }
         return grown;
+    }
+
+    /**
+     * Grow a new segment outward from whichever endpoint was nearest the
+     * previous perimeter. Scaling and translating from that same endpoint
+     * keeps one end attached throughout the interpolation, unlike growing
+     * from the center and exposing two open ends.
+     */
+    private static PlanetBorderOutline.Point closestOldEndpoint(
+            PlanetBorderOutline.Segment run,
+            List<PlanetBorderOutline.Segment> oldRuns
+    ) {
+        double fromStart = Double.POSITIVE_INFINITY;
+        double fromEnd = Double.POSITIVE_INFINITY;
+        for (final var old : oldRuns) {
+            fromStart = Math.min(fromStart,
+                    old.distanceSquared(run.startX(), run.startZ()));
+            fromEnd = Math.min(fromEnd,
+                    old.distanceSquared(run.endX(), run.endZ()));
+        }
+        return fromStart <= fromEnd
+                ? new PlanetBorderOutline.Point(run.startX(), run.startZ())
+                : new PlanetBorderOutline.Point(run.endX(), run.endZ());
     }
 
     private void animatePanel(ActivePanel panel, Location center, float yaw, float length,
@@ -720,10 +748,11 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private @Nullable ActivePanel createPanel(World world, PanelKey key) {
-        return this.createPanel(world, key, false);
+        return this.createPanel(world, key, null);
     }
 
-    private @Nullable ActivePanel createPanel(World world, PanelKey key, boolean growing) {
+    private @Nullable ActivePanel createPanel(
+            World world, PanelKey key, @Nullable PlanetBorderOutline.Point growingFrom) {
         final PlanetBorderOutline.Segment run = this.runs.get(key.runIndex());
         final double centerX = (run.startX() + run.endX()) / 2;
         final double centerZ = (run.startZ() + run.endZ()) / 2;
@@ -748,9 +777,10 @@ public final class PlanetBorderEffects implements Listener {
         final PacketItemDisplay display = new PacketItemDisplay(
                 new Location(world, x, key.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, z),
                 this.panelItem,
-                new Vector3f((float) (centerX - x), 0, (float) (centerZ - z)),
+                new Vector3f((float) ((growingFrom == null ? centerX : growingFrom.x()) - x),
+                        0, (float) ((growingFrom == null ? centerZ : growingFrom.z()) - z)),
                 new Quaternionf().rotationY(yaw),
-                new Vector3f(growing ? 0.02f
+                new Vector3f(growingFrom != null ? 0.02f
                                 : (float) run.length() + PANEL_SEAM_OVERLAP,
                         (float) PANEL_HEIGHT, PANEL_DEPTH),
                 (float) (run.length() * (centered ? 1 : 2) + 1),
