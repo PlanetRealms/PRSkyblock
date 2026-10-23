@@ -119,6 +119,7 @@ public final class PlanetFakeBorder {
         if (viewer == null) return;
         viewer.sent.removeIf(position ->
                 (position.blockX() >> 4) == chunkX && (position.blockZ() >> 4) == chunkZ);
+        viewer.x = Integer.MIN_VALUE; // Recompute even if the player is standing still.
     }
 
     public void remove(@NotNull Player player, boolean restore) {

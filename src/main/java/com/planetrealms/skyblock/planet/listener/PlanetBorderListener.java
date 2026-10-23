@@ -88,17 +88,17 @@ public final class PlanetBorderListener {
                 old.fakeBorder().remove(event.getPlayer(), false);
                 old.lastSafe.remove(event.getPlayer().getUniqueId());
             }
-            refreshLater(event.getPlayer());
+            refreshLater(event.getPlayer(), true);
         }
 
         @EventHandler
         public void onRespawn(@NotNull PlayerRespawnEvent event) {
-            refreshLater(event.getPlayer());
+            refreshLater(event.getPlayer(), true);
         }
 
         @EventHandler
         public void onJoin(@NotNull PlayerJoinEvent event) {
-            refreshLater(event.getPlayer());
+            refreshLater(event.getPlayer(), true);
         }
 
         @EventHandler
@@ -191,7 +191,7 @@ public final class PlanetBorderListener {
             event.setTo(corrected);
         }
         lastSafe.remove(event.getPlayer().getUniqueId());
-        refreshLater(event.getPlayer());
+        refreshLater(event.getPlayer(), true);
     }
 
     private void onChunkLoad(Player player, int chunkX, int chunkZ) {
@@ -200,7 +200,7 @@ public final class PlanetBorderListener {
             return;
         }
         fakeBorder().forgetChunk(player, chunkX, chunkZ);
-        refreshLater(player);
+        refreshLater(player, false);
     }
 
     private void onChunkUnload(Player player, int chunkX, int chunkZ) {
@@ -211,12 +211,12 @@ public final class PlanetBorderListener {
         fakeBorder().forgetChunk(player, chunkX, chunkZ);
     }
 
-    private static void refreshLater(Player player) {
+    private static void refreshLater(Player player, boolean force) {
         Bukkit.getScheduler().runTaskLater(INSTANCE, () -> {
             if (!player.isOnline()) return;
             final PlanetBorderListener listener = BY_WORLD.get(player.getWorld().getUID());
             if (listener != null)
-                listener.fakeBorder().refresh(player, player.getLocation(), true);
+                listener.fakeBorder().refresh(player, player.getLocation(), force);
         }, 2L);
     }
 
