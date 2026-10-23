@@ -23,6 +23,7 @@
         "lore": [
           "<green>Unlocked",
           "<gray>Region #<region_number>",
+          "<gray>Progress: <green><progress>%",
           "<yellow>Click to view details"
         ]
       }
@@ -34,7 +35,7 @@
         "display": "<yellow><bold><region>",
         "lore": [
           "<yellow>In progress",
-          "<gray>Finish requirements to unlock",
+          "<gray>Requirements: <yellow><progress>%",
           "<yellow>Click to view details"
         ]
       }
@@ -47,6 +48,7 @@
         "lore": [
           "<red>Locked",
           "<gray>Unlock an adjacent region first",
+          "<gray>Requirements: <yellow><progress>%",
           "<yellow>Click to view details"
         ]
       }
