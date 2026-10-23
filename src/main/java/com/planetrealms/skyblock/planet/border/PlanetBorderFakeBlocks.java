@@ -49,16 +49,13 @@ public final class PlanetBorderFakeBlocks {
         final int z = position.getBlockZ();
         final int band = Math.floorDiv(position.getBlockY(), VERTICAL_SLICE);
 
-        if (viewer.x == x && viewer.z == z && viewer.band == band) return;
-        viewer.x = x;
-        viewer.z = z;
-        viewer.band = band;
-
         final PlanetBorder border = this.planet.getBorder();
         final Set<Position> wanted = new HashSet<>();
         final int bottom = Math.max(world.getMinHeight(), band * VERTICAL_SLICE - BELOW);
         final int top = Math.min(world.getMaxHeight() - 1, band * VERTICAL_SLICE + ABOVE);
         final boolean outside = !border.getOutline().contains(position.getX(), position.getZ(), 0.30);
+        if (viewer.x == x && viewer.z == z && viewer.band == band && viewer.outside == outside)
+            return;
 
         for (int bx = x - HORIZONTAL_RADIUS; bx <= x + HORIZONTAL_RADIUS; bx++) {
             for (int bz = z - HORIZONTAL_RADIUS; bz <= z + HORIZONTAL_RADIUS; bz++) {
@@ -101,6 +98,10 @@ public final class PlanetBorderFakeBlocks {
 
         viewer.blocks.clear();
         viewer.blocks.addAll(wanted);
+        viewer.x = x;
+        viewer.z = z;
+        viewer.band = band;
+        viewer.outside = outside;
     }
 
     private static boolean exposed(PlanetBorder border, int x, int z) {
@@ -117,7 +118,7 @@ public final class PlanetBorderFakeBlocks {
     public void clientChunkChanged(@NotNull Player player, int chunkX, int chunkZ) {
         final Viewer viewer = this.viewers.get(player.getUniqueId());
         if (viewer == null) return;
-        viewer.blocks.removeIf(block -> block.x >> 4 == chunkX && block.z >> 4 == chunkZ);
+        viewer.blocks.removeIf(block -> (block.x >> 4) == chunkX && (block.z >> 4) == chunkZ);
         viewer.invalidate();
         this.update(player, player.getLocation());
     }
@@ -178,6 +179,7 @@ public final class PlanetBorderFakeBlocks {
         private int x = Integer.MIN_VALUE;
         private int z = Integer.MIN_VALUE;
         private int band = Integer.MIN_VALUE;
+        private boolean outside;
         private final Set<Position> blocks = new HashSet<>();
 
         private void invalidate() {

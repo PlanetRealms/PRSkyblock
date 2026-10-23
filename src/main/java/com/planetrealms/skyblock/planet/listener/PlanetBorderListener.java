@@ -10,7 +10,6 @@ import dev.krakenied.blocktracker.BlockTrackerAPI;
 import dev.krakenied.blocktracker.event.BlockChangeEvent;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -39,7 +38,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * movement after a genuine escape; ordinary wall contact is never clamped.
  * Real block-edit permissions still use the precise unlocked region border.
  */
-@RequiredArgsConstructor
 public final class PlanetBorderListener {
     private static final double PLAYER_RADIUS = 0.30;
     private static final double RECOVERY_DISTANCE = 2.0;
@@ -108,7 +106,12 @@ public final class PlanetBorderListener {
     };
 
     private final @NotNull PlanetInstance planetInstance;
-    private final PlanetBorderFakeBlocks fakeBlocks = new PlanetBorderFakeBlocks(planetInstance);
+    private final PlanetBorderFakeBlocks fakeBlocks;
+
+    public PlanetBorderListener(@NotNull PlanetInstance planetInstance) {
+        this.planetInstance = planetInstance;
+        this.fakeBlocks = new PlanetBorderFakeBlocks(planetInstance);
+    }
     private final Map<UUID, Location> lastSafe = new HashMap<>();
     private @Nullable TaskContext resendTask;
     private volatile boolean requested;
