@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.gui.button.GuiButton;
+import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
@@ -82,7 +83,7 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     : PlanetRegionLockStatus.LOCKED;
 
             final String button = "region_" + status.name().toLowerCase(Locale.ROOT);
-            
+
             // FIXME add progress and different button for 100% progress maybe?
             final TagResolver[] tags = {
                     Placeholder.component("region", region.displayName()),
@@ -98,7 +99,9 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                                     .builder(),
                             event -> {
                                 event.setCancelled(true);
-                                new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
+                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                        new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked())
+                                ));
                             }
                     ),
                     Slot.fromIndex(slots.get(i - first))

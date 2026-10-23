@@ -87,10 +87,11 @@ public class CustomLootListener implements Listener {
 
         final PlayerActionContext context = new PlayerActionContext(player);
 
-        this.actionManager.runAction(
+        this.actionManager.runActionAsync(
                 context,
                 reward.actions(),
-                new HashMap<>()
+                new HashMap<>(),
+                false
         );
     }
 }

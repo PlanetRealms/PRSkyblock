@@ -76,7 +76,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     private void runActiveCheckTask() {
-        plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
+        plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, _ ->
                 this.getMap().entrySet().stream()
                         // Ignore instances being shut down for purge.
                         .filter(entry -> !ongoingPurges.containsKey(entry.getKey()))
@@ -484,7 +484,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
     private @NotNull CompletableFuture<Boolean> performPlanetPurgeAsync(@NotNull UUID planetId) {
         final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
-        taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+        taskScheduler.schedule(Tasks.sync(plugin, _ -> {
             try {
                 final PlanetInstance instance = this.get(planetId);
                 if (instance == null) {
@@ -541,7 +541,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      *
      * @param planetId The UUID of the planet whose bank balance is to be modified
      * @param amount   The amount to modify the bank balance by (can be positive or negative)
-     * @return A CompletableFuture that will complete with the new bank balance of the planet
+     * @return A CompletableFuture that will complete with the new bank balance of the planet or null if the operation failed
      */
     public @NotNull CompletableFuture<@Nullable Long> modifyPlanetBankBalanceAsync(@NotNull UUID planetId, long amount) {
         return CompletableFuture.supplyAsync(() -> {

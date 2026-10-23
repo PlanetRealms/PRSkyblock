@@ -13,12 +13,13 @@ public class CustomActionAbilityExecutor extends AbilityExecutor<CustomActionAbi
     public boolean apply(@NotNull CustomActionAbility ability, @NotNull CustomActionAbilityExecutionContext context) {
         final CustomActionManager actionManager = PRSkyblock.INSTANCE.getCustomActionManager();
 
-        actionManager.runAction(
-                context.getActionContext(),
-                ability.getActions(),
-                new HashMap<>()
-        );
-        return true;
+        return actionManager.runActionAsync(
+                        context.getActionContext(),
+                        ability.getActions(),
+                        new HashMap<>(),
+                        true
+                )
+                .join();
     }
 
     @Override

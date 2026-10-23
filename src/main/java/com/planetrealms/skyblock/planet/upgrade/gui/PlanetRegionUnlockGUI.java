@@ -26,6 +26,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -407,11 +408,18 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                         viewer.sendMessage(ColorUtils.color("<red>The region could not be unlocked."));
                     return;
                 }
-
-                // FIXME no planet bank balance reduced when doing it from lobby
-                PlanetUpgradesActions.runRegionUnlockActions(player, data, region);
+                
                 if (viewer != null)
-                    new PlanetRegionUnlockGUI(player, planetId, regionId, data).show(viewer);
+                    // so he doesn't spam the unlock button while the actions are running
+                    viewer.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                
+                PlanetUpgradesActions.runRegionUnlockActions(player, data, region)
+                        .thenRun(() -> {
+                            if (viewer != null)
+                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                        new PlanetRegionUnlockGUI(player, planetId, regionId, getPlanetData(planetId)).show(viewer)
+                                ));
+                        });
             }));
         });
     }

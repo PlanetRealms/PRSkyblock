@@ -286,35 +286,35 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         planetId,
                         _ ->
                                 handleUpgrade(playerId, planetId, upgrade)
-                                        .thenAccept(result -> handleUpgradeResult(upgrade, result))
+                                        .thenAccept(result -> handleUpgradeResultSync(upgrade, result))
                                         .exceptionally(ex -> {
                                             DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLANET_UPGRADES,
                                                     "Exception occurred while performing local planet upgrade " + upgrade + " for planet " + planetId,
                                                     ex
                                             );
-                                            handleUpgradeResult(upgrade, false);
+                                            handleUpgradeResultSync(upgrade, false);
                                             return null;
                                         }),
                         (server, _) ->
                                 remoteEventBus.postToServerAndWaitForResponse(
-                                        new RemotePlanetPlayerUpgradeEvent(
-                                                planetId,
-                                                playerId,
-                                                upgrade
-                                        ),
-                                        server
-                                )
-                                .thenAccept(result -> handleUpgradeResult(upgrade, Boolean.TRUE.equals(result)))
-                                .exceptionally(ex -> {
-                                    DEBUG_LOGGER.error(
-                                            DebugSourceImpl.PLANET_UPGRADES,
-                                            "Exception occurred while performing remote planet upgrade " + upgrade + " for planet " + planetId + " on server " + server,
-                                            ex
-                                    );
-                                    handleUpgradeResult(upgrade, false);
-                                    return null;
-                                }),
+                                                new RemotePlanetPlayerUpgradeEvent(
+                                                        planetId,
+                                                        playerId,
+                                                        upgrade
+                                                ),
+                                                server
+                                        )
+                                        .thenAccept(result -> handleUpgradeResultSync(upgrade, Boolean.TRUE.equals(result)))
+                                        .exceptionally(ex -> {
+                                            DEBUG_LOGGER.error(
+                                                    DebugSourceImpl.PLANET_UPGRADES,
+                                                    "Exception occurred while performing remote planet upgrade " + upgrade + " for planet " + planetId + " on server " + server,
+                                                    ex
+                                            );
+                                            handleUpgradeResultSync(upgrade, false);
+                                            return null;
+                                        }),
                         () -> {
                         },
                         true
@@ -322,7 +322,14 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         ));
     }
 
-    private void handleUpgradeResult(PlanetUpgrade upgrade, boolean result) {
+    private void handleUpgradeResultSync(PlanetUpgrade upgrade, boolean result) {
+        if (Bukkit.isPrimaryThread()) 
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_UPGRADES,
+                    playerId,
+                    "handleUpgradeResultSync should not be called on the main thread for upgrade " + upgrade + " planet"
+            );
+
         if (!result) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_UPGRADES,
@@ -338,10 +345,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         if (bukkitPlayer != null) {
             final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
-            runInitiatorActionsAfterUpgrade(prPlayer, remotePlanetData, upgrade);
+            runInitiatorActionsAfterUpgrade(prPlayer, remotePlanetData, upgrade).join();
         }
 
-        runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade);
+        runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade).join();
 
         Bukkit.getOnlinePlayers().stream()
                 .map(Player::getOpenInventory)

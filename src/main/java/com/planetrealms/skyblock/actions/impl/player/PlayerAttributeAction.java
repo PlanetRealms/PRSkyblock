@@ -10,22 +10,28 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
+    public PlayerAttributeAction() {
+        super(PlayerActionContext.class, false);
+    }
+
     @Override
-    public boolean runAction(@NotNull PlayerActionContext contextType,
-                             @NotNull String @NotNull [] args,
-                             @NotNull Map<@NotNull String, @NotNull String> runtimePlaceholders) {
+    public CompletableFuture<Boolean> runAction(PlayerActionContext contextType,
+                                                String[] args,
+                                                Map<String, String> runtimePlaceholders) {
         final Player player = contextType.getPlayer().getOnlinePlayer();
 
-        if (player == null) return false;
+        if (player == null) return CompletableFuture.completedFuture(false);
 
         try {
             final String attributeKey = args[0]; // Example: "GENERIC_ATTACK_DAMAGE"
@@ -36,7 +42,7 @@ public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
             final Attribute attribute = Registry.ATTRIBUTE.getOrThrow(NamespacedKey.minecraft(attributeKey));
             final AttributeInstance attributeInstance = player.getAttribute(attribute);
 
-            if (attributeInstance == null) return false;
+            if (attributeInstance == null) return CompletableFuture.completedFuture(false);
 
             final AttributeModifier.Operation operation = AttributeModifier.Operation.valueOf(operationKey);
             // Each time, create a modifier with a unique name and UUID
@@ -50,7 +56,7 @@ public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
             );
             attributeInstance.addModifier(modifier);
 
-            INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, durationTicks, ctx ->
+            INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, durationTicks, _ ->
                     attributeInstance.removeModifier(modifier)
             ));
         } catch (IllegalArgumentException e) {
@@ -60,14 +66,9 @@ public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
                     "Error running player attribute pet ability",
                     e
             );
-            return false;
+            return CompletableFuture.completedFuture(false);
         }
 
-        return true;
-    }
-
-    @Override
-    public @NotNull Class<PlayerActionContext> getContextClass() {
-        return PlayerActionContext.class;
+        return CompletableFuture.completedFuture(true);
     }
 }

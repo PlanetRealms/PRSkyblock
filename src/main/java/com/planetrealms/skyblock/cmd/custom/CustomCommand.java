@@ -60,13 +60,19 @@ public class CustomCommand extends CommandAPICommand {
         if (!failedRequirements.isEmpty()) {
             DEBUG_LOGGER.debug(
                     DebugSourceImpl.CUSTOM_COMMAND,
-                    String.format("Player %s failed requirements for custom command %s: %s", player.getName(), this.customCommandData.commandName(), failedRequirements)
+                    String.format(
+                            "Player %s failed requirements for custom command %s: %s", 
+                            player.getName(), 
+                            this.customCommandData.commandName(),
+                            failedRequirements
+                    )
             );
             failedRequirements.forEach(actionRequirement ->
-                    INSTANCE.getCustomActionManager().runAction(
+                    INSTANCE.getCustomActionManager().runActionAsync(
                             actionContext,
                             actionRequirement.getParsedNotMetActions(),
-                            new HashMap<>()
+                            new HashMap<>(),
+                            false
                     )
             );
             return;
@@ -77,10 +83,11 @@ public class CustomCommand extends CommandAPICommand {
                 String.format("Player %s met all requirements for custom command %s", player.getName(), this.customCommandData.commandName())
         );
 
-        INSTANCE.getCustomActionManager().runAction(
+        INSTANCE.getCustomActionManager().runActionAsync(
                 new PlayerActionContext(prPlayer),
                 this.customCommandData.actions(),
-                new HashMap<>()
+                new HashMap<>(),
+                false
         );
 
         DEBUG_LOGGER.debug(

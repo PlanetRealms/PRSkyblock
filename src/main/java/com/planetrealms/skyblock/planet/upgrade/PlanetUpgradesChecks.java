@@ -21,8 +21,8 @@ public class PlanetUpgradesChecks {
      * Handles the requirements for upgrading the size of a planet.
      * If any requirement is not met, it runs the corresponding actions.
      *
-     * @param player      the player who is trying to upgrade the planet size
-     * @param planetData  the remote planet data
+     * @param player     the player who is trying to upgrade the planet size
+     * @param planetData the remote planet data
      * @return true if any requirement was not met, false otherwise
      */
     public static boolean handleFailedRequirements(@NotNull PRPlayer player, @NotNull List<@NotNull ActionRequirement> requirements, @NotNull RemotePlanetData planetData) {
@@ -35,10 +35,11 @@ public class PlanetUpgradesChecks {
         for (final ActionRequirement requirement : requirements) {
             if (!requirement.isMet(requirementContext)) {
                 anyNotMet = true;
-                actionManager.runAction(
+                actionManager.runActionAsync(
                         new RemotePlanetActionContext(player, planetData),
                         requirement.getParsedNotMetActions(),
-                        new HashMap<>()
+                        new HashMap<>(),
+                        false
                 );
             }
         }

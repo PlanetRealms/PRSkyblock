@@ -18,15 +18,16 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @UtilityClass
 public class PlanetUpgradesActions {
 
-    public static void runInitiatorActionsAfterUpgrade(@NotNull PRPlayer player,
-                                                       @NotNull RemotePlanetData planetData,
-                                                       @NotNull PlanetUpgrade planetUpgrade) {
+    public static CompletableFuture<Boolean> runInitiatorActionsAfterUpgrade(@NotNull PRPlayer player,
+                                                                             @NotNull RemotePlanetData planetData,
+                                                                             @NotNull PlanetUpgrade planetUpgrade) {
         final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
@@ -40,16 +41,17 @@ public class PlanetUpgradesActions {
         };
 
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
-        actionManager.runAction(
+        return actionManager.runActionAsync(
                 new RemotePlanetActionContext(player, planetData),
                 actionsForInitiator,
-                new HashMap<>()
+                new HashMap<>(),
+                false
         );
     }
 
-    public static void runMemberActionsAfterUpgrade(@NotNull UUID playerId,
-                                                    @NotNull RemotePlanetData planetData,
-                                                    @NotNull PlanetUpgrade planetUpgrade) {
+    public static CompletableFuture<Void> runMemberActionsAfterUpgrade(@NotNull UUID playerId,
+                                                                       @NotNull RemotePlanetData planetData,
+                                                                       @NotNull PlanetUpgrade planetUpgrade) {
         final Object upgradeInstance = planetData.getCurrentUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
@@ -62,18 +64,20 @@ public class PlanetUpgradesActions {
             case SPAWNER_AMOUNT -> ((PlanetSpawnerAmountUpgrade) upgradeInstance).actionsForMembers();
         };
 
-        runMemberActions(
+        return runMemberActions(
                 playerId,
                 actionsForMember,
                 planetData
         );
     }
 
-    private static void runMemberActions(@NotNull UUID playerId,
-                                         @NotNull List<@NotNull String> actionsForMembers,
-                                         @NotNull RemotePlanetData planetData) {
+    private static CompletableFuture<Void> runMemberActions(@NotNull UUID playerId,
+                                                            @NotNull List<@NotNull String> actionsForMembers,
+                                                            @NotNull RemotePlanetData planetData) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+        final List<CompletableFuture<Boolean>> results = new ArrayList<>();
 
         // the actions for the initiator will be run separately
         planetData.getMembersUUIDs(true).stream()
@@ -82,30 +86,42 @@ public class PlanetUpgradesActions {
                 .filter(member -> !member.getUniqueId().equals(playerId)) // don't run actions for the initiator
                 .forEach(member -> {
                     final PRPlayer PRMember = INSTANCE.getPlayerManager().getFromCache(member.getUniqueId());
-                    actionManager.runAction(
-                            new RemotePlanetActionContext(PRMember, planetData),
-                            actionsForMembers,
-                            new HashMap<>(Map.of(
-                                    "<initiator_name>", playerManager.getPlayerNameByIdSafe(playerId)
-                            ))
+                    results.add(
+                            actionManager.runActionAsync(
+                                    new RemotePlanetActionContext(PRMember, planetData),
+                                    actionsForMembers,
+                                    new HashMap<>(Map.of(
+                                            "<initiator_name>", playerManager.getPlayerNameByIdSafe(playerId)
+                                    )),
+                                    false
+                            )
                     );
                 });
+
+        return CompletableFuture.allOf(results.toArray(CompletableFuture[]::new));
     }
 
     /**
      * Apply restored per-region reward actions after a successful local unlock.
      */
     // FIXME this is a little out of place but also fits here due to the member actions?? idk
-    public static void runRegionUnlockActions(@NotNull PRPlayer player,
-                                              @NotNull RemotePlanetData planetData,
-                                              @NotNull PlanetRegionConfig planetRegionConfig) {
-
-        INSTANCE.getCustomActionManager().runAction(
-                new RemotePlanetActionContext(player, planetData),
-                planetRegionConfig.actionsForInitiator(),
-                new HashMap<>()
-        );
-        runMemberActions(player.getPlayerId(), planetRegionConfig.actionsForMembers(), planetData);
+    public static CompletableFuture<Void> runRegionUnlockActions(@NotNull PRPlayer player,
+                                                                 @NotNull RemotePlanetData planetData,
+                                                                 @NotNull PlanetRegionConfig planetRegionConfig) {
+        return INSTANCE.getCustomActionManager()
+                .runActionAsync(
+                        new RemotePlanetActionContext(player, planetData),
+                        planetRegionConfig.actionsForInitiator(),
+                        new HashMap<>(),
+                        false
+                )
+                .thenCompose(_ ->
+                        runMemberActions(
+                                player.getPlayerId(),
+                                planetRegionConfig.actionsForMembers(),
+                                planetData
+                        )
+                );
     }
 
 }

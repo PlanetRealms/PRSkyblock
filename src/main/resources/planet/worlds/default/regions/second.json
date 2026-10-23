@@ -57,9 +57,9 @@
   "progressRequirements": [1, 2],
   "progressIntervals": [25, 50, 75, 100],
   "actionsForInitiator": [
+    "SOUND:false:1.0:1.2:minecraft:entity.player.levelup",
     "MESSAGE:<player>:<#7ED957>Planet Size Upgrade 1 purchased!<reset>",
-    "PLANET_BANK_MODIFY:-25000",
-    "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+    "PLANET_BANK_MODIFY:-25000"
   ],
   "actionsForMembers": [
     "MESSAGE:<player>:<#7ED957>Planet Size Upgrade 1 purchased by <#E7BE67><initiator_name><#7ED957>!<reset>",
