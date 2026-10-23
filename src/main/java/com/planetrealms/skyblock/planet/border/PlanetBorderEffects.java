@@ -278,6 +278,7 @@ public final class PlanetBorderEffects implements Listener {
         this.panels.putAll(reused);
         this.indexBorder();
         this.indexRegions();
+        this.growNewPanels(new HashSet<>(matched.values()));
         for (final Viewer viewer : this.viewers.values()) {
             // Remove old unlock markers immediately. They are unrelated to
             // the rendered panel transition.
@@ -289,6 +290,89 @@ public final class PlanetBorderEffects implements Listener {
 
         this.transition = new BorderTransition(this.tickCount + EXPANSION_TICKS,
                 Set.copyOf(this.viewers.keySet()), retiring, reanchor, resized);
+    }
+
+    /**
+     * The truly new parts of an irregular outline have no old entity to
+     * reuse. Spawn only currently visible new runs at almost-zero width,
+     * then expand them client-side using the same interpolation interval.
+     */
+    private void growNewPanels(Set<Integer> matchedTargets) {
+        final Map<PanelKey, List<Player>> recipients = new HashMap<>();
+        for (final Viewer viewer : this.viewers.values()) {
+            final Player player = Bukkit.getPlayer(viewer.playerId);
+            if (player == null || !player.isOnline()
+                    || player.getWorld() != this.planet.getWorldInstance().getBukkitWorld())
+                continue;
+
+            final Location at = player.getLocation();
+            final int band = (int) Math.floor(at.getY() / PANEL_HEIGHT);
+            final int other = at.getY() - band * PANEL_HEIGHT < PANEL_HEIGHT / 2
+                    ? band - 1 : band + 1;
+            final List<Integer> nearby = this.nearbyRuns(at);
+            nearby.removeIf(index -> matchedTargets.contains(index)
+                    || this.runs.get(index).distanceSquared(at) > ENTER_RADIUS * ENTER_RADIUS);
+            nearby.sort(Comparator.comparingDouble(index -> this.runs.get(index).distanceSquared(at)));
+
+            int remaining = Math.max(0, MAX_RUNS_PER_PLAYER - viewer.selectedRuns.size());
+            for (final int index : nearby) {
+                if (remaining-- <= 0) break;
+                for (final int slice : new int[]{band, other}) {
+                    final double bottom = slice * PANEL_HEIGHT;
+                    if (bottom + PANEL_HEIGHT <= at.getWorld().getMinHeight()
+                            || bottom >= at.getWorld().getMaxHeight())
+                        continue;
+                    final PanelKey key = new PanelKey(index, slice);
+                    if (!viewer.visible.contains(key))
+                        recipients.computeIfAbsent(key, _ -> new ArrayList<>()).add(player);
+                }
+            }
+        }
+
+        final World world = this.planet.getWorldInstance().getBukkitWorld();
+        for (final var entry : recipients.entrySet()) {
+            if (this.panels.size() >= MAX_ACTIVE_PANELS) break;
+            final PanelKey key = entry.getKey();
+            final ActivePanel panel;
+            try {
+                panel = this.createPanel(world, key, true);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+                continue;
+            }
+            if (panel == null) continue;
+
+            final List<Player> shown = new ArrayList<>();
+            for (final Player player : entry.getValue()) {
+                try {
+                    panel.display.show(player);
+                    shown.add(player);
+                    panel.viewers.add(player.getUniqueId());
+                    final Viewer viewer = this.viewers.get(player.getUniqueId());
+                    if (viewer != null) {
+                        viewer.visible.add(key);
+                        viewer.selectedRuns.add(key.runIndex());
+                    }
+                } catch (RuntimeException exception) {
+                    this.logPacketFailure(exception);
+                    this.hidePanel(panel, player);
+                }
+            }
+            if (shown.isEmpty()) continue;
+            this.panels.put(key, panel);
+            final var run = this.runs.get(key.runIndex());
+            try {
+                panel.display.interpolateTo(shown,
+                        new Location(world, midpointX(run),
+                                key.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, midpointZ(run)),
+                        new Quaternionf().rotationY(angle(run)),
+                        new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                        (float) (run.length() * 2 + 1), (float) PANEL_HEIGHT + 1,
+                        EXPANSION_TICKS);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+            }
+        }
     }
 
     private void animatePanel(ActivePanel panel, Location center, float yaw, float length,
@@ -594,6 +678,10 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private @Nullable ActivePanel createPanel(World world, PanelKey key) {
+        return this.createPanel(world, key, false);
+    }
+
+    private @Nullable ActivePanel createPanel(World world, PanelKey key, boolean growing) {
         final PlanetBorderOutline.Segment run = this.runs.get(key.runIndex());
         final double centerX = (run.startX() + run.endX()) / 2;
         final double centerZ = (run.startZ() + run.endZ()) / 2;
@@ -620,7 +708,8 @@ public final class PlanetBorderEffects implements Listener {
                 this.panelItem,
                 new Vector3f((float) (centerX - x), 0, (float) (centerZ - z)),
                 new Quaternionf().rotationY(yaw),
-                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                new Vector3f(growing ? 0.02f : (float) run.length(),
+                        (float) PANEL_HEIGHT, PANEL_DEPTH),
                 (float) (run.length() * (centered ? 1 : 2) + 1),
                 (float) PANEL_HEIGHT + 1
         );
