@@ -6,10 +6,11 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.glow.config.GlowConfig;
 import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -25,6 +26,8 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * Applies saved player glow selections with GlowingEntities, which operates per viewer.
  * All methods are called on the server thread.
  */
+@NotNullByDefault
+@RequiredArgsConstructor
 public class PlayerGlowManager {
     private final GlowConfigManager configs;
     private final GlowingEntities api;
@@ -32,30 +35,25 @@ public class PlayerGlowManager {
     private static final int PERMISSION_CHECK_INTERVAL_TICKS = 20;
     private int permissionCheckTicks;
 
-    public PlayerGlowManager(@NotNull PRSkyblock plugin) {
-        this.configs = plugin.getGlowConfigManager();
-        this.api = plugin.getGlowingEntities();
-    }
-
     /**
      * Owning a glow is determined by a permission, not by any saved collection.
      * e.g. rainbow.json is unlocked through pr.glow.rainbow.
      */
-    public boolean ownsGlow(@NotNull Player player, @NotNull String glowId) {
+    public boolean ownsGlow(Player player, String glowId) {
         return configs.get(glowId) != null && player.hasPermission("pr.glow." + glowId);
     }
 
-    public @NotNull Set<String> getOwnedGlowIds(@NotNull Player player) {
+    public Set<String> getOwnedGlowIds(Player player) {
         return Set.copyOf(configs.getKeys().stream()
-                .filter(id -> ownsGlow(player, id))
+                .filter(id -> this.ownsGlow(player, id))
                 .toList());
     }
 
     /**
      * Select one of the player's unlocked glows. Only the selection is persisted.
      */
-    public void setGlow(@NotNull PRPlayer data, @Nullable String glowId) {
-        final Player player = data.getOnlinePlayer();
+    public void setGlow(PRPlayer prPlayer, @Nullable String glowId) {
+        final Player player = prPlayer.getOnlinePlayer();
         if (glowId != null) {
             if (configs.get(glowId) == null)
                 throw new IllegalArgumentException("Unknown glow ID: " + glowId);
@@ -63,39 +61,38 @@ public class PlayerGlowManager {
                 throw new IllegalArgumentException("Player does not own glow: " + glowId);
         }
 
-        data.setGlowId(glowId);
+        prPlayer.setGlowId(glowId);
         if (player != null)
-            synchronizeSelection(player, glowId);
+            this.synchronizeSelection(player, glowId);
     }
 
     /**
      * Restore this player's selected glow and synchronize already-online glowing
      * players for the new receiver.
      */
-    public void onJoin(@NotNull PRPlayer data) {
+    public void onJoin(PRPlayer data) {
         final Player viewer = data.getOnlinePlayer();
         if (viewer == null)
             return;
 
-        synchronizeSelection(viewer, data.getGlowId());
+        this.synchronizeSelection(viewer, data.getGlowId());
 
         for (Player target : Bukkit.getOnlinePlayers()) {
-            if (target.equals(viewer))
-                continue;
+            if (target.equals(viewer)) continue;
 
             final PRPlayer targetData = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
             if (targetData != null)
-                synchronizeSelection(target, targetData.getGlowId());
+                this.synchronizeSelection(target, targetData.getGlowId());
 
             final AnimationState state = activeGlows.get(target.getUniqueId());
             if (state != null && state.color != null)
-                setForViewer(target, viewer, state.color);
+                this.setForViewer(target, viewer, state.color);
         }
     }
 
-    public void onQuit(@NotNull Player player) {
+    public void onQuit(Player player) {
         if (activeGlows.remove(player.getUniqueId()) != null)
-            unsetForViewers(player);
+            this.unsetForViewers(player);
     }
 
     /**
@@ -110,7 +107,7 @@ public class PlayerGlowManager {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 final PRPlayer data = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
                 if (data != null)
-                    synchronizeSelection(player, data.getGlowId());
+                    this.synchronizeSelection(player, data.getGlowId());
             }
         }
 
@@ -130,23 +127,11 @@ public class PlayerGlowManager {
                 continue;
 
             state.color = next;
-            setForViewers(target, next);
+            this.setForViewers(target, next);
         }
     }
 
-    /**
-     * Remove packet-based effects without changing the saved glow selections.
-     */
-    public void shutdown() {
-        for (UUID playerId : activeGlows.keySet()) {
-            final Player player = Bukkit.getPlayer(playerId);
-            if (player != null)
-                unsetForViewers(player);
-        }
-        activeGlows.clear();
-    }
-
-    private void synchronizeSelection(@NotNull Player player, @Nullable String glowId) {
+    private void synchronizeSelection(Player player, @Nullable String glowId) {
         final GlowConfig config = glowId != null && ownsGlow(player, glowId)
                 ? configs.get(glowId)
                 : null;
@@ -157,7 +142,7 @@ public class PlayerGlowManager {
             return;
 
         if (activeGlows.remove(playerId) != null)
-            unsetForViewers(player);
+            this.unsetForViewers(player);
 
         // Keep the selected glow ID in PRPlayer even when its permission is revoked.
         // This way restoring permission makes the same selected glow active again.
@@ -167,46 +152,51 @@ public class PlayerGlowManager {
         final AnimationState state = new AnimationState(glowId, config);
         activeGlows.put(playerId, state);
         if (state.color != null)
-            setForViewers(player, state.color);
+            this.setForViewers(player, state.color);
     }
 
-    private void setForViewers(@NotNull Player target, @Nullable ChatColor color) {
+    private void setForViewers(Player target, @Nullable ChatColor color) {
         for (Player viewer : Bukkit.getOnlinePlayers())
-            setForViewer(target, viewer, color);
+            this.setForViewer(target, viewer, color);
     }
 
-    private void setForViewer(@NotNull Player target, @NotNull Player viewer, @Nullable ChatColor color) {
+    private void setForViewer(Player target, Player viewer, @Nullable ChatColor color) {
         try {
             if (color == null)
                 api.unsetGlowing(target, viewer);
             else
                 api.setGlowing(target, viewer, color);
         } catch (ReflectiveOperationException exception) {
-            DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
-                    "Failed to apply glow for " + target.getName() + " to " + viewer.getName(), exception);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    "Failed to apply glow for " + target.getName() + " to " + viewer.getName(), exception
+            );
         }
     }
 
-    private void unsetForViewers(@NotNull Player target) {
+    private void unsetForViewers(Player target) {
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             try {
                 api.unsetGlowing(target, viewer);
             } catch (ReflectiveOperationException exception) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
-                        "Failed to remove glow for " + target.getName() + " from " + viewer.getName(), exception);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        "Failed to remove glow for " + target.getName() + " from " + viewer.getName(), exception
+                );
             }
         }
     }
 
+    @NotNullByDefault
     private static final class AnimationState {
         private final String id;
         private final GlowConfig config;
         private int tick;
         private @Nullable ChatColor color;
 
-        private AnimationState(@NotNull String id, @NotNull GlowConfig config) {
+        private AnimationState(String id, GlowConfig config) {
             this.id = id;
-            this.config = Objects.requireNonNull(config);
+            this.config = config;
             this.color = config.colorAt(0);
         }
     }

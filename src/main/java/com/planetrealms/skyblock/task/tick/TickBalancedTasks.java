@@ -12,8 +12,11 @@ import com.planetrealms.skyblock.planet.data.task.PlanetDataTimeCheckTask;
 import com.planetrealms.skyblock.planet.ore_generator.task.PlanetOreGeneratorTask;
 import com.planetrealms.skyblock.planet.spawners.tasks.PlanetSpawnerTask;
 import com.planetrealms.skyblock.player.chat.task.ChatCompletionTask;
+import com.planetrealms.skyblock.player.glow.PlayerGlowTask;
+import com.planetrealms.skyblock.player.item.held.PlayerHeldItemCheckTask;
 import com.planetrealms.skyblock.player.momentum.task.MomentumTask;
 import com.planetrealms.skyblock.player.pet.egg.task.PetEggHatchingTask;
+import com.planetrealms.skyblock.player.playtime.PlayerPlaytimeTask;
 import com.planetrealms.toolkit.task.tick.TickBalancedScheduler;
 import com.planetrealms.toolkit.task.tick.TickLoadDistributor;
 import lombok.experimental.UtilityClass;
@@ -42,6 +45,9 @@ public class TickBalancedTasks {
         scheduler.schedule(new PlanetAdvertisementBidTask(), 1);
         scheduler.schedule(new ItemScannerTask(INSTANCE));
         scheduler.schedule(new ChatCompletionTask(INSTANCE), 1);
+        scheduler.schedule(new PlayerGlowTask(INSTANCE), 2);
+        scheduler.schedule(new PlayerHeldItemCheckTask(INSTANCE), 3);
+        scheduler.schedule(new PlayerPlaytimeTask(INSTANCE), 1);
     }
 
     public static void cancelAll() {

@@ -121,8 +121,8 @@ public class PRPlayer {
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
     @Setter
-    @Setter
     private @Nullable String glowId;
+    @Setter
     private @Nullable ProtocolServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull ProtocolServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
@@ -241,7 +241,7 @@ public class PRPlayer {
      */
     public long modifyCurrencySafely(@NotNull PREconomyType economyType, long delta) {
         // Atomically compute new value in the map and avoid race conditions.
-        this.currencies.compute(economyType, (k, curr) -> {
+        this.currencies.compute(economyType, (_, curr) -> {
             long current = (curr == null) ? 0L : curr;
             long newVal;
             try {
