@@ -71,6 +71,8 @@ public final class PlanetBorderEffects implements Listener {
 
     private static final double PANEL_HEIGHT = 6.0;
     private static final float PANEL_DEPTH = 1.0f;
+    // A little extra width hides seams between independently animated panels.
+    private static final float PANEL_SEAM_OVERLAP = 0.35f;
 
     private static final double MARKER_ENTER_RADIUS = 24.0;
     private static final double MARKER_EXIT_RADIUS = 28.0;
@@ -198,11 +200,19 @@ public final class PlanetBorderEffects implements Listener {
                                 + (old.endZ() - old.startZ()) * (next.endZ() - next.startZ()))
                                 / (old.length() * next.length()));
                 if (alignment < 0.7) continue;
-                // Exact runs must match first; otherwise prefer parallel,
-                // nearby runs with similar lengths.
-                final double score = distance * distance
-                        + (1 - alignment) * 64
-                        + Math.abs(old.length() - next.length()) * 0.2;
+                // Match shared endpoints rather than just midpoints.
+                // Midpoint-only matching can pair unrelated parallel strips,
+                // leaving an entire section uncovered as they fly apart.
+                final double direct = endpointDistanceSquared(
+                        old.startX(), old.startZ(), next.startX(), next.startZ())
+                        + endpointDistanceSquared(
+                        old.endX(), old.endZ(), next.endX(), next.endZ());
+                final double reversed = endpointDistanceSquared(
+                        old.startX(), old.startZ(), next.endX(), next.endZ())
+                        + endpointDistanceSquared(
+                        old.endX(), old.endZ(), next.startX(), next.startZ());
+                final double score = Math.min(direct, reversed)
+                        + (1 - alignment) * 64;
                 candidates.add(new RunMatch(oldIndex, newIndex, score));
             }
         }
@@ -249,8 +259,9 @@ public final class PlanetBorderEffects implements Listener {
             if (!sameGeometry(oldRun, next)) {
                 this.animatePanel(panel, new Location(world, midpointX(next),
                                 nextKey.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, midpointZ(next)),
-                        closestAngle(oldRun, next), (float) next.length(),
-                        oldRun.length());
+                        closestAngle(oldRun, next),
+                        (float) next.length() + PANEL_SEAM_OVERLAP,
+                        oldRun.length() + PANEL_SEAM_OVERLAP);
                 resized.add(nextKey);
 
                 final Location origin = panel.display.getOrigin();
@@ -374,7 +385,8 @@ public final class PlanetBorderEffects implements Listener {
                         new Location(world, midpointX(run),
                                 key.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, midpointZ(run)),
                         new Quaternionf().rotationY(angle(run)),
-                        new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                        new Vector3f((float) run.length() + PANEL_SEAM_OVERLAP,
+                                (float) PANEL_HEIGHT, PANEL_DEPTH),
                         (float) (run.length() * 2 + 1), (float) PANEL_HEIGHT + 1,
                         EXPANSION_TICKS);
             } catch (RuntimeException exception) {
@@ -456,7 +468,7 @@ public final class PlanetBorderEffects implements Listener {
             }
             try {
                 panel.display.updateBounds(recipients,
-                        (float) this.runs.get(key.runIndex()).length() + 1,
+                        (float) this.runs.get(key.runIndex()).length() + PANEL_SEAM_OVERLAP + 1,
                         (float) PANEL_HEIGHT + 1);
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
@@ -467,6 +479,11 @@ public final class PlanetBorderEffects implements Listener {
             viewer.lastRefresh = Long.MIN_VALUE;
             viewer.selectedRuns.clear();
         }
+    }
+
+    private static double endpointDistanceSquared(double ax, double az, double bx, double bz) {
+        final double dx = ax - bx, dz = az - bz;
+        return dx * dx + dz * dz;
     }
 
     private static boolean sameGeometry(PlanetBorderOutline.Segment first,
@@ -712,7 +729,8 @@ public final class PlanetBorderEffects implements Listener {
                 this.panelItem,
                 new Vector3f((float) (centerX - x), 0, (float) (centerZ - z)),
                 new Quaternionf().rotationY(yaw),
-                new Vector3f(growing ? 0.02f : (float) run.length(),
+                new Vector3f(growing ? 0.02f
+                                : (float) run.length() + PANEL_SEAM_OVERLAP,
                         (float) PANEL_HEIGHT, PANEL_DEPTH),
                 (float) (run.length() * (centered ? 1 : 2) + 1),
                 (float) PANEL_HEIGHT + 1
