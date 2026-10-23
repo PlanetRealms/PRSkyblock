@@ -1,51 +1,54 @@
 package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.planet.border.PlanetBorderFakeBlocks;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
+import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
 import dev.krakenied.blocktracker.BlockTrackerAPI;
 import dev.krakenied.blocktracker.event.BlockChangeEvent;
+import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
+import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Restricts player movement to the visible planet outline, while keeping
- * block permissions tied to the exact configured region.
- *
- * <p>One global movement listener and block callback serve all loaded planets.
- * Events are dispatched by world instead of checking every planet in turn.</p>
+ * The client collides with fake barrier blocks. The server only corrects
+ * movement after a genuine escape; ordinary wall contact is never clamped.
+ * Real block-edit permissions still use the precise unlocked region border.
  */
 @RequiredArgsConstructor
 public final class PlanetBorderListener {
-    private static final double PLAYER_RADIUS = 0.43;
-    // Never add artificial inward velocity after touching the wall.
-    // Avoid sending repeated velocity packets, especially while falling.
-    private static final int HORIZONTAL_VELOCITY_COOLDOWN_TICKS = 5;
-    private static final double OUTWARD_VELOCITY_EPSILON = 0.001;
-    private static final double SWEPT_CHECK_DISTANCE_SQUARED = 0.25 * 0.25;
+    private static final double PLAYER_RADIUS = 0.30;
+    private static final double RECOVERY_DISTANCE = 2.0;
     private static final Map<UUID, PlanetBorderListener> BY_WORLD = new ConcurrentHashMap<>();
 
     private static final Listener MOVE_LISTENER = new Listener() {
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void onMove(@NotNull PlayerMoveEvent event) {
+            if (event instanceof PlayerTeleportEvent) return;
             final PlanetBorderListener listener = BY_WORLD.get(event.getPlayer().getWorld().getUID());
             if (listener != null)
                 listener.handleMove(event);
@@ -56,9 +59,45 @@ public final class PlanetBorderListener {
             final Location destination = event.getTo();
             if (destination.getWorld() == null) return;
 
-            final PlanetBorderListener listener = BY_WORLD.get(destination.getWorld().getUID());
+            final PlanetBorderListener old = BY_WORLD.get(event.getFrom().getWorld().getUID());
+            if (old != null && event.getFrom().getWorld() != destination.getWorld())
+                old.forget(event.getPlayer().getUniqueId());
+
+            final PlanetBorderListener next = BY_WORLD.get(destination.getWorld().getUID());
+            if (next != null)
+                next.handleTeleport(event);
+        }
+
+        @EventHandler
+        public void onWorldChange(PlayerChangedWorldEvent event) {
+            final PlanetBorderListener old = BY_WORLD.get(event.getFrom().getUID());
+            if (old != null)
+                old.forget(event.getPlayer().getUniqueId());
+
+            final PlanetBorderListener next = BY_WORLD.get(event.getPlayer().getWorld().getUID());
+            if (next != null)
+                next.fakeBlocks.update(event.getPlayer(), event.getPlayer().getLocation());
+        }
+
+        @EventHandler
+        public void onQuit(PlayerQuitEvent event) {
+            final PlanetBorderListener listener = BY_WORLD.get(event.getPlayer().getWorld().getUID());
             if (listener != null)
-                listener.handleTeleport(event);
+                listener.forget(event.getPlayer().getUniqueId());
+        }
+
+        @EventHandler
+        public void onChunkLoad(PlayerChunkLoadEvent event) {
+            final PlanetBorderListener listener = BY_WORLD.get(event.getPlayer().getWorld().getUID());
+            if (listener != null)
+                listener.clientChunkChanged(event.getPlayer(), event.getChunk().getX(), event.getChunk().getZ());
+        }
+
+        @EventHandler
+        public void onChunkUnload(PlayerChunkUnloadEvent event) {
+            final PlanetBorderListener listener = BY_WORLD.get(event.getPlayer().getWorld().getUID());
+            if (listener != null)
+                listener.clientChunkChanged(event.getPlayer(), event.getChunk().getX(), event.getChunk().getZ());
         }
     };
 
@@ -69,119 +108,109 @@ public final class PlanetBorderListener {
     };
 
     private final @NotNull PlanetInstance planetInstance;
-    private final Map<UUID, Integer> lastVelocityCancelTick = new HashMap<>();
+    private final PlanetBorderFakeBlocks fakeBlocks = new PlanetBorderFakeBlocks(planetInstance);
+    private final Map<UUID, Location> lastSafe = new HashMap<>();
+    private @Nullable TaskContext resendTask;
     private volatile boolean requested;
     private boolean registered;
 
     private void handleMove(@NotNull PlayerMoveEvent event) {
-        if (event instanceof PlayerTeleportEvent) return;
-
         final Location from = event.getFrom();
         final Location to = event.getTo();
-        final PlanetBorderOutline outline = this.planetInstance.getBorder().getOutline();
-        final boolean fromInside = outline.contains(from.getX(), from.getZ(), PLAYER_RADIUS);
-        final boolean toInside = outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS);
+        final PlanetBorderOutline outline = planetInstance.getBorder().getOutline();
 
-        // If the player was already beyond the edge (lag, world reload,
-        // external teleport or a newly locked region), they need a one-time
-        // positional recovery. Always accept movement BACK into the planet.
-        if (!fromInside) {
-            if (toInside) return;
-            final PlanetBorderOutline.Point recovered = outline.recover(to.getX(), to.getZ(), PLAYER_RADIUS);
-            this.correctHorizontal(event, recovered);
-            this.cancelOutwardVelocity(event, recovered, to);
-            return;
+        if (outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS)) {
+            // Last valid position is kept for unusual cases where an escape
+            // point at the current falling height would intersect a real block.
+            lastSafe.put(event.getPlayer().getUniqueId(), to.clone());
+        } else if (tooFarOutside(to.getX(), to.getZ())) {
+            final Location safe = recover(to, lastSafe.get(event.getPlayer().getUniqueId()));
+            event.setTo(safe);
+            lastSafe.put(event.getPlayer().getUniqueId(), safe.clone());
         }
 
-        final double dx = to.getX() - from.getX();
-        final double dz = to.getZ() - from.getZ();
-        if (dx == 0 && dz == 0) return;
-
-        // Normal motion stays untouched, including jumping or free-falling
-        // next to the border. Swept tests prevent skipping across a thin edge.
-        if (toInside && dx * dx + dz * dz <= SWEPT_CHECK_DISTANCE_SQUARED)
-            return;
-
-        final PlanetBorderOutline.Point safe = outline.constrain(
-                from.getX(), from.getZ(), to.getX(), to.getZ(), PLAYER_RADIUS
-        );
-        if (safe.x() == to.getX() && safe.z() == to.getZ()) return;
-
-        // This is necessary for client-directed walking input: cancelling
-        // velocity alone does not prevent a client from sending an out-of-bounds
-        // position. Only X/Z are corrected; Y, pitch and yaw remain from 'to'.
-        this.correctHorizontal(event, safe);
-        this.cancelOutwardVelocity(event, safe, to);
+        // The client handles ordinary collisions; do not touch Y or velocity.
+        fakeBlocks.update(event.getPlayer(), event.getTo());
     }
 
     /**
-     * Restrict only X/Z and keep the client-provided falling/jumping Y.
+     * Horizontal distance to the closest owned unit square. This is at most
+     * 49 bitset lookups and does not scan the outline on normal movement.
      */
-    private void correctHorizontal(@NotNull PlayerMoveEvent event,
-                                   @NotNull PlanetBorderOutline.Point safe
-    ) {
-        final Location corrected = event.getTo().clone();
-        corrected.setX(safe.x());
-        corrected.setZ(safe.z());
-        event.setTo(corrected);
+    private boolean tooFarOutside(double x, double z) {
+        final PlanetBorder border = planetInstance.getBorder();
+        final int cx = (int) Math.floor(x), cz = (int) Math.floor(z);
+        for (int bx = cx - 3; bx <= cx + 3; bx++) {
+            for (int bz = cz - 3; bz <= cz + 3; bz++) {
+                if (!border.contains(bx, bz)) continue;
+                final double dx = Math.max(0, Math.max(bx - x, x - (bx + 1.0)));
+                final double dz = Math.max(0, Math.max(bz - z, z - (bz + 1.0)));
+                if (dx * dx + dz * dz <= RECOVERY_DISTANCE * RECOVERY_DISTANCE)
+                    return false;
+            }
+        }
+        return true;
     }
 
-    /**
-     * Cancel the outward horizontal component, never replace it with an
-     * inward push. While airborne we avoid setVelocity entirely: Bukkit
-     * sends a full XYZ velocity packet, which can repeatedly resynchronize
-     * gravity and produce the sticky/floating effect reported at the border.
-     * Horizontal positional clamping above still prevents entering locked land.
-     */
-    private void cancelOutwardVelocity(
-            @NotNull PlayerMoveEvent event,
-            @NotNull PlanetBorderOutline.Point safe,
-            @NotNull Location attempted
-    ) {
-        final var player = event.getPlayer();
-        if (!player.isOnGround()) return;
+    private Location recover(Location attempted, @Nullable Location previous) {
+        final PlanetBorderOutline.Point point = planetInstance.getBorder().getOutline()
+                .recover(attempted.getX(), attempted.getZ(), PLAYER_RADIUS);
+        final Location safe = attempted.clone();
+        safe.setX(point.x());
+        safe.setZ(point.z());
 
-        double normalX = safe.x() - attempted.getX();
-        double normalZ = safe.z() - attempted.getZ();
-        final double normalSquared = normalX * normalX + normalZ * normalZ;
-        if (normalSquared <= 1.0E-12) return;
-
-        final double invLength = 1.0 / Math.sqrt(normalSquared);
-        normalX *= invLength;
-        normalZ *= invLength;
-
-        final Vector velocity = player.getVelocity();
-        final double inward = velocity.getX() * normalX + velocity.getZ() * normalZ;
-        if (inward >= -OUTWARD_VELOCITY_EPSILON) return;
-
-        final int tick = Bukkit.getCurrentTick();
-        final Integer previous = this.lastVelocityCancelTick.get(player.getUniqueId());
-        if (previous != null && tick - previous < HORIZONTAL_VELOCITY_COOLDOWN_TICKS)
-            return;
-
-        this.lastVelocityCancelTick.put(player.getUniqueId(), tick);
-        velocity.setX(velocity.getX() - inward * normalX);
-        velocity.setZ(velocity.getZ() - inward * normalZ);
-        // Keep the original Y, and never add an artificial positive normal.
-        player.setVelocity(velocity);
+        // Falling should continue at the same height unless doing so would
+        // embed the player inside a real block.
+        final var world = safe.getWorld();
+        if ((!world.getBlockAt(safe).isPassable()
+                || !world.getBlockAt(safe.clone().add(0, 1, 0)).isPassable())
+                && previous != null
+                && planetInstance.getBorder().getOutline()
+                        .contains(previous.getX(), previous.getZ(), PLAYER_RADIUS)) {
+            safe.setX(previous.getX());
+            safe.setY(previous.getY());
+            safe.setZ(previous.getZ());
+        }
+        return safe;
     }
 
-    /**
-     * A teleport is not a normal movement sweep. Clamp its destination at the
-     * time of teleport so portals and plugin teleports cannot enter locked land.
-     */
     private void handleTeleport(@NotNull PlayerTeleportEvent event) {
-        final Location destination = event.getTo();
+        final Location to = event.getTo();
+        final PlanetBorderOutline outline = planetInstance.getBorder().getOutline();
+        if (!outline.contains(to.getX(), to.getZ(), PLAYER_RADIUS))
+            event.setTo(recover(to, lastSafe.get(event.getPlayer().getUniqueId())));
 
-        final PlanetBorderOutline outline = this.planetInstance.getBorder().getOutline();
-        if (outline.contains(destination.getX(), destination.getZ(), PLAYER_RADIUS))
-            return;
+        lastSafe.put(event.getPlayer().getUniqueId(), event.getTo().clone());
 
-        final PlanetBorderOutline.Point safe = outline.recover(destination.getX(), destination.getZ(), PLAYER_RADIUS);
-        final Location corrected = destination.clone();
-        corrected.setX(safe.x());
-        corrected.setZ(safe.z());
-        event.setTo(corrected);
+        // The chunk packet for a cross-world teleport must arrive before the
+        // per-player fake block changes.
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 1L, _ -> {
+            if (registered && event.getPlayer().isOnline()
+                    && event.getPlayer().getWorld() == planetInstance.getWorldInstance().getBukkitWorld())
+                fakeBlocks.update(event.getPlayer(), event.getPlayer().getLocation());
+        }));
+    }
+
+    private void clientChunkChanged(Player player, int chunkX, int chunkZ) {
+        // A chunk packet can overwrite client-only block changes. One tick
+        // later it is safe to retry after the chunk packet has been sent.
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 1L, _ -> {
+            if (registered && player.isOnline()
+                    && player.getWorld() == planetInstance.getWorldInstance().getBukkitWorld())
+                fakeBlocks.clientChunkChanged(player, chunkX, chunkZ);
+        }));
+    }
+
+    private void forget(UUID playerId) {
+        lastSafe.remove(playerId);
+        fakeBlocks.forget(playerId);
+    }
+
+    public void refreshBorder() {
+        if (registered) {
+            lastSafe.clear();
+            fakeBlocks.refreshAll();
+        }
     }
 
     private void onBlockChange(@NotNull BlockChangeEvent event) {
@@ -197,8 +226,7 @@ public final class PlanetBorderListener {
                 final Block destination = event.getDestinationBlock();
                 if (!this.planetInstance.contains(block)
                         || destination == null
-                        || !this.planetInstance.contains(destination)
-                )
+                        || !this.planetInstance.contains(destination))
                     event.setCancelled(true);
             }
         }
@@ -215,7 +243,6 @@ public final class PlanetBorderListener {
     }
 
     private void updateRegistration() {
-        // Loading and unloading a planet may originate on a worker thread.
         if (!Bukkit.isPrimaryThread()) {
             this.planetInstance.getPlanetScheduler().schedule(
                     "planet_border_update_registration",
@@ -223,7 +250,6 @@ public final class PlanetBorderListener {
             );
             return;
         }
-
         if (this.requested == this.registered) return;
 
         final UUID worldId = this.planetInstance.getWorldInstance().getBukkitWorld().getUID();
@@ -233,8 +259,20 @@ public final class PlanetBorderListener {
                 BlockTrackerAPI.registerBlockChangeCallback(BLOCK_CALLBACK);
             }
             BY_WORLD.put(worldId, this);
+            this.resendTask = planetInstance.getPlanetScheduler().schedule(
+                    "planet_fake_border_resend",
+                    Tasks.timer(INSTANCE, 40L, 40L, _ -> fakeBlocks.resend())
+            );
+            for (final Player player : planetInstance.getWorldInstance().getBukkitWorld().getPlayers())
+                fakeBlocks.update(player, player.getLocation());
         } else {
             BY_WORLD.remove(worldId, this);
+            if (this.resendTask != null) {
+                this.resendTask.cancel();
+                this.resendTask = null;
+            }
+            fakeBlocks.clearAll();
+            lastSafe.clear();
             if (BY_WORLD.isEmpty()) {
                 HandlerList.unregisterAll(MOVE_LISTENER);
                 BlockTrackerAPI.unregisterBlockChangeCallback(BLOCK_CALLBACK);
@@ -242,7 +280,5 @@ public final class PlanetBorderListener {
         }
 
         this.registered = this.requested;
-        if (!this.registered)
-            this.lastVelocityCancelTick.clear();
     }
 }
