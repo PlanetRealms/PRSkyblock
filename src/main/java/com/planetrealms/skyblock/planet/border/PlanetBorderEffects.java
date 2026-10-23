@@ -56,6 +56,10 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 public final class PlanetBorderEffects implements Listener {
     private static final int UPDATE_TICKS = 5;
+    private static final int UNLOCK_ANIMATION_TICKS = 30;
+    private static final int NEW_PANEL_REVEAL_TICKS = 12;
+    private static final double MAX_REUSE_DISTANCE = 7.0;
+    private static final double RETRACT_DISTANCE = 4.0;
     private static final int TEXT_UPDATE_TICKS = 20;
     private static final int STATIONARY_REFRESH_TICKS = 40;
     private static final int IDLE_RETENTION_TICKS = 40;
@@ -90,6 +94,8 @@ public final class PlanetBorderEffects implements Listener {
     private List<PlanetBorderOutline.Segment> runs;
     private Set<String> unlockedSnapshot = Set.of();
     private @Nullable TaskContext task;
+    private @Nullable TaskContext borderTransition;
+    private long revealUntilTick;
     private long tickCount;
     private boolean packetFailureLogged;
 
@@ -112,6 +118,208 @@ public final class PlanetBorderEffects implements Listener {
                 "planet_border_update", Tasks.timer(INSTANCE, 0L, UPDATE_TICKS, _ -> this.tick()));
     }
 
+    /**
+     * Animate an unlock without throwing away every packet entity. The actual
+     * planet border has already changed; only the visual outline is delayed.
+     * Unchanged panels keep their IDs, nearby parallel panels move/resize, and
+     * unmatched old panels retract. Newly needed panels grow into view after
+     * the transition.
+     */
+    public void animateBorder() {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Border animations must start on the primary thread");
+        if (this.task == null || this.borderTransition != null || this.panels.isEmpty()) {
+            this.refreshBorder();
+            return;
+        }
+
+        final List<PlanetBorderOutline.Segment> nextRuns =
+                this.planet.getBorder().getOutline().getSegments();
+        final Map<Integer, Integer> matches = matchRuns(this.runs, nextRuns);
+        this.unlockedSnapshot = Set.copyOf(this.planet.getPlanetData().getUnlockedRegions());
+
+        // These GUI markers refer to the old progression state.
+        for (final Viewer viewer : this.viewers.values())
+            this.clearMarkers(viewer);
+        this.regionBorders.clear();
+        this.regionTexts.clear();
+
+        try {
+            for (final var entry : this.panels.entrySet()) {
+                final ActivePanel panel = entry.getValue();
+                final PlanetBorderOutline.Segment old = this.runs.get(entry.getKey().runIndex());
+                final Integer targetIndex = matches.get(entry.getKey().runIndex());
+                final PlanetBorderOutline.Segment target =
+                        targetIndex == null ? null : nextRuns.get(targetIndex);
+
+                if (target != null && old.equals(target)) continue;
+
+                final PanelGeometry geometry = target != null && canReuse(panel, old, target)
+                        ? geometryAt(target, panel.display.getLocation())
+                        : retractGeometry(old, panel.display.getLocation());
+                final List<Player> recipients = new ArrayList<>();
+                for (final UUID id : panel.viewers) {
+                    final Player viewer = Bukkit.getPlayer(id);
+                    if (viewer != null && viewer.isOnline()) recipients.add(viewer);
+                }
+                panel.display.updateTransformation(recipients, geometry.translation(),
+                        geometry.rotation(), geometry.scale(), geometry.width(),
+                        geometry.height(), UNLOCK_ANIMATION_TICKS);
+            }
+        } catch (RuntimeException exception) {
+            this.logPacketFailure(exception);
+            this.refreshBorder();
+            return;
+        }
+
+        this.borderTransition = this.planet.getPlanetScheduler().schedule(
+                "planet_border_transition", Tasks.later(INSTANCE, UNLOCK_ANIMATION_TICKS,
+                        _ -> this.finishBorderAnimation(nextRuns, matches)));
+    }
+
+    private void finishBorderAnimation(List<PlanetBorderOutline.Segment> nextRuns,
+                                       Map<Integer, Integer> matches) {
+        this.borderTransition = null;
+        if (this.task == null) return;
+        if (!this.unlockedSnapshot.equals(this.planet.getPlanetData().getUnlockedRegions())) {
+            this.refreshBorder();
+            return;
+        }
+
+        final Map<PanelKey, ActivePanel> retained = new HashMap<>();
+        final Map<PanelKey, PanelKey> migratedKeys = new HashMap<>();
+        for (final var entry : this.panels.entrySet()) {
+            final PanelKey oldKey = entry.getKey();
+            final ActivePanel panel = entry.getValue();
+            final Integer targetIndex = matches.get(oldKey.runIndex());
+            final PlanetBorderOutline.Segment target =
+                    targetIndex == null ? null : nextRuns.get(targetIndex);
+            if (target != null && canReuse(panel, this.runs.get(oldKey.runIndex()), target)) {
+                final PanelKey newKey = new PanelKey(targetIndex, oldKey.band());
+                retained.put(newKey, panel);
+                migratedKeys.put(oldKey, newKey);
+            } else {
+                for (final UUID id : panel.viewers) {
+                    final Player player = Bukkit.getPlayer(id);
+                    if (player != null && player.isOnline()) this.hidePanel(panel, player);
+                }
+            }
+        }
+
+        for (final Viewer viewer : this.viewers.values()) {
+            final Set<PanelKey> migrated = new HashSet<>();
+            for (final PanelKey key : viewer.visible) {
+                final PanelKey next = migratedKeys.get(key);
+                if (next != null) migrated.add(next);
+            }
+            viewer.visible.clear();
+            viewer.visible.addAll(migrated);
+            viewer.selectedRuns.clear();
+            viewer.lastRefresh = Long.MIN_VALUE;
+        }
+
+        this.panels.clear();
+        this.panels.putAll(retained);
+        this.indexBorder();
+        this.indexRegions();
+        this.revealUntilTick = this.tickCount + NEW_PANEL_REVEAL_TICKS;
+    }
+
+    /** Prefer exact matches; then reuse only short, nearly parallel moves. */
+    private static Map<Integer, Integer> matchRuns(
+            List<PlanetBorderOutline.Segment> previous,
+            List<PlanetBorderOutline.Segment> next
+    ) {
+        final Map<Integer, Integer> result = new HashMap<>();
+        final Set<Integer> claimed = new HashSet<>();
+
+        for (int oldIndex = 0; oldIndex < previous.size(); oldIndex++) {
+            for (int newIndex = 0; newIndex < next.size(); newIndex++) {
+                if (claimed.contains(newIndex) || !previous.get(oldIndex).equals(next.get(newIndex)))
+                    continue;
+                result.put(oldIndex, newIndex);
+                claimed.add(newIndex);
+                break;
+            }
+        }
+
+        for (int oldIndex = 0; oldIndex < previous.size(); oldIndex++) {
+            if (result.containsKey(oldIndex)) continue;
+            final var from = previous.get(oldIndex);
+            final double fromX = (from.startX() + from.endX()) / 2;
+            final double fromZ = (from.startZ() + from.endZ()) / 2;
+            final double fromLength = from.length();
+            double best = MAX_REUSE_DISTANCE * MAX_REUSE_DISTANCE;
+            int chosen = -1;
+
+            for (int newIndex = 0; newIndex < next.size(); newIndex++) {
+                if (claimed.contains(newIndex)) continue;
+                final var to = next.get(newIndex);
+                final double toX = (to.startX() + to.endX()) / 2;
+                final double toZ = (to.startZ() + to.endZ()) / 2;
+                final double distance = Math.pow(fromX - toX, 2) + Math.pow(fromZ - toZ, 2);
+                if (distance >= best
+                        || ((int) Math.floor(fromX) >> 4) != ((int) Math.floor(toX) >> 4)
+                        || ((int) Math.floor(fromZ) >> 4) != ((int) Math.floor(toZ) >> 4))
+                    continue;
+
+                final double ratio = to.length() / fromLength;
+                if (ratio < 0.5 || ratio > 2.0) continue;
+                final double parallel = ((from.endX() - from.startX()) * (to.endX() - to.startX())
+                        + (from.endZ() - from.startZ()) * (to.endZ() - to.startZ()))
+                        / (fromLength * to.length());
+                if (parallel < 0.92) continue;
+                best = distance;
+                chosen = newIndex;
+            }
+            if (chosen >= 0) {
+                result.put(oldIndex, chosen);
+                claimed.add(chosen);
+            }
+        }
+        return result;
+    }
+
+    private static boolean canReuse(ActivePanel panel, PlanetBorderOutline.Segment old,
+                                    PlanetBorderOutline.Segment target) {
+        if (old.equals(target)) return true;
+        final Location origin = panel.display.getLocation();
+        final double centerX = (target.startX() + target.endX()) / 2;
+        final double centerZ = (target.startZ() + target.endZ()) / 2;
+        return ((int) Math.floor(centerX) >> 4) == origin.getBlockX() >> 4
+                && ((int) Math.floor(centerZ) >> 4) == origin.getBlockZ() >> 4
+                && Math.hypot(centerX - origin.getX(), centerZ - origin.getZ()) <= MAX_REUSE_DISTANCE;
+    }
+
+    private static PanelGeometry geometryAt(PlanetBorderOutline.Segment run, Location origin) {
+        final double x = (run.startX() + run.endX()) / 2;
+        final double z = (run.startZ() + run.endZ()) / 2;
+        final float yaw = (float) -Math.atan2(run.endZ() - run.startZ(),
+                run.endX() - run.startX());
+        final float width = (float) (2 * (run.length()
+                + Math.hypot(x - origin.getX(), z - origin.getZ())) + 2);
+        return new PanelGeometry(
+                new Vector3f((float) (x - origin.getX()), 0, (float) (z - origin.getZ())),
+                new Quaternionf().rotationY(yaw),
+                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                width, (float) PANEL_HEIGHT + 1);
+    }
+
+    private static PanelGeometry retractGeometry(PlanetBorderOutline.Segment run, Location origin) {
+        final double dx = run.endX() - run.startX();
+        final double dz = run.endZ() - run.startZ();
+        final double length = run.length();
+        final double x = (run.startX() + run.endX()) / 2 + RETRACT_DISTANCE * dz / length;
+        final double z = (run.startZ() + run.endZ()) / 2 - RETRACT_DISTANCE * dx / length;
+        final float width = (float) (2 * (length
+                + Math.hypot(x - origin.getX(), z - origin.getZ())) + 2);
+        return new PanelGeometry(
+                new Vector3f((float) (x - origin.getX()), 0, (float) (z - origin.getZ())),
+                new Quaternionf().rotationY((float) -Math.atan2(dz, dx)),
+                new Vector3f(0.05f, (float) PANEL_HEIGHT, PANEL_DEPTH),
+                width, (float) PANEL_HEIGHT + 1);
+    }
+
     public void refreshBorder() {
         if (!Bukkit.isPrimaryThread()) {
             this.scheduleSync("planet_border_refresh", this::refreshBorder);
@@ -131,6 +339,11 @@ public final class PlanetBorderEffects implements Listener {
             this.task.cancel();
             this.task = null;
         }
+        if (this.borderTransition != null) {
+            this.borderTransition.cancel();
+            this.borderTransition = null;
+        }
+        this.revealUntilTick = 0;
         HandlerList.unregisterAll(this);
 
         for (final Viewer viewer : this.viewers.values()) {
@@ -163,6 +376,12 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private void tick() {
+        // Old panels stay visible during the short visual transition; collision
+        // already uses the new border. Resume viewer selection at completion.
+        if (this.borderTransition != null) {
+            this.tickCount += UPDATE_TICKS;
+            return;
+        }
         if (!this.unlockedSnapshot.equals(this.planet.getPlanetData().getUnlockedRegions())) {
             // A remote unlock/lock may change the saved regions without directly
             // refreshing this instance's border.
@@ -262,6 +481,13 @@ public final class PlanetBorderEffects implements Listener {
                 panel.viewers.add(viewer.playerId);
                 panel.emptySince = Long.MIN_VALUE;
                 viewer.visible.add(key);
+                if (panel.revealTarget != null) {
+                    final PanelGeometry geometry = panel.revealTarget;
+                    panel.display.updateTransformation(List.of(player), geometry.translation(),
+                            geometry.rotation(), geometry.scale(), geometry.width(),
+                            geometry.height(), NEW_PANEL_REVEAL_TICKS);
+                    panel.revealTarget = null;
+                }
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
                 // A partially delivered spawn must not remain client-side.
@@ -333,16 +559,21 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         final float yaw = (float) -Math.atan2(run.endZ() - run.startZ(), run.endX() - run.startX());
+        final boolean reveal = this.tickCount < this.revealUntilTick;
+        final Vector3f translation = new Vector3f((float) (centerX - x), 0, (float) (centerZ - z));
+        final Quaternionf rotation = new Quaternionf().rotationY(yaw);
+        final float width = (float) (run.length() * (centered ? 1 : 2) + 1);
+        final float height = (float) PANEL_HEIGHT + 1;
         final PacketItemDisplay display = new PacketItemDisplay(
                 new Location(world, x, key.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, z),
-                this.panelItem,
-                new Vector3f((float) (centerX - x), 0, (float) (centerZ - z)),
-                new Quaternionf().rotationY(yaw),
-                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
-                (float) (run.length() * (centered ? 1 : 2) + 1),
-                (float) PANEL_HEIGHT + 1
+                this.panelItem, translation, rotation,
+                new Vector3f(reveal ? 0.05f : (float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                width, height
         );
-        return new ActivePanel(display);
+        final PanelGeometry target = reveal ? new PanelGeometry(translation, rotation,
+                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                width, height) : null;
+        return new ActivePanel(display, target);
     }
 
     private void indexBorder() {
@@ -664,13 +895,19 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
+    private record PanelGeometry(Vector3f translation, Quaternionf rotation,
+                                 Vector3f scale, float width, float height) {
+    }
+
     private static final class ActivePanel {
         private final PacketItemDisplay display;
         private final Set<UUID> viewers = new HashSet<>();
+        private @Nullable PanelGeometry revealTarget;
         private long emptySince = Long.MIN_VALUE;
 
-        private ActivePanel(PacketItemDisplay display) {
+        private ActivePanel(PacketItemDisplay display, @Nullable PanelGeometry revealTarget) {
             this.display = display;
+            this.revealTarget = revealTarget;
         }
     }
 
