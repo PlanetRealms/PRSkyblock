@@ -6,7 +6,6 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.collision.PlayerCollisionManager;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
@@ -38,14 +37,12 @@ public class PlayerConnectionListener implements Listener {
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
     private final ProtocolServerType serverType = INSTANCE.getServerType();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final PlayerCollisionManager collisionManager = INSTANCE.getPlayerCollisionManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onPlayerJoin(PlayerJoinEvent event) {
         event.joinMessage(null);
 
         final Player player = event.getPlayer();
-        this.collisionManager.setCollisionRules(player);
 
         final UUID playerId = player.getUniqueId();
         final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
@@ -107,7 +104,6 @@ public class PlayerConnectionListener implements Listener {
         final UUID playerId = player.getUniqueId();
 
         event.quitMessage(null);
-        this.collisionManager.removePlayer(player);
 
         // the first world is always the main world where player data is stored
         final World dataWorld = Bukkit.getWorlds().getFirst();

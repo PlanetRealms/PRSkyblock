@@ -78,7 +78,6 @@ import com.planetrealms.skyblock.player.glow.PlayerGlowManager;
 import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
 import com.planetrealms.skyblock.player.afk.PlayerAFKManager;
 import com.planetrealms.skyblock.player.chat.PlayerChatManager;
-import com.planetrealms.skyblock.player.collision.PlayerCollisionManager;
 import com.planetrealms.skyblock.player.fishing.FishHookInstanceManager;
 import com.planetrealms.skyblock.player.pet.skin.shard.PetSkinShardConfigManager;
 import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketConfigManager;
@@ -222,7 +221,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private ItemTracker itemTracker;
     private ServerStartupManager serverStartupManager;
     private PlayerChatManager playerChatManager;
-    private PlayerCollisionManager playerCollisionManager;
     private BoosterItemManager boosterItemManager;
 
 
@@ -433,7 +431,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
         this.playerChatManager = new PlayerChatManager();
-        this.playerCollisionManager = new PlayerCollisionManager();
         this.boosterItemManager = new BoosterItemManager(this, dataSavingManager, gson);
     }
 
