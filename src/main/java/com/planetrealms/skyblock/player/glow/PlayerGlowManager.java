@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -28,6 +29,8 @@ public class PlayerGlowManager {
     private final GlowConfigManager configs;
     private final GlowingEntities api;
     private final Map<UUID, AnimationState> activeGlows = new HashMap<>();
+    private static final int PERMISSION_CHECK_INTERVAL_TICKS = 20;
+    private int permissionCheckTicks;
 
     public PlayerGlowManager(@NotNull PRSkyblock plugin) {
         this.configs = plugin.getGlowConfigManager();
@@ -35,17 +38,34 @@ public class PlayerGlowManager {
     }
 
     /**
-     * Change a player's persistent selection and immediately update all current viewers.
-     * The caller must supply a configured glow ID, or null to disable the effect.
+     * Owning a glow is determined by a permission, not by any saved collection.
+     * e.g. rainbow.json is unlocked through pr.glow.rainbow.
+     */
+    public boolean ownsGlow(@NotNull Player player, @NotNull String glowId) {
+        return configs.get(glowId) != null && player.hasPermission("pr.glow." + glowId);
+    }
+
+    public @NotNull Set<String> getOwnedGlowIds(@NotNull Player player) {
+        return Set.copyOf(configs.getKeys().stream()
+                .filter(id -> ownsGlow(player, id))
+                .toList());
+    }
+
+    /**
+     * Select one of the player's unlocked glows. Only the selection is persisted.
      */
     public void setGlow(@NotNull PRPlayer data, @Nullable String glowId) {
-        if (glowId != null && configs.get(glowId) == null)
-            throw new IllegalArgumentException("Unknown glow ID: " + glowId);
+        final Player player = data.getOnlinePlayer();
+        if (glowId != null) {
+            if (configs.get(glowId) == null)
+                throw new IllegalArgumentException("Unknown glow ID: " + glowId);
+            if (player == null || !ownsGlow(player, glowId))
+                throw new IllegalArgumentException("Player does not own glow: " + glowId);
+        }
 
         data.setGlowId(glowId);
-        final Player player = data.getOnlinePlayer();
         if (player != null)
-            refresh(player, glowId);
+            synchronizeSelection(player, glowId);
     }
 
     /**
@@ -57,20 +77,18 @@ public class PlayerGlowManager {
         if (viewer == null)
             return;
 
-        refresh(viewer, data.getGlowId());
+        synchronizeSelection(viewer, data.getGlowId());
 
         for (Player target : Bukkit.getOnlinePlayers()) {
             if (target.equals(viewer))
                 continue;
 
-            AnimationState state = activeGlows.get(target.getUniqueId());
-            if (state == null) {
-                final PRPlayer targetData = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
-                if (targetData == null)
-                    continue;
-                state = start(target, targetData.getGlowId());
-            }
-            if (state != null)
+            final PRPlayer targetData = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+            if (targetData != null)
+                synchronizeSelection(target, targetData.getGlowId());
+
+            final AnimationState state = activeGlows.get(target.getUniqueId());
+            if (state != null && state.color != null)
                 setForViewer(target, viewer, state.color);
         }
     }
@@ -85,6 +103,17 @@ public class PlayerGlowManager {
      * crossing a keyframe that actually changes the color.
      */
     public void tick() {
+        // Permissions can change while the player remains online. Recheck occasionally,
+        // including players whose saved glow is currently locked, so granting it reactivates it.
+        if (++permissionCheckTicks >= PERMISSION_CHECK_INTERVAL_TICKS) {
+            permissionCheckTicks = 0;
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                final PRPlayer data = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+                if (data != null)
+                    synchronizeSelection(player, data.getGlowId());
+            }
+        }
+
         final Iterator<Map.Entry<UUID, AnimationState>> iterator = activeGlows.entrySet().iterator();
         while (iterator.hasNext()) {
             final Map.Entry<UUID, AnimationState> entry = iterator.next();
@@ -117,26 +146,28 @@ public class PlayerGlowManager {
         activeGlows.clear();
     }
 
-    private void refresh(@NotNull Player player, @Nullable String glowId) {
-        if (activeGlows.remove(player.getUniqueId()) != null)
+    private void synchronizeSelection(@NotNull Player player, @Nullable String glowId) {
+        final GlowConfig config = glowId != null && ownsGlow(player, glowId)
+                ? configs.get(glowId)
+                : null;
+
+        final UUID playerId = player.getUniqueId();
+        final AnimationState current = activeGlows.get(playerId);
+        if (current != null && Objects.equals(current.id, glowId) && current.config == config)
+            return;
+
+        if (activeGlows.remove(playerId) != null)
             unsetForViewers(player);
 
-        final AnimationState state = start(player, glowId);
-        if (state != null)
-            setForViewers(player, state.color);
-    }
-
-    private @Nullable AnimationState start(@NotNull Player player, @Nullable String glowId) {
-        if (glowId == null)
-            return null;
-
-        final GlowConfig config = configs.get(glowId);
+        // Keep the selected glow ID in PRPlayer even when its permission is revoked.
+        // This way restoring permission makes the same selected glow active again.
         if (config == null)
-            return null; // Retain the saved ID in case the missing config is restored later.
+            return;
 
-        final AnimationState state = new AnimationState(config);
-        activeGlows.put(player.getUniqueId(), state);
-        return state;
+        final AnimationState state = new AnimationState(glowId, config);
+        activeGlows.put(playerId, state);
+        if (state.color != null)
+            setForViewers(player, state.color);
     }
 
     private void setForViewers(@NotNull Player target, @Nullable ChatColor color) {
@@ -168,11 +199,13 @@ public class PlayerGlowManager {
     }
 
     private static final class AnimationState {
+        private final String id;
         private final GlowConfig config;
         private int tick;
         private @Nullable ChatColor color;
 
-        private AnimationState(@NotNull GlowConfig config) {
+        private AnimationState(@NotNull String id, @NotNull GlowConfig config) {
+            this.id = id;
             this.config = Objects.requireNonNull(config);
             this.color = config.colorAt(0);
         }

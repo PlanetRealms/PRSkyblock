@@ -33,6 +33,12 @@ public class GlowCommand extends PaperUsageCommandTree {
                                         return;
                                     }
 
+                                    if (!INSTANCE.getPlayerGlowManager().ownsGlow(target, glowId)) {
+                                        sender.sendMessage(ColorUtils.color("<red>" + target.getName()
+                                                + " has not unlocked " + glowId + " (pr.glow." + glowId + ")."));
+                                        return;
+                                    }
+
                                     INSTANCE.getPlayerGlowManager().setGlow(data, glowId);
                                     sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow to " + glowId + "."));
                                 })
