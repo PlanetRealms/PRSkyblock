@@ -218,6 +218,7 @@ public final class PlanetBorderEffects implements Listener {
         final Map<PanelKey, ActivePanel> reused = new HashMap<>();
         final List<ActivePanel> retiring = new ArrayList<>();
         final Set<PanelKey> reanchor = new HashSet<>();
+        final Set<PanelKey> resized = new HashSet<>();
         for (final var entry : this.panels.entrySet()) {
             final ActivePanel panel = entry.getValue();
             if (panel.viewers.isEmpty()) continue;
@@ -238,7 +239,7 @@ public final class PlanetBorderEffects implements Listener {
                         + (target == null ? 0 : (midpointZ(target) - midpointZ(oldRun)) * part);
                 this.animatePanel(panel, new Location(world, centerX,
                                 oldKey.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, centerZ),
-                        angle(oldRun), 0.02f, oldRun.length(), false);
+                        angle(oldRun), 0.02f, oldRun.length());
                 continue;
             }
 
@@ -249,7 +250,8 @@ public final class PlanetBorderEffects implements Listener {
                 this.animatePanel(panel, new Location(world, midpointX(next),
                                 nextKey.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, midpointZ(next)),
                         closestAngle(oldRun, next), (float) next.length(),
-                        oldRun.length(), true);
+                        oldRun.length());
+                resized.add(nextKey);
 
                 final Location origin = panel.display.getOrigin();
                 if ((origin.getBlockX() >> 4) != ((int) Math.floor(midpointX(next)) >> 4)
@@ -286,11 +288,11 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         this.transition = new BorderTransition(this.tickCount + EXPANSION_TICKS,
-                Set.copyOf(this.viewers.keySet()), retiring, reanchor);
+                Set.copyOf(this.viewers.keySet()), retiring, reanchor, resized);
     }
 
     private void animatePanel(ActivePanel panel, Location center, float yaw, float length,
-                              double oldLength, boolean keep) {
+                              double oldLength) {
         final List<Player> recipients = new ArrayList<>();
         for (final UUID id : panel.viewers) {
             final Player player = Bukkit.getPlayer(id);
@@ -345,6 +347,27 @@ public final class PlanetBorderEffects implements Listener {
                 if (viewer != null) viewer.visible.remove(key);
             }
             panel.viewers.clear();
+        }
+
+        // Wide culling bounds are needed during travel, but must not remain
+        // permanently on displays whose entity IDs we retained.
+        for (final PanelKey key : completed.resized) {
+            final ActivePanel panel = this.panels.get(key);
+            if (panel == null) continue;
+            final List<Player> recipients = new ArrayList<>();
+            for (final UUID id : panel.viewers) {
+                final Player player = Bukkit.getPlayer(id);
+                if (player != null && player.isOnline()
+                        && player.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                    recipients.add(player);
+            }
+            try {
+                panel.display.updateBounds(recipients,
+                        (float) this.runs.get(key.runIndex()).length() + 1,
+                        (float) PANEL_HEIGHT + 1);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+            }
         }
 
         for (final Viewer viewer : this.viewers.values()) {
@@ -888,7 +911,8 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private record BorderTransition(long endTick, Set<UUID> existingViewers,
-                                    List<ActivePanel> retiring, Set<PanelKey> reanchor) {
+                                    List<ActivePanel> retiring, Set<PanelKey> reanchor,
+                                    Set<PanelKey> resized) {
     }
 
     private record PanelKey(int runIndex, int band) {
