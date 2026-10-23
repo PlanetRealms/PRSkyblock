@@ -58,6 +58,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         // Handle universal placeholder output transformations (%pr_transform_<placeholder>%)
+        // FIXME maybe create a new hook for this?
         if (params.startsWith("transform_")) {
             String innerPlaceholder = params.substring(10);
             // Prevent infinite recursive transform calls
