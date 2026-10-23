@@ -380,7 +380,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customActionManager = new CustomActionManager();
         this.playerManager = new PRPlayerManager(this, mongoDatastore);
         this.glowConfigManager = new GlowConfigManager(this, dataSavingManager, gson);
-        this.playerGlowManager = new PlayerGlowManager(this.glowConfigManager, this.glowingEntities);
+        this.playerGlowManager = new PlayerGlowManager(this.glowConfigManager);
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);

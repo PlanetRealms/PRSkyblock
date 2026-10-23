@@ -6,6 +6,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -39,8 +40,13 @@ public class GlowCommand extends PaperUsageCommandTree {
                                         return;
                                     }
 
-                                    INSTANCE.getPlayerGlowManager().setGlow(data, glowId);
-                                    sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow to " + glowId + "."));
+                                    INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 1L, ctx -> {
+                                        if (!target.isOnline() || INSTANCE.getPlayerManager().getFromCache(target.getUniqueId()) != data)
+                                            return;
+
+                                        INSTANCE.getPlayerGlowManager().setGlow(data, glowId);
+                                        sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow to " + glowId + "."));
+                                    }));
                                 })
                 )
                 .thenNestedWithUsage(

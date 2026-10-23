@@ -1,7 +1,5 @@
 package com.planetrealms.skyblock.player.glow;
 
-import com.planetrealms.glowingentities.GlowingEntities;
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.glow.config.GlowConfig;
@@ -22,23 +20,20 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
-
 /**
- * Applies saved player glow selections with GlowingEntities, which operates per viewer.
- * All methods are called on the server thread.
+ * Manages player glows with Minecraft's native entity flag.
+ * The team color is exposed through a placeholder for the scoreboard plugin.
  */
 @NotNullByDefault
 @RequiredArgsConstructor
 public class PlayerGlowManager {
     private final GlowConfigManager configs;
-    private final GlowingEntities api;
     @Getter(AccessLevel.PACKAGE)
     private final Map<UUID, AnimationState> activeGlows = new HashMap<>();
-    // TAB requests placeholders asynchronously; do not expose the mutable animation map to it.
-    // Keep the last non-null color during off frames, so the next blink does not flash white.
+    // Placeholder evaluation may happen asynchronously. Retain the last color
+    // during off frames to prevent the next blink from appearing white.
     private final Map<UUID, ChatColor> teamColors = new ConcurrentHashMap<>();
-    private static final long TAB_TEAM_COLOR_DELAY_TICKS = 3L;
+    private static final long INITIAL_GLOW_DELAY_TICKS = 3L;
 
     /**
      * Owning a glow is determined by a permission, not by any saved collection.
@@ -84,7 +79,7 @@ public class PlayerGlowManager {
             return;
 
         if (activeGlows.remove(playerId) != null)
-            this.unsetForViewers(player);
+            player.setGlowing(false);
 
         // Keep the saved selection even when its permission is revoked.
         if (config == null) {
@@ -96,14 +91,10 @@ public class PlayerGlowManager {
         activeGlows.put(playerId, state);
         if (state.color != null) {
             teamColors.put(playerId, state.color);
-            this.showWhenTeamColorIsReady(player, state);
+            this.showAfterColorRefresh(player, state);
         } else {
             teamColors.remove(playerId);
         }
-    }
-
-    @Nullable AnimationState getActiveGlow(UUID playerId) {
-        return activeGlows.get(playerId);
     }
 
     /**
@@ -117,7 +108,7 @@ public class PlayerGlowManager {
     void removeActiveGlow(Player player) {
         teamColors.remove(player.getUniqueId());
         if (activeGlows.remove(player.getUniqueId()) != null)
-            this.unsetForViewers(player);
+            player.setGlowing(false);
     }
 
     /**
@@ -125,116 +116,27 @@ public class PlayerGlowManager {
      */
     void applyAnimationColor(Player target, AnimationState state, @Nullable ChatColor next) {
         if (next == null) {
-            this.setForViewers(target, null);
-            return; // Keep the previous team color for the next on frame.
+            target.setGlowing(false);
+            return; // Retain the previous team color for the next on frame.
         }
 
         final boolean needsInitialTeamColor = teamColors.put(target.getUniqueId(), next) == null;
         if (needsInitialTeamColor)
-            this.showWhenTeamColorIsReady(target, state);
+            this.showAfterColorRefresh(target, state);
         else
-            this.setForViewers(target, next);
+            target.setGlowing(true);
     }
 
     /**
-     * TAB refreshes %pr_glow_color% separately from the glow metadata. Never
-     * enable the native glowing flag before TAB can send the colored team.
+     * Allow the team color placeholder to refresh before enabling the glow,
+     * avoiding a brief white outline on first activation.
      */
-    private void showWhenTeamColorIsReady(Player target, AnimationState state) {
-        if (!isTabEnabled()) {
-            this.setForViewers(target, state.color);
-            return;
-        }
-
+    private void showAfterColorRefresh(Player target, AnimationState state) {
         Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
             if (!target.isOnline() || activeGlows.get(target.getUniqueId()) != state || state.color == null)
                 return;
-            this.setForViewers(target, state.color);
-        }, TAB_TEAM_COLOR_DELAY_TICKS);
-    }
-
-    /**
-     * For TAB, the server's normal entity metadata already keeps newly tracking
-     * viewers in sync. Only the per-viewer GlowingEntities fallback needs a
-     * resync after its entity starts being tracked.
-     */
-    void showToTrackingViewer(Player target, Player viewer) {
-        if (isTabEnabled())
-            return;
-
-        final long delay = 1L;
-        Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
-            if (!target.isOnline() || !viewer.isOnline() || !target.isTrackedBy(viewer))
-                return;
-
-            // Clear the previous packet state even if this animation is currently off.
-            // This also prevents a stale effect when the viewer tracks the player again.
-            try {
-                api.unsetGlowing(target, viewer);
-            } catch (ReflectiveOperationException exception) {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLAYER_DATA,
-                        "Failed to reset glow for " + target.getName() + " to " + viewer.getName(), exception
-                );
-                return;
-            }
-
-            final AnimationState state = activeGlows.get(target.getUniqueId());
-            if (state != null && state.color != null)
-                this.setForViewer(target, viewer, state.color);
-        }, delay);
-    }
-
-    private boolean isTabEnabled() {
-        return Bukkit.getPluginManager().isPluginEnabled("TAB");
-    }
-
-    void setForViewers(Player target, @Nullable ChatColor color) {
-        if (isTabEnabled()) {
-            // Everyone sees the same glow. Let Minecraft synchronize the
-            // entity flag to trackers and the player themself; TAB owns its color.
-            // Per-viewer metadata packets can become stale on the local player.
-            target.setGlowing(color != null);
-            return;
-        }
-
-        // Without TAB the GlowingEntities API provides the colored team.
-        // Avoid initializing packet glow for players not yet tracking the target.
-        for (Player viewer : target.getTrackedBy())
-            this.setForViewer(target, viewer, color);
-        this.setForViewer(target, target, color);
-    }
-
-    void setForViewer(Player target, Player viewer, @Nullable ChatColor color) {
-        try {
-            if (color == null)
-                api.unsetGlowing(target, viewer);
-            else
-                api.setGlowing(target, viewer, color);
-        } catch (ReflectiveOperationException exception) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLAYER_DATA,
-                    "Failed to apply glow for " + target.getName() + " to " + viewer.getName(), exception
-            );
-        }
-    }
-
-    private void unsetForViewers(Player target) {
-        if (isTabEnabled()) {
-            target.setGlowing(false);
-            return;
-        }
-
-        for (Player viewer : Bukkit.getOnlinePlayers()) {
-            try {
-                api.unsetGlowing(target, viewer);
-            } catch (ReflectiveOperationException exception) {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLAYER_DATA,
-                        "Failed to remove glow for " + target.getName() + " from " + viewer.getName(), exception
-                );
-            }
-        }
+            target.setGlowing(true);
+        }, INITIAL_GLOW_DELAY_TICKS);
     }
 
     @NotNullByDefault
