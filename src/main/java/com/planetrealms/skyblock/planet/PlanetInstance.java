@@ -410,7 +410,7 @@ public class PlanetInstance {
      * Shuts down the planet instance, saving all active entities and executing any registered shutdown fallback actions.
      * Also teleports players to the server spawn if the server is not shutting down.
      * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
-     * Use {@link PlanetManager#shutdownPlanet(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
+     * Use {@link PlanetManager#shutdownPlanetSync(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
      *
      * @return A future completing when all requested player transfers have returned.
      * Completion alone does not guarantee every player has left the world.
@@ -418,7 +418,7 @@ public class PlanetInstance {
      */
     CompletableFuture<Void> shutdownSync() {
         if (!Bukkit.isPrimaryThread())
-            throw new IllegalStateException("shutdownSync() must be called from the main server thread");
+            throw new IllegalStateException("PlanetInstance#shutdownSync() must be called from the main server thread");
       
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,

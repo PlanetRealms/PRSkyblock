@@ -27,6 +27,7 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -91,7 +92,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                     DebugSourceImpl.PLANET_INSTANCE,
                                     "Shutting down inactive planet with ID: " + entry.getKey() + " using active check task."
                             );
-                            this.shutdownPlanet(planetInstance);
+                            // planet shutdown needs to be called sync
+                            plugin.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                    this.shutdownPlanetSync(planetInstance)
+                            ));
                         })
         ));
     }
@@ -379,16 +383,22 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * This will save the planet data, remove it from the cache, and save the world asynchronously.
      *
      * @param planetInstance The PlanetInstance to shut down
+     * @throws IllegalStateException if called from a non-main thread
+     * @implSpec This method must be called from the main thread. It will throw an IllegalStateException if called from a non-main thread.
      */
-    public CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance) {
-        return this.shutdownPlanet(planetInstance, true);
+    public CompletableFuture<Void> shutdownPlanetSync(@NotNull PlanetInstance planetInstance) {
+        return this.shutdownPlanetSync(planetInstance, true);
     }
 
-    private CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance, boolean releaseLock) {
+    private CompletableFuture<Void> shutdownPlanetSync(@NotNull PlanetInstance planetInstance, boolean releaseLock) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet with ID: " + planetInstance.getPlanetId()
         );
+
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("PlanetManager#shutdownPlanetSync must be called from the main thread.");
+
         final UUID planetId = planetInstance.getPlanetId();
         final CompletableFuture<Void> playerTransfers = planetInstance.shutdownSync();
 
@@ -438,8 +448,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             instance.getWorldInstance().getBukkitWorld().getPlayers().forEach(player ->
                     PlanetDataListener.handlePlanetLeave(
-                            player, 
-                            instance.getPlanetData(), 
+                            player,
+                            instance.getPlanetData(),
                             LocationDataParser.fromBukkitLocation(player.getLocation())
                     )
             );
@@ -491,7 +501,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     // A planet may exist in storage without a loaded instance.
                     shutdownComplete.complete(null);
                 } else {
-                    this.shutdownPlanet(instance, false).whenComplete((ignored, error) -> {
+                    this.shutdownPlanetSync(instance, false).whenComplete((ignored, error) -> {
                         if (error != null)
                             shutdownComplete.completeExceptionally(error);
                         else
