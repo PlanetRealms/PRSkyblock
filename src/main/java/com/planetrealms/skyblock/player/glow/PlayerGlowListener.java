@@ -1,9 +1,9 @@
 package com.planetrealms.skyblock.player.glow;
 
 import com.planetrealms.protocol.annotation.PRListener;
+import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -24,16 +24,27 @@ public class PlayerGlowListener implements Listener {
             return;
 
         manager.refreshActiveGlow(viewer, prPlayer.getGlowId());
+    }
 
-        for (Player target : Bukkit.getOnlinePlayers()) {
-            if (target.equals(viewer)) continue;
+    /**
+     * A join event happens before the player is teleported to their planet.
+     * Apply existing glows once Paper actually starts tracking the target,
+     * including after server transfers, world changes and view-distance changes.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    private void onTrack(PlayerTrackEntityEvent event) {
+        if (!(event.getEntity() instanceof Player target))
+            return;
 
-            final PRPlayer targetData = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
-            if (targetData != null)
-                manager.refreshActiveGlow(target, targetData.getGlowId());
+        final Player viewer = event.getPlayer();
+        if (target.equals(viewer))
+            return;
 
-            manager.showToJoiningViewer(target, viewer);
-        }
+        final PRPlayer targetData = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+        if (targetData != null)
+            manager.refreshActiveGlow(target, targetData.getGlowId());
+
+        manager.showToTrackingViewer(target, viewer);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

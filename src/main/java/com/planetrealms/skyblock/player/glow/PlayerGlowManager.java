@@ -153,21 +153,34 @@ public class PlayerGlowManager {
         }, TAB_TEAM_COLOR_DELAY_TICKS);
     }
 
-    void showToJoiningViewer(Player target, Player viewer) {
-        if (!isTabEnabled()) {
-            final AnimationState state = activeGlows.get(target.getUniqueId());
-            if (state != null && state.color != null)
-                this.setForViewer(target, viewer, state.color);
-            return;
-        }
-
+    /**
+     * Paper fires PlayerTrackEntityEvent when a viewer starts receiving an entity.
+     * Wait until after the spawn packet, then reapply the current glow to this
+     * viewer. GlowingEntities caches per-viewer colors, so a simple setGlowing()
+     * could otherwise be a no-op if an earlier packet was sent before tracking.
+     */
+    void showToTrackingViewer(Player target, Player viewer) {
+        final long delay = isTabEnabled() ? TAB_TEAM_COLOR_DELAY_TICKS : 1L;
         Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
-            if (!target.isOnline() || !viewer.isOnline())
+            if (!target.isOnline() || !viewer.isOnline() || !target.isTrackedBy(viewer))
                 return;
+
+            // Clear the previous packet state even if this animation is currently off.
+            // This also prevents a stale effect when the viewer tracks the player again.
+            try {
+                api.unsetGlowing(target, viewer);
+            } catch (ReflectiveOperationException exception) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        "Failed to reset glow for " + target.getName() + " to " + viewer.getName(), exception
+                );
+                return;
+            }
+
             final AnimationState state = activeGlows.get(target.getUniqueId());
             if (state != null && state.color != null)
                 this.setForViewer(target, viewer, state.color);
-        }, TAB_TEAM_COLOR_DELAY_TICKS);
+        }, delay);
     }
 
     private boolean isTabEnabled() {
@@ -175,8 +188,11 @@ public class PlayerGlowManager {
     }
 
     void setForViewers(Player target, @Nullable ChatColor color) {
-        for (Player viewer : Bukkit.getOnlinePlayers())
+        // Do not initialize packet glow for viewers that have not received this
+        // entity yet. The tracking event initializes those viewers later.
+        for (Player viewer : target.getTrackedBy())
             this.setForViewer(target, viewer, color);
+        this.setForViewer(target, target, color);
     }
 
     void setForViewer(Player target, Player viewer, @Nullable ChatColor color) {
