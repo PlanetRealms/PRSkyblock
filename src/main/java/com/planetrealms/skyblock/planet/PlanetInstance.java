@@ -351,6 +351,7 @@ public class PlanetInstance {
 
     private void applyBorder(PlanetBorder updated) {
         this.border = updated;
+        this.planetBorderListener.refreshBorder();
         if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
     }
