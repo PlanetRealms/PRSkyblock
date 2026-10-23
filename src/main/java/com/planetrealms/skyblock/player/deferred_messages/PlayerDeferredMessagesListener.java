@@ -60,11 +60,13 @@ public class PlayerDeferredMessagesListener implements Listener {
 
                 if (message.getActions() != null && !message.getActions().isEmpty()) {
                     final PRPlayer prPlayer = this.playerManager.get(player);
-                    this.actionManager.runAction(
-                            new PlayerActionContext(prPlayer),
-                            message.getActions(),
-                            new HashMap<>()
-                    );
+                    this.actionManager.runActionAsync(
+                                    new PlayerActionContext(prPlayer),
+                                    message.getActions(),
+                                    new HashMap<>(),
+                                    false
+                            )
+                            .join();
                 }
             }
 

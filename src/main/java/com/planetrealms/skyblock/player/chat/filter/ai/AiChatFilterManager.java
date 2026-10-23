@@ -248,7 +248,7 @@ public final class AiChatFilterManager {
      * Executes offence actions requested by another server after the player moved here.
      */
     public void handleRemoteAction(@NotNull final RemoteAiChatFilterActionEvent event) {
-        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
+        DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER,
                 "Received remote AI filter action: player="
                         + event.getPlayerId()
                         + ", offenceCount="
@@ -257,9 +257,7 @@ public final class AiChatFilterManager {
                         + Objects.toString(event.getFilter(), "")
                         + "\""
         );
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                this.runOffenceActions(event.getPlayerId(), event.getOffenceCount(), event.getFilter())
-        ));
+        this.runOffenceActions(event.getPlayerId(), event.getOffenceCount(), event.getFilter());
     }
 
     public int getLearnedFilterCount() {
@@ -415,9 +413,7 @@ public final class AiChatFilterManager {
                                 + Objects.toString(filter, "")
                                 + "\""
                 );
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, syncCtx ->
-                        this.routeOffenceActions(playerId, offenceCount, filter)
-                ));
+                this.routeOffenceActions(playerId, offenceCount, filter);
             } catch (RuntimeException exception) {
                 DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER, 
                         "Failed to persist AI chat offence: player="
@@ -567,10 +563,11 @@ public final class AiChatFilterManager {
                         + "\", actions="
                         + actions
         );
-        INSTANCE.getCustomActionManager().runAction(
+        INSTANCE.getCustomActionManager().runActionAsync(
                 new PlayerActionContext(prPlayer),
                 actions,
-                placeholders
+                placeholders,
+                false
         );
     }
 

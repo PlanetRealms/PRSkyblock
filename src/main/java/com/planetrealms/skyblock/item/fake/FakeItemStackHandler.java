@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.item.fake;
 
 import com.planetrealms.skyblock.item.fake.impl.sell.FakeItemSellGUIModification;
 import com.planetrealms.skyblock.item.fake.impl.worth.FakeItemWorthModification;
-import com.planetrealms.skyblock.planet.config.level.FakeItemPlanetLevelRequirementModification;
+import com.planetrealms.skyblock.planet.config.level.FakeItemPlanetUnlockedRegionModification;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.enchantment.bonus.FakeItemEnchantmentBonusModification;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilityApplier;
@@ -43,7 +43,7 @@ public class FakeItemStackHandler {
                 order,
                 PetAbilityApplier.Source.PET_SKIN
         ));
-        registerModification(FakeItemPlanetLevelRequirementModification::new);
+        registerModification(FakeItemPlanetUnlockedRegionModification::new);
     }
 
     public static void reload() {

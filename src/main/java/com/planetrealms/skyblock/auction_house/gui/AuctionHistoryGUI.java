@@ -100,15 +100,15 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                     final Player clicker = (Player) event.getWhoClicked();
                     clicker.sendMessage(ColorUtils.color(PRMessages.AUCTION_TYPE_FILTER.get()));
                     this.sounds.get("auction-house-click").play(clicker);
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
 
                     new ChatCallback<>(ChatCallback.Parser.STRING, clicker)
-                            .onCancel(() -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            .onCancel(() -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                                     new AuctionHistoryGUI(this.player, this.searchTerm).show(clicker)
                             )))
-                            .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                                     new AuctionHistoryGUI(this.player, text).show(clicker)
                             )))
                             .display();
@@ -119,7 +119,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "return",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(player);
                     new AuctionHouseGUI(this.player, null).show(player);
@@ -130,7 +130,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                event -> {}
+                _ -> {}
         );
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);

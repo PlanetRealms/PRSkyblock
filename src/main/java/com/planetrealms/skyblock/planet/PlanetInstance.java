@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.border.PlanetBorderEffects;
+import com.planetrealms.skyblock.planet.event.PlanetShutdownEvent;
 import com.planetrealms.skyblock.planet.listener.PlanetBorderListener;
 import com.planetrealms.skyblock.planet.listener.PlanetPlayerOwnedBlockTracker;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -12,22 +13,20 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGenerator;
-import com.planetrealms.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
+import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
+import com.planetrealms.skyblock.planet.generator.PlanetOreGeneratorInstance;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
-import com.planetrealms.skyblock.planet.spawners.PlanetSpawner;
-import com.planetrealms.skyblock.planet.spawners.PlanetSpawnerInstance;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
+import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
+import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -41,7 +40,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -67,6 +66,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  *
  * @see PlanetData
  */
+@NotNullByDefault
 public class PlanetInstance {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
@@ -74,19 +74,19 @@ public class PlanetInstance {
     @Getter
     private final long initTime = System.currentTimeMillis();
     @Getter
-    private final @NotNull SlimeWorldInstance worldInstance;
+    private final SlimeWorldInstance worldInstance;
     // is not the instance here because the instance can be invalided from the cache,
     // so we want to always get the planet data from the manager
     @Getter
-    private final @NotNull UUID planetId;
+    private final UUID planetId;
     @Getter
-    private final @NotNull IDTaskScheduler planetScheduler = new IDTaskScheduler();
-    private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
-    private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
-    private final @NotNull Set<@NotNull Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
-    private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
-    private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
-    private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
+    private final IDTaskScheduler planetScheduler = new IDTaskScheduler();
+    private final Set<PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
+    private final Set<PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
+    private final Set<Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
+    private final Set<PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
+    private final Set<PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
+    private final Set<UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
     private PlanetBorder border;
     private @Nullable PlanetBorderEffects borderEffects;
@@ -141,19 +141,19 @@ public class PlanetInstance {
      * </ul>
      */
     @Getter
-    private final @NotNull Set<@NotNull Runnable> shutdownFallbackActions = Sets.newConcurrentHashSet();
+    private final Set<Runnable> shutdownFallbackActions = Sets.newConcurrentHashSet();
 
-    private final @NotNull PlanetPlayerOwnedBlockTracker playerOwnedBlockTracker = new PlanetPlayerOwnedBlockTracker(this);
-    private final @NotNull PlanetBorderListener planetBorderListener = new PlanetBorderListener(this);
+    private final PlanetPlayerOwnedBlockTracker playerOwnedBlockTracker = new PlanetPlayerOwnedBlockTracker(this);
+    private final PlanetBorderListener planetBorderListener = new PlanetBorderListener(this);
 
-    public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
+    public PlanetInstance(SlimeWorldInstance worldInstance, UUID planetId) {
         this.worldInstance = worldInstance;
         this.planetId = planetId;
         this.setBorder();
         this.onLoad();
     }
 
-    public void removePetEggInstance(@NotNull PetEggInstance petEggInstance) {
+    public void removePetEggInstance(PetEggInstance petEggInstance) {
         this.spawnedPetEggs.remove(petEggInstance);
     }
 
@@ -163,7 +163,7 @@ public class PlanetInstance {
      * @param petEgg The pet egg to spawn.
      * @throws IllegalStateException if the pet egg is not part of the planet data.
      */
-    private void spawnPetEgg(@NotNull PetEgg petEgg) {
+    private void spawnPetEgg(PetEgg petEgg) {
         if (!this.getPlanetData().getPetEggs().contains(petEgg))
             throw new IllegalStateException("Cannot spawn pet egg that is not part of the planet data");
         final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
@@ -175,7 +175,7 @@ public class PlanetInstance {
      *
      * @param petEgg The pet egg to add.
      */
-    public void addNewPetEgg(@NotNull PetEgg petEgg) {
+    public void addNewPetEgg(PetEgg petEgg) {
         final PlanetData planetData = this.getPlanetData();
         planetData.addPetEgg(petEgg);
 
@@ -187,7 +187,7 @@ public class PlanetInstance {
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull PetEggInstance> getSpawnedPetEggs() {
+    public Set<PetEggInstance> getSpawnedPetEggs() {
         return Collections.unmodifiableSet(this.spawnedPetEggs);
     }
 
@@ -196,7 +196,7 @@ public class PlanetInstance {
      *
      * @param generator The ore generator to add.
      */
-    public void addNewGenerator(@NotNull PlanetOreGenerator generator) {
+    public void addNewGenerator(PlanetOreGenerator generator) {
         final PlanetData planetData = this.getPlanetData();
         planetData.addOreGenerator(generator);
 
@@ -209,14 +209,14 @@ public class PlanetInstance {
      * @param generator The ore generator to activate.
      * @throws IllegalStateException if the ore generator is not part of the planet data.
      */
-    private void activateGenerator(@NotNull PlanetOreGenerator generator) {
+    private void activateGenerator(PlanetOreGenerator generator) {
         if (!this.getPlanetData().getOreGenerators().contains(generator))
             throw new IllegalStateException("Cannot activate ore generator that is not part of the planet data");
         final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
         this.activeOreGenerators.add(instance);
     }
 
-    public void removeActiveOreGenerator(@NotNull PlanetOreGeneratorInstance generator) {
+    public void removeActiveOreGenerator(PlanetOreGeneratorInstance generator) {
         this.activeOreGenerators.remove(generator);
     }
 
@@ -225,7 +225,7 @@ public class PlanetInstance {
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetOreGeneratorInstance> getActiveOreGenerators() {
+    public Set<PlanetOreGeneratorInstance> getActiveOreGenerators() {
         return Collections.unmodifiableSet(this.activeOreGenerators);
     }
 
@@ -234,7 +234,7 @@ public class PlanetInstance {
      *
      * @param planetSpawner The spawner to add.
      */
-    public void addNewSpawner(@NotNull PlanetSpawner planetSpawner) {
+    public void addNewSpawner(PlanetSpawner planetSpawner) {
         final PlanetData planetData = this.getPlanetData();
         planetData.addSpawner(planetSpawner);
 
@@ -247,14 +247,14 @@ public class PlanetInstance {
      * @param spawner The spawner to activate.
      * @throws IllegalStateException if the spawner is not part of the planet data.
      */
-    public void activateSpawner(@NotNull PlanetSpawner spawner) {
+    public void activateSpawner(PlanetSpawner spawner) {
         if (!this.getPlanetData().getSpawners().contains(spawner))
             throw new IllegalStateException("Cannot activate spawner that is not part of the planet data");
         final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
         this.activeSpawners.add(instance);
     }
 
-    public void removeActiveSpawner(@NotNull PlanetSpawnerInstance spawner) {
+    public void removeActiveSpawner(PlanetSpawnerInstance spawner) {
         this.activeSpawners.remove(spawner);
     }
 
@@ -263,7 +263,7 @@ public class PlanetInstance {
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetSpawnerInstance> getActiveSpawners() {
+    public Set<PlanetSpawnerInstance> getActiveSpawners() {
         return Collections.unmodifiableSet(this.activeSpawners);
     }
 
@@ -273,7 +273,7 @@ public class PlanetInstance {
      * @param crop The crop to activate.
      * @throws IllegalStateException if the crop is not part of the planet data.
      */
-    public @NotNull PlanetCropInstance activateCrop(@NotNull PlanetCrop crop) {
+    public PlanetCropInstance activateCrop(PlanetCrop crop) {
         if (!this.getPlanetData().getCrops().contains(crop))
             throw new IllegalStateException("Cannot activate crop that is not part of the planet data");
         final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
@@ -289,7 +289,7 @@ public class PlanetInstance {
      * @param block The block where the crop is planted.
      * @return The activated crop instance.
      */
-    public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
+    public PlanetCropInstance addNewCrop(Block block) {
         final CropType type = CropType.fromBlock(block);
         final LocationData locationData = LocationDataParser.fromBukkitLocation(block.getLocation());
         final PlanetCrop crop = new PlanetCrop(locationData, type);
@@ -300,7 +300,7 @@ public class PlanetInstance {
         return this.activateCrop(crop);
     }
 
-    public void removeActiveCrop(@NotNull PlanetCropInstance crop) {
+    public void removeActiveCrop(PlanetCropInstance crop) {
         this.activeCrops.remove(crop);
     }
 
@@ -309,16 +309,16 @@ public class PlanetInstance {
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetCropInstance> getActiveCrops() {
+    public Set<PlanetCropInstance> getActiveCrops() {
         return Collections.unmodifiableSet(this.activeCrops);
     }
 
-    public void addPlayerOwnedBlock(@NotNull Block block) {
+    public void addPlayerOwnedBlock(Block block) {
         this.getPlanetData().addPlayerOwnedBlock(LocationDataParser.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.add(block);
     }
 
-    public void removePlayerOwnedBlock(@NotNull Block block) {
+    public void removePlayerOwnedBlock(Block block) {
         if (!this.playerOwnedBlocks.contains(block)) return;
 
         this.getPlanetData().removePlayerOwnedBlock(LocationDataParser.fromBukkitLocation(block.getLocation()));
@@ -329,8 +329,10 @@ public class PlanetInstance {
      * Returns an unmodifiable view of player-owned blocks.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during block break checks.
      */
+    // FIXME THIS IS ACTUALLY AN UNMODIFIABLE VIEW OF THE UNDERLYING SET, NOT A COPY. IF SOMEONE MODIFIES THE UNDERLYING SET, THIS WILL CHANGE.
+    //  CHANGE THIS EVERYWHERE WHERE THIS IS THE CASE!!
     @Unmodifiable
-    public @NotNull Set<@NotNull Block> getPlayerOwnedBlocks() {
+    public Set<Block> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(this.playerOwnedBlocks);
     }
 
@@ -347,7 +349,7 @@ public class PlanetInstance {
         this.applyBorder(updated);
     }
 
-    private void applyBorder(@NotNull PlanetBorder updated) {
+    private void applyBorder(PlanetBorder updated) {
         this.border = updated;
         if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
@@ -361,7 +363,7 @@ public class PlanetInstance {
      * @param inclusive Whether to include the border blocks themselves.
      * @return True if the vector is within the border, false otherwise.
      */
-    public boolean contains(@NotNull Vector vector, boolean inclusive) {
+    public boolean contains(Vector vector, boolean inclusive) {
         final int x = vector.getBlockX();
         final int z = vector.getBlockZ();
 
@@ -376,7 +378,7 @@ public class PlanetInstance {
      * @param block The block to check.
      * @return True if the block is within the region box, false otherwise.
      */
-    public boolean contains(@NotNull Block block) {
+    public boolean contains(Block block) {
         return block.getWorld().equals(this.worldInstance.getBukkitWorld())
                 && this.border.contains(block.getLocation());
     }
@@ -408,15 +410,15 @@ public class PlanetInstance {
      * Shuts down the planet instance, saving all active entities and executing any registered shutdown fallback actions.
      * Also teleports players to the server spawn if the server is not shutting down.
      * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
-     * Use {@link PlanetManager#shutdownPlanet(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
+     * Use {@link PlanetManager#shutdownPlanetSync(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
      *
      * @return A future completing when all requested player transfers have returned.
      * Completion alone does not guarantee every player has left the world.
      * @throws IllegalStateException if called from a non-main server thread.
      */
-    @NotNull CompletableFuture<Void> shutdownSync() {
+    CompletableFuture<Void> shutdownSync() {
         if (!Bukkit.isPrimaryThread())
-            throw new IllegalStateException("shutdownSync() must be called from the main server thread");
+            throw new IllegalStateException("PlanetInstance#shutdownSync() must be called from the main server thread");
       
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
@@ -438,6 +440,7 @@ public class PlanetInstance {
         this.planetBorderListener.unregister();
 
         // Notify other servers regardless of whether only the planet or the whole server is shutting down.
+        new PlanetShutdownEvent(this).callEvent();
         INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
 
         // Already on the primary thread. Request transfers immediately instead of
@@ -499,7 +502,7 @@ public class PlanetInstance {
      * @param entityType Entity type
      * @return Max mob stack
      */
-    public long getMaxMobStack(@NotNull EntityType entityType) {
+    public long getMaxMobStack(EntityType entityType) {
         return this.activeSpawners.stream()
                 .filter(spawner -> spawner.getPlanetSpawnerType().entityType() == entityType)
                 // if stacked mobs become available outside the planets we'll need to
@@ -508,7 +511,7 @@ public class PlanetInstance {
                 .sum();
     }
 
-    public @NotNull PlanetData getPlanetData() {
+    public PlanetData getPlanetData() {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
 
@@ -519,7 +522,7 @@ public class PlanetInstance {
      * @param player      the player to join the planet
      * @param teleportLoc the location to teleport the player to, can be null
      */
-    public void joinPlayer(@NotNull Player player, @Nullable Location teleportLoc) {
+    public void joinPlayer(Player player, @Nullable Location teleportLoc) {
         final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
@@ -539,7 +542,7 @@ public class PlanetInstance {
      *
      * @param player the player to warp
      */
-    public void warpPlayer(@NotNull Player player) {
+    public void warpPlayer(Player player) {
         final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
         final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
 
@@ -572,7 +575,7 @@ public class PlanetInstance {
         });
     }
 
-    private void setImmuneTemporarily(@NotNull Player player) {
+    private void setImmuneTemporarily(Player player) {
         player.setInvulnerable(true);
 
         // there's also a precaution in PlayerPrecautionsListener that removes any invulnerability on player join
@@ -581,7 +584,7 @@ public class PlanetInstance {
         ));
     }
 
-    public void addOnlineMember(@NotNull UUID memberId) {
+    public void addOnlineMember(UUID memberId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Adding online member " + memberId + " to planet " + this.planetId
@@ -589,7 +592,7 @@ public class PlanetInstance {
         this.onlineMembers.add(memberId);
     }
 
-    public void removeOnlineMember(@NotNull UUID memberId) {
+    public void removeOnlineMember(UUID memberId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Removing online member " + memberId + " from planet " + this.planetId
@@ -602,12 +605,12 @@ public class PlanetInstance {
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getOnlineMembers() {
+    public Set<UUID> getOnlineMembers() {
         return Collections.unmodifiableSet(this.onlineMembers);
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
+    public Set<Player> getOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 
@@ -618,39 +621,59 @@ public class PlanetInstance {
      * @return Set of online members
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getRemoteOnlineMembers(boolean includeOwner) {
+    public Set<UUID> getRemoteOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getRemoteOnlineMembers(includeOwner);
     }
 
     /**
-     * Unlocks the next planet level and refreshes the active border without
-     * pasting terrain or moving the world spawn.
-     * @param initiatorId the UUID of the player initiating the upgrade,
-     *                    used for error logging
-     * @return A completed future indicating whether the upgrade succeeded
-     * @implNote Callers should check the maximum level before invoking.
+     * Unlock a physically adjacent region allowed by the progression graph.
+     * The caller must be on the primary thread so data, collision geometry,
+     * and visible panels are refreshed together.
      */
-    public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
-        final PlanetData planetData = this.getPlanetData();
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
-        final int nextUpgrade = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
+    public boolean unlockRegion(String regionId, boolean bypassRequirements) {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Region unlocksRegions must run on the primary thread");
 
-        if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_UPGRADES,
-                    initiatorId,
-                    "Player tried to upgrade island size but reached the maximum upgrade level. " +
-                            "It should be checked before calling this method."
-            );
-            return CompletableFuture.completedFuture(false);
+        final PlanetData data = this.getPlanetData();
+        final var config = data.getPlanetConfig().regionsConfig();
+        if (!config.canUnlock(data.getUnlockedRegions(), regionId))
+            return false;
+
+        if (!bypassRequirements) {
+            final var requirementContext = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
+            for (final var requirement : config.getRegions().get(regionId).requirements()) {
+                if (!requirement.requirement().isMet(requirementContext))
+                    return false;
+            }
         }
-        
-        // Refresh the active collision outline and its visible panels.
-        final boolean result = planetData.upgrade(PlanetUpgrade.LEVEL);
-        this.setBorder();
 
-        return CompletableFuture.completedFuture(result);
+        if (!data.unlockRegion(regionId)) return false;
+        this.setBorder();
+        return true;
+    }
+
+    /**
+     * Lock an unlocked region while preserving a valid directed progression
+     * path for every region that remains unlocked.
+     */
+    public boolean lockRegion(String regionId) {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Region locks must run on the primary thread");
+
+        if (!this.getPlanetData().lockRegion(regionId))
+            return false;
+
+        this.setBorder();
+        // If members were standing in revoked territory, move them into
+        // retained territory before they encounter the new collision border.
+        final Location home = LocationDataParser.toBukkitLocation(this.getPlanetData().getPlanetHomeLocation());
+        if (this.border.contains(home)) {
+            for (final Player player : this.worldInstance.getBukkitWorld().getPlayers()) {
+                if (!this.border.contains(player.getLocation()))
+                    player.teleportAsync(home);
+            }
+        }
+        return true;
     }
 
     public boolean isPlanetActive() {
@@ -663,7 +686,7 @@ public class PlanetInstance {
      * @param visitor The visitor to kick.
      * @implNote This method does not notify anyone about the kick; that should be handled separately.
      */
-    public void kickVisitor(@NotNull Player visitor) {
+    public void kickVisitor(Player visitor) {
         TELEPORT_MANAGER.teleportToServerSpawn(visitor, ProtocolServerType.LOBBY);
     }
 
@@ -673,7 +696,7 @@ public class PlanetInstance {
      * @param visitorId The UUID of the visitor to ban.
      * @implNote This method does not notify anyone about the ban; that should be handled separately.
      */
-    public void banVisitor(@NotNull UUID visitorId) {
+    public void banVisitor(UUID visitorId) {
         final PlanetData planetData = this.getPlanetData();
         planetData.banVisitor(visitorId);
         planetData.postRemoteChange();
@@ -685,7 +708,7 @@ public class PlanetInstance {
      * @param visitorId The UUID of the visitor to unban.
      * @implNote This method does not notify anyone about the unban; that should be handled separately.
      */
-    public void unBanVisitor(@NotNull UUID visitorId) {
+    public void unBanVisitor(UUID visitorId) {
         final PlanetData planetData = this.getPlanetData();
         planetData.unBanVisitor(visitorId);
         planetData.postRemoteChange();

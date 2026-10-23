@@ -27,6 +27,7 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -76,7 +77,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     private void runActiveCheckTask() {
-        plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
+        plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, _ ->
                 this.getMap().entrySet().stream()
                         // Ignore instances being shut down for purge.
                         .filter(entry -> !ongoingPurges.containsKey(entry.getKey()))
@@ -91,7 +92,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                     DebugSourceImpl.PLANET_INSTANCE,
                                     "Shutting down inactive planet with ID: " + entry.getKey() + " using active check task."
                             );
-                            this.shutdownPlanet(planetInstance);
+                            // planet shutdown needs to be called sync
+                            plugin.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                    this.shutdownPlanetSync(planetInstance)
+                            ));
                         })
         ));
     }
@@ -379,16 +383,22 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * This will save the planet data, remove it from the cache, and save the world asynchronously.
      *
      * @param planetInstance The PlanetInstance to shut down
+     * @throws IllegalStateException if called from a non-main thread
+     * @implSpec This method must be called from the main thread. It will throw an IllegalStateException if called from a non-main thread.
      */
-    public CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance) {
-        return this.shutdownPlanet(planetInstance, true);
+    public CompletableFuture<Void> shutdownPlanetSync(@NotNull PlanetInstance planetInstance) {
+        return this.shutdownPlanetSync(planetInstance, true);
     }
 
-    private CompletableFuture<Void> shutdownPlanet(@NotNull PlanetInstance planetInstance, boolean releaseLock) {
+    private CompletableFuture<Void> shutdownPlanetSync(@NotNull PlanetInstance planetInstance, boolean releaseLock) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet with ID: " + planetInstance.getPlanetId()
         );
+
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("PlanetManager#shutdownPlanetSync must be called from the main thread.");
+
         final UUID planetId = planetInstance.getPlanetId();
         final CompletableFuture<Void> playerTransfers = planetInstance.shutdownSync();
 
@@ -438,8 +448,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             instance.getWorldInstance().getBukkitWorld().getPlayers().forEach(player ->
                     PlanetDataListener.handlePlanetLeave(
-                            player, 
-                            instance.getPlanetData(), 
+                            player,
+                            instance.getPlanetData(),
                             LocationDataParser.fromBukkitLocation(player.getLocation())
                     )
             );
@@ -484,14 +494,14 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
     private @NotNull CompletableFuture<Boolean> performPlanetPurgeAsync(@NotNull UUID planetId) {
         final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
-        taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+        taskScheduler.schedule(Tasks.sync(plugin, _ -> {
             try {
                 final PlanetInstance instance = this.get(planetId);
                 if (instance == null) {
                     // A planet may exist in storage without a loaded instance.
                     shutdownComplete.complete(null);
                 } else {
-                    this.shutdownPlanet(instance, false).whenComplete((ignored, error) -> {
+                    this.shutdownPlanetSync(instance, false).whenComplete((ignored, error) -> {
                         if (error != null)
                             shutdownComplete.completeExceptionally(error);
                         else
@@ -541,7 +551,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      *
      * @param planetId The UUID of the planet whose bank balance is to be modified
      * @param amount   The amount to modify the bank balance by (can be positive or negative)
-     * @return A CompletableFuture that will complete with the new bank balance of the planet
+     * @return A CompletableFuture that will complete with the new bank balance of the planet or null if the operation failed
      */
     public @NotNull CompletableFuture<@Nullable Long> modifyPlanetBankBalanceAsync(@NotNull UUID planetId, long amount) {
         return CompletableFuture.supplyAsync(() -> {

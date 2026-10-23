@@ -1,18 +1,11 @@
 package com.planetrealms.skyblock.papi;
 
-import com.planetrealms.commons.utils.NumberUtils;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.requirement.Requirement;
-import com.planetrealms.skyblock.requirement.RequirementUtils;
-import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
@@ -20,8 +13,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -67,6 +58,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         // Handle universal placeholder output transformations (%pr_transform_<placeholder>%)
+        // FIXME maybe create a new hook for this?
         if (params.startsWith("transform_")) {
             String innerPlaceholder = params.substring(10);
             // Prevent infinite recursive transform calls
@@ -96,91 +88,39 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
             return transformation != null ? transformation : evaluated;
         }
 
-        if (params.startsWith("planet_next_level_progress_percentage_")) {
-            final String decimals = params.replace("planet_next_level_progress_percentage_", "");
-            int decimalPlaces = Integer.parseInt(decimals);
-            if (decimalPlaces < 0) decimalPlaces = 0;
-
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-            if (planetData == null)
-                return "0";
-
-            final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
-            final int nextLevel = currentLevel + 1;
-            final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
-            if (nextLevel > levelUpgrades.getMaxUpgrade())
-                return "100";
-
-            final PlanetLevelUpgrade levelUpgrade = levelUpgrades.get(nextLevel);
-            final int[] progressRequirements = levelUpgrade.progressRequirements();
-            if (progressRequirements.length == 0)
-                return "100";
-
-            final List<Requirement> requirements = new ArrayList<>();
-            for (int reqIndex : progressRequirements) {
-                final Requirement req = levelUpgrade.requirements().get(reqIndex - 1).requirement();
-                requirements.add(req);
-            }
-
-            final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(
-                    planetData
-            );
-            final float progress = RequirementUtils.getRequirementsProgress(requirements, context);
-            final float num = NumberUtils.roundBy(progress * 100, decimalPlaces);
-            if (decimalPlaces < 1)
-                return String.valueOf((int) num);
-
-            return String.valueOf(num);
-        }
-
         return switch (params) {
-            case "stars" -> String.valueOf(prPlayer.getCurrency(PREconomyType.STARS));
-            case "stars_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.STARS));
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
             case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
-            case "planet_level" -> {
-                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-                if (planetData == null)
-                    yield PlanetUpgrade.LEVEL.getStartingLevel() + "";
-                final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
-                yield String.valueOf(currentLevel);
-            }
-            case "planet_next_level" -> {
-                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-                if (planetData == null)
-                    yield PlanetUpgrade.LEVEL.getStartingLevel() + 1 + "";
-                final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
-                final int nextLevel = currentLevel + 1;
-                if (nextLevel > planetData.getPlanetConfig().upgrades().levelUpgrades().getMaxUpgrade())
-                    yield "MAX";
-                yield String.valueOf(nextLevel);
-            }
-            case "planet_next_level_progress" -> {
+            case "planet_bank" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "0";
-
-                final int currentLevel = planetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
-                final int nextLevel = currentLevel + 1;
-                final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
-                if (nextLevel > levelUpgrades.getMaxUpgrade())
+                yield String.valueOf(planetData.getBankBalance());
+            }
+            // FIXME we can probs create the formatted variant universally
+            case "planet_bank_formatted" -> {
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
+                    yield "0";
+                yield numberFormat.format(planetData.getBankBalance());
+            }
+            case "planet_level" -> {
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
                     yield "1";
+                final int currentLevel = planetData.getUnlockedRegions().size();
+                yield String.valueOf(currentLevel);
+            }
+            case "planet_next_level" -> {
+                final RemotePlanetData data = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (data == null) yield "2";
 
-                final PlanetLevelUpgrade levelUpgrade = levelUpgrades.get(nextLevel);
-                final int[] progressRequirements = levelUpgrade.progressRequirements();
-                if (progressRequirements.length == 0)
-                    yield "1";
-
-                final List<Requirement> requirements = new ArrayList<>();
-                for (int reqIndex : progressRequirements) {
-                    final Requirement req = levelUpgrade.requirements().get(reqIndex - 1).requirement();
-                    requirements.add(req);
-                }
-
-                final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(
-                        planetData
-                );
-                yield String.valueOf(RequirementUtils.getRequirementsProgress(requirements, context));
+                final var regions = data.getPlanetConfig().regionsConfig();
+                final boolean available = regions.getRegions().keySet().stream()
+                        .anyMatch(id -> regions.canUnlock(data.getUnlockedRegions(), id));
+                yield available
+                        ? String.valueOf(data.getUnlockedRegions().size() + 1)
+                        : "MAX";
             }
             case "spawned_pet" -> {
                 if (prPlayer.getSpawnedPet() == null)

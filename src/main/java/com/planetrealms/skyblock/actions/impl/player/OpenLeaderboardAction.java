@@ -7,21 +7,27 @@ import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.gui.CustomLeaderboardGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class OpenLeaderboardAction extends CustomAction<PlayerActionContext> {
 
+    public OpenLeaderboardAction() {
+        super(PlayerActionContext.class, false);
+    }
+
     @Override
-    public boolean runAction(@NotNull PlayerActionContext contextType,
-                             @NotNull String @NotNull [] args,
-                             @NotNull Map<@NotNull String, @NotNull String> runtimePlaceholders) {
+    public CompletableFuture<Boolean> runAction(PlayerActionContext contextType,
+                                                String[] args,
+                                                Map<String, String> runtimePlaceholders) {
         final @NotNull PRPlayer player = contextType.getPlayer();
         final Player bukkitPlayer = player.getOnlinePlayer();
 
@@ -33,16 +39,11 @@ public class OpenLeaderboardAction extends CustomAction<PlayerActionContext> {
                     DebugSourceImpl.CUSTOM_ACTION,
                     "Invalid leaderboard specified in an open leaderboard action"
             );
-            return false;
+            return CompletableFuture.completedFuture(false);
         }
 
         final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardName);
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new CustomLeaderboardGUI(player, leaderboard).show(bukkitPlayer)));
-        return true;
-    }
-
-    @Override
-    public @NotNull Class<PlayerActionContext> getContextClass() {
-        return PlayerActionContext.class;
+        new CustomLeaderboardGUI(player, leaderboard).show(bukkitPlayer);
+        return CompletableFuture.completedFuture(true);
     }
 }

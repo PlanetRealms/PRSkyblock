@@ -1,138 +1,189 @@
 package com.planetrealms.skyblock.planet.border;
 
+import lombok.Getter;
 import org.bukkit.Location;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
- * The shared X/Z outline used by both the border renderer and player movement.
+ * Shared exposed boundary of all unlocked regions.
  *
- * <p>Short block-sized staircases are approximated by straight chords. This
- * does not change which blocks can be placed or broken; those checks continue
- * to use the exact configured border.</p>
+ * <p>Every owned cell contributes only edges facing unowned columns. Internal
+ * borders disappear automatically. Each resulting contour is simplified for
+ * rendering; precise collision always uses {@link PlanetBorder#contains}.</p>
  */
+@NotNullByDefault
 public final class PlanetBorderOutline {
-    private static final int MAX_SEGMENT_LENGTH = 16;
+    private static final int MAX_RUN_LENGTH = 16;
     private static final double MAX_DEVIATION_SQUARED = 0.72 * 0.72;
+    // Geometry-only clearance to avoid floating-point boundary oscillation.
+    // It is not an inward velocity impulse.
+    private static final double CONTACT_EPSILON = 0.002;
 
-    private final @NotNull List<Segment> segments;
-    private final boolean counterClockwise;
+    private final PlanetBorder border;
+    @Getter
+    private final List<Segment> segments;
 
-    PlanetBorderOutline(@NotNull PlanetBorder border) {
-        final List<PlanetBorder.BlockPosition> positions = border.blocks();
-        final List<PlanetBorder.BlockPosition> ordered = new ArrayList<>(positions.size() + 1);
-        PlanetBorder.BlockPosition current = positions.getFirst();
-        PlanetBorder.BlockPosition previous = null;
-        final PlanetBorder.BlockPosition first = current;
+    PlanetBorderOutline(PlanetBorder border) {
+        this.border = border;
 
-        // The border constructor has already validated a single closed loop.
-        do {
-            ordered.add(current);
-            final PlanetBorder.BlockPosition next = next(border, current, previous);
-            if (next == null || ordered.size() > positions.size())
-                throw new IllegalArgumentException("Invalid planet border outline");
+        // Direct each edge with owned cells on its left. These orientations
+        // work for both outer contours and holes around still-locked regions.
+        final Map<Long, List<Edge>> outgoing = new HashMap<>();
+        final Set<Edge> remaining = new HashSet<>();
+        for (final long cell : border.getCells()) {
+            final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
+            if (!border.contains(x, z - 1))
+                add(outgoing, remaining, x, z, x + 1, z);
+            if (!border.contains(x + 1, z))
+                add(outgoing, remaining, x + 1, z, x + 1, z + 1);
+            if (!border.contains(x, z + 1))
+                add(outgoing, remaining, x + 1, z + 1, x, z + 1);
+            if (!border.contains(x - 1, z))
+                add(outgoing, remaining, x, z + 1, x, z);
+        }
 
-            previous = current;
-            current = next;
-        } while (!current.equals(first));
+        final List<Segment> result = new ArrayList<>();
+        while (!remaining.isEmpty()) {
+            final Edge first = remaining.iterator().next();
+            final List<Vertex> ring = new ArrayList<>();
+            Edge edge = first;
+            do {
+                if (!remaining.remove(edge))
+                    throw new IllegalArgumentException("Region outline crosses itself");
+                ring.add(new Vertex(edge.ax, edge.az));
+                if (ring.size() > border.getCells().size() * 4L)
+                    throw new IllegalArgumentException("Region outline is not closed");
 
-        if (ordered.size() != positions.size())
-            throw new IllegalArgumentException("Disconnected planet border outline");
+                edge = next(edge, outgoing, remaining, first);
+                if (edge == null)
+                    throw new IllegalArgumentException("Region outline has an open edge");
+            } while (!edge.equals(first));
+            ring.add(ring.getFirst());
+            simplify(ring, result);
+        }
+        this.segments = List.copyOf(result);
+    }
 
-        ordered.add(first);
-        final List<Segment> simplified = new ArrayList<>();
+    private static void add(
+            Map<Long, List<Edge>> outgoing, Set<Edge> remaining,
+            int ax, int az, int bx, int bz
+    ) {
+        final Edge edge = new Edge(ax, az, bx, bz);
+        remaining.add(edge);
+        outgoing.computeIfAbsent(PlanetBorder.key(ax, az), ignored -> new ArrayList<>()).add(edge);
+    }
 
+    private static @Nullable Edge next(
+            Edge previous, Map<Long, List<Edge>> outgoing, Set<Edge> remaining, Edge first
+    ) {
+        Edge best = null;
+        int score = Integer.MIN_VALUE;
+        for (final Edge edge : outgoing.getOrDefault(
+                PlanetBorder.key(previous.bx, previous.bz), List.of()
+        )) {
+            if (!remaining.contains(edge) && !edge.equals(first)) continue;
+
+            final int ax = previous.bx - previous.ax, az = previous.bz - previous.az;
+            final int bx = edge.bx - edge.ax, bz = edge.bz - edge.az;
+            final int turn = ax * bz - az * bx;
+            final int priority = turn > 0 ? 3 : turn == 0 ? 2 : 1;
+            if (priority > score) {
+                best = edge;
+                score = priority;
+            }
+        }
+        return best;
+    }
+
+    private static void simplify(List<Vertex> ring, List<Segment> result) {
         int start = 0;
-        while (start < ordered.size() - 1) {
+        while (start < ring.size() - 1) {
             int last = start + 1;
-            final int limit = Math.min(ordered.size() - 1, start + MAX_SEGMENT_LENGTH);
+            final int limit = Math.min(ring.size() - 1, start + MAX_RUN_LENGTH);
             for (int end = start + 2; end <= limit; end++) {
-                if (withinDeviation(ordered, start, end))
+                if (withinDeviation(ring, start, end))
                     last = end;
             }
 
-            final var from = ordered.get(start);
-            final var to = ordered.get(last);
-            simplified.add(new Segment(
-                    from.x() + 0.5, from.z() + 0.5,
-                    to.x() + 0.5, to.z() + 0.5
-            ));
+            final Vertex from = ring.get(start), to = ring.get(last);
+            result.add(new Segment(from.x, from.z, to.x, to.z));
             start = last;
         }
-
-        this.segments = List.copyOf(simplified);
-        double signedArea = 0;
-        for (final Segment segment : this.segments)
-            signedArea += segment.startX * segment.endZ - segment.endX * segment.startZ;
-        this.counterClockwise = signedArea > 0;
     }
 
-    public @NotNull List<Segment> segments() {
-        return this.segments;
+    private static boolean withinDeviation(List<Vertex> ring, int start, int end) {
+        final Vertex from = ring.get(start), to = ring.get(end);
+        final double dx = (double) to.x - from.x, dz = (double) to.z - from.z;
+        final double lengthSquared = dx * dx + dz * dz;
+        if (lengthSquared == 0) return false;
+
+        for (int i = start + 1; i < end; i++) {
+            final Vertex point = ring.get(i);
+            final double px = (double) point.x - from.x, pz = (double) point.z - from.z;
+            final double t = Math.clamp((px * dx + pz * dz) / lengthSquared, 0, 1);
+            final double awayX = px - t * dx, awayZ = pz - t * dz;
+            if (awayX * awayX + awayZ * awayZ > MAX_DEVIATION_SQUARED)
+                return false;
+        }
+        return true;
     }
 
     /**
-     * Check the player's circular horizontal footprint against the visible wall.
-     * Collision radius is slightly conservative at corners.
+     * Exact collision check, including the player's horizontal footprint.
+     * This can never grant access through an approximated display segment.
      */
     public boolean contains(double x, double z, double radius) {
-        boolean inside = false;
-        final double radiusSquared = radius * radius;
-
-        for (final Segment segment : this.segments) {
-            if ((segment.startZ > z) != (segment.endZ > z)
-                    && x < segment.startX + (z - segment.startZ)
-                    * (segment.endX - segment.startX) / (segment.endZ - segment.startZ))
-                inside = !inside;
-
-            if (segment.distanceSquared(x, z) < radiusSquared)
-                return false;
-        }
-
-        return inside;
+        return this.border.contains(x - radius, z - radius)
+                && this.border.contains(x - radius, z + radius)
+                && this.border.contains(x + radius, z - radius)
+                && this.border.contains(x + radius, z + radius);
     }
 
-    /** Return the nearest point on the wall and its inward-facing unit normal. */
-    public @NotNull Contact nearest(double x, double z) {
+    /**
+     * Find a wall contact and choose an inward-facing normal.
+     */
+    public Contact nearest(double x, double z) {
         Segment nearest = null;
-        double minimum = Double.POSITIVE_INFINITY;
-
+        double best = Double.POSITIVE_INFINITY;
         for (final Segment segment : this.segments) {
             final double distance = segment.distanceSquared(x, z);
-            if (distance >= minimum) continue;
-            minimum = distance;
-            nearest = segment;
+            if (distance < best) {
+                best = distance;
+                nearest = segment;
+            }
         }
-
         if (nearest == null)
             throw new IllegalStateException("Empty planet border outline");
 
-        return this.contact(nearest, x, z);
-    }
-
-    private @NotNull Contact contact(@NotNull Segment nearest, double x, double z) {
         final double dx = nearest.endX - nearest.startX;
         final double dz = nearest.endZ - nearest.startZ;
-        final double t = Math.max(0, Math.min(1,
-                ((x - nearest.startX) * dx + (z - nearest.startZ) * dz)
-                / (dx * dx + dz * dz)
-        ));
-        final double length = nearest.length();
-        final double direction = this.counterClockwise ? 1 : -1;
-
-        return new Contact(
-                nearest.startX + t * dx, nearest.startZ + t * dz,
-                -direction * dz / length, direction * dx / length
+        final double t = Math.clamp(
+                ((x - nearest.startX) * dx + (z - nearest.startZ) * dz) / (dx * dx + dz * dz)
+                , 0, 1
         );
+        final double px = nearest.startX + t * dx, pz = nearest.startZ + t * dz;
+        final double length = nearest.length();
+        double nx = -dz / length, nz = dx / length;
+        if (!this.border.contains(px + nx * 0.8, pz + nz * 0.8)) {
+            nx = -nx;
+            nz = -nz;
+        }
+        return new Contact(px, pz, nx, nz);
     }
 
     /**
-     * Preserve tangential motion when a player walks into the wall. If the
-     * attempted slide is unsafe near a corner, stop at the last safe point.
+     * Preserve movement parallel to the border, stopping at the last valid
+     * position when a turn or narrow locked passage prevents sliding.
      */
-    public @NotNull Point constrain(
+    public Point constrain(
             double fromX, double fromZ, double toX, double toZ, double radius
     ) {
         if (!this.contains(fromX, fromZ, radius))
@@ -140,124 +191,95 @@ public final class PlanetBorderOutline {
                     ? new Point(toX, toZ)
                     : this.recover(toX, toZ, radius);
 
-        final double dx = toX - fromX;
-        final double dz = toZ - fromZ;
+        final double dx = toX - fromX, dz = toZ - fromZ;
         final int steps = Math.max(1, (int) Math.ceil(Math.hypot(dx, dz) / 0.25));
-        double safeT = 0;
-        double unsafeT = 1;
-        boolean hit = false;
-
-        // Also detect a full step that crosses outside and returns inside.
+        double safe = 0;
+        double blocked = 1;
+        boolean collided = false;
         for (int i = 1; i <= steps; i++) {
             final double t = (double) i / steps;
             if (this.contains(fromX + t * dx, fromZ + t * dz, radius)) {
-                safeT = t;
+                safe = t;
                 continue;
             }
-            unsafeT = t;
-            hit = true;
+            blocked = t;
+            collided = true;
             break;
         }
-
-        if (!hit)
-            return new Point(toX, toZ);
+        if (!collided) return new Point(toX, toZ);
 
         for (int i = 0; i < 8; i++) {
-            final double middle = (safeT + unsafeT) / 2;
-            if (this.contains(fromX + middle * dx, fromZ + middle * dz, radius))
-                safeT = middle;
+            final double t = (safe + blocked) / 2;
+            if (this.contains(fromX + t * dx, fromZ + t * dz, radius))
+                safe = t;
             else
-                unsafeT = middle;
+                blocked = t;
         }
 
-        final double safeX = fromX + safeT * dx;
-        final double safeZ = fromZ + safeT * dz;
-        final Contact wall = this.nearest(fromX + unsafeT * dx, fromZ + unsafeT * dz);
-        final double tangentX = -wall.normalZ;
-        final double tangentZ = wall.normalX;
-        final double tangentDistance = (1 - safeT) * (dx * tangentX + dz * tangentZ);
-        final double slideX = safeX + tangentX * tangentDistance + wall.normalX * 0.03;
-        final double slideZ = safeZ + tangentZ * tangentDistance + wall.normalZ * 0.03;
+        final double safeX = fromX + safe * dx, safeZ = fromZ + safe * dz;
+        final Contact contact = this.nearest(fromX + blocked * dx, fromZ + blocked * dz);
+        final double tangentX = -contact.normalZ, tangentZ = contact.normalX;
+        final double projection = (1 - safe) * (dx * tangentX + dz * tangentZ);
+        final double slideX = safeX + projection * tangentX + CONTACT_EPSILON * contact.normalX;
+        final double slideZ = safeZ + projection * tangentZ + CONTACT_EPSILON * contact.normalZ;
 
         if (this.contains(slideX, slideZ, radius))
             return new Point(slideX, slideZ);
 
-        // Remain just inside the boundary, preserving the player's Y and rotation.
-        final double t = Math.max(0, safeT - 0.03 / Math.max(0.001, Math.hypot(dx, dz)));
+        final double t = Math.max(0, safe - CONTACT_EPSILON / Math.max(0.001, Math.hypot(dx, dz)));
         return new Point(fromX + t * dx, fromZ + t * dz);
     }
 
     /**
-     * Recovery for players teleported or loaded outside the visible boundary.
-     * Only reached during an invalid movement origin, not ordinary movement.
+     * Recover an exceptional player position outside the unlocked footprint.
      */
-    public @NotNull Point recover(double x, double z, double radius) {
-        Point closest = null;
-        double closestDistance = Double.POSITIVE_INFINITY;
-
-        // Corners may not have enough clearance along the nearest segment's
-        // normal. Try adjacent sections too and choose the closest safe result.
+    public Point recover(double x, double z, double radius) {
+        Point best = null;
+        double bestDistance = Double.POSITIVE_INFINITY;
         for (final Segment segment : this.segments) {
-            final Contact contact = this.contact(segment, x, z);
-
-            for (double offset = radius + 0.15; offset <= 6; offset += 0.25) {
-                final double candidateX = contact.x + contact.normalX * offset;
-                final double candidateZ = contact.z + contact.normalZ * offset;
-                if (!this.contains(candidateX, candidateZ, radius))
-                    continue;
-
-                final double dx = candidateX - x;
-                final double dz = candidateZ - z;
-                final double distance = dx * dx + dz * dz;
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    closest = new Point(candidateX, candidateZ);
+            final double dx = segment.endX - segment.startX;
+            final double dz = segment.endZ - segment.startZ;
+            final double length = segment.length();
+            final double t = Math.clamp(
+                    ((x - segment.startX) * dx + (z - segment.startZ) * dz)
+                            / (length * length)
+                    , 0, 1);
+            final double px = segment.startX + t * dx, pz = segment.startZ + t * dz;
+            for (int sign : new int[]{-1, 1}) {
+                for (double distance = radius + 0.15; distance <= 6; distance += 0.25) {
+                    final double cx = px + sign * (-dz / length) * distance;
+                    final double cz = pz + sign * (dx / length) * distance;
+                    if (!this.contains(cx, cz, radius)) continue;
+                    final double away = (cx - x) * (cx - x) + (cz - z) * (cz - z);
+                    if (away < bestDistance) {
+                        bestDistance = away;
+                        best = new Point(cx, cz);
+                    }
+                    break;
                 }
-                break;
             }
         }
+        if (best != null) return best;
 
-        if (closest != null) return closest;
-        throw new IllegalStateException("Planet border has no safe interior position");
+        // Exceptional fallback for large gaps or very sharp concave corners.
+        for (final long cell : this.border.getCells()) {
+            final double cx = PlanetBorder.x(cell) + 0.5;
+            final double cz = PlanetBorder.z(cell) + 0.5;
+            if (!this.contains(cx, cz, radius)) continue;
+            final double away = (cx - x) * (cx - x) + (cz - z) * (cz - z);
+            if (away < bestDistance) {
+                bestDistance = away;
+                best = new Point(cx, cz);
+            }
+        }
+        if (best != null) return best;
+        throw new IllegalStateException("Planet has no safe unlocked region position");
     }
 
-    private static PlanetBorder.BlockPosition next(
-            @NotNull PlanetBorder border,
-            @NotNull PlanetBorder.BlockPosition current,
-            PlanetBorder.BlockPosition previous
-    ) {
-        final int x = current.x(), z = current.z();
-        final int[][] positions = {{x + 1, z}, {x, z + 1}, {x - 1, z}, {x, z - 1}};
-        for (final int[] position : positions) {
-            final var candidate = new PlanetBorder.BlockPosition(position[0], position[1]);
-            if (!candidate.equals(previous) && border.isBorder(candidate.x(), candidate.z()))
-                return candidate;
-        }
-        return null;
+    private record Vertex(int x, int z) {
     }
 
-    private static boolean withinDeviation(
-            @NotNull List<PlanetBorder.BlockPosition> outline, int first, int last
-    ) {
-        final var from = outline.get(first);
-        final var to = outline.get(last);
-        final double dx = (double) to.x() - from.x();
-        final double dz = (double) to.z() - from.z();
-        final double lengthSquared = dx * dx + dz * dz;
-
-        for (int i = first + 1; i < last; i++) {
-            final var point = outline.get(i);
-            final double px = (double) point.x() - from.x();
-            final double pz = (double) point.z() - from.z();
-            final double t = Math.max(0, Math.min(1,
-                    (px * dx + pz * dz) / lengthSquared
-            ));
-            final double awayX = px - t * dx;
-            final double awayZ = pz - t * dz;
-            if (awayX * awayX + awayZ * awayZ > MAX_DEVIATION_SQUARED)
-                return false;
-        }
-        return true;
+    private record Edge(int ax, int az, int bx, int bz) {
     }
 
     public record Point(double x, double z) {
@@ -271,16 +293,17 @@ public final class PlanetBorderOutline {
             return Math.hypot(this.endX - this.startX, this.endZ - this.startZ);
         }
 
-        public double distanceSquared(@NotNull Location location) {
+        public double distanceSquared(Location location) {
             return this.distanceSquared(location.getX(), location.getZ());
         }
 
         public double distanceSquared(double x, double z) {
-            final double dx = this.endX - this.startX;
-            final double dz = this.endZ - this.startZ;
-            final double t = Math.max(0, Math.min(1,
-                    ((x - this.startX) * dx + (z - this.startZ) * dz) / (dx * dx + dz * dz)
-            ));
+            final double dx = this.endX - this.startX, dz = this.endZ - this.startZ;
+            final double lengthSquared = dx * dx + dz * dz;
+            final double t = Math.clamp(
+                    ((x - this.startX) * dx + (z - this.startZ) * dz) / lengthSquared,
+                    0, 1
+            );
             final double awayX = x - this.startX - t * dx;
             final double awayZ = z - this.startZ - t * dz;
             return awayX * awayX + awayZ * awayZ;

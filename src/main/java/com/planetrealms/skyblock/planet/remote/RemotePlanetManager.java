@@ -15,6 +15,7 @@ import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -112,6 +113,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Returns the RemotePlanetData associated with the given planet ID across all remote servers and even the local server
      *
      * @param value the UUID of the planet
+     * @param loadFromDB whether to load the planet data from the database if not found in memory. 
+     *                   Do note that if this is true, it will perform a blocking database call, so use on a separate thread if possible.
      * @return the RemotePlanetData if found, or null if no planet with the given ID is not managed by any server
      */
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value, boolean loadFromDB) {
@@ -125,6 +128,11 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
             return RemotePlanetData.of(planetDataManager.getFromCache(value));
 
         if (remotePlanetData == null && loadFromDB) {
+            if (Bukkit.isPrimaryThread()) 
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_DATA,
+                        String.format("Attempted to load planet data for planet %s from database on the main thread. This is a blocking operation and should be done on a separate thread.", value)
+                );
             final PlanetData planetData = planetDataManager.get(value, false);
             if (planetData == null) return null;
             return RemotePlanetData.of(planetData);

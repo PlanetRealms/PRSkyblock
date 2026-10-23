@@ -15,8 +15,15 @@ import com.planetrealms.skyblock.trade.gui.PlayerTradeConfigGUI;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.stream.Stream;
 
 public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfig> {
     private static final Map<String, Class<? extends GUIConfig>> DEFAULT_FILES = Map.ofEntries(
@@ -27,6 +34,10 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_vault_list.json", GUIConfig.class),
             Map.entry("planet_settings.json", GUIConfig.class),
             Map.entry("planet_upgrades.json", GUIConfig.class),
+            Map.entry("planet_regions.json", GUIConfig.class),
+            Map.entry("regions/planet_region_first.json", GUIConfig.class),
+            Map.entry("regions/planet_region_second.json", GUIConfig.class),
+            Map.entry("planet_region_unlock.json", GUIConfig.class),
             Map.entry("planet_history.json", GUIConfig.class),
             Map.entry("planet_history_skill.json", GUIConfig.class),
             Map.entry("pet_egg.json", GUIConfig.class),
@@ -71,8 +82,60 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         );
     }
 
+    /**
+     * Use the path relative to guis/ as a key. The shared file manager only
+     * uses file.getName(), causing different folders to collide.
+     */
     @Override
-    public @NotNull Type getTypeFromFileName(@NotNull String key) {
-        return DEFAULT_FILES.get(key);
+    public boolean loadFilesAction() {
+        final File folder = this.getFile();
+        final boolean folderMissing = !folder.exists();
+        if (!folder.exists() && !folder.mkdirs()) {
+            this.getLogger().severe("Cannot create GUI folder: " + folder);
+            return false;
+        }
+
+        if (folderMissing || this.isForceDefaults()) {
+            for (final String filename : this.getDefaultFiles())
+                this.getFileLoader().loadSingleFile(new File(folder, filename));
+        }
+
+        this.getNameToFileMap().clear();
+        boolean success = true;
+        try (Stream<Path> stream = Files.walk(folder.toPath())) {
+            final List<Path> paths = stream
+                    .filter(path -> Files.isRegularFile(path)
+                            && path.getFileName().toString().endsWith(".json")
+                    )
+                    .sorted()
+                    .toList();
+
+            for (final Path path : paths) {
+                final String relative = folder.toPath().relativize(path)
+                        .toString().replace('\\', '/');
+                final String key = relative.substring(0, relative.length() - ".json".length());
+                try (FileReader reader = new FileReader(path.toFile())) {
+                    final GUIConfig config = this.getGson().fromJson(
+                            reader, this.getTypeFromFileName(relative));
+                    if (config == null)
+                        throw new IllegalArgumentException("Empty GUI config: " + relative);
+
+                    this.add(key, config);
+                    this.getNameToFileMap().put(key, path.toFile());
+                } catch (Exception exception) {
+                    success = false;
+                    this.getLogger().log(Level.SEVERE, "Failed to load GUI " + relative, exception);
+                }
+            }
+        } catch (IOException exception) {
+            this.getLogger().log(Level.SEVERE, "Failed to list GUI files", exception);
+            return false;
+        }
+        return success;
+    }
+
+    @Override
+    public @NotNull Type getTypeFromFileName(@NotNull String path) {
+        return DEFAULT_FILES.getOrDefault(path, GUIConfig.class);
     }
 }

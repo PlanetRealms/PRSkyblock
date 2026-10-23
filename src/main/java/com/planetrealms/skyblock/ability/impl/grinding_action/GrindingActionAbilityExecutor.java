@@ -14,12 +14,13 @@ public class GrindingActionAbilityExecutor extends AbilityExecutor<GrindingActio
     public boolean apply(@NotNull GrindingActionAbility ability, @NotNull GrindingActionAbilityExecutionContext context) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
-        actionManager.runAction(
+        // FIXME this is same as CustomActionAbilityExecutor WTF??
+        return actionManager.runActionAsync(
                 context.getActionContext(),
                 ability.getActions(),
-                new HashMap<>()
-        );
-        return true;
+                new HashMap<>(),
+                true
+        ).join();
     }
 
     @Override

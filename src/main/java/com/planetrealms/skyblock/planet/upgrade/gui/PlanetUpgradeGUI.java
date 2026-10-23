@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.planet.upgrade.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -13,14 +12,10 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
-import com.planetrealms.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import com.planetrealms.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
@@ -32,7 +27,6 @@ import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementConte
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import org.bukkit.Bukkit;
@@ -41,10 +35,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -55,7 +46,6 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.run
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
-    private final OutlinePane levelsPane;
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -79,9 +69,6 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.remotePlanetData = remotePlanetData;
 
         this.staticPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
-        this.levelsPane = new OutlinePane(9, this.getRows());
-        this.levelsPane.applyMask(this.mask);
-
         this.initialize();
     }
 
@@ -93,14 +80,6 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
-        int index = 1;
-        for (Map.Entry<@NotNull Integer, ?> entry : this.remotePlanetData.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
-            final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
-
-            this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));
-            index++;
-        }
-
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
@@ -110,62 +89,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.addItem(this.getFishingTimeUpgradeButton(context), "fishing");
 
         this.addPane(Slot.fromIndex(0), this.staticPane);
-        this.addPane(Slot.fromIndex(0), this.levelsPane);
     }
 
     private void addItem(@NotNull GuiItem item, @NotNull String slotName) {
         for (int slot : this.items.get(slotName).slots())
             this.staticPane.addItem(item, Slot.fromIndex(slot));
     }
-
-    private GuiItem getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {
-        final int level = this.remotePlanetData.getUpgradeLevel(PlanetUpgrade.LEVEL);
-        final PlanetLevelUpgradeStatus status;
-        if (index == level)
-            status = PlanetLevelUpgradeStatus.IN_PROGRESS;
-        else if (index < level)
-            status = PlanetLevelUpgradeStatus.UNLOCKED;
-        else
-            status = PlanetLevelUpgradeStatus.LOCKED;
-
-        return GuiButton.of(
-                upgrade.statusItems().get(status).clone()
-                        .setTagResolvers(
-                                Stream.concat(
-                                        Stream.of(Placeholder.parsed("index", String.valueOf(index))),
-                                        Arrays.stream(
-                                                RequirementUtils.parseRequirementPlaceholders(
-                                                        upgrade.requirements().stream().map(r -> (Requirement) r.requirement()).toList(),
-                                                        context
-                                                ).toArray(TagResolver[]::new)
-                                        )
-                                ).toArray(TagResolver[]::new)
-                        )
-                        .builder(),
-                event -> {
-                    event.setCancelled(true);
-
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        if (status != PlanetLevelUpgradeStatus.IN_PROGRESS) return;
-
-                        final Player clicker = ((Player) event.getWhoClicked());
-                        clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-
-                        if (handleFailedRequirements(
-                                player,
-                                upgrade.requirements()
-                                        .stream()
-                                        .map(PlanetLevelRequirement::requirement)
-                                        .toList(),
-                                this.getPlanetData()
-                        )) return;
-
-                        this.handleUpgradeAsync(PlanetUpgrade.LEVEL);
-                    }));
-                }
-        );
-    }
-
 
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
         final PlanetMemberLimitUpgrade nextMemberUpgrade = remotePlanetData.getNextUpgradeInstance(PlanetUpgrade.MEMBER_LIMIT);
@@ -181,7 +110,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextMemberUpgrade.requirements(), this.getPlanetData()))
@@ -207,7 +136,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextBankUpgrade.requirements(), this.getPlanetData()))
@@ -233,7 +162,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextCropsGrowthUpgrade.requirements(), this.getPlanetData()))
@@ -259,7 +188,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextGeneratorCooldownUpgrade.requirements(), this.getPlanetData()))
@@ -285,7 +214,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextSpawnerTimeUpgrade.requirements(), this.getPlanetData()))
@@ -311,7 +240,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextSpawnerAmountUpgrade.requirements(), this.getPlanetData()))
@@ -337,7 +266,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         if (handleFailedRequirements(player, nextFishingTimeUpgrade.requirements(), this.getPlanetData()))
@@ -350,42 +279,42 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private void handleUpgradeAsync(PlanetUpgrade upgrade) {
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ ->
                 planetManager.runActionLocalOrRemoteSync(
                         "planet_upgrade_gui",
                         player.getOnlinePlayer(),
                         planetId,
-                        planet ->
+                        _ ->
                                 handleUpgrade(playerId, planetId, upgrade)
-                                        .thenAccept(result -> handleUpgradeResult(upgrade, result))
+                                        .thenAccept(result -> handleUpgradeResultSync(upgrade, result))
                                         .exceptionally(ex -> {
                                             DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLANET_UPGRADES,
                                                     "Exception occurred while performing local planet upgrade " + upgrade + " for planet " + planetId,
                                                     ex
                                             );
-                                            handleUpgradeResult(upgrade, false);
+                                            handleUpgradeResultSync(upgrade, false);
                                             return null;
                                         }),
-                        (server, remotePlanetData) ->
+                        (server, _) ->
                                 remoteEventBus.postToServerAndWaitForResponse(
-                                        new RemotePlanetPlayerUpgradeEvent(
-                                                planetId,
-                                                playerId,
-                                                upgrade
-                                        ),
-                                        server
-                                )
-                                .thenAccept(result -> handleUpgradeResult(upgrade, Boolean.TRUE.equals(result)))
-                                .exceptionally(ex -> {
-                                    DEBUG_LOGGER.error(
-                                            DebugSourceImpl.PLANET_UPGRADES,
-                                            "Exception occurred while performing remote planet upgrade " + upgrade + " for planet " + planetId + " on server " + server,
-                                            ex
-                                    );
-                                    handleUpgradeResult(upgrade, false);
-                                    return null;
-                                }),
+                                                new RemotePlanetPlayerUpgradeEvent(
+                                                        planetId,
+                                                        playerId,
+                                                        upgrade
+                                                ),
+                                                server
+                                        )
+                                        .thenAccept(result -> handleUpgradeResultSync(upgrade, Boolean.TRUE.equals(result)))
+                                        .exceptionally(ex -> {
+                                            DEBUG_LOGGER.error(
+                                                    DebugSourceImpl.PLANET_UPGRADES,
+                                                    "Exception occurred while performing remote planet upgrade " + upgrade + " for planet " + planetId + " on server " + server,
+                                                    ex
+                                            );
+                                            handleUpgradeResultSync(upgrade, false);
+                                            return null;
+                                        }),
                         () -> {
                         },
                         true
@@ -393,7 +322,14 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         ));
     }
 
-    private void handleUpgradeResult(PlanetUpgrade upgrade, boolean result) {
+    private void handleUpgradeResultSync(PlanetUpgrade upgrade, boolean result) {
+        if (Bukkit.isPrimaryThread()) 
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_UPGRADES,
+                    playerId,
+                    "handleUpgradeResultSync should not be called on the main thread for upgrade " + upgrade + " planet"
+            );
+
         if (!result) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_UPGRADES,
@@ -409,10 +345,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         if (bukkitPlayer != null) {
             final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
-            runInitiatorActionsAfterUpgrade(prPlayer, remotePlanetData, upgrade);
+            runInitiatorActionsAfterUpgrade(prPlayer, remotePlanetData, upgrade).join();
         }
 
-        runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade);
+        runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade).join();
 
         Bukkit.getOnlinePlayers().stream()
                 .map(Player::getOpenInventory)

@@ -56,22 +56,22 @@ import com.planetrealms.skyblock.menu.config.MenuConfigManager;
 import com.planetrealms.skyblock.meteor.MeteorManager;
 import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
 import com.planetrealms.skyblock.papi.PRPlaceholderHook;
+import com.planetrealms.skyblock.papi.PRPlayerVariablesPlaceholderHook;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import com.planetrealms.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
 import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
-import com.planetrealms.skyblock.planet.config.level.PlanetLevelConfigManager;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
-import com.planetrealms.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
+import com.planetrealms.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStatsCodec;
 import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillManager;
-import com.planetrealms.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
+import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypeManager;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.glow.PlayerGlowManager;
@@ -217,7 +217,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetAdvertisementManager planetAdvertisementManager;
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
-    private PlanetLevelConfigManager planetLevelConfigManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
     private ItemTracker itemTracker;
@@ -296,6 +295,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         });
 
         new PRPlaceholderHook().register();
+        new PRPlayerVariablesPlaceholderHook().register();
 
         this.scheduleTasks();
 
@@ -429,7 +429,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
-        this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
         this.fishHookInstanceManager = new FishHookInstanceManager();
         this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
@@ -525,6 +524,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     private void loadData() {
         this.requirementTemplateManager.loadAction(true);
+        this.planetOreGeneratorTypeManager.loadFilesAction();
+        this.planetSpawnerTypeManager.loadFilesAction();
         this.glowConfigManager.loadFilesAction();
         this.planetConfigManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
@@ -532,8 +533,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.GUIConfigManager.loadFilesAction();
         this.planetSkillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
-        this.planetOreGeneratorTypeManager.loadAction(true);
-        this.planetSpawnerTypeManager.loadAction(true);
         this.momentumBoosterManager.loadAction(true);
         this.kitConfigManager.loadFilesAction();
         this.customCommandManager.loadFilesAction();
@@ -543,7 +542,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.lootTableManager.loadFilesAction();
         this.customLootActionManager.loadAction(true);
         this.planetAdvertisementBidManager.loadAction();
-        this.planetLevelConfigManager.loadAction(true);
         this.boosterItemManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, _ -> {
             this.auctionHouseManager.loadAction();

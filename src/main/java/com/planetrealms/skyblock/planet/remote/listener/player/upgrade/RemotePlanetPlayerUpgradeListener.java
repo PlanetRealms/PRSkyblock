@@ -45,9 +45,6 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventRPCSubscrib
                             return CompletableFuture.completedFuture(false);
                         
                         final PlanetData planetData = planetInstance.getPlanetData();
-                        if (upgrade == PlanetUpgrade.LEVEL)
-                            return planetInstance.upgradeIslandSizeAsync(playerId);
-                        
                         return CompletableFuture.completedFuture(planetData.upgrade(upgrade));
                     })
                     .exceptionally(ex -> {

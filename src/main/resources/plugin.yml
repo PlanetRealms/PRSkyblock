@@ -97,6 +97,9 @@ permissions:
   pr.admin.command.adminplayer:
     description: Allows the player to use the /adminplayer command.
     default: op
+  pr.admin.command.playervar:
+    description: Allows setting, inspecting and removing persistent player variables.
+    default: op
   pr.admin.command.adminpurge:
     description: Allows the player to use the /adminpurge command.
     default: op

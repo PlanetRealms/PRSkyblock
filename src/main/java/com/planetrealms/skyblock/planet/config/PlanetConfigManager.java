@@ -19,10 +19,10 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 /**
  * Manages the configuration for each planet template.
- * Each planet template has its own folder containing a `planet_config.json` file.
+ * Each planet template has its own folder containing `planet_config.json` and `planet_regions.json`.
  */
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
-
+    
     public PlanetConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin.getFileLoader(),

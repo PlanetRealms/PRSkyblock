@@ -57,7 +57,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
 
         final RemotePlanetData data = this.getPlanetData();
         final PlanetPoints points = data.getPoints();
-        final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
+        final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchaseConfig();
 
         for (PlanetPointsSourceType sourceType : PlanetPointsSourceType.values()) {
             final PlanetPointsSource<?> source = points.getSource(sourceType);
@@ -89,7 +89,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 }
         );
 
-        final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
+        final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchaseConfig();
         final long price = purchaseConfig.planetPointPrice();
         this.setButton(this.pane,
                 "buy",
@@ -129,7 +129,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                             .onSuccess(pointsToPurchase ->
                                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                         final RemotePlanetData updatedData = this.getPlanetData();
-                                        final long remainingPoints = updatedData.getPlanetConfig().pointPurchases().maxPlanetPoints() - updatedData.getPurchasedPointsToday();
+                                        final long remainingPoints = updatedData.getPlanetConfig().pointPurchaseConfig().maxPlanetPoints() - updatedData.getPurchasedPointsToday();
                                         if (pointsToPurchase > remainingPoints) {
                                             player.sendMessage(ColorUtils.color(
                                                     PRMessages.TOO_MANY_POINTS_TO_PURCHASE.get(),
@@ -196,7 +196,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 planetData.getMembersUUIDs(true),
                 senderId,
                 finalAmount,
-                planetData.getPlanetConfig().pointPurchases().maxPlanetPoints() - planetData.getPurchasedPointsToday()
+                planetData.getPlanetConfig().pointPurchaseConfig().maxPlanetPoints() - planetData.getPurchasedPointsToday()
         );
     }
 
