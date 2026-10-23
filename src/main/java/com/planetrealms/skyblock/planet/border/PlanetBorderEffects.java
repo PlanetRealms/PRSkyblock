@@ -160,7 +160,9 @@ public final class PlanetBorderEffects implements Listener {
                 final List<Player> recipients = new ArrayList<>();
                 for (final UUID id : panel.viewers) {
                     final Player viewer = Bukkit.getPlayer(id);
-                    if (viewer != null && viewer.isOnline()) recipients.add(viewer);
+                    if (viewer != null && viewer.isOnline()
+                            && viewer.getWorld() == this.planet.getWorldInstance().getBukkitWorld())
+                        recipients.add(viewer);
                 }
                 panel.display.updateTransformation(recipients, geometry.translation(),
                         geometry.rotation(), geometry.scale(), geometry.width(),
@@ -492,6 +494,8 @@ public final class PlanetBorderEffects implements Listener {
                 this.logPacketFailure(exception);
                 // A partially delivered spawn must not remain client-side.
                 this.hidePanel(panel, player);
+                panel.viewers.remove(viewer.playerId);
+                viewer.visible.remove(key);
                 // Other viewers may still be using this shared panel.
                 if (panel.viewers.isEmpty()) this.panels.remove(key);
             }
