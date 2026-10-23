@@ -74,17 +74,16 @@ import com.planetrealms.skyblock.planet.skills.PlanetSkillManager;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypeManager;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.glow.PlayerGlowManager;
+import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
 import com.planetrealms.skyblock.player.afk.PlayerAFKManager;
 import com.planetrealms.skyblock.player.chat.PlayerChatManager;
-import com.planetrealms.skyblock.player.collision.PlayerCollisionManager;
 import com.planetrealms.skyblock.player.fishing.FishHookInstanceManager;
 import com.planetrealms.skyblock.player.pet.skin.shard.PetSkinShardConfigManager;
 import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketConfigManager;
-import com.planetrealms.skyblock.player.playtime.PlayerPlaytimeTask;
 import com.planetrealms.skyblock.server.ServerStartupManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import com.planetrealms.skyblock.player.item.held.PlayerHeldItemCheckTask;
 import com.planetrealms.skyblock.player.momentum.bag.MomentumBagManager;
 import com.planetrealms.skyblock.player.momentum.booster.MomentumBoosterManager;
 import com.planetrealms.skyblock.player.pet.config.PetImplConfigManager;
@@ -169,6 +168,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetConfigManager planetConfigManager;
     private CustomActionManager customActionManager;
     private PRPlayerManager playerManager;
+    private GlowConfigManager glowConfigManager;
+    private PlayerGlowManager playerGlowManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetSettingsConfigManager planetSettingsConfigManager;
     private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
@@ -220,7 +221,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private ItemTracker itemTracker;
     private ServerStartupManager serverStartupManager;
     private PlayerChatManager playerChatManager;
-    private PlayerCollisionManager playerCollisionManager;
     private BoosterItemManager boosterItemManager;
 
 
@@ -379,6 +379,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         );
         this.customActionManager = new CustomActionManager();
         this.playerManager = new PRPlayerManager(this, mongoDatastore);
+        this.glowConfigManager = new GlowConfigManager(this, dataSavingManager, gson);
+        this.playerGlowManager = new PlayerGlowManager(this.glowConfigManager);
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
@@ -429,7 +431,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
         this.playerChatManager = new PlayerChatManager();
-        this.playerCollisionManager = new PlayerCollisionManager();
         this.boosterItemManager = new BoosterItemManager(this, dataSavingManager, gson);
     }
 
@@ -522,6 +523,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.requirementTemplateManager.loadAction(true);
         this.planetOreGeneratorTypeManager.loadFilesAction();
         this.planetSpawnerTypeManager.loadFilesAction();
+        this.glowConfigManager.loadFilesAction();
         this.planetConfigManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
@@ -575,8 +577,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     private void scheduleTasks() {
         TickBalancedTasks.scheduleAll();
-        taskScheduler.schedule(new PlayerHeldItemCheckTask(this));
-        taskScheduler.schedule(new PlayerPlaytimeTask(this));
     }
 
     private void cancelTasks() {

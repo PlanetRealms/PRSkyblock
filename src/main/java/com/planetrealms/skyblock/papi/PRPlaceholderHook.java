@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import org.bukkit.ChatColor;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,6 +54,14 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         final UUID playerId = player.getUniqueId();
+
+        // TAB owns scoreboard teams, so it needs the current animated color as
+        // the last color in tagprefix instead of GlowingEntities assigning a team.
+        if (params.equals("glow_color")) {
+            final ChatColor color = INSTANCE.getPlayerGlowManager().getCurrentGlowColor(playerId);
+            return color == null ? "&f" : "&" + color.getChar();
+        }
+
         final PRPlayer prPlayer = playerManager.get(playerId, false);
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);

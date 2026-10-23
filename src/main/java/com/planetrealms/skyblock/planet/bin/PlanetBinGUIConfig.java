@@ -2,23 +2,24 @@ package com.planetrealms.skyblock.planet.bin;
 
 import com.planetrealms.skyblock.gui.GUIConfig;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.Map;
 
 @Getter
+@NotNullByDefault
 public class PlanetBinGUIConfig extends GUIConfig {
 
-    private final @NotNull String @NotNull[] itemPattern;
-    private final @NotNull List<@NotNull String> itemLore;
+    private final String[] itemPattern;
+    private final List<String> itemLore;
 
-    public PlanetBinGUIConfig(@NotNull String title,
-                              @NotNull String @NotNull[] pattern,
-                              @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
-                              @NotNull Map<@NotNull String, @NotNull GUIButton> items,
-                              @NotNull String @NotNull[] itemPattern,
-                              @NotNull List<@NotNull String> itemLore) {
+    public PlanetBinGUIConfig(String title,
+                              String[] pattern,
+                              Map<Character, GUIConfig.ButtonMapping> buttonMappings,
+                              Map<String, GUIButton> items,
+                              String[] itemPattern,
+                              List<String> itemLore) {
         super(title, pattern, buttonMappings, items);
         this.itemPattern = itemPattern;
         this.itemLore = itemLore;

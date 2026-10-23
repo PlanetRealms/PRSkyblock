@@ -3,33 +3,34 @@ package com.planetrealms.skyblock.player.rank;
 import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.Map;
 
 @Getter
+@NotNullByDefault
 public class RankGUIConfig extends GUIConfig {
-    private final @NotNull List<@NotNull RankEntry> rankEntries;
+    private final List<RankEntry> rankEntries;
 
-    public RankGUIConfig(@NotNull String title,
-                         @NotNull String @NotNull[] pattern,
-                         @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
-                         @NotNull Map<@NotNull String, @NotNull GUIButton> items,
-                         @NotNull List<@NotNull RankEntry> rankEntries) {
+    public RankGUIConfig(String title,
+                         String[] pattern,
+                         Map<Character, GUIConfig.ButtonMapping> buttonMappings,
+                         Map<String, GUIButton> items,
+                         List<RankEntry> rankEntries) {
         super(title, pattern, buttonMappings, items);
         this.rankEntries = rankEntries;
         this.rankEntries.sort((r1, r2) -> Integer.compare(r2.priority, r1.priority));
     }
 
     public record RankEntry(
-            @NotNull String rankName,
+            String rankName,
             int priority,
             long starsCost,
-            @NotNull List<@NotNull String> purchaseActions,
-            @NotNull ConfigItemBuilder available,
-            @NotNull ConfigItemBuilder discounted,
-            @NotNull ConfigItemBuilder bought,
+            List<String> purchaseActions,
+            ConfigItemBuilder available,
+            ConfigItemBuilder discounted,
+            ConfigItemBuilder bought,
             int slot
     ) {}
 }

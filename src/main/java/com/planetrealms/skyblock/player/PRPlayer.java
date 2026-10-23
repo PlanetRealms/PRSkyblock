@@ -125,6 +125,8 @@ public class PRPlayer {
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
     @Setter
+    private @Nullable String glowId;
+    @Setter
     private @Nullable ProtocolServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull ProtocolServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();

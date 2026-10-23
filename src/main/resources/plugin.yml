@@ -145,3 +145,6 @@ permissions:
   pr.admin.command.socialspy:
     description: Allows the player to use the /socialspy command.
     default: op
+  pr.admin.command.glow:
+    description: Allows the player to use the /glow command.
+    default: op

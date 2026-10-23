@@ -2,20 +2,21 @@ package com.planetrealms.skyblock.planet.member.gui;
 
 import com.planetrealms.skyblock.gui.GUIConfig;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 @Getter
+@NotNullByDefault
 public final class PlanetMembersGUIConfig extends GUIConfig {
-    private final @NotNull DateTimeFormatter dateFormat;
+    private final DateTimeFormatter dateFormat;
 
-    public PlanetMembersGUIConfig(@NotNull String title,
-                                  @NotNull String @NotNull [] pattern,
-                                  @NotNull Map<@NotNull Character, GUIConfig.@NotNull ButtonMapping> buttonMappings,
-                                  @NotNull Map<@NotNull String, @NotNull GUIButton> items,
-                                  @NotNull DateTimeFormatter dateFormat) {
+    public PlanetMembersGUIConfig(String title,
+                                  String[] pattern,
+                                  Map<Character, GUIConfig.ButtonMapping> buttonMappings,
+                                  Map<String, GUIButton> items,
+                                  DateTimeFormatter dateFormat) {
         super(title, pattern, buttonMappings, items);
         this.dateFormat = dateFormat;
     }
