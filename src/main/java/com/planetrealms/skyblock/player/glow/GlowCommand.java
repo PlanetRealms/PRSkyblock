@@ -28,25 +28,24 @@ public class GlowCommand extends PaperUsageCommandTree {
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final String glowId = args.getUnchecked(1);
-                                    final PRPlayer data = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
-                                    if (data == null) {
+                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
 
                                     if (!INSTANCE.getPlayerGlowManager().ownsGlow(target, glowId)) {
-                                        sender.sendMessage(ColorUtils.color("<red>" + target.getName()
-                                                + " has not unlocked " + glowId + " (pr.glow." + glowId + ")."));
+                                        sender.sendMessage(ColorUtils.color(
+                                                "<red>" + target.getName() + " has not unlocked " + glowId + " (pr.glow." + glowId + ")."
+                                        ));
                                         return;
                                     }
 
-                                    INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 1L, ctx -> {
-                                        if (!target.isOnline() || INSTANCE.getPlayerManager().getFromCache(target.getUniqueId()) != data)
-                                            return;
+                                    if (!target.isOnline() || INSTANCE.getPlayerManager().getFromCache(target.getUniqueId()) != prPlayer)
+                                        return;
 
-                                        INSTANCE.getPlayerGlowManager().setGlow(data, glowId);
-                                        sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow to " + glowId + "."));
-                                    }));
+                                    INSTANCE.getPlayerGlowManager().setGlow(prPlayer, glowId);
+                                    sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow to " + glowId + "."));
                                 })
                 )
                 .thenNestedWithUsage(
@@ -54,13 +53,13 @@ public class GlowCommand extends PaperUsageCommandTree {
                         new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
-                                    final PRPlayer data = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
-                                    if (data == null) {
+                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
 
-                                    INSTANCE.getPlayerGlowManager().setGlow(data, null);
+                                    INSTANCE.getPlayerGlowManager().setGlow(prPlayer, null);
                                     sender.sendMessage(ColorUtils.color("<green>Cleared " + target.getName() + "'s glow."));
                                 })
                 );

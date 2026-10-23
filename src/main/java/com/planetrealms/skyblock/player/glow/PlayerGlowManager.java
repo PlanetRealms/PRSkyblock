@@ -132,11 +132,9 @@ public class PlayerGlowManager {
      * avoiding a brief white outline on first activation.
      */
     private void showAfterColorRefresh(Player target, AnimationState state) {
-        Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
             if (!target.isOnline() || activeGlows.get(target.getUniqueId()) != state || state.color == null)
                 return;
             target.setGlowing(true);
-        }, INITIAL_GLOW_DELAY_TICKS);
     }
 
     @NotNullByDefault
