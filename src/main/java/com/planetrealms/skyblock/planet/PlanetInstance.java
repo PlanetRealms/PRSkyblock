@@ -350,9 +350,17 @@ public class PlanetInstance {
     }
 
     private void applyBorder(PlanetBorder updated) {
+        this.applyBorder(updated, false);
+    }
+
+    private void applyBorder(PlanetBorder updated, boolean animateUnlock) {
+        // Collision uses the new footprint immediately. Only the display
+        // transition is animated, so players cannot walk into locked space.
         this.border = updated;
-        if (this.borderEffects != null)
-            this.borderEffects.refreshBorder();
+        if (this.borderEffects != null) {
+            if (animateUnlock) this.borderEffects.animateBorder();
+            else this.borderEffects.refreshBorder();
+        }
     }
 
     /**
@@ -648,7 +656,7 @@ public class PlanetInstance {
         }
 
         if (!data.unlockRegion(regionId)) return false;
-        this.setBorder();
+        this.applyBorder(data.getPlanetBorder(), true);
         return true;
     }
 
