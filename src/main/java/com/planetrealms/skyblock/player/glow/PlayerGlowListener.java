@@ -28,7 +28,7 @@ public class PlayerGlowListener implements Listener {
         for (Player target : Bukkit.getOnlinePlayers()) {
             if (target.equals(viewer)) continue;
 
-            final PRPlayer targetData = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+            final PRPlayer targetData = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
             if (targetData != null)
                 manager.refreshActiveGlow(target, targetData.getGlowId());
 
