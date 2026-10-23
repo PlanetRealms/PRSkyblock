@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.player.glow;
 
 import com.planetrealms.glowingentities.GlowingEntities;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.glow.config.GlowConfig;
 import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
@@ -33,6 +35,10 @@ public class PlayerGlowManager {
     private final GlowingEntities api;
     @Getter(AccessLevel.PACKAGE)
     private final Map<UUID, AnimationState> activeGlows = new HashMap<>();
+    // TAB requests placeholders asynchronously; do not expose the mutable animation map to it.
+    // Keep the last non-null color during off frames, so the next blink does not flash white.
+    private final Map<UUID, ChatColor> teamColors = new ConcurrentHashMap<>();
+    private static final long TAB_TEAM_COLOR_DELAY_TICKS = 3L;
 
     /**
      * Owning a glow is determined by a permission, not by any saved collection.
@@ -80,15 +86,20 @@ public class PlayerGlowManager {
         if (activeGlows.remove(playerId) != null)
             this.unsetForViewers(player);
 
-        // Keep the selected glow ID in PRPlayer even when its permission is revoked.
-        // This way restoring permission makes the same selected glow active again.
-        if (config == null)
+        // Keep the saved selection even when its permission is revoked.
+        if (config == null) {
+            teamColors.remove(playerId);
             return;
+        }
 
         final AnimationState state = new AnimationState(glowId, config);
         activeGlows.put(playerId, state);
-        if (state.color != null)
-            this.setForViewers(player, state.color);
+        if (state.color != null) {
+            teamColors.put(playerId, state.color);
+            this.showWhenTeamColorIsReady(player, state);
+        } else {
+            teamColors.remove(playerId);
+        }
     }
 
     @Nullable AnimationState getActiveGlow(UUID playerId) {
@@ -96,17 +107,71 @@ public class PlayerGlowManager {
     }
 
     /**
-     * The current animation color used by nametag/team plugins such as TAB.
-     * Null means the glow is disabled (or currently at an off keyframe).
+     * The color of the player's scoreboard team, also while the glow is temporarily off.
+     * Read by TAB's asynchronous PlaceholderAPI refresh thread.
      */
     public @Nullable ChatColor getCurrentGlowColor(UUID playerId) {
-        final AnimationState state = activeGlows.get(playerId);
-        return state == null ? null : state.color;
+        return teamColors.get(playerId);
     }
 
     void removeActiveGlow(Player player) {
+        teamColors.remove(player.getUniqueId());
         if (activeGlows.remove(player.getUniqueId()) != null)
             this.unsetForViewers(player);
+    }
+
+    /**
+     * Update the color exposed to TAB before making the animation change visible.
+     */
+    void applyAnimationColor(Player target, AnimationState state, @Nullable ChatColor next) {
+        if (next == null) {
+            this.setForViewers(target, null);
+            return; // Keep the previous team color for the next on frame.
+        }
+
+        final boolean needsInitialTeamColor = teamColors.put(target.getUniqueId(), next) == null;
+        if (needsInitialTeamColor)
+            this.showWhenTeamColorIsReady(target, state);
+        else
+            this.setForViewers(target, next);
+    }
+
+    /**
+     * TAB refreshes %pr_glow_color% separately from the glow metadata. Never
+     * enable the flag before TAB has had a chance to send the colored team.
+     */
+    private void showWhenTeamColorIsReady(Player target, AnimationState state) {
+        if (!isTabEnabled()) {
+            this.setForViewers(target, state.color);
+            return;
+        }
+
+        Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
+            if (!target.isOnline() || activeGlows.get(target.getUniqueId()) != state || state.color == null)
+                return;
+            this.setForViewers(target, state.color);
+        }, TAB_TEAM_COLOR_DELAY_TICKS);
+    }
+
+    void showToJoiningViewer(Player target, Player viewer) {
+        if (!isTabEnabled()) {
+            final AnimationState state = activeGlows.get(target.getUniqueId());
+            if (state != null && state.color != null)
+                this.setForViewer(target, viewer, state.color);
+            return;
+        }
+
+        Bukkit.getScheduler().runTaskLater(PRSkyblock.INSTANCE, () -> {
+            if (!target.isOnline() || !viewer.isOnline())
+                return;
+            final AnimationState state = activeGlows.get(target.getUniqueId());
+            if (state != null && state.color != null)
+                this.setForViewer(target, viewer, state.color);
+        }, TAB_TEAM_COLOR_DELAY_TICKS);
+    }
+
+    private boolean isTabEnabled() {
+        return Bukkit.getPluginManager().isPluginEnabled("TAB");
     }
 
     void setForViewers(Player target, @Nullable ChatColor color) {
@@ -118,7 +183,7 @@ public class PlayerGlowManager {
         try {
             if (color == null)
                 api.unsetGlowing(target, viewer);
-            else if (Bukkit.getPluginManager().isPluginEnabled("TAB"))
+            else if (isTabEnabled())
                 // TAB owns the player's scoreboard team. Only send the glowing
                 // metadata flag; TAB applies the current color through %pr_glow_color%.
                 api.setGlowing(target, viewer);

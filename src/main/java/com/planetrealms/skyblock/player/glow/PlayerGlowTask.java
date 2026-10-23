@@ -64,7 +64,7 @@ public class PlayerGlowTask extends AbstractTask {
                 continue;
 
             state.color = next;
-            manager.setForViewers(target, next);
+            manager.applyAnimationColor(target, state, next);
         }
     }
 }

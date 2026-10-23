@@ -32,9 +32,7 @@ public class PlayerGlowListener implements Listener {
             if (targetData != null)
                 manager.refreshActiveGlow(target, targetData.getGlowId());
 
-            final PlayerGlowManager.AnimationState state = manager.getActiveGlow(target.getUniqueId());
-            if (state != null && state.color != null)
-                manager.setForViewer(target, viewer, state.color);
+            manager.showToJoiningViewer(target, viewer);
         }
     }
 
