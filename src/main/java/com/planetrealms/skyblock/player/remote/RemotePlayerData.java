@@ -38,6 +38,7 @@ public final class RemotePlayerData {
     private final long lastSeenTimestamp;
 
     private final @NotNull Map<@NotNull String, @NotNull Double> customLeaderboardValues;
+    private final @NotNull Map<@NotNull String, @NotNull String> playerVariables;
     private final @NotNull Set<@NotNull Booster> boosters;
 
     public long getBalance(@NotNull PREconomyType economyType) {
@@ -46,6 +47,10 @@ public final class RemotePlayerData {
 
     public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
         return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
+    }
+
+    public @Nullable String getPlayerVariable(@NotNull String key) {
+        return this.playerVariables == null ? null : this.playerVariables.get(key);
     }
 
     public static @NotNull RemotePlayerData of(@NotNull PRPlayer player) {
@@ -61,6 +66,7 @@ public final class RemotePlayerData {
                 player.isTpaEnabled(),
                 player.getLastSeenTimestamp(),
                 player.getCustomLeaderboardValues(),
+                player.getPlayerVariables(),
                 player.getBoosters()
         );
     }

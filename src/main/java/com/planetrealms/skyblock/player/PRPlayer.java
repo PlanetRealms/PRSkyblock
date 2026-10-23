@@ -135,6 +135,8 @@ public class PRPlayer {
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
+    @Getter(AccessLevel.NONE)
+    private volatile @NotNull ConcurrentHashMap<@NotNull String, @NotNull String> playerVariables = new ConcurrentHashMap<>();
     @Setter
     private boolean teamChatEnabled;
     private @Transient
@@ -184,6 +186,45 @@ public class PRPlayer {
         if (this.expiredAuctionItems.contains(item)) return;
 
         this.expiredAuctionItems.add(item);
+    }
+
+    /**
+     * Arbitrary, persistent string values used by cosmetics and other integrations.
+     * A null map is tolerated for player documents saved before this field existed.
+     */
+    @UnmodifiableView
+    public @NotNull Map<String, String> getPlayerVariables() {
+        final Map<String, String> values = this.playerVariables;
+        return values == null ? Map.of() : Collections.unmodifiableMap(values);
+    }
+
+    public @Nullable String getPlayerVariable(@NotNull String key) {
+        final Map<String, String> values = this.playerVariables;
+        return values == null ? null : values.get(key);
+    }
+
+    public void setPlayerVariable(@NotNull String key, @NotNull String value) {
+        if (this.playerVariables == null) {
+            synchronized (this) {
+                if (this.playerVariables == null)
+                    this.playerVariables = new ConcurrentHashMap<>();
+            }
+        }
+
+        if (!Objects.equals(this.playerVariables.put(key, value), value))
+            this.broadcastPlayerVariables();
+    }
+
+    public void removePlayerVariable(@NotNull String key) {
+        final Map<String, String> values = this.playerVariables;
+        if (values != null && values.remove(key) != null)
+            this.broadcastPlayerVariables();
+    }
+
+    private void broadcastPlayerVariables() {
+        // Only online players have a network snapshot to update.
+        if (INSTANCE.getPlayerManager().getServerByPlayerId(this.playerId) != null)
+            this.postRemoteChange();
     }
 
     public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {

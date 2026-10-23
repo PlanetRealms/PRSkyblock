@@ -56,6 +56,7 @@ import com.planetrealms.skyblock.menu.config.MenuConfigManager;
 import com.planetrealms.skyblock.meteor.MeteorManager;
 import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
 import com.planetrealms.skyblock.papi.PRPlaceholderHook;
+import com.planetrealms.skyblock.papi.PRPlayerVariablesPlaceholderHook;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import com.planetrealms.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
@@ -294,6 +295,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         });
 
         new PRPlaceholderHook().register();
+        new PRPlayerVariablesPlaceholderHook().register();
 
         this.scheduleTasks();
 

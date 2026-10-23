@@ -17,6 +17,7 @@ import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.player.remote.event.RemotePlayerVariableModifyEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
@@ -84,6 +85,61 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         allDatabasePlayers.remove(key);
         playerToPlanetId.remove(key);
         return super.remove(key);
+    }
+
+    /**
+     * Sets or removes a variable on the server owning the player.
+     * Offline players are loaded and saved off the main thread.
+     *
+     * @param value the new value, or null to remove it
+     */
+    public @NotNull CompletableFuture<Boolean> modifyPlayerVariable(
+            @NotNull UUID playerId, @NotNull String key, @Nullable String value
+    ) {
+        final String server = this.getServerByPlayerId(playerId);
+
+        if (server != null && !server.equals(INSTANCE.getServerId())) {
+            return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
+                    new RemotePlayerVariableModifyEvent(playerId, key, value), server
+            ).exceptionally(ex -> {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
+                        ex
+                );
+                return false;
+            });
+        }
+
+        // An online player's data is owned by the local cache. It is saved by the
+        // existing player save/quit lifecycle; never load a second DB instance.
+        if (server != null) {
+            final PRPlayer player = this.getFromCache(playerId);
+            if (player == null) return CompletableFuture.completedFuture(false);
+
+            if (value == null) player.removePlayerVariable(key);
+            else player.setPlayerVariable(key, value);
+            return CompletableFuture.completedFuture(true);
+        }
+
+        return CompletableFuture.supplyAsync(() -> {
+            // Do not overwrite data if the player connected while this command was queued.
+            if (this.getServerByPlayerId(playerId) != null) return false;
+            final PRPlayer player = this.get(playerId, false);
+            if (player == null || this.getServerByPlayerId(playerId) != null) return false;
+
+            if (value == null) player.removePlayerVariable(key);
+            else player.setPlayerVariable(key, value);
+            this.saveValue(player);
+            return true;
+        }).exceptionally(ex -> {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    "Failed to modify variable '" + key + "' for offline player " + playerId,
+                    ex
+            );
+            return false;
+        });
     }
 
     public PRPlayer get(@NotNull Player player) {
