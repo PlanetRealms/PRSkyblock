@@ -82,6 +82,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                                     this.unlockRegion(player, args.getUnchecked(0), args.getUnchecked(1));
                                 })
                 )
+                // FIXME make these lock and unlock and info commands work on remote planets too, not just the planet the player is currently in
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("lock"),
