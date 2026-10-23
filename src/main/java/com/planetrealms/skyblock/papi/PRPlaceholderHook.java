@@ -6,7 +6,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.ChatColor;
 import org.bukkit.OfflinePlayer;
@@ -65,37 +64,6 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final PRPlayer prPlayer = playerManager.get(playerId, false);
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
-
-        // Handle universal placeholder output transformations (%pr_transform_<placeholder>%)
-        // FIXME maybe create a new hook for this?
-        if (params.startsWith("transform_")) {
-            String innerPlaceholder = params.substring(10);
-            // Prevent infinite recursive transform calls
-            if (innerPlaceholder.startsWith("transform_")) return null;
-
-            final String rawPlaceholder;
-            final String configKey;
-
-            if (innerPlaceholder.startsWith("pr_")) {
-                rawPlaceholder = "%" + innerPlaceholder + "%";
-                configKey = innerPlaceholder.substring(3);
-            } else {
-                // Try direct pr expansion first if applicable
-                final String prAttempt = onRequest(player, innerPlaceholder);
-                if (prAttempt != null) {
-                    final String transformation = PlaceholderTransformationsConfig.getTransformation(innerPlaceholder, prAttempt);
-                    return transformation != null ? transformation : prAttempt;
-                }
-                rawPlaceholder = "%" + innerPlaceholder + "%";
-                configKey = innerPlaceholder;
-            }
-
-            // Evaluate placeholder value and look up transformation
-            final String evaluated = PlaceholderAPI.setPlaceholders(player, rawPlaceholder);
-            final String transformation = PlaceholderTransformationsConfig.getTransformation(configKey, evaluated);
-
-            return transformation != null ? transformation : evaluated;
-        }
 
         return switch (params) {
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));

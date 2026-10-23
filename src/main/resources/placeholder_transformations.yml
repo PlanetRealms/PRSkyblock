@@ -1,3 +1,5 @@
+# Usage: %prtransform_<placeholder>% (e.g. %prtransform_planet_level% or %prtransform_prvar_name_color%)
+# Use the inner placeholder name as the key; the pr_ prefix is optional for PRSkyblock placeholders.
 placeholder-transformations:
   planet_level:
     "1": "I"
