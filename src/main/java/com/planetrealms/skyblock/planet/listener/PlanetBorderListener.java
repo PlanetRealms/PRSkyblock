@@ -84,8 +84,10 @@ public final class PlanetBorderListener {
         @EventHandler
         public void onChangedWorld(@NotNull PlayerChangedWorldEvent event) {
             final PlanetBorderListener old = BY_WORLD.get(event.getFrom().getUID());
-            if (old != null)
+            if (old != null) {
                 old.fakeBorder().remove(event.getPlayer(), false);
+                old.lastSafe.remove(event.getPlayer().getUniqueId());
+            }
             refreshLater(event.getPlayer());
         }
 
