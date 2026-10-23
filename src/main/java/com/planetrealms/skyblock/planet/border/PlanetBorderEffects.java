@@ -56,10 +56,11 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 public final class PlanetBorderEffects implements Listener {
     private static final int UPDATE_TICKS = 5;
-    private static final int UNLOCK_ANIMATION_TICKS = 30;
-    private static final int NEW_PANEL_REVEAL_TICKS = 12;
+    private static final int UNLOCK_ANIMATION_TICKS = 32;
+    private static final int INCOMING_PANEL_START_DELAY = 2;
+    private static final double MAX_INCOMING_TRAVEL = 12.0;
     private static final double MAX_REUSE_DISTANCE = 7.0;
-    private static final double RETRACT_DISTANCE = 4.0;
+    private static final double RETREAT_DISTANCE = 6.0;
     private static final int TEXT_UPDATE_TICKS = 20;
     private static final int STATIONARY_REFRESH_TICKS = 40;
     private static final int IDLE_RETENTION_TICKS = 40;
@@ -95,7 +96,8 @@ public final class PlanetBorderEffects implements Listener {
     private Set<String> unlockedSnapshot = Set.of();
     private @Nullable TaskContext task;
     private @Nullable TaskContext borderTransition;
-    private long revealUntilTick;
+    private @Nullable TaskContext incomingStartTask;
+    private final Map<PanelKey, ActivePanel> incomingPanels = new HashMap<>();
     private long tickCount;
     private boolean packetFailureLogged;
 
@@ -156,7 +158,7 @@ public final class PlanetBorderEffects implements Listener {
 
                 final PanelGeometry geometry = target != null && canReuse(panel, old, target)
                         ? geometryAt(target, panel.display.getLocation())
-                        : retractGeometry(old, panel.display.getLocation());
+                        : retreatGeometry(old, panel.display.getLocation());
                 final List<Player> recipients = new ArrayList<>();
                 for (final UUID id : panel.viewers) {
                     final Player viewer = Bukkit.getPlayer(id);
@@ -307,18 +309,18 @@ public final class PlanetBorderEffects implements Listener {
                 width, (float) PANEL_HEIGHT + 1);
     }
 
-    private static PanelGeometry retractGeometry(PlanetBorderOutline.Segment run, Location origin) {
+    private static PanelGeometry retreatGeometry(PlanetBorderOutline.Segment run, Location origin) {
         final double dx = run.endX() - run.startX();
         final double dz = run.endZ() - run.startZ();
         final double length = run.length();
-        final double x = (run.startX() + run.endX()) / 2 + RETRACT_DISTANCE * dz / length;
-        final double z = (run.startZ() + run.endZ()) / 2 - RETRACT_DISTANCE * dx / length;
+        final double x = (run.startX() + run.endX()) / 2 + RETREAT_DISTANCE * dz / length;
+        final double z = (run.startZ() + run.endZ()) / 2 - RETREAT_DISTANCE * dx / length;
         final float width = (float) (2 * (length
                 + Math.hypot(x - origin.getX(), z - origin.getZ())) + 2);
         return new PanelGeometry(
                 new Vector3f((float) (x - origin.getX()), 0, (float) (z - origin.getZ())),
                 new Quaternionf().rotationY((float) -Math.atan2(dz, dx)),
-                new Vector3f(0.05f, (float) PANEL_HEIGHT, PANEL_DEPTH),
+                new Vector3f((float) length, (float) PANEL_HEIGHT, PANEL_DEPTH),
                 width, (float) PANEL_HEIGHT + 1);
     }
 
@@ -483,13 +485,7 @@ public final class PlanetBorderEffects implements Listener {
                 panel.viewers.add(viewer.playerId);
                 panel.emptySince = Long.MIN_VALUE;
                 viewer.visible.add(key);
-                if (panel.revealTarget != null) {
-                    final PanelGeometry geometry = panel.revealTarget;
-                    panel.display.updateTransformation(List.of(player), geometry.translation(),
-                            geometry.rotation(), geometry.scale(), geometry.width(),
-                            geometry.height(), NEW_PANEL_REVEAL_TICKS);
-                    panel.revealTarget = null;
-                }
+ 
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
                 // A partially delivered spawn must not remain client-side.
@@ -563,7 +559,6 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         final float yaw = (float) -Math.atan2(run.endZ() - run.startZ(), run.endX() - run.startX());
-        final boolean reveal = this.tickCount < this.revealUntilTick;
         final Vector3f translation = new Vector3f((float) (centerX - x), 0, (float) (centerZ - z));
         final Quaternionf rotation = new Quaternionf().rotationY(yaw);
         final float width = (float) (run.length() * (centered ? 1 : 2) + 1);
@@ -571,13 +566,10 @@ public final class PlanetBorderEffects implements Listener {
         final PacketItemDisplay display = new PacketItemDisplay(
                 new Location(world, x, key.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, z),
                 this.panelItem, translation, rotation,
-                new Vector3f(reveal ? 0.05f : (float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
                 width, height
         );
-        final PanelGeometry target = reveal ? new PanelGeometry(translation, rotation,
-                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
-                width, height) : null;
-        return new ActivePanel(display, target);
+        return new ActivePanel(display);
     }
 
     private void indexBorder() {
@@ -906,12 +898,10 @@ public final class PlanetBorderEffects implements Listener {
     private static final class ActivePanel {
         private final PacketItemDisplay display;
         private final Set<UUID> viewers = new HashSet<>();
-        private @Nullable PanelGeometry revealTarget;
         private long emptySince = Long.MIN_VALUE;
 
-        private ActivePanel(PacketItemDisplay display, @Nullable PanelGeometry revealTarget) {
+        private ActivePanel(PacketItemDisplay display) {
             this.display = display;
-            this.revealTarget = revealTarget;
         }
     }
 
