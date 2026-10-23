@@ -14,7 +14,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Entity;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -29,24 +29,26 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Unmodifiable
+@NotNullByDefault
 public final class RemotePlanetData implements PlanetUpgradeView {
-    private final @NotNull String templateName;
-    private final @NotNull UUID planetId;
-    private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
+    private final String templateName;
+    private final UUID planetId;
+    private final Map<UUID, RemotePlanetMember> members;
     private final long bankBalance;
     @Unmodifiable
-    private final @NotNull Map<@NotNull PlanetUpgrade, @NotNull Integer> upgrades;
-    private final @NotNull PlanetPoints points;
-    private final @NotNull Set<@NotNull Booster> boosters;
-    private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
+    private final Map<PlanetUpgrade, Integer> upgrades;
+    private final Set<String> unlockedRegions;
+    private final PlanetPoints points;
+    private final Set<Booster> boosters;
+    private final Map<Integer, SeasonalPlanetData> seasonalData;
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;
-    private final @NotNull PlanetSettings settings;
+    private final PlanetSettings settings;
     private final long lastMemberActivityTimestamp;
-    private final @NotNull Set<@NotNull UUID> playersInWorld;
-    private final @NotNull Set<@NotNull UUID> bannedVisitors;
+    private final Set<UUID> playersInWorld;
+    private final Set<UUID> bannedVisitors;
 
-    public @NotNull ProtocolPlanetData toProtocolData() {
+    public ProtocolPlanetData toProtocolData() {
         return new ProtocolPlanetData(
                 planetId,
                 this.getMembersUUIDs(false)
@@ -54,15 +56,15 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     }
 
     @Override
-    public @NotNull PlanetConfig getPlanetConfig() {
+    public PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
     }
 
-    public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
+    public static RemotePlanetData of(PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
     }
 
-    public static @NotNull RemotePlanetData of(@NotNull PlanetData planetData) {
+    public static RemotePlanetData of(PlanetData planetData) {
         final UUID planetId = planetData.getPlanetId();
 
         return new RemotePlanetData(
@@ -75,6 +77,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                         )),
                 planetData.getBankBalance(),
                 Map.copyOf(planetData.getUpgradesMap()),
+                planetData.getUnlockedRegions(),
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 planetData.getSeasonalData(),
@@ -90,7 +93,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
+    public Set<UUID> getMembersUUIDs(boolean includeOwner) {
         if (includeOwner) {
             final Set<UUID> allMembers = new HashSet<>(members.keySet());
             allMembers.add(planetId); // Include the owner
@@ -104,7 +107,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
      *
      * @return an unmodifiable set of visitor UUIDs
      */
-    public @NotNull Set<@NotNull UUID> getVisitorsUUIDs() {
+    public Set<UUID> getVisitorsUUIDs() {
         final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
         return playersInWorld.stream()
                 .filter(uuid -> !memberUUIDs.contains(uuid))
@@ -112,7 +115,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     }
     
     @Override
-    public int getUpgradeLevel(@NotNull final PlanetUpgrade upgrade) {
-        return upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
+    public int getUpgradeLevel(final PlanetUpgrade upgrade) {
+        return this.upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
     }
 }

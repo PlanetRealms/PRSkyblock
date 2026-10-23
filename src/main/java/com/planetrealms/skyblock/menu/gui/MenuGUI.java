@@ -110,31 +110,37 @@ public class MenuGUI extends ChestGui {
                     item.actions().stream()
                             .filter(menuActionData -> menuActionData.clickTypes().contains(event.getClick()))
                             .forEach(menuActionData -> {
-                                final List<ActionRequirement> failedRequirements = new ArrayList<>(menuActionData.requirements().stream()
-                                        .filter(requirement -> !requirement.isMet(context))
-                                        .toList());
-                                failedRequirements.addAll(item.globalRequirements().stream()
-                                        .filter(requirement -> !requirement.isMet(context))
-                                        .toList());
+                                final List<ActionRequirement> failedRequirements = new ArrayList<>(
+                                        menuActionData.requirements().stream()
+                                                .filter(requirement -> !requirement.isMet(context))
+                                                .toList()
+                                );
+                                failedRequirements.addAll(
+                                        item.globalRequirements().stream()
+                                                .filter(requirement -> !requirement.isMet(context))
+                                                .toList()
+                                );
 
                                 final PlayerActionContext actionContext = new PlayerActionContext(player);
 
                                 if (!failedRequirements.isEmpty()) {
                                     failedRequirements.forEach(actionRequirement ->
-                                            this.actionManager.runAction(
+                                            this.actionManager.runActionAsync(
                                                     actionContext,
                                                     actionRequirement.getParsedNotMetActions(),
-                                                    new HashMap<>()
+                                                    new HashMap<>(),
+                                                    false
                                             )
                                     );
 
                                     return;
                                 }
 
-                                this.actionManager.runAction(
+                                this.actionManager.runActionAsync(
                                         actionContext,
                                         menuActionData.actions(),
-                                        new HashMap<>()
+                                        new HashMap<>(),
+                                        false
                                 );
                             });
                 }

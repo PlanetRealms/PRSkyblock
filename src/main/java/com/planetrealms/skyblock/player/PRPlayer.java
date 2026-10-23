@@ -72,6 +72,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 @Getter
+
+// FIXME learn to use volatile and figure out whether to use them here
 public class PRPlayer {
     @Id
     private @NotNull UUID playerId;

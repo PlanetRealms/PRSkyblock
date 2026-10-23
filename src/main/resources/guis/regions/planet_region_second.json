@@ -1,0 +1,159 @@
+{
+  "title": "<gold><bold><region> <dark_gray>• <yellow>Expansion",
+  "pattern": [
+    "111101111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111101111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "requirement_met": {
+      "slot": 9,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><requirement>",
+        "lore": [
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<green>Completed"
+        ]
+      }
+    },
+    "requirement_unmet": {
+      "slot": 10,
+      "itemBuilder": {
+        "material": "RED_DYE",
+        "display": "<red><requirement>",
+        "lore": [
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<red>Not completed"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 45,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Previous page"
+      }
+    },
+    "next_page": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Next page"
+      }
+    },
+    "unlock_available": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green><bold>Unlock region",
+        "lore": [
+          "<gray>Complete all requirements to unlock.",
+          "<yellow>Click to unlock!"
+        ]
+      }
+    },
+    "unlock_locked": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Region locked",
+        "lore": [
+          "<gray>Unlock a connected region first."
+        ]
+      }
+    },
+    "unlock_complete": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "LIME_CONCRETE",
+        "display": "<green>Region unlocked",
+        "lore": [
+          "<gray>This region has been unlocked."
+        ]
+      }
+    },
+    "status_unlocked": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>This region has been unlocked."
+        ]
+      }
+    },
+    "status_in_progress": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "NETHER_STAR",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<gray>Complete the objectives and",
+          "<gray>fund the required bank balance.",
+          "",
+          "<gray>Overall progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "status_locked": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red><bold><region>",
+        "lore": [
+          "<gray>Unlock a connected region first."
+        ]
+      }
+    },
+    "requirement_1": {
+      "slot": 20,
+      "itemBuilder": {
+        "material": "BEEF",
+        "display": "<gold><bold>Hunting Objective",
+        "lore": [
+          "<requirement>",
+          "",
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<requirement_status>"
+        ]
+      }
+    },
+    "requirement_2": {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "IRON_PICKAXE",
+        "display": "<aqua><bold>Mining Objective",
+        "lore": [
+          "<requirement>",
+          "",
+          "<gray>Progress: <yellow><requirement_progress>%",
+          "<requirement_status>"
+        ]
+      }
+    },
+    "requirement_3": {
+      "slot": 40,
+      "itemBuilder": {
+        "material": "GOLD_INGOT",
+        "display": "<yellow><bold>Planet Bank Funding",
+        "lore": [
+          "<gray>Available: <gold>$<requirement_current>",
+          "<gray>Required: <yellow>$<requirement_target>",
+          "",
+          "<gray>Funding progress: <yellow><requirement_progress>%",
+          "<requirement_status>"
+        ]
+      }
+    }
+  }
+}

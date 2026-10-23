@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.mobs;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.skyblock.planet.spawners.config.SpawnerConfig;
+import com.planetrealms.skyblock.planet.spawner.config.SpawnerConfig;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;

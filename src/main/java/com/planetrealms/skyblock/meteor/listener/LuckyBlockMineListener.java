@@ -48,10 +48,11 @@ public class LuckyBlockMineListener implements Listener {
         final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final PlayerActionContext context = new PlayerActionContext(prPlayer);
 
-        this.actionManager.runAction(
+        this.actionManager.runActionAsync(
                 context,
                 reward.actions(),
-                new HashMap<>()
+                new HashMap<>(),
+                true
         );
     }
 }

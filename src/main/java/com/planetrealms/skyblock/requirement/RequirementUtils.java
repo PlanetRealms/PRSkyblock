@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.requirement;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.commons.utils.NumberUtils;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -12,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 @UtilityClass
 public class RequirementUtils {
@@ -59,13 +59,19 @@ public class RequirementUtils {
 
             final float averageProgress = getRequirementsProgress(selectedRequirements, context);
 
-            final float progressPercentage = NumberUtils.roundBy(averageProgress * 100, 1);
-
             // Finally, return the tag instance to insert the placeholder!
-            return Tag.selfClosingInserting(Component.text(progressPercentage));
+            return Tag.selfClosingInserting(Component.text(formatProgressPercentage(averageProgress)));
         }));
 
         return resolvers;
+    }
+
+    /**
+     * Truncate progress to one decimal place without ever rounding up.
+     */
+    public static @NotNull String formatProgressPercentage(float progress) {
+        final double percentage = Math.floor(Math.clamp(progress, 0f, 1f) * 1000f) / 10.0;
+        return String.format(Locale.ROOT, "%.1f", percentage);
     }
 
     public static float getRequirementsProgress(

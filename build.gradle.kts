@@ -31,7 +31,6 @@ repositories {
     // vault unlocked
     maven("https://repo.codemc.org/repository/maven-public")
     maven("https://repo.codemc.org/repository/maven-releases")
-    maven("https://mvn.lumine.io/repository/maven-public/")
     // husksync
     maven("https://repo.william278.net/releases")
 }
@@ -114,4 +113,9 @@ publishing {
             version = version.toString()
         }
     }
+}
+
+
+tasks.test {
+    useJUnitPlatform()
 }

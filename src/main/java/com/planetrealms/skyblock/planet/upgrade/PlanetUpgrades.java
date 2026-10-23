@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.upgrade;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Transient;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
+import com.planetrealms.skyblock.planet.data.PlanetData;
 import lombok.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -13,7 +14,7 @@ import java.util.Map;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Persistent upgrade storage owned by {@link com.planetrealms.skyblock.planet.data.PlanetData}.
+ * Persistent upgrade storage owned by {@link PlanetData}.
  * This object must not be exposed from PlanetData: its upgrade operation changes state.
  * Upgrade calculations are supplied by {@link PlanetUpgradeView}.
  */
@@ -24,12 +25,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public final class PlanetUpgrades implements PlanetUpgradeView {
     private final @NotNull HashMap<@NotNull PlanetUpgrade, @NotNull Integer> upgradesMap = new HashMap<>();
 
-    // this is used for storing requirement progress. Uses the indexes defined on the config.
-    // cuz we can't get when a requirement progress changes, so a task is used instead.
-    // to prevent broadcasting the same progress twice, this is needed
-    @Getter
-    private final @NotNull HashMap<@NotNull Integer, @NotNull Float> levelProgress = new HashMap<>();
-    
     // Set after loading by PlanetData
     @Setter
     // is not mapped in mongo but will be serialized for json purposes. Thus why the annotation from morphia is used

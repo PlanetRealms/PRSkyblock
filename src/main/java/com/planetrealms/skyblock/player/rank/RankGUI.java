@@ -99,16 +99,19 @@ public class RankGUI extends ConfigChestGUI {
                                                 return;
                                             }
 
-                                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-                                                INSTANCE.getCustomActionManager().runAction(
-                                                        new PlayerActionContext(this.player),
-                                                        rank.purchaseActions(),
-                                                        new HashMap<>()
-                                                );
-
-                                                LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
-                                                new RankGUI(this.player).show(player.getOnlinePlayer());
-                                            }));
+                                            INSTANCE.getCustomActionManager()
+                                                    .runActionAsync(
+                                                            new PlayerActionContext(this.player),
+                                                            rank.purchaseActions(),
+                                                            new HashMap<>(),
+                                                            false
+                                                    )
+                                                    .thenRun(() ->
+                                                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                                                                LuckPermsUtils.addGroup(player.getOnlinePlayer(), rankName);
+                                                                new RankGUI(this.player).show(player.getOnlinePlayer());
+                                                            }))
+                                                    );
                                         });
                             }
                     ),

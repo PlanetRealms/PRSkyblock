@@ -1,67 +1,70 @@
 {
-  "title": "<blue>Planet Upgrades",
+  "title": "<blue><bold>Planet Upgrades",
   "pattern": [
-    "100000001",
-    "100000001",
-    "100000001",
-    "100001111",
-    "111222111",
-    "112212211"
+    "122222221",
+    "120000021",
+    "120000021",
+    "120000021",
+    "122222221"
   ],
   "buttonMappings": {
     "1": {
       "material": "BLACK_STAINED_GLASS_PANE",
       "display": ""
+    },
+    "2": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
     }
   },
   "items": {
-    "members": {
-      "slot": 48,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
-      }
-    },
     "spawner": {
-      "slot": 39,
+      "slot": 11,
       "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
-      }
-    },
-    "generator": {
-      "slot": 41,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
-      }
-    },
-    "bank_limit": {
-      "slot": 50,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
-      }
-    },
-    "crops": {
-      "slot": 40,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
-      }
-    },
-    "fishing": {
-      "slot": 47,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "material": "CLOCK",
+        "display": "<gold>Spawner Speed"
       }
     },
     "spawner_amount": {
-      "slot": 51,
+      "slot": 13,
       "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
+        "material": "SPAWNER",
+        "display": "<gold>Spawner Amount"
+      }
+    },
+    "generator": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "REDSTONE",
+        "display": "<gold>Generator Cooldown"
+      }
+    },
+    "crops": {
+      "slot": 21,
+      "itemBuilder": {
+        "material": "WHEAT",
+        "display": "<gold>Crop Growth"
+      }
+    },
+    "fishing": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "FISHING_ROD",
+        "display": "<gold>Fishing Speed"
+      }
+    },
+    "members": {
+      "slot": 30,
+      "itemBuilder": {
+        "material": "PLAYER_HEAD",
+        "display": "<gold>Member Limit"
+      }
+    },
+    "bank_limit": {
+      "slot": 32,
+      "itemBuilder": {
+        "material": "GOLD_INGOT",
+        "display": "<gold>Bank Limit"
       }
     }
   }

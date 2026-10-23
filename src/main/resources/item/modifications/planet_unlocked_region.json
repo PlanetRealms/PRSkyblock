@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "blacklistedMaterials": [],
+  "blacklistedNbt": [],
+  "requiredNbt": [],
+  "whitelistedMaterials": [],
+  "unlockedLore": [
+    "<green>This item is unlocked at region <region>!"
+  ],
+  "lockedLore": [
+    "<red>This item is locked until you reach region <region>!"
+  ]
+}

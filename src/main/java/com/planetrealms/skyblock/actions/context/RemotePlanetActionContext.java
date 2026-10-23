@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.actions.context;
 
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.player.PRPlayer;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -23,6 +22,6 @@ public class RemotePlanetActionContext extends PlayerActionContext {
 
         runtimePlaceholders.put("<planet_uuid>", remotePlanetData.getPlanetId().toString());
         runtimePlaceholders.put("<planet_points>", String.valueOf(remotePlanetData.getPoints().getTotalPoints()));
-        runtimePlaceholders.put("<planet_level>", String.valueOf(remotePlanetData.getUpgradeLevel(PlanetUpgrade.LEVEL)));
+        runtimePlaceholders.put("<planet_level>", String.valueOf(remotePlanetData.getUnlockedRegions().size()));
     }
 }

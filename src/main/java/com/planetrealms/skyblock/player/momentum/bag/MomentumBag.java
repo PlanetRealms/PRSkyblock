@@ -43,10 +43,11 @@ public record MomentumBag(
             final int amount = tier.itemsToGive();
             for (int i = 0; i < amount; i++) {
                 final MomentumBagReward reward = tier.randomCollection().next();
-                actionManager.runAction(
+                actionManager.runActionAsync(
                         new PlayerActionContext(player),
                         reward.actions(),
-                        new HashMap<>()
+                        new HashMap<>(),
+                        true
                 );
             }
         }

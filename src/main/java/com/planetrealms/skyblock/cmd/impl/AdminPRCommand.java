@@ -42,13 +42,13 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPetImplConfigManager().reload();
                             INSTANCE.getPlanetSkillManager().reload();
                             INSTANCE.getPlanetConfigManager().reload(true);
-                            INSTANCE.getPlanetOreGeneratorTypeManager().reload(true);
+                            INSTANCE.getPlanetOreGeneratorTypeManager().reload();
                             INSTANCE.getPlanetMemberSettingsConfigManager().reload(true);
                             INSTANCE.getPlanetSettingsConfigManager().reload(true);
                             INSTANCE.getCommandForwardsManager().reload(true);
                             INSTANCE.getSounds().reload(true);
                             INSTANCE.getKitConfigManager().reload();
-                            INSTANCE.getPlanetSpawnerTypeManager().reload(true);
+                            INSTANCE.getPlanetSpawnerTypeManager().reload();
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);
                             INSTANCE.getMenuConfigManager().reload();

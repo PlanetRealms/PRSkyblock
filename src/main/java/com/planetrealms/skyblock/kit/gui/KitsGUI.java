@@ -121,10 +121,11 @@ public class KitsGUI extends ConfigChestGUI {
                     if (!event.getClick().isRightClick()) {
                         final PlayerActionContext actionContext = new PlayerActionContext(player);
                         failedRequirements.forEach(actionRequirement ->
-                                actionManager.runAction(
+                                actionManager.runActionAsync(
                                         actionContext,
                                         actionRequirement.getParsedNotMetActions(),
-                                        new HashMap<>()
+                                        new HashMap<>(),
+                                        false
                                 )
                         );
                         return;
@@ -178,10 +179,11 @@ public class KitsGUI extends ConfigChestGUI {
             // play actions
             player.getLastKitUsage().put(kitId, System.currentTimeMillis());
             final PlayerActionContext actionContext = new PlayerActionContext(player);
-            actionManager.runAction(
+            actionManager.runActionAsync(
                     actionContext,
                     kit.getActions(),
-                    new HashMap<>()
+                    new HashMap<>(),
+                    false
             );
         }));
     }

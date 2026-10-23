@@ -88,12 +88,13 @@ public class Meteor {
                         final PRPlayer prPlayer = INSTANCE.getPlayerManager().get(player);
                         final int amount = entry.getValue();
 
-                        INSTANCE.getCustomActionManager().runAction(
+                        INSTANCE.getCustomActionManager().runActionAsync(
                                 new PlayerActionContext(prPlayer),
                                 MeteorConfig.REWARD_ACTIONS.get(),
                                 Map.of(
                                         "<mined_blocks>", amount + ""
-                                )
+                                ),
+                                true
                         );
                     });
         }));
@@ -154,5 +155,6 @@ public class Meteor {
         return new Meteor(uuid, world, meteorType, blockData, box, luckyBlocksLeft, duration);
     }
 
-    record MeteorBlockData(int x, int y, int z, @NotNull Material material) {}
+    record MeteorBlockData(int x, int y, int z, @NotNull Material material) {
+    }
 }

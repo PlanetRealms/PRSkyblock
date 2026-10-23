@@ -8,21 +8,28 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
+@NotNullByDefault
 public class RepairArmorPieceAction extends CustomAction<PlayerActionContext> {
+    
+    public RepairArmorPieceAction() {
+        super(PlayerActionContext.class, false);
+    }
+
     @Override
-    public boolean runAction(@NotNull PlayerActionContext contextType,
-                             @NotNull String @NotNull [] args,
-                             @NotNull Map<@NotNull String, @NotNull String> runtimePlaceholders) {
+    public CompletableFuture<Boolean> runAction(PlayerActionContext contextType,
+                                                String[] args,
+                                                Map<String, String> runtimePlaceholders) {
         final Player player = contextType.getPlayer().getOnlinePlayer();
 
-        if (player == null) return false;
+        if (player == null) return CompletableFuture.completedFuture(false);
 
         final Set<Material> repairableMaterials = new HashSet<>();
 
@@ -40,15 +47,15 @@ public class RepairArmorPieceAction extends CustomAction<PlayerActionContext> {
             damageable.setDamage(0); // Reset damage to 0.
             mostDamagedItem.setItemMeta(damageable);
             player.sendMessage("<green>Your " + ItemStackUtils.getDisplayName(mostDamagedItem) + " has been repaired!");
-            return true;
+            return CompletableFuture.completedFuture(true);
         }
 
         player.sendMessage(ColorUtils.color("<red>No repairable armor found."));
-        return false;
+        return CompletableFuture.completedFuture(false);
     }
 
     private @Nullable ItemStack getMostDamagedItem(Player player, Set<Material> repairableMaterials) {
-        final ItemStack[] armorContents = player.getEquipment().getArmorContents();
+        final @Nullable ItemStack[] armorContents = player.getEquipment().getArmorContents();
         ItemStack mostDamagedItem = null;
         int maxDamage = 0;
 
@@ -68,10 +75,5 @@ public class RepairArmorPieceAction extends CustomAction<PlayerActionContext> {
             }
         }
         return mostDamagedItem;
-    }
-
-    @Override
-    public @NotNull Class<PlayerActionContext> getContextClass() {
-        return PlayerActionContext.class;
     }
 }
