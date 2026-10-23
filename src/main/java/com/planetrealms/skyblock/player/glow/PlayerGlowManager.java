@@ -59,11 +59,14 @@ public class PlayerGlowManager {
 
         prPlayer.setGlowId(glowId);
         if (player != null)
-            this.synchronizeSelection(player, glowId);
+            this.refreshActiveGlow(player, glowId);
     }
 
-    // FIXME rename since I don't understand what this is doing from the name
-    private void synchronizeSelection(Player player, @Nullable String glowId) {
+    /**
+     * Refreshes the player's active glow to match their saved selection, permissions,
+     * and current configuration. An unchanged animation is left running.
+     */
+    void refreshActiveGlow(Player player, @Nullable String glowId) {
         final GlowConfig config = glowId != null && ownsGlow(player, glowId)
                 ? configs.get(glowId)
                 : null;
@@ -87,12 +90,29 @@ public class PlayerGlowManager {
             this.setForViewers(player, state.color);
     }
 
-    private void setForViewers(Player target, @Nullable ChatColor color) {
+    /**
+     * The animation task iterates this live map on the server thread.
+     * Keep access package-private so other systems use the glow manager's public API.
+     */
+    Map<UUID, AnimationState> getActiveGlows() {
+        return activeGlows;
+    }
+
+    @Nullable AnimationState getActiveGlow(UUID playerId) {
+        return activeGlows.get(playerId);
+    }
+
+    void removeActiveGlow(Player player) {
+        if (activeGlows.remove(player.getUniqueId()) != null)
+            this.unsetForViewers(player);
+    }
+
+    void setForViewers(Player target, @Nullable ChatColor color) {
         for (Player viewer : Bukkit.getOnlinePlayers())
             this.setForViewer(target, viewer, color);
     }
 
-    private void setForViewer(Player target, Player viewer, @Nullable ChatColor color) {
+    void setForViewer(Player target, Player viewer, @Nullable ChatColor color) {
         try {
             if (color == null)
                 api.unsetGlowing(target, viewer);
@@ -120,11 +140,11 @@ public class PlayerGlowManager {
     }
 
     @NotNullByDefault
-    private static final class AnimationState {
-        private final String id;
-        private final GlowConfig config;
-        private int tick;
-        private @Nullable ChatColor color;
+    static final class AnimationState {
+        final String id;
+        final GlowConfig config;
+        int tick;
+        @Nullable ChatColor color;
 
         private AnimationState(String id, GlowConfig config) {
             this.id = id;

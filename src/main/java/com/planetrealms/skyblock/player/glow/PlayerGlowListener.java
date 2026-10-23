@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.player.glow;
 
 import com.planetrealms.protocol.annotation.PRListener;
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
 import org.bukkit.Bukkit;
@@ -24,24 +23,23 @@ public class PlayerGlowListener implements Listener {
         if (viewer == null)
             return;
 
-        this.synchronizeSelection(viewer, data.getGlowId());
+        manager.refreshActiveGlow(viewer, prPlayer.getGlowId());
 
         for (Player target : Bukkit.getOnlinePlayers()) {
             if (target.equals(viewer)) continue;
 
             final PRPlayer targetData = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
             if (targetData != null)
-                this.synchronizeSelection(target, targetData.getGlowId());
+                manager.refreshActiveGlow(target, targetData.getGlowId());
 
-            final PlayerGlowManager.AnimationState state = activeGlows.get(target.getUniqueId());
+            final PlayerGlowManager.AnimationState state = manager.getActiveGlow(target.getUniqueId());
             if (state != null && state.color != null)
-                this.setForViewer(target, viewer, state.color);
+                manager.setForViewer(target, viewer, state.color);
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onQuit(PlayerQuitEvent event) {
-        if (activeGlows.remove(player.getUniqueId()) != null)
-            this.unsetForViewers(player);
+        manager.removeActiveGlow(event.getPlayer());
     }
 }

@@ -17,11 +17,13 @@ import java.util.UUID;
 
 @NotNullByDefault
 public class PlayerGlowTask extends AbstractTask {
+    private final PlayerGlowManager manager;
     private static final int PERMISSION_CHECK_INTERVAL_TICKS = 20;
     private int permissionCheckTicks;
 
     public PlayerGlowTask(PRSkyblock plugin) {
         super(plugin);
+        this.manager = plugin.getPlayerGlowManager();
     }
 
     @Override
@@ -41,11 +43,11 @@ public class PlayerGlowTask extends AbstractTask {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 final PRPlayer data = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
                 if (data != null)
-                    this.synchronizeSelection(player, data.getGlowId());
+                    manager.refreshActiveGlow(player, data.getGlowId());
             }
         }
 
-        final Iterator<Map.Entry<UUID, PlayerGlowManager.AnimationState>> iterator = activeGlows.entrySet().iterator();
+        final Iterator<Map.Entry<UUID, PlayerGlowManager.AnimationState>> iterator = manager.getActiveGlows().entrySet().iterator();
         while (iterator.hasNext()) {
             final Map.Entry<UUID, PlayerGlowManager.AnimationState> entry = iterator.next();
             final Player target = Bukkit.getPlayer(entry.getKey());
@@ -61,7 +63,7 @@ public class PlayerGlowTask extends AbstractTask {
                 continue;
 
             state.color = next;
-            this.setForViewers(target, next);
+            manager.setForViewers(target, next);
         }
     }
 }
