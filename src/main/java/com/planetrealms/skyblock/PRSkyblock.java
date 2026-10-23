@@ -74,6 +74,9 @@ import com.planetrealms.skyblock.planet.skills.PlanetSkillManager;
 import com.planetrealms.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.glow.PlayerGlowManager;
+import com.planetrealms.skyblock.player.glow.PlayerGlowTask;
+import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
 import com.planetrealms.skyblock.player.afk.PlayerAFKManager;
 import com.planetrealms.skyblock.player.chat.PlayerChatManager;
 import com.planetrealms.skyblock.player.collision.PlayerCollisionManager;
@@ -169,6 +172,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetConfigManager planetConfigManager;
     private CustomActionManager customActionManager;
     private PRPlayerManager playerManager;
+    private GlowConfigManager glowConfigManager;
+    private PlayerGlowManager playerGlowManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetSettingsConfigManager planetSettingsConfigManager;
     private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
@@ -306,6 +311,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetManager.serverShutdown();
         this.saveData();
 
+        this.playerGlowManager.shutdown();
         this.playerManager.serverShutdown();
 
         final Set<UUID> players = Bukkit.getOnlinePlayers().stream()
@@ -379,6 +385,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         );
         this.customActionManager = new CustomActionManager();
         this.playerManager = new PRPlayerManager(this, mongoDatastore);
+        this.glowConfigManager = new GlowConfigManager(this, dataSavingManager, gson);
+        this.playerGlowManager = new PlayerGlowManager(this);
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
@@ -521,6 +529,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     private void loadData() {
         this.requirementTemplateManager.loadAction(true);
+        this.glowConfigManager.loadFilesAction();
         this.planetConfigManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
@@ -579,6 +588,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         TickBalancedTasks.scheduleAll();
         taskScheduler.schedule(new PlayerHeldItemCheckTask(this));
         taskScheduler.schedule(new PlayerPlaytimeTask(this));
+        taskScheduler.schedule(new PlayerGlowTask(this));
     }
 
     private void cancelTasks() {

@@ -1,0 +1,11 @@
+{
+  "durationTicks": 60,
+  "keyframes": [
+    { "tick": 0, "color": "RED" },
+    { "tick": 10, "color": "GOLD" },
+    { "tick": 20, "color": "YELLOW" },
+    { "tick": 30, "color": "GREEN" },
+    { "tick": 40, "color": "AQUA" },
+    { "tick": 50, "color": "LIGHT_PURPLE" }
+  ]
+}
