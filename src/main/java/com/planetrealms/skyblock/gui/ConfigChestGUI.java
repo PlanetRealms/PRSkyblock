@@ -140,10 +140,11 @@ public abstract class ConfigChestGUI extends ChestGui {
                             final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
                             if (prPlayer == null) return;
 
-                            INSTANCE.getCustomActionManager().runAction(
+                            INSTANCE.getCustomActionManager().runActionAsync(
                                     new PlayerActionContext(prPlayer),
                                     mapping.actions(),
-                                    new HashMap<>()
+                                    new HashMap<>(),
+                                    false
                             );
                         })
                 )
