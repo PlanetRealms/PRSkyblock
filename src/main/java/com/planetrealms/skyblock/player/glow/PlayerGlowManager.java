@@ -12,6 +12,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,6 +20,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Applies a color sequence and a separate visibility animation to each player.
@@ -38,42 +40,56 @@ public class PlayerGlowManager {
     // including when the visibility animation is currently switched off.
     private final Map<UUID, ChatColor> teamColors = new ConcurrentHashMap<>();
 
-    /** Existing color permissions remain pr.glow.<color>. */
+    /**
+     * Existing color permissions remain pr.glow.<color>.
+     */
     public boolean ownsGlowColor(Player player, String colorId) {
         return colors.get(colorId) != null && player.hasPermission("pr.glow." + colorId);
     }
 
-    /** Visibility animations have independent permissions. No animation means steady and is free. */
+    /**
+     * Visibility animations have independent permissions. No animation means steady and is free.
+     */
     public boolean ownsGlowAnimation(Player player, String animationId) {
         return animations.get(animationId) != null && player.hasPermission("pr.glow.animation." + animationId);
     }
 
+    @Unmodifiable
     public Set<String> getOwnedGlowColorIds(Player player) {
-        return Set.copyOf(colors.getKeys().stream().filter(id -> ownsGlowColor(player, id)).toList());
+        return colors.getKeys().stream()
+                .filter(id -> ownsGlowColor(player, id))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
+    @Unmodifiable
     public Set<String> getOwnedGlowAnimationIds(Player player) {
-        return Set.copyOf(animations.getKeys().stream().filter(id -> ownsGlowAnimation(player, id)).toList());
+        return animations.getKeys().stream()
+                .filter(id -> ownsGlowAnimation(player, id))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
-    /** Selects only the color; the selected visibility animation is not changed. */
-    public void setGlowColor(PRPlayer data, @Nullable String colorId) {
-        final Player player = data.getOnlinePlayer();
+    /**
+     * Selects only the color; the selected visibility animation is not changed.
+     */
+    public void setGlowColor(PRPlayer prPlayer, @Nullable String colorId) {
+        final Player player = prPlayer.getOnlinePlayer();
         if (colorId != null) {
             if (colors.get(colorId) == null)
                 throw new IllegalArgumentException("Unknown glow color: " + colorId);
-            if (player == null || !ownsGlowColor(player, colorId))
+            if (player == null || !this.ownsGlowColor(player, colorId))
                 throw new IllegalArgumentException("Player does not own glow color: " + colorId);
         }
 
-        data.setGlowId(colorId);
+        prPlayer.setGlowId(colorId);
         if (player != null)
-            this.refreshActiveGlow(player, data);
+            this.refreshActiveGlow(player, prPlayer);
     }
 
-    /** Selects only the animation. Null means steady; the color is not changed. */
-    public void setGlowAnimation(PRPlayer data, @Nullable String animationId) {
-        final Player player = data.getOnlinePlayer();
+    /**
+     * Selects only the animation. Null means steady; the color is not changed.
+     */
+    public void setGlowAnimation(PRPlayer prPlayer, @Nullable String animationId) {
+        final Player player = prPlayer.getOnlinePlayer();
         if (animationId != null) {
             if (animations.get(animationId) == null)
                 throw new IllegalArgumentException("Unknown glow animation: " + animationId);
@@ -81,35 +97,31 @@ public class PlayerGlowManager {
                 throw new IllegalArgumentException("Player does not own glow animation: " + animationId);
         }
 
-        data.setGlowAnimationId(animationId);
+        prPlayer.setGlowAnimationId(animationId);
         if (player != null)
-            this.refreshActiveGlow(player, data);
+            this.refreshActiveGlow(player, prPlayer);
     }
 
-    /** Completely removes the glow selection and its visibility animation. */
-    public void clearGlow(PRPlayer data) {
-        data.setGlowId(null);
-        data.setGlowAnimationId(null);
-        final Player player = data.getOnlinePlayer();
+    /**
+     * Completely removes the glow selection and its visibility animation.
+     */
+    public void clearGlow(PRPlayer prPlayer) {
+        prPlayer.setGlowId(null);
+        prPlayer.setGlowAnimationId(null);
+        final Player player = prPlayer.getOnlinePlayer();
         if (player != null)
-            this.refreshActiveGlow(player, data);
+            this.refreshActiveGlow(player, prPlayer);
     }
 
     /**
      * Refresh the runtime configuration and permissions without resetting an
      * unchanged color or animation timer. Revoked permissions do not erase selections.
      */
-    void refreshActiveGlow(Player player, PRPlayer data) {
-        // The old combined blink.json was a red color with an on/off animation.
-        // Keep existing selections when upgrading to independent colors and animations.
-        if ("blink".equals(data.getGlowId()) && colors.get("blink") == null && data.getGlowAnimationId() == null) {
-            data.setGlowId("red");
-            data.setGlowAnimationId("blink");
-        }
-
-        final String selectedColorId = data.getGlowId();
-        final GlowColorConfig colorConfig = selectedColorId != null && ownsGlowColor(player, selectedColorId)
-                ? colors.get(selectedColorId) : null;
+    void refreshActiveGlow(Player player, PRPlayer prPlayer) {
+        final String selectedColorId = prPlayer.getGlowId();
+        final GlowColorConfig colorConfig = selectedColorId != null && this.ownsGlowColor(player, selectedColorId)
+                ? colors.get(selectedColorId)
+                : null;
 
         final UUID playerId = player.getUniqueId();
         final AnimationState current = activeGlows.get(playerId);
@@ -121,21 +133,25 @@ public class PlayerGlowManager {
             return;
         }
 
-        final String selectedAnimationId = data.getGlowAnimationId();
-        final GlowAnimationConfig animationConfig = selectedAnimationId != null && ownsGlowAnimation(player, selectedAnimationId)
-                ? animations.get(selectedAnimationId) : null;
+        final String selectedAnimationId = prPlayer.getGlowAnimationId();
+        final GlowAnimationConfig animationConfig = selectedAnimationId != null && this.ownsGlowAnimation(player, selectedAnimationId)
+                ? animations.get(selectedAnimationId)
+                : null;
 
-        if (current != null && Objects.equals(current.colorId, selectedColorId)
-                && current.colorConfig == colorConfig
-                && current.animationConfig == animationConfig
-                && Objects.equals(current.animationId, animationConfig == null ? null : selectedAnimationId))
+        boolean sameAnimation = Objects.equals(current.animationId, animationConfig == null ? null : selectedAnimationId);
+        if (Objects.equals(current.colorId, selectedColorId) 
+                && current.colorConfig == colorConfig 
+                && current.animationConfig == animationConfig 
+                && sameAnimation
+        )
             return;
 
-        final int colorTick = current != null && Objects.equals(current.colorId, selectedColorId)
-                && current.colorConfig == colorConfig ? current.colorTick : 0;
-        final int animationTick = current != null && current.animationConfig == animationConfig
-                && Objects.equals(current.animationId, animationConfig == null ? null : selectedAnimationId)
-                ? current.animationTick : 0;
+        final int colorTick = Objects.equals(current.colorId, selectedColorId) && current.colorConfig == colorConfig
+                ? current.colorTick
+                : 0;
+        final int animationTick = current.animationConfig == animationConfig && sameAnimation
+                ? current.animationTick 
+                : 0;
 
         final AnimationState state = new AnimationState(
                 selectedColorId,
@@ -150,7 +166,9 @@ public class PlayerGlowManager {
         player.setGlowing(state.visible);
     }
 
-    /** The current color remains available to TAB while the visibility animation is off. */
+    /**
+     * The current color remains available to TAB while the visibility animation is off.
+     */
     public @Nullable ChatColor getCurrentGlowColor(UUID playerId) {
         return teamColors.get(playerId);
     }
@@ -161,7 +179,9 @@ public class PlayerGlowManager {
             player.setGlowing(false);
     }
 
-    /** Advance color and visibility on independent timelines. */
+    /**
+     * Advance color and visibility on independent timelines.
+     */
     void tickGlow(Player player, AnimationState state) {
         state.colorTick = (state.colorTick + 1) % state.colorConfig.durationTicks();
         final ChatColor nextColor = state.colorConfig.colorAt(state.colorTick);
@@ -196,9 +216,12 @@ public class PlayerGlowManager {
         boolean visible;
 
         private AnimationState(
-                String colorId, GlowColorConfig colorConfig,
-                @Nullable String animationId, @Nullable GlowAnimationConfig animationConfig,
-                int colorTick, int animationTick
+                String colorId, 
+                GlowColorConfig colorConfig,
+                @Nullable String animationId,
+                @Nullable GlowAnimationConfig animationConfig,
+                int colorTick, 
+                int animationTick
         ) {
             this.colorId = colorId;
             this.colorConfig = colorConfig;

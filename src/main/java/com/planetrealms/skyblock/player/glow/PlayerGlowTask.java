@@ -39,9 +39,9 @@ public class PlayerGlowTask extends AbstractTask {
         if (++permissionCheckTicks >= PERMISSION_CHECK_INTERVAL_TICKS) {
             permissionCheckTicks = 0;
             for (Player player : Bukkit.getOnlinePlayers()) {
-                final PRPlayer data = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-                if (data != null)
-                    manager.refreshActiveGlow(player, data);
+                final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+                if (prPlayer != null)
+                    manager.refreshActiveGlow(player, prPlayer);
             }
         }
 

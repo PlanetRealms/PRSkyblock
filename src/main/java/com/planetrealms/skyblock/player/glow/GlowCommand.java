@@ -34,8 +34,8 @@ public class GlowCommand extends PaperUsageCommandTree {
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final String colorId = args.getUnchecked(1);
-                                    final PRPlayer data = playerManager.getFromCache(target.getUniqueId());
-                                    if (data == null) {
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
@@ -46,11 +46,11 @@ public class GlowCommand extends PaperUsageCommandTree {
                                     }
 
                                     taskScheduler.schedule(Tasks.later(INSTANCE, 1L, ctx -> {
-                                        if (!target.isOnline() || playerManager.getFromCache(target.getUniqueId()) != data)
+                                        if (!target.isOnline() || playerManager.getFromCache(target.getUniqueId()) != prPlayer)
                                             return;
                                         if (!glowManager.ownsGlowColor(target, colorId))
                                             return;
-                                        glowManager.setGlowColor(data, colorId);
+                                        glowManager.setGlowColor(prPlayer, colorId);
                                         sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow color to " + colorId + "."));
                                     }));
                                 })
@@ -63,8 +63,8 @@ public class GlowCommand extends PaperUsageCommandTree {
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final String animationId = args.getUnchecked(1);
-                                    final PRPlayer data = playerManager.getFromCache(target.getUniqueId());
-                                    if (data == null) {
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
@@ -76,11 +76,11 @@ public class GlowCommand extends PaperUsageCommandTree {
                                     }
 
                                     taskScheduler.schedule(Tasks.later(INSTANCE, 1L, ctx -> {
-                                        if (!target.isOnline() || playerManager.getFromCache(target.getUniqueId()) != data)
+                                        if (!target.isOnline() || playerManager.getFromCache(target.getUniqueId()) != prPlayer)
                                             return;
                                         if (!glowManager.ownsGlowAnimation(target, animationId))
                                             return;
-                                        glowManager.setGlowAnimation(data, animationId);
+                                        glowManager.setGlowAnimation(prPlayer, animationId);
                                         sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow animation to " + animationId + "."));
                                     }));
                                 })
@@ -91,12 +91,12 @@ public class GlowCommand extends PaperUsageCommandTree {
                         new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
-                                    final PRPlayer data = playerManager.getFromCache(target.getUniqueId());
-                                    if (data == null) {
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
-                                    glowManager.setGlowAnimation(data, null);
+                                    glowManager.setGlowAnimation(prPlayer, null);
                                     sender.sendMessage(ColorUtils.color("<green>Reset " + target.getName() + "'s glow animation to steady."));
                                 })
                 )
@@ -105,12 +105,12 @@ public class GlowCommand extends PaperUsageCommandTree {
                         new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
-                                    final PRPlayer data = playerManager.getFromCache(target.getUniqueId());
-                                    if (data == null) {
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
-                                    glowManager.clearGlow(data);
+                                    glowManager.clearGlow(prPlayer);
                                     sender.sendMessage(ColorUtils.color("<green>Cleared " + target.getName() + "'s glow."));
                                 })
                 );
