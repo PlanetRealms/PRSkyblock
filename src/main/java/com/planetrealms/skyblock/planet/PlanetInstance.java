@@ -46,6 +46,7 @@ import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -351,6 +352,10 @@ public class PlanetInstance {
     }
 
     private void applyBorder(PlanetBorder updated) {
+        // Identical immutable geometry needs neither a collision swap nor a
+        // renderer refresh (the region template cache reuses the same object).
+        if (Objects.equals(this.border, updated)) return;
+        
         this.border = updated;
         if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
@@ -420,12 +425,12 @@ public class PlanetInstance {
     CompletableFuture<Void> shutdownSync() {
         if (!Bukkit.isPrimaryThread())
             throw new IllegalStateException("PlanetInstance#shutdownSync() must be called from the main server thread");
-      
+
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
                 "Shutting down planet instance: " + this.planetId
         );
-      
+
         if (this.borderEffects != null) {
             this.borderEffects.stopSync();
             this.borderEffects = null;
