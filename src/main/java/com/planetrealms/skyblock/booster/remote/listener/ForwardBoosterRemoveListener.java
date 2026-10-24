@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.booster.remote.listener;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.BoosterManager;
-import com.planetrealms.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
+import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -16,14 +16,14 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemoteBoosterRemoveEvent.class)
-public class RemoteBoosterRemoveListener implements SkyblockRemoteEventSubscriber<RemoteBoosterRemoveEvent> {
+@PRRemoteListener(ForwardBoosterRemoveEvent.class)
+public class ForwardBoosterRemoveListener implements SkyblockRemoteEventSubscriber<ForwardBoosterRemoveEvent> {
     private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEventInternal(@NotNull RemoteBoosterRemoveEvent event) {
+    public void onEventInternal(@NotNull ForwardBoosterRemoveEvent event) {
         final UUID boosterId = event.getBoosterId();
 
         // if it's planet or player type then this server holds the data

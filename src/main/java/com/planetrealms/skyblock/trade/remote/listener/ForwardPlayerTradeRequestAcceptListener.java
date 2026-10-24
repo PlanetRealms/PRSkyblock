@@ -6,7 +6,7 @@ import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.gui.PlayerTradeGUI;
-import com.planetrealms.skyblock.trade.remote.event.RemotePlayerTradeRequestAcceptEvent;
+import com.planetrealms.skyblock.trade.remote.event.ForwardPlayerTradeRequestAcceptEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,13 +17,13 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemotePlayerTradeRequestAcceptEvent.class)
-public class RemotePlayerTradeRequestAcceptListener
-        implements SkyblockRemoteEventSubscriber<RemotePlayerTradeRequestAcceptEvent> {
+@PRRemoteListener(ForwardPlayerTradeRequestAcceptEvent.class)
+public class ForwardPlayerTradeRequestAcceptListener
+        implements SkyblockRemoteEventSubscriber<ForwardPlayerTradeRequestAcceptEvent> {
     private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
 
     @Override
-    public void onEventInternal(@NotNull RemotePlayerTradeRequestAcceptEvent event) {
+    public void onEventInternal(@NotNull ForwardPlayerTradeRequestAcceptEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Trade trade = event.getTrade();
             TRADE_MANAGER.add(trade.getTradeId(), trade);

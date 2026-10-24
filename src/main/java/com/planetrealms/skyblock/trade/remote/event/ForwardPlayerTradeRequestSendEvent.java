@@ -14,7 +14,7 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class RemotePlayerTradeRequestSendEvent extends RemoteEvent {
+public class ForwardPlayerTradeRequestSendEvent extends RemoteEvent {
     private final @NotNull ProtocolPlayerTradeInfo sourceInfo;
     private final @NotNull UUID targetPlayerId;
 }

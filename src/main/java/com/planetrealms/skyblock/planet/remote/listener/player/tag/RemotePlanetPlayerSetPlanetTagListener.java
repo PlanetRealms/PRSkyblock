@@ -5,7 +5,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
-import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -13,12 +13,12 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetSetPlanetTagEvent.class)
-public class ForwardPlanetPlayerSetPlanetTagListener implements PlanetEventSubscriber<ForwardPlanetSetPlanetTagEvent> {
+@PRRemoteListener(RemotePlanetSetPlanetTagEvent.class)
+public class RemotePlanetPlayerSetPlanetTagListener implements PlanetEventSubscriber<RemotePlanetSetPlanetTagEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
-    public void onEventInternal(@NotNull ForwardPlanetSetPlanetTagEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetSetPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
         final String tag = event.getTag();
 

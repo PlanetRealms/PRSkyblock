@@ -13,14 +13,14 @@ import java.util.UUID;
  * It is used to notify the server about the change so that it can update the planet's data accordingly.
  */
 @Getter
-public class ForwardPlanetPlayerChangedPlanetSettingEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerChangedPlanetSettingEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetSettingImpl setting;
     private final @NotNull Object value;
     private final @NotNull String valueString;
     private final @NotNull Set<@NotNull UUID> members;
     private final @NotNull PRSound sound;
 
-    public ForwardPlanetPlayerChangedPlanetSettingEvent(@NotNull UUID planetId,
+    public RemotePlanetPlayerChangedPlanetSettingEvent(@NotNull UUID planetId,
                                                        @NotNull UUID playerId,
                                                        @NotNull PlanetSettingImpl setting,
                                                        @NotNull Object value,

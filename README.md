@@ -18,7 +18,9 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 
 - **`Forward*Event`** sends a request to another server to perform an action. It may be fire-and-forget or use RPC when the caller needs a response (for example, `ForwardPlanetVisitorBanEvent` and `ForwardPlanetCreateEvent`).
 - **`Remote*Event`** announces something that has happened so other servers can update their local state or react (for example, `RemotePlanetCreateEvent` and `RemotePlanetPurgeEvent`). These notifications do not use RPC.
-- Use the same prefix for the corresponding `*Listener`. Shared base classes and the toolkit's `RemoteEvent` / `RemoteRPCEvent` types describe transport/inheritance and do not change this naming rule for concrete events.
+- Use the same prefix for the corresponding `*Listener`. Examples of forwarded actions include `ForwardBoosterAddEvent`, `ForwardAiChatFilterActionEvent`, and `ForwardPlayerTradeRequestSendEvent`. State synchronization announcements, such as `RemotePlanetPlayerChangedPlanetSettingEvent`, remain `Remote` even though the listeners update local caches or UIs.
+- The protocol layer uses a separate direction-based convention: `Upstream*Event` means backend-to-proxy, while `Downstream*Event` means proxy-to-backend. This is independent of `Forward` / `Remote` and is unchanged in PRProtocol and PRProxy.
+- Shared base classes and the toolkit's `RemoteEvent` / `RemoteRPCEvent` types describe transport/inheritance and do not change this naming rule for concrete events.
 
 ---
 

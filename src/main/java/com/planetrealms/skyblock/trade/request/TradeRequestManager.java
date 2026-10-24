@@ -11,8 +11,8 @@ import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.config.TradeConfig;
-import com.planetrealms.skyblock.trade.remote.event.RemotePlayerTradeRequestAcceptEvent;
-import com.planetrealms.skyblock.trade.remote.event.RemotePlayerTradeRequestSendEvent;
+import com.planetrealms.skyblock.trade.remote.event.ForwardPlayerTradeRequestAcceptEvent;
+import com.planetrealms.skyblock.trade.remote.event.ForwardPlayerTradeRequestSendEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeRequestAcceptListener.handleRequestAccept;
+import static com.planetrealms.skyblock.trade.remote.listener.ForwardPlayerTradeRequestAcceptListener.handleRequestAccept;
 
 public class TradeRequestManager {
     private final Table<UUID, UUID, ProtocolPlayerTradeInfo> pendingRequests = HashBasedTable.create();
@@ -68,7 +68,7 @@ public class TradeRequestManager {
         }
 
         if (targetServer != null) {
-            final RemotePlayerTradeRequestSendEvent event = new RemotePlayerTradeRequestSendEvent(
+            final ForwardPlayerTradeRequestSendEvent event = new ForwardPlayerTradeRequestSendEvent(
                     info,
                     targetPlayerId
             );
@@ -100,7 +100,7 @@ public class TradeRequestManager {
                             handleRequestAccept(trade);
                             if (sourceInfo.playerServer().equals(INSTANCE.getServerId())) return;
 
-                            final RemotePlayerTradeRequestAcceptEvent event = new RemotePlayerTradeRequestAcceptEvent(trade);
+                            final ForwardPlayerTradeRequestAcceptEvent event = new ForwardPlayerTradeRequestAcceptEvent(trade);
                             INSTANCE.getRemoteEventBus().postToServer(event, sourceInfo.playerServer());
                         })))
                 .exceptionally(ex -> {

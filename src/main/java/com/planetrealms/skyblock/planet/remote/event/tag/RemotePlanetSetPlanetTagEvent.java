@@ -12,11 +12,11 @@ import java.util.UUID;
  */
 @Getter
 // FIXME create RPC and use it!
-public class ForwardPlanetSetPlanetTagEvent extends RemotePlanetEvent {
+public class RemotePlanetSetPlanetTagEvent extends RemotePlanetEvent {
     private final @Nullable String tag;
     private final @NotNull String targetServer;
 
-    public ForwardPlanetSetPlanetTagEvent(@NotNull UUID planetId,
+    public RemotePlanetSetPlanetTagEvent(@NotNull UUID planetId,
                                          @Nullable String tag,
                                          @NotNull String targetServer) {
         super(planetId);

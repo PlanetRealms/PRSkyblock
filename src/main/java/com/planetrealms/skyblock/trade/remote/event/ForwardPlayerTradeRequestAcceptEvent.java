@@ -12,6 +12,6 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 @RequiredArgsConstructor
-public class RemotePlayerTradeRequestAcceptEvent extends RemoteEvent {
+public class ForwardPlayerTradeRequestAcceptEvent extends RemoteEvent {
     private final @NotNull Trade trade;
 }

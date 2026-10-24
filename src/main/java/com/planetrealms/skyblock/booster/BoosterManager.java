@@ -4,8 +4,8 @@ import com.planetrealms.commons.mongo.MongoDataManager;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
-import com.planetrealms.skyblock.booster.remote.event.RemoteBoosterAddEvent;
-import com.planetrealms.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
+import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
+import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -64,7 +64,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             final String targetServer = this.playerManager.getServerByPlayerId(targetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
+                        new ForwardBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
                         targetServer
                 );
                 return;
@@ -82,7 +82,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
     public void addGlobalBooster(@NotNull Booster booster) {
         this.add(booster);
 
-        INSTANCE.getRemoteEventBus().post(new RemoteBoosterAddEvent(RemoteBoosterTarget.GLOBAL, null, booster));
+        INSTANCE.getRemoteEventBus().post(new ForwardBoosterAddEvent(RemoteBoosterTarget.GLOBAL, null, booster));
     }
 
     public void addPlanetBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {
@@ -104,7 +104,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLANET, planetId, booster),
+                        new ForwardBoosterAddEvent(RemoteBoosterTarget.PLANET, planetId, booster),
                         targetServer
                 );
                 return;
@@ -125,7 +125,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLANET, planetId, boosterId),
+                        new ForwardBoosterRemoveEvent(RemoteBoosterTarget.PLANET, planetId, boosterId),
                         targetServer
                 );
                 return;
@@ -143,7 +143,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             INSTANCE.getRemoteEventBus().postToServer(
-                    new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
+                    new ForwardBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
                     targetServer
             );
             return;

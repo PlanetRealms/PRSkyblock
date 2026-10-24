@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class RemotePlayerPrivateMessageSendEvent extends RemoteEvent {
+public class ForwardPlayerPrivateMessageSendEvent extends RemoteEvent {
     private final @NotNull UUID sourceId;
     private final @NotNull UUID targetId;
     private final @NotNull String targetServer;

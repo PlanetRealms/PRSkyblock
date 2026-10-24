@@ -9,7 +9,7 @@ import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
-import com.planetrealms.skyblock.planet.remote.event.player.ForwardPlanetPlayerChangedPlanetSettingEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingsGUI;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -23,15 +23,15 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetPlayerChangedPlanetSettingEvent.class)
-public class ForwardPlanetPlayerChangedPlanetSettingListener implements PlanetEventSubscriber<ForwardPlanetPlayerChangedPlanetSettingEvent> {
+@PRRemoteListener(RemotePlanetPlayerChangedPlanetSettingEvent.class)
+public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEventSubscriber<RemotePlanetPlayerChangedPlanetSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
-    public void onEventInternal(@NotNull ForwardPlanetPlayerChangedPlanetSettingEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetSettingImpl settingImpl = event.getSetting();

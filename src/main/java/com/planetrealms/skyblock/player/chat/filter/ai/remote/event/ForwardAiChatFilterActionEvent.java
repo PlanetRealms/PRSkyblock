@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class RemoteAiChatFilterActionEvent extends RemoteEvent {
+public class ForwardAiChatFilterActionEvent extends RemoteEvent {
     private final @NotNull UUID playerId;
     private final int offenceCount;
     private final @Nullable String filter;

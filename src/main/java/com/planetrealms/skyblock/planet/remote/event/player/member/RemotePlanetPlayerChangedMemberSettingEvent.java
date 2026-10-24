@@ -17,7 +17,7 @@ import java.util.UUID;
  * and should be used to synchronize the member's settings across different servers.
  */
 @Getter
-public class ForwardPlanetPlayerChangedMemberSettingEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerChangedMemberSettingEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetMemberSettingImpl setting;
     private final @NotNull UUID memberId;
     private final @NotNull Object value;
@@ -25,7 +25,7 @@ public class ForwardPlanetPlayerChangedMemberSettingEvent extends RemotePlanetPl
     private final @NotNull Set<@NotNull UUID> members;
     private final @NotNull PRSound sound;
 
-    public ForwardPlanetPlayerChangedMemberSettingEvent(@NotNull UUID planetId,
+    public RemotePlanetPlayerChangedMemberSettingEvent(@NotNull UUID planetId,
                                                        @NotNull UUID playerId,
                                                        @NotNull UUID memberId,
                                                        @NotNull PlanetMemberSettingImpl setting,

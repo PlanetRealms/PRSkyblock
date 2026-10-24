@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.booster.remote.event;
 
-import com.planetrealms.skyblock.booster.Booster;
 import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import com.planetrealms.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
@@ -12,8 +11,8 @@ import java.util.UUID;
 
 @Getter
 @RequiredArgsConstructor
-public class RemoteBoosterAddEvent extends RemoteEvent {
+public class ForwardBoosterRemoveEvent extends RemoteEvent {
     private final @NotNull RemoteBoosterTarget boosterTarget;
     private final @Nullable UUID targetId;
-    private final @NotNull Booster booster;
+    private final @NotNull UUID boosterId;
 }

@@ -15,7 +15,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterWordsConfig;
-import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterActionEvent;
+import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.ForwardAiChatFilterActionEvent;
 import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterLearnedEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -247,7 +247,7 @@ public final class AiChatFilterManager {
     /**
      * Executes offence actions requested by another server after the player moved here.
      */
-    public void handleRemoteAction(@NotNull final RemoteAiChatFilterActionEvent event) {
+    public void handleRemoteAction(@NotNull final ForwardAiChatFilterActionEvent event) {
         DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER,
                 "Received remote AI filter action: player="
                         + event.getPlayerId()
@@ -492,7 +492,7 @@ public final class AiChatFilterManager {
                             + offenceCount
             );
             INSTANCE.getRemoteEventBus().postToServer(
-                    new RemoteAiChatFilterActionEvent(playerId, offenceCount, filter),
+                    new ForwardAiChatFilterActionEvent(playerId, offenceCount, filter),
                     targetServer
             );
             return;

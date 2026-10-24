@@ -16,7 +16,7 @@ import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageAcknowledgeEvent;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
+import com.planetrealms.skyblock.player.remote.event.chat.ForwardPlayerPrivateMessageSendEvent;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
 import lombok.Getter;
@@ -300,7 +300,7 @@ public class PlayerChatManager {
                 Placeholder.parsed("player_server", targetServer)
         );
 
-        final RemotePlayerPrivateMessageSendEvent event = new RemotePlayerPrivateMessageSendEvent(
+        final ForwardPlayerPrivateMessageSendEvent event = new ForwardPlayerPrivateMessageSendEvent(
                 player.getUniqueId(),
                 targetId,
                 targetServer,
@@ -321,7 +321,7 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public void receiveMessage(@NotNull RemotePlayerPrivateMessageSendEvent event) {
+    public void receiveMessage(@NotNull ForwardPlayerPrivateMessageSendEvent event) {
         final String message = event.getRawMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
