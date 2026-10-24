@@ -351,6 +351,10 @@ public class PlanetInstance {
     }
 
     private void applyBorder(PlanetBorder updated) {
+        // Identical immutable geometry needs neither a collision swap nor a
+        // renderer refresh (the region template cache reuses the same object).
+        if (this.border == updated) return;
+
         this.border = updated;
         if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
