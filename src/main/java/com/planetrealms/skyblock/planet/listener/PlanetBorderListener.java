@@ -11,7 +11,6 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -229,14 +228,14 @@ public final class PlanetBorderListener {
         final UUID worldId = this.planetInstance.getWorldInstance().getBukkitWorld().getUID();
         if (this.requested) {
             if (BY_WORLD.isEmpty()) {
-                Bukkit.getPluginManager().registerEvents(MOVE_LISTENER, INSTANCE);
+                INSTANCE.registerListener(MOVE_LISTENER);
                 BlockTrackerAPI.registerBlockChangeCallback(BLOCK_CALLBACK);
             }
             BY_WORLD.put(worldId, this);
         } else {
             BY_WORLD.remove(worldId, this);
             if (BY_WORLD.isEmpty()) {
-                HandlerList.unregisterAll(MOVE_LISTENER);
+                INSTANCE.unregisterListener(MOVE_LISTENER);
                 BlockTrackerAPI.unregisterBlockChangeCallback(BLOCK_CALLBACK);
             }
         }

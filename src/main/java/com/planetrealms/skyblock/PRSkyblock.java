@@ -537,7 +537,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetSkillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
         this.momentumBoosterManager.loadAction(true);
-        this.kitConfigManager.loadFilesAction();
+        this.kitConfigManager.loadAction(true);
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
         this.menuConfigManager.loadFilesAction();

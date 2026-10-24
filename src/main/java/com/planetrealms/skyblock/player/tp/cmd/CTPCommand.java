@@ -29,6 +29,7 @@ public class CTPCommand extends PaperUsageCommandTree {
     private final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
+    // FIXME add perm
     public CTPCommand() {
         super("ctp");
 

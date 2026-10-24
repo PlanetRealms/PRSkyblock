@@ -14,7 +14,10 @@ import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,6 +29,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public final class PlanetRegionsConfig {
     private final String startingRegion;
     private final Map<String, PlanetRegionConfig> regions;
+    private final Map<String, Map<String, List<BorderContact>>> borderContacts;
     
     @Unmodifiable
     private final @UnknownNullability Map<Material, String> unlockedMaterials;
@@ -37,7 +41,7 @@ public final class PlanetRegionsConfig {
     public PlanetRegionsConfig(String startingRegion, Map<String, PlanetRegionConfig> regions) {
         this.startingRegion = startingRegion;
         this.regions = Map.copyOf(regions);
-        this.validate();
+        this.borderContacts = this.validate();
 
         this.unlockedMaterials = this.regions.values().stream()
                 .flatMap(region -> region.unlockedMaterials().stream()
@@ -69,7 +73,7 @@ public final class PlanetRegionsConfig {
      * Validate relationships across regions. Each PlanetRegionConfig already
      * validates its own fields and border connectivity.
      */
-    private void validate() {
+    private Map<String, Map<String, List<BorderContact>>> validate() {
         if (!regions.containsKey(startingRegion))
             throw new IllegalArgumentException("Unknown starting region: " + startingRegion);
 
@@ -90,16 +94,25 @@ public final class PlanetRegionsConfig {
             }
         }
 
+        // Shared contact points depend only on the template, not on the
+        // planet's unlocked set. Precalculate once at config load.
+        final Map<String, Map<String, List<BorderContact>>> contacts = new HashMap<>();
         for (final var region : regions.values()) {
+            final Map<String, List<BorderContact>> targets = new HashMap<>();
             for (final String target : region.unlocksRegions()) {
                 if (region.id().equals(target) || !regions.containsKey(target))
                     throw new IllegalArgumentException(
                             "Unknown/self unlock link: " + region.id() + " -> " + target);
-                if (!adjacent(
-                        region.border().getCells(), regions.get(target).border().getCells()))
+
+                final List<BorderContact> edges = findContacts(
+                        region.border(), regions.get(target).border()
+                );
+                if (edges.isEmpty())
                     throw new IllegalArgumentException(
                             "Nonadjacent unlock link: " + region.id() + " -> " + target);
+                targets.put(target, List.copyOf(edges));
             }
+            contacts.put(region.id(), Map.copyOf(targets));
         }
 
         final Set<String> reached = this.reachable(regions.keySet());
@@ -108,18 +121,30 @@ public final class PlanetRegionsConfig {
             missing.removeAll(reached);
             throw new IllegalArgumentException("Unreachable regions: " + missing);
         }
+        return Map.copyOf(contacts);
     }
 
-    private static boolean adjacent(Set<Long> first, Set<Long> second) {
-        for (final long cell : first) {
+    private static List<BorderContact> findContacts(PlanetBorder owned, PlanetBorder locked) {
+        final List<BorderContact> result = new ArrayList<>();
+        for (final long cell : owned.getCells()) {
             final int x = PlanetBorder.x(cell), z = PlanetBorder.z(cell);
-            if (second.contains(PlanetBorder.key(x + 1, z))
-                    || second.contains(PlanetBorder.key(x - 1, z))
-                    || second.contains(PlanetBorder.key(x, z + 1))
-                    || second.contains(PlanetBorder.key(x, z - 1)))
-                return true;
+            if (locked.contains(x + 1, z))
+                result.add(new BorderContact(x + 1, z + 0.5, -1, 0));
+            if (locked.contains(x - 1, z))
+                result.add(new BorderContact(x, z + 0.5, 1, 0));
+            if (locked.contains(x, z + 1))
+                result.add(new BorderContact(x + 0.5, z + 1, 0, -1));
+            if (locked.contains(x, z - 1))
+                result.add(new BorderContact(x + 0.5, z, 0, 1));
         }
-        return false;
+        return result;
+    }
+
+    public List<BorderContact> getBorderContacts(String from, String to) {
+        return this.borderContacts.getOrDefault(from, Map.of()).getOrDefault(to, List.of());
+    }
+
+    public record BorderContact(double x, double z, int insideX, int insideZ) {
     }
 
     private Set<String> reachable(Set<String> allowed) {
@@ -211,13 +236,13 @@ public final class PlanetRegionsConfig {
         if (!unlocked.contains(startingRegion))
             throw new IllegalArgumentException("Starting region is not unlocked");
 
-        final Set<Long> columns = new HashSet<>();
+        final List<PlanetBorder> borders = new ArrayList<>(unlocked.size());
         for (final String id : unlocked) {
             final PlanetRegionConfig region = regions.get(id);
             if (region == null)
                 throw new IllegalArgumentException("Unknown saved region: " + id);
-            columns.addAll(region.border().getCells());
+            borders.add(region.border());
         }
-        return PlanetBorder.fromCells(columns);
+        return PlanetBorder.fromRegions(borders);
     }
 }

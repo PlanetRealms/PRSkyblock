@@ -55,7 +55,7 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
                 DebugSourceImpl.PLAYER_FISHING,
                 String.format("FishingBitePullTask started for player %s", fishHookInstance.getOwner().getPlayerNameSafe())
         );
-        Bukkit.getPluginManager().registerEvents(this, INSTANCE);
+        INSTANCE.registerListener(this);
         floatHookTask.setFrozen(true);
         floatHookTask.resetHookLocation();
 
