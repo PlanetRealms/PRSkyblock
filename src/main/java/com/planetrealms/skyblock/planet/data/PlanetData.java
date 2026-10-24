@@ -199,6 +199,10 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableMap(members);
     }
 
+    public boolean isMember(UUID playerId) {
+        return this.planetId.equals(playerId) || this.members.containsKey(playerId);
+    }
+
     @Unmodifiable
     public Set<UUID> getMembersUUIDs(boolean includeOwner) {
         if (!includeOwner) return
