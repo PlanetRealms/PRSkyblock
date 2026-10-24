@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.planet.generator.type.PlanetOreGeneratorType;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerType;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypePDC;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -17,6 +18,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,9 +29,21 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 @Getter
 public final class PlanetRegionsConfig {
+    private static final int MAX_CACHED_BORDERS = 16;
+
     private final String startingRegion;
     private final Map<String, PlanetRegionConfig> regions;
     private final Map<String, Map<String, List<BorderContact>>> borderContacts;
+
+    // A template is shared by many planets. Cache only a few immutable region
+    // combinations so common progression states reuse their collision outline.
+    @Getter(AccessLevel.NONE)
+    private final Map<Set<String>, PlanetBorder> cachedBorders = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Set<String>, PlanetBorder> eldest) {
+            return this.size() > MAX_CACHED_BORDERS;
+        }
+    };
     
     @Unmodifiable
     private final @UnknownNullability Map<Material, String> unlockedMaterials;
@@ -230,19 +244,43 @@ public final class PlanetRegionsConfig {
     }
 
     /**
-     * Rebuild once on an unlock or lock; never on PlayerMoveEvent.
+     * Reuse immutable outlines for common unlocked-region combinations across
+     * planets using this template. The bounded cache avoids repeated BitSet
+     * unions and outline reconstruction without retaining every progression
+     * combination indefinitely.
      */
     public PlanetBorder border(Set<String> unlocked) {
         if (!unlocked.contains(startingRegion))
             throw new IllegalArgumentException("Starting region is not unlocked");
 
-        final List<PlanetBorder> borders = new ArrayList<>(unlocked.size());
-        for (final String id : unlocked) {
+        // A single region already owns its immutable border and outline.
+        if (unlocked.size() == 1)
+            return this.regions.get(startingRegion).border();
+
+        synchronized (this.cachedBorders) {
+            final PlanetBorder cached = this.cachedBorders.get(unlocked);
+            if (cached != null) return cached;
+        }
+
+        // Freeze the key before building, so a caller-owned mutable Set can
+        // never invalidate the cache's keys.
+        final Set<String> snapshot = Set.copyOf(unlocked);
+        final List<PlanetBorder> borders = new ArrayList<>(snapshot.size());
+        for (final String id : snapshot) {
             final PlanetRegionConfig region = regions.get(id);
             if (region == null)
                 throw new IllegalArgumentException("Unknown saved region: " + id);
             borders.add(region.border());
         }
-        return PlanetBorder.fromRegions(borders);
+
+        // Build outside the lock to keep separate planets from blocking one
+        // another while calculating larger outlines.
+        final PlanetBorder built = PlanetBorder.fromRegions(borders);
+        synchronized (this.cachedBorders) {
+            final PlanetBorder existing = this.cachedBorders.get(snapshot);
+            if (existing != null) return existing;
+            this.cachedBorders.put(snapshot, built);
+            return built;
+        }
     }
 }
