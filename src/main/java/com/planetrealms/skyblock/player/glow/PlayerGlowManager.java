@@ -138,18 +138,18 @@ public class PlayerGlowManager {
                 ? animations.get(selectedAnimationId)
                 : null;
 
-        boolean sameAnimation = Objects.equals(current.animationId, animationConfig == null ? null : selectedAnimationId);
-        if (Objects.equals(current.colorId, selectedColorId) 
+        boolean sameAnimation = current != null && Objects.equals(current.animationId, animationConfig == null ? null : selectedAnimationId);
+        if (current != null && Objects.equals(current.colorId, selectedColorId) 
                 && current.colorConfig == colorConfig 
                 && current.animationConfig == animationConfig 
                 && sameAnimation
         )
             return;
 
-        final int colorTick = Objects.equals(current.colorId, selectedColorId) && current.colorConfig == colorConfig
+        final int colorTick = current != null && Objects.equals(current.colorId, selectedColorId) && current.colorConfig == colorConfig
                 ? current.colorTick
                 : 0;
-        final int animationTick = current.animationConfig == animationConfig && sameAnimation
+        final int animationTick = current != null && current.animationConfig == animationConfig && sameAnimation
                 ? current.animationTick 
                 : 0;
 
