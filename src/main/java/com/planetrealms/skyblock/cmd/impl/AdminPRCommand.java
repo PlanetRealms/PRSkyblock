@@ -28,7 +28,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                 .then(new LiteralArgument("reload")
                         .executes((sender, args) -> {
                             DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
-                            
+
                             // yaml files
                             INSTANCE.getRegisteredConfigs().values().forEach(ConfigPropertyClass::reload);
 
@@ -49,7 +49,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPlanetSettingsConfigManager().reload(true);
                             INSTANCE.getCommandForwardsManager().reload(true);
                             INSTANCE.getSounds().reload(true);
-                            INSTANCE.getKitConfigManager().reload();
+                            INSTANCE.getKitConfigManager().reload(true);
                             INSTANCE.getPlanetSpawnerTypeManager().reload();
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);
