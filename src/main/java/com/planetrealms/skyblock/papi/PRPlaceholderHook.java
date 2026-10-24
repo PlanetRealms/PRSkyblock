@@ -66,6 +66,8 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         return switch (params) {
+            case "glow_color_id" -> prPlayer.getGlowId() == null ? "" : prPlayer.getGlowId();
+            case "glow_animation_id" -> prPlayer.getGlowAnimationId() == null ? "" : prPlayer.getGlowAnimationId();
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
             case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
             case "planet_bank" -> {
