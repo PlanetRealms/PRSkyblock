@@ -39,7 +39,8 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPetSkinSocketConfigManager().reload();
                             INSTANCE.getPetSkinTierManager().reload(true);
                             INSTANCE.getPetSkinManager().reload();
-                            INSTANCE.getGlowConfigManager().reload();
+                            INSTANCE.getGlowColorConfigManager().reload();
+                            INSTANCE.getGlowAnimationConfigManager().reload();
                             INSTANCE.getPetImplConfigManager().reload();
                             INSTANCE.getPlanetSkillManager().reload();
                             INSTANCE.getPlanetConfigManager().reload(true);
