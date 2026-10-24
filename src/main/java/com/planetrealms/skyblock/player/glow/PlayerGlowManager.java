@@ -124,7 +124,7 @@ public class PlayerGlowManager {
                 : null;
 
         final UUID playerId = player.getUniqueId();
-        final AnimationState current = activeGlows.get(playerId);
+        final @Nullable AnimationState current = activeGlows.get(playerId);
 
         if (colorConfig == null) {
             if (activeGlows.remove(playerId) != null)
