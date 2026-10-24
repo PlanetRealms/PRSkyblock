@@ -589,10 +589,13 @@ public final class PlanetBorderEffects implements Listener {
         }
         if (changed) viewer.lastRefresh = Long.MIN_VALUE;
 
-        for (final String id : List.copyOf(viewer.markers.keySet())) {
-            final RegionMarker marker = viewer.markers.get(id);
-            if (marker != null && marker.text.isInChunk(chunkX, chunkZ))
-                this.removeMarker(viewer, id);
+        final Iterator<Map.Entry<String, RegionMarker>> markerIterator = viewer.markers.entrySet().iterator();
+        while (markerIterator.hasNext()) {
+            final Map.Entry<String, RegionMarker> entry = markerIterator.next();
+            if (entry.getValue().text.isInChunk(chunkX, chunkZ)) {
+                this.removeMarkerEntity(viewer, entry.getValue());
+                markerIterator.remove();
+            }
         }
     }
 
@@ -752,8 +755,24 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private void clearMarkers(Viewer viewer) {
-        for (final String id : List.copyOf(viewer.markers.keySet()))
-            this.removeMarker(viewer, id);
+        final Iterator<RegionMarker> iterator = viewer.markers.values().iterator();
+        while (iterator.hasNext()) {
+            this.removeMarkerEntity(viewer, iterator.next());
+            iterator.remove();
+        }
+    }
+
+    private void removeMarkerEntity(Viewer viewer, RegionMarker marker) {
+        final Player player = Bukkit.getPlayer(viewer.playerId);
+        if (player != null && player.isOnline()) {
+            try {
+                marker.text.hide(player);
+            } catch (RuntimeException exception) {
+                this.logPacketFailure(exception);
+            }
+            if (marker.interaction != null) player.hideEntity(INSTANCE, marker.interaction);
+        }
+        if (marker.interaction != null) marker.interaction.remove();
     }
 
     @EventHandler
