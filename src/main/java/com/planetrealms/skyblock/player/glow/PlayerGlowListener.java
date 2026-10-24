@@ -17,10 +17,11 @@ public class PlayerGlowListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     private void onJoin(PRPlayerJoinEvent event) {
-        final PRPlayer data = event.getPlayer();
-        final Player player = data.getOnlinePlayer();
-        if (player != null)
-            manager.refreshActiveGlow(player, data);
+        final PRPlayer player = event.getPlayer();
+        final Player player = player.getOnlinePlayer();
+        if (player == null) return;
+        
+        manager.refreshActiveGlow(player, data);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
