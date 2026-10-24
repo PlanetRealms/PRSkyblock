@@ -100,6 +100,13 @@ public class PlayerGlowManager {
      * unchanged color or animation timer. Revoked permissions do not erase selections.
      */
     void refreshActiveGlow(Player player, PRPlayer data) {
+        // The old combined blink.json was a red color with an on/off animation.
+        // Keep existing selections when upgrading to independent colors and animations.
+        if ("blink".equals(data.getGlowId()) && colors.get("blink") == null && data.getGlowAnimationId() == null) {
+            data.setGlowId("red");
+            data.setGlowAnimationId("blink");
+        }
+
         final String selectedColorId = data.getGlowId();
         final GlowColorConfig colorConfig = selectedColorId != null && ownsGlowColor(player, selectedColorId)
                 ? colors.get(selectedColorId) : null;
