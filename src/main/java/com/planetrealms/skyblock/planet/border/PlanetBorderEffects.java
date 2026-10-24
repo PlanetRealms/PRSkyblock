@@ -229,7 +229,7 @@ public final class PlanetBorderEffects implements Listener {
         final List<Integer> candidates = this.nearbyRuns(location);
         candidates.removeIf(index -> this.runs.get(index).distanceSquared(location)
                 > (viewer.selectedRuns.contains(index)
-                    ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS));
+                ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS));
         candidates.sort(Comparator.comparingDouble(index -> this.runs.get(index).distanceSquared(location)
                 - (viewer.selectedRuns.contains(index) ? RETAINED_RUN_PRIORITY : 0)));
 
@@ -429,7 +429,8 @@ public final class PlanetBorderEffects implements Listener {
             for (final String ownedId : this.unlockedSnapshot) {
                 for (final var contact : config.getBorderContacts(ownedId, locked.id()))
                     addEdge(edges, new BoundaryPoint(
-                            contact.x(), contact.z(), contact.insideX(), contact.insideZ()));
+                            contact.x(), contact.z(), contact.insideX(), contact.insideZ()
+                    ));
             }
             if (!edges.isEmpty()) this.regionBorders.put(locked.id(), new RegionBorder(locked, edges));
         }
@@ -589,7 +590,8 @@ public final class PlanetBorderEffects implements Listener {
 
             final var data = this.planet.getPlanetData();
             if (!data.isMember(player.getUniqueId())
-                    || data.getUnlockedRegions().contains(entry.getKey())) {
+                    || data.getUnlockedRegions().contains(entry.getKey())
+            ) {
                 this.removeMarker(viewer, entry.getKey());
                 return;
             }

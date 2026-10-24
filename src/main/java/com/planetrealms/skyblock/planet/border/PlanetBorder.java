@@ -51,8 +51,7 @@ public final class PlanetBorder {
 
             @Override
             public boolean contains(Object value) {
-                return value instanceof Long column
-                        && PlanetBorder.this.contains(x(column), z(column));
+                return value instanceof Long column && PlanetBorder.this.contains(x(column), z(column));
             }
 
             @Override
@@ -83,8 +82,10 @@ public final class PlanetBorder {
     private static int area(long width, long height) {
         if (width <= 0 || height <= 0
                 || width > Integer.MAX_VALUE || height > Integer.MAX_VALUE
-                || width * height > MAX_AREA)
+                || width * height > MAX_AREA
+        )
             throw new IllegalArgumentException("Planet region area exceeds the supported X/Z range");
+        
         return (int) (width * height);
     }
 
@@ -150,6 +151,7 @@ public final class PlanetBorder {
                 final int rowStart = row * region.width;
                 final int rowEnd = rowStart + region.width;
                 int first = region.occupied.nextSetBit(rowStart);
+                
                 while (first >= 0 && first < rowEnd) {
                     final int last = Math.min(region.occupied.nextClearBit(first), rowEnd);
                     final int destination = (int) (((row + dz) * width) + dx + first - rowStart);

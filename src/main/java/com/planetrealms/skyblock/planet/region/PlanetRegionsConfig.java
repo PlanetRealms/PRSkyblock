@@ -105,7 +105,8 @@ public final class PlanetRegionsConfig {
                             "Unknown/self unlock link: " + region.id() + " -> " + target);
 
                 final List<BorderContact> edges = findContacts(
-                        region.border(), regions.get(target).border());
+                        region.border(), regions.get(target).border()
+                );
                 if (edges.isEmpty())
                     throw new IllegalArgumentException(
                             "Nonadjacent unlock link: " + region.id() + " -> " + target);
