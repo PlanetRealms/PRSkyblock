@@ -5,18 +5,24 @@ import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Admin-facing command for GUI integrations and other command-based rewards.
+ * A color and a visibility animation are configured independently.
+ * The existing /glow set command continues to select only the color.
  */
 @PRCommand
 public class GlowCommand extends PaperUsageCommandTree {
-
+    private final PlayerGlowManager glowManager = INSTANCE.getPlayerGlowManager();
+    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    
     public GlowCommand() {
         super("glow");
 
@@ -24,28 +30,74 @@ public class GlowCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("set"),
                         new EntitySelectorArgument.OnePlayer("player"),
-                        new GlowArgument()
+                        new GlowColorArgument()
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
-                                    final String glowId = args.getUnchecked(1);
-                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+                                    final String colorId = args.getUnchecked(1);
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
                                     if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
-
-                                    if (!INSTANCE.getPlayerGlowManager().ownsGlow(target, glowId)) {
-                                        sender.sendMessage(ColorUtils.color(
-                                                "<red>" + target.getName() + " has not unlocked " + glowId + " (pr.glow." + glowId + ")."
-                                        ));
+                                    if (!glowManager.ownsGlowColor(target, colorId)) {
+                                        sender.sendMessage(ColorUtils.color("<red>" + target.getName()
+                                                + " has not unlocked color " + colorId + " (pr.glow." + colorId + ")."));
                                         return;
                                     }
 
-                                    if (!target.isOnline() || INSTANCE.getPlayerManager().getFromCache(target.getUniqueId()) != prPlayer)
+                                    taskScheduler.schedule(Tasks.later(INSTANCE, 1L, ctx -> {
+                                        if (!target.isOnline() || playerManager.getFromCache(target.getUniqueId()) != prPlayer)
+                                            return;
+                                        if (!glowManager.ownsGlowColor(target, colorId))
+                                            return;
+                                        glowManager.setGlowColor(prPlayer, colorId);
+                                        sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow color to " + colorId + "."));
+                                    }));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("animation"),
+                        new LiteralArgument("set"),
+                        new EntitySelectorArgument.OnePlayer("player"),
+                        new GlowAnimationArgument()
+                                .executes((sender, args) -> {
+                                    final Player target = args.getUnchecked(0);
+                                    final String animationId = args.getUnchecked(1);
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
+                                    }
+                                    if (!glowManager.ownsGlowAnimation(target, animationId)) {
+                                        sender.sendMessage(ColorUtils.color("<red>" + target.getName()
+                                                + " has not unlocked animation " + animationId
+                                                + " (pr.glow.animation." + animationId + ")."));
+                                        return;
+                                    }
 
-                                    INSTANCE.getPlayerGlowManager().setGlow(prPlayer, glowId);
-                                    sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow to " + glowId + "."));
+                                    taskScheduler.schedule(Tasks.later(INSTANCE, 1L, ctx -> {
+                                        if (!target.isOnline() || playerManager.getFromCache(target.getUniqueId()) != prPlayer)
+                                            return;
+                                        if (!glowManager.ownsGlowAnimation(target, animationId))
+                                            return;
+                                        glowManager.setGlowAnimation(prPlayer, animationId);
+                                        sender.sendMessage(ColorUtils.color("<green>Set " + target.getName() + "'s glow animation to " + animationId + "."));
+                                    }));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("animation"),
+                        new LiteralArgument("clear"),
+                        new EntitySelectorArgument.OnePlayer("player")
+                                .executes((sender, args) -> {
+                                    final Player target = args.getUnchecked(0);
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
+                                        return;
+                                    }
+                                    glowManager.setGlowAnimation(prPlayer, null);
+                                    sender.sendMessage(ColorUtils.color("<green>Reset " + target.getName() + "'s glow animation to steady."));
                                 })
                 )
                 .thenNestedWithUsage(
@@ -53,13 +105,12 @@ public class GlowCommand extends PaperUsageCommandTree {
                         new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
-                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+                                    final PRPlayer prPlayer = playerManager.getFromCache(target.getUniqueId());
                                     if (prPlayer == null) {
                                         sender.sendMessage(ColorUtils.color("<red>Player data is not loaded."));
                                         return;
                                     }
-
-                                    INSTANCE.getPlayerGlowManager().setGlow(prPlayer, null);
+                                    glowManager.clearGlow(prPlayer);
                                     sender.sendMessage(ColorUtils.color("<green>Cleared " + target.getName() + "'s glow."));
                                 })
                 );

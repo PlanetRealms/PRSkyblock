@@ -54,8 +54,8 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         final UUID playerId = player.getUniqueId();
 
-        // TAB owns scoreboard teams, so it needs the current animated color as
-        // the last color in tagprefix instead of GlowingEntities assigning a team.
+        // TAB owns the scoreboard team color. Color sequences (including rainbow)
+        // can change independently of a visibility animation such as blinking.
         if (params.equals("glow_color")) {
             final ChatColor color = INSTANCE.getPlayerGlowManager().getCurrentGlowColor(playerId);
             return color == null ? "&f" : "&" + color.getChar();
@@ -66,6 +66,8 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         return switch (params) {
+            case "glow_color_id" -> prPlayer.getGlowId() == null ? "" : prPlayer.getGlowId();
+            case "glow_animation_id" -> prPlayer.getGlowAnimationId() == null ? "" : prPlayer.getGlowAnimationId();
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
             case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
             case "planet_bank" -> {

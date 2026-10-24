@@ -124,8 +124,12 @@ public class PRPlayer {
     @Setter
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
+    // Existing persisted glowId now represents the selected color (red, rainbow, etc.).
     @Setter
     private @Nullable String glowId;
+    // Null means no visibility animation, i.e. continuously visible.
+    @Setter
+    private @Nullable String glowAnimationId;
     @Setter
     private @Nullable ProtocolServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull ProtocolServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();

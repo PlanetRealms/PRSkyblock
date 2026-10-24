@@ -26,6 +26,7 @@ The Skyblock plugin automates:
 
 ---
 
+# FIXME this should be updated!!
 ## Setting Up Your Environment
 
 Follow these steps to prepare your environment and configure your start worlds templates:

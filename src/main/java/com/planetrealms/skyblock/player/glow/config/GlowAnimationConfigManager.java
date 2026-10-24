@@ -10,21 +10,20 @@ import java.io.File;
 import java.lang.reflect.Type;
 import java.util.List;
 
-public class GlowConfigManager extends SavingDataFilesMapManager<String, GlowConfig> {
-
-    public GlowConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+public class GlowAnimationConfigManager extends SavingDataFilesMapManager<String, GlowAnimationConfig> {
+    public GlowAnimationConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
-                new File(plugin.getDataFolder(), "player/glows"),
-                List.of("red.json", "rainbow.json", "blink.json"),
+                new File(plugin.getDataFolder(), "player/glows/animations"),
+                List.of("blink.json"),
                 false
         );
     }
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String key) {
-        return GlowConfig.class;
+        return GlowAnimationConfig.class;
     }
 }

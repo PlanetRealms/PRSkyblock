@@ -7,18 +7,17 @@ import com.planetrealms.commons.utils.ColorUtils;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class GlowArgument extends CustomArgument<String, String> {
-
-    public GlowArgument() {
-        super(new StringArgument("glow"), info -> {
+public class GlowAnimationArgument extends CustomArgument<String, String> {
+    public GlowAnimationArgument() {
+        super(new StringArgument("animation"), info -> {
             final String id = info.input();
-            if (INSTANCE.getGlowConfigManager().get(id) == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color("<red>Unknown glow: " + id));
+            if (INSTANCE.getGlowAnimationConfigManager().get(id) == null)
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color("<red>Unknown glow animation: " + id));
             return id;
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getGlowConfigManager().getKeys()
+                INSTANCE.getGlowAnimationConfigManager().getKeys()
         ));
     }
 }

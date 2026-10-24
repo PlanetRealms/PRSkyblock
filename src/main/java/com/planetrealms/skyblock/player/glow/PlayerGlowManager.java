@@ -1,17 +1,18 @@
 package com.planetrealms.skyblock.player.glow;
 
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.glow.config.GlowConfig;
-import com.planetrealms.skyblock.player.glow.config.GlowConfigManager;
+import com.planetrealms.skyblock.player.glow.config.GlowAnimationConfig;
+import com.planetrealms.skyblock.player.glow.config.GlowAnimationConfigManager;
+import com.planetrealms.skyblock.player.glow.config.GlowColorConfig;
+import com.planetrealms.skyblock.player.glow.config.GlowColorConfigManager;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,87 +20,154 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
- * Manages player glows with Minecraft's native entity flag.
- * The team color is exposed through a placeholder for the scoreboard plugin.
+ * Applies a color sequence and a separate visibility animation to each player.
+ * Minecraft synchronizes the native glow flag; the scoreboard team determines its color.
+ * Active animation state is only accessed from the main thread.
  */
 @NotNullByDefault
 @RequiredArgsConstructor
 public class PlayerGlowManager {
-    private final GlowConfigManager configs;
+    private final GlowColorConfigManager colors;
+    private final GlowAnimationConfigManager animations;
+
     @Getter(AccessLevel.PACKAGE)
     private final Map<UUID, AnimationState> activeGlows = new HashMap<>();
-    // Placeholder evaluation may happen asynchronously. Retain the last color
-    // during off frames to prevent the next blink from appearing white.
+
+    // TAB/PlaceholderAPI can read asynchronously. Keep the current color in a thread-safe map,
+    // including when the visibility animation is currently switched off.
     private final Map<UUID, ChatColor> teamColors = new ConcurrentHashMap<>();
-    private static final long INITIAL_GLOW_DELAY_TICKS = 3L;
 
     /**
-     * Owning a glow is determined by a permission, not by any saved collection.
-     * e.g. rainbow.json is unlocked through pr.glow.rainbow.
+     * Existing color permissions remain pr.glow.<color>.
      */
-    public boolean ownsGlow(Player player, String glowId) {
-        return configs.get(glowId) != null && player.hasPermission("pr.glow." + glowId);
-    }
-
-    public Set<String> getOwnedGlowIds(Player player) {
-        return Set.copyOf(configs.getKeys().stream()
-                .filter(id -> this.ownsGlow(player, id))
-                .toList());
+    public boolean ownsGlowColor(Player player, String colorId) {
+        return colors.get(colorId) != null && player.hasPermission("pr.glow." + colorId);
     }
 
     /**
-     * Select one of the player's unlocked glows. Only the selection is persisted.
+     * Visibility animations have independent permissions. No animation means steady and is free.
      */
-    public void setGlow(PRPlayer prPlayer, @Nullable String glowId) {
+    public boolean ownsGlowAnimation(Player player, String animationId) {
+        return animations.get(animationId) != null && player.hasPermission("pr.glow.animation." + animationId);
+    }
+
+    @Unmodifiable
+    public Set<String> getOwnedGlowColorIds(Player player) {
+        return colors.getKeys().stream()
+                .filter(id -> ownsGlowColor(player, id))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Unmodifiable
+    public Set<String> getOwnedGlowAnimationIds(Player player) {
+        return animations.getKeys().stream()
+                .filter(id -> ownsGlowAnimation(player, id))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Selects only the color; the selected visibility animation is not changed.
+     */
+    public void setGlowColor(PRPlayer prPlayer, @Nullable String colorId) {
         final Player player = prPlayer.getOnlinePlayer();
-        if (glowId != null) {
-            if (configs.get(glowId) == null)
-                throw new IllegalArgumentException("Unknown glow ID: " + glowId);
+        if (colorId != null) {
+            if (colors.get(colorId) == null)
+                throw new IllegalArgumentException("Unknown glow color: " + colorId);
+            if (player == null || !this.ownsGlowColor(player, colorId))
+                throw new IllegalArgumentException("Player does not own glow color: " + colorId);
         }
 
-        prPlayer.setGlowId(glowId);
+        prPlayer.setGlowId(colorId);
         if (player != null)
-            this.refreshActiveGlow(player, glowId);
+            this.refreshActiveGlow(player, prPlayer);
     }
 
     /**
-     * Refreshes the player's active glow to match their saved selection, permissions,
-     * and current configuration. An unchanged animation is left running.
+     * Selects only the animation. Null means steady; the color is not changed.
      */
-    void refreshActiveGlow(Player player, @Nullable String glowId) {
-        final GlowConfig config = glowId != null && this.ownsGlow(player, glowId)
-                ? configs.get(glowId)
+    public void setGlowAnimation(PRPlayer prPlayer, @Nullable String animationId) {
+        final Player player = prPlayer.getOnlinePlayer();
+        if (animationId != null) {
+            if (animations.get(animationId) == null)
+                throw new IllegalArgumentException("Unknown glow animation: " + animationId);
+            if (player == null || !ownsGlowAnimation(player, animationId))
+                throw new IllegalArgumentException("Player does not own glow animation: " + animationId);
+        }
+
+        prPlayer.setGlowAnimationId(animationId);
+        if (player != null)
+            this.refreshActiveGlow(player, prPlayer);
+    }
+
+    /**
+     * Completely removes the glow selection and its visibility animation.
+     */
+    public void clearGlow(PRPlayer prPlayer) {
+        prPlayer.setGlowId(null);
+        prPlayer.setGlowAnimationId(null);
+        final Player player = prPlayer.getOnlinePlayer();
+        if (player != null)
+            this.refreshActiveGlow(player, prPlayer);
+    }
+
+    /**
+     * Refresh the runtime configuration and permissions without resetting an
+     * unchanged color or animation timer. Revoked permissions do not erase selections.
+     */
+    void refreshActiveGlow(Player player, PRPlayer prPlayer) {
+        final String selectedColorId = prPlayer.getGlowId();
+        final GlowColorConfig colorConfig = selectedColorId != null && this.ownsGlowColor(player, selectedColorId)
+                ? colors.get(selectedColorId)
                 : null;
 
         final UUID playerId = player.getUniqueId();
-        final AnimationState current = activeGlows.get(playerId);
-        if (current != null && Objects.equals(current.id, glowId) && current.config == config)
-            return;
+        final @Nullable AnimationState current = activeGlows.get(playerId);
 
-        if (activeGlows.remove(playerId) != null)
-            player.setGlowing(false);
-
-        // Keep the saved selection even when its permission is revoked.
-        if (config == null) {
+        if (colorConfig == null) {
+            if (activeGlows.remove(playerId) != null)
+                player.setGlowing(false);
             teamColors.remove(playerId);
             return;
         }
 
-        final AnimationState state = new AnimationState(glowId, config);
+        final String selectedAnimationId = prPlayer.getGlowAnimationId();
+        final GlowAnimationConfig animationConfig = selectedAnimationId != null && this.ownsGlowAnimation(player, selectedAnimationId)
+                ? animations.get(selectedAnimationId)
+                : null;
+
+        boolean sameAnimation = current != null && Objects.equals(current.animationId, animationConfig == null ? null : selectedAnimationId);
+        if (current != null && Objects.equals(current.colorId, selectedColorId) 
+                && current.colorConfig == colorConfig 
+                && current.animationConfig == animationConfig 
+                && sameAnimation
+        )
+            return;
+
+        final int colorTick = current != null && Objects.equals(current.colorId, selectedColorId) && current.colorConfig == colorConfig
+                ? current.colorTick
+                : 0;
+        final int animationTick = current != null && current.animationConfig == animationConfig && sameAnimation
+                ? current.animationTick 
+                : 0;
+
+        final AnimationState state = new AnimationState(
+                selectedColorId,
+                colorConfig,
+                animationConfig == null ? null : selectedAnimationId,
+                animationConfig,
+                colorTick,
+                animationTick
+        );
         activeGlows.put(playerId, state);
-        if (state.color != null) {
-            teamColors.put(playerId, state.color);
-            this.showAfterColorRefresh(player, state);
-        } else {
-            teamColors.remove(playerId);
-        }
+        teamColors.put(playerId, state.color);
+        player.setGlowing(state.visible);
     }
 
     /**
-     * The color of the player's scoreboard team, also while the glow is temporarily off.
-     * Read by TAB's asynchronous PlaceholderAPI refresh thread.
+     * The current color remains available to TAB while the visibility animation is off.
      */
     public @Nullable ChatColor getCurrentGlowColor(UUID playerId) {
         return teamColors.get(playerId);
@@ -112,42 +180,57 @@ public class PlayerGlowManager {
     }
 
     /**
-     * Update the color exposed to TAB before making the animation change visible.
+     * Advance color and visibility on independent timelines.
      */
-    void applyAnimationColor(Player target, AnimationState state, @Nullable ChatColor next) {
-        if (next == null) {
-            target.setGlowing(false);
-            return; // Retain the previous team color for the next on frame.
+    void tickGlow(Player player, AnimationState state) {
+        state.colorTick = (state.colorTick + 1) % state.colorConfig.durationTicks();
+        final ChatColor nextColor = state.colorConfig.colorAt(state.colorTick);
+        if (nextColor != state.color) {
+            state.color = nextColor;
+            teamColors.put(player.getUniqueId(), nextColor);
         }
 
-        final boolean needsInitialTeamColor = teamColors.put(target.getUniqueId(), next) == null;
-        if (needsInitialTeamColor)
-            this.showAfterColorRefresh(target, state);
-        else
-            target.setGlowing(true);
-    }
+        final boolean nextVisible;
+        if (state.animationConfig == null) {
+            nextVisible = true;
+        } else {
+            state.animationTick = (state.animationTick + 1) % state.animationConfig.durationTicks();
+            nextVisible = state.animationConfig.visibleAt(state.animationTick);
+        }
 
-    /**
-     * Allow the team color placeholder to refresh before enabling the glow,
-     * avoiding a brief white outline on first activation.
-     */
-    private void showAfterColorRefresh(Player target, AnimationState state) {
-            if (!target.isOnline() || activeGlows.get(target.getUniqueId()) != state || state.color == null)
-                return;
-            target.setGlowing(true);
+        if (nextVisible != state.visible) {
+            state.visible = nextVisible;
+            player.setGlowing(nextVisible);
+        }
     }
 
     @NotNullByDefault
     static final class AnimationState {
-        final String id;
-        final GlowConfig config;
-        int tick;
-        @Nullable ChatColor color;
+        final String colorId;
+        final GlowColorConfig colorConfig;
+        final @Nullable String animationId;
+        final @Nullable GlowAnimationConfig animationConfig;
+        int colorTick;
+        int animationTick;
+        ChatColor color;
+        boolean visible;
 
-        private AnimationState(String id, GlowConfig config) {
-            this.id = id;
-            this.config = config;
-            this.color = config.colorAt(0);
+        private AnimationState(
+                String colorId, 
+                GlowColorConfig colorConfig,
+                @Nullable String animationId,
+                @Nullable GlowAnimationConfig animationConfig,
+                int colorTick, 
+                int animationTick
+        ) {
+            this.colorId = colorId;
+            this.colorConfig = colorConfig;
+            this.animationId = animationId;
+            this.animationConfig = animationConfig;
+            this.colorTick = colorTick;
+            this.animationTick = animationTick;
+            this.color = colorConfig.colorAt(colorTick);
+            this.visible = animationConfig == null || animationConfig.visibleAt(animationTick);
         }
     }
 }
