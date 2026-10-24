@@ -7,10 +7,28 @@
     "yaw": 0
   },
   "regionsConfig": {
-    "startingRegion": "first",
+    "startingRegion": "spawn",
     "map": {
-      "first": "/planet/worlds/default/regions/first.json",
-      "second": "/planet/worlds/default/regions/second.json"
+      "beach": "/planet/worlds/default/regions/beach.json",
+      "birch_forrest": "/planet/worlds/default/regions/birch_forrest.json",
+      "cherry_forrest": "/planet/worlds/default/regions/cherry_forrest.json",
+      "dark_forrest": "/planet/worlds/default/regions/dark_forrest.json",
+      "deep_ocean": "/planet/worlds/default/regions/deep_ocean.json",
+      "desert": "/planet/worlds/default/regions/desert.json",
+      "ice_spikes": "/planet/worlds/default/regions/ice_spikes.json",
+      "icy_peaks": "/planet/worlds/default/regions/icy_peaks.json",
+      "jungle": "/planet/worlds/default/regions/jungle.json",
+      "meadow": "/planet/worlds/default/regions/meadow.json",
+      "mountain": "/planet/worlds/default/regions/mountain.json",
+      "mushroom_island": "/planet/worlds/default/regions/mushroom_island.json",
+      "nether_island": "/planet/worlds/default/regions/nether_island.json",
+      "ocean": "/planet/worlds/default/regions/ocean.json",
+      "red_desert": "/planet/worlds/default/regions/red_desert.json",
+      "savanna": "/planet/worlds/default/regions/savanna.json",
+      "spawn": "/planet/worlds/default/regions/spawn.json",
+      "swamp": "/planet/worlds/default/regions/swamp.json",
+      "taiga": "/planet/worlds/default/regions/taiga.json",
+      "warm_ocean": "/planet/worlds/default/regions/warm_ocean.json"
     }
   },
   "borderItemModel": "pr:ia_auto/planet_barrier",

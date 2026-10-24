@@ -1,0 +1,43 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:stone": 25,
+      "minecraft:dark_oak_leaves": 5,
+      "minecraft:copper_ore": 2,
+      "minecraft:grass_block": 38,
+      "minecraft:sand": 22,
+      "minecraft:water_bucket": 2,
+      "minecraft:gray_stained_glass": 11,
+      "minecraft:bucket": 37,
+      "minecraft:brown_bed": 1,
+      "minecraft:gravel": 122,
+      "minecraft:dirt": 27
+    },
+    "minecraft:picked_up": {
+      "minecraft:sand": 19
+    },
+    "minecraft:dropped": {
+      "minecraft:water_bucket": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 304617,
+      "minecraft:walk_one_cm": 19764,
+      "minecraft:leave_game": 5,
+      "minecraft:walk_under_water_one_cm": 80493,
+      "minecraft:play_time": 304617,
+      "minecraft:jump": 359,
+      "minecraft:time_since_death": 304617,
+      "minecraft:drop": 1,
+      "minecraft:sprint_one_cm": 20176,
+      "minecraft:fall_one_cm": 450,
+      "minecraft:swim_one_cm": 19233,
+      "minecraft:total_world_time": 304617,
+      "minecraft:fly_one_cm": 6547112,
+      "minecraft:walk_on_water_one_cm": 57737,
+      "minecraft:crouch_one_cm": 3811,
+      "minecraft:sneak_time": 19047,
+      "minecraft:climb_one_cm": 348
+    }
+  },
+  "DataVersion": 4671
+}
