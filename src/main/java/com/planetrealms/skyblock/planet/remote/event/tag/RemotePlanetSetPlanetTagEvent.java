@@ -8,19 +8,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Fired when a planet tag changes on a remote planet.
+ * Notifies other servers that a planet tag was changed on its hosting server.
  */
 @Getter
-// FIXME create RPC and use it!
 public class RemotePlanetSetPlanetTagEvent extends RemotePlanetEvent {
     private final @Nullable String tag;
-    private final @NotNull String targetServer;
 
-    public RemotePlanetSetPlanetTagEvent(@NotNull UUID planetId,
-                                         @Nullable String tag,
-                                         @NotNull String targetServer) {
+    public RemotePlanetSetPlanetTagEvent(@NotNull UUID planetId, @Nullable String tag) {
         super(planetId);
         this.tag = tag;
-        this.targetServer = targetServer;
     }
 }

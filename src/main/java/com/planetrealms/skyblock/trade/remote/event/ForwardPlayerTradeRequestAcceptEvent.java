@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.trade.remote.event;
 
 import com.planetrealms.skyblock.trade.Trade;
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -12,6 +12,6 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 @RequiredArgsConstructor
-public class ForwardPlayerTradeRequestAcceptEvent extends RemoteEvent {
+public class ForwardPlayerTradeRequestAcceptEvent extends ForwardEvent {
     private final @NotNull Trade trade;
 }

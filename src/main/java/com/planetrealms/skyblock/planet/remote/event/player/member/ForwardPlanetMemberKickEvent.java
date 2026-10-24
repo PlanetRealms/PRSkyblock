@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.event.player.member;
 
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +12,7 @@ import java.util.UUID;
  * This event is used to notify the system that a player has been removed from a specific remote planet.
  */
 @Getter
-public class ForwardPlanetMemberKickEvent extends RemotePlanetEvent {
+public class ForwardPlanetMemberKickEvent extends ForwardPlanetEvent {
     private final @Nullable UUID playerId;
     private final @NotNull UUID kickedPlayerId;
     private final @NotNull HandlingType handlingType;

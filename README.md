@@ -20,7 +20,9 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 - **`Remote*Event`** announces something that has happened so other servers can update their local state or react (for example, `RemotePlanetCreateEvent` and `RemotePlanetPurgeEvent`). These notifications do not use RPC.
 - Use the same prefix for the corresponding `*Listener`. Examples of forwarded actions include `ForwardBoosterAddEvent`, `ForwardAiChatFilterActionEvent`, and `ForwardPlayerTradeRequestSendEvent`. State synchronization announcements, such as `RemotePlanetPlayerChangedPlanetSettingEvent`, remain `Remote` even though the listeners update local caches or UIs.
 - The protocol layer uses a separate direction-based convention: `Upstream*Event` means backend-to-proxy, while `Downstream*Event` means proxy-to-backend. This is independent of `Forward` / `Remote` and is unchanged in PRProtocol and PRProxy.
-- Shared base classes and the toolkit's `RemoteEvent` / `RemoteRPCEvent` types describe transport/inheritance and do not change this naming rule for concrete events.
+- In PRSkyblock, one-way actions inherit `ForwardEvent` (or `ForwardPlanetEvent` / `ForwardPlanetPlayerEvent` / `ForwardPlayerEvent`). Actions requiring acknowledgements inherit `ForwardRPCEvent<T>` (or a specialized RPC base) and must declare a non-null `getResponseType()` matching the response payload. The toolkit's `RemoteEvent` / `RemoteRPCEvent` names describe the underlying transport.
+- Planet-tag changes use `ForwardPlanetSetPlanetTagEvent` (RPC request to the planet host) and `RemotePlanetSetPlanetTagEvent` (notification broadcast after the host applies the change). The notification only synchronizes caches and is never used to apply the authoritative database mutation.
+- The command-side call sites currently keep their existing notification/confirmation flow; consuming and handling RPC failures remains separate work.
 
 ---
 

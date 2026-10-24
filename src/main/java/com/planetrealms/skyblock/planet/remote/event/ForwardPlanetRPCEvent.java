@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.event;
 
-import com.planetrealms.toolkit.message_queue.RemoteRPCEvent;
+import com.planetrealms.skyblock.remote.event.ForwardRPCEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -13,6 +13,6 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 @Getter
-public abstract class ForwardPlanetRPCEvent<T> extends RemoteRPCEvent<T> {
+public abstract class ForwardPlanetRPCEvent<T> extends ForwardRPCEvent<T> {
     private final @NotNull UUID planetId;
 }

@@ -2,14 +2,14 @@ package com.planetrealms.skyblock.planet.remote.event.points;
 
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 @Getter
-public class ForwardPlanetPointsModifyEvent extends RemotePlanetEvent {
+public class ForwardPlanetPointsModifyEvent extends ForwardPlanetEvent {
     private final @NotNull PlanetPointsSourceType sourceType;
     private final @NotNull PlanetPointsContext context;
 

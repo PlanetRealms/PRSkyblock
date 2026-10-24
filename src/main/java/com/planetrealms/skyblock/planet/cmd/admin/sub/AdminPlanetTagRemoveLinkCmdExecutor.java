@@ -7,9 +7,8 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -97,13 +96,7 @@ public class AdminPlanetTagRemoveLinkCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postRemoveTagEvent(UUID planetId, Set<UUID> members, String server, AtomicInteger successfulRemovals) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final var localEventBus = INSTANCE.getLocalEventBus();
-
-        final var event = new RemotePlanetSetPlanetTagEvent(planetId, null, server);
-
-        localEventBus.post(event);
-        remoteEventBus.post(event);
+        PlanetTagForwarder.setTag(planetId, null, server);
 
         successfulRemovals.incrementAndGet();
 

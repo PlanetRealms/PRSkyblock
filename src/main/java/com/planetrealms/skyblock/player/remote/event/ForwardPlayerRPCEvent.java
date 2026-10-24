@@ -1,13 +1,13 @@
 package com.planetrealms.skyblock.player.remote.event;
 
-import com.planetrealms.toolkit.message_queue.RemoteRPCEvent;
+import com.planetrealms.skyblock.remote.event.ForwardRPCEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 @Getter
-public abstract class ForwardPlayerRPCEvent<T> extends RemoteRPCEvent<T> {
+public abstract class ForwardPlayerRPCEvent<T> extends ForwardRPCEvent<T> {
     private final @NotNull UUID playerId;
 
     public ForwardPlayerRPCEvent(@NotNull UUID playerId) {

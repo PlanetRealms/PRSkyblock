@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.event.tag;
 
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +12,7 @@ import java.util.UUID;
  */
 @Getter
 // FIXME create RPC and use it!
-public class ForwardPlanetStealPlanetTagEvent extends RemotePlanetEvent {
+public class ForwardPlanetStealPlanetTagEvent extends ForwardPlanetEvent {
     // the planet which will now own the tag
     private final @NotNull UUID otherPlanetId;
     private final @NotNull String targetServer;

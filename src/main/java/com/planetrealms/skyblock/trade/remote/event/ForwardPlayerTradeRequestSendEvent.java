@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.trade.remote.event;
 
 import com.planetrealms.protocol.trade.ProtocolPlayerTradeInfo;
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +14,7 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class ForwardPlayerTradeRequestSendEvent extends RemoteEvent {
+public class ForwardPlayerTradeRequestSendEvent extends ForwardEvent {
     private final @NotNull ProtocolPlayerTradeInfo sourceInfo;
     private final @NotNull UUID targetPlayerId;
 }

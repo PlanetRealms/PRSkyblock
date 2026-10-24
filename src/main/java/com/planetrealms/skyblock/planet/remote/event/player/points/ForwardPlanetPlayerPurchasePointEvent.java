@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.event.player.points;
 
-import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.ForwardPlanetPlayerEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +12,7 @@ import java.util.UUID;
  * so that it can handle it accordingly.
  */
 @Getter
-public class ForwardPlanetPlayerPurchasePointEvent extends RemotePlanetPlayerEvent {
+public class ForwardPlanetPlayerPurchasePointEvent extends ForwardPlanetPlayerEvent {
     private final int pointsPurchased;
 
     public ForwardPlanetPlayerPurchasePointEvent(@NotNull UUID planetId,

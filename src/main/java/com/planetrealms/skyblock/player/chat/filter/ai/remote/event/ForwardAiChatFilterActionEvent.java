@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.chat.filter.ai.remote.event;
 
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class ForwardAiChatFilterActionEvent extends RemoteEvent {
+public class ForwardAiChatFilterActionEvent extends ForwardEvent {
     private final @NotNull UUID playerId;
     private final int offenceCount;
     private final @Nullable String filter;

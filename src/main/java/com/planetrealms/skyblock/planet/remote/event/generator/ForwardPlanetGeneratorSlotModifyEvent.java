@@ -1,13 +1,13 @@
 package com.planetrealms.skyblock.planet.remote.event.generator;
 
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 @Getter
-public class ForwardPlanetGeneratorSlotModifyEvent extends RemotePlanetEvent {
+public class ForwardPlanetGeneratorSlotModifyEvent extends ForwardPlanetEvent {
     private final @NotNull ModifyOperation operation;
     private final int slots;
 

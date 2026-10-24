@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.remote.event.chat;
 
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class ForwardPlayerPrivateMessageSendEvent extends RemoteEvent {
+public class ForwardPlayerPrivateMessageSendEvent extends ForwardEvent {
     private final @NotNull UUID sourceId;
     private final @NotNull UUID targetId;
     private final @NotNull String targetServer;
