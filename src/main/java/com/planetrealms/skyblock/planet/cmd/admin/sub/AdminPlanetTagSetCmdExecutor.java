@@ -6,7 +6,7 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetSetPlanetTagEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
@@ -78,7 +78,7 @@ public class AdminPlanetTagSetCmdExecutor extends PlanetCommandExecutor {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new RemotePlanetSetPlanetTagEvent(planetId, tag, server);
+        final var event = new ForwardPlanetSetPlanetTagEvent(planetId, tag, server);
 
         localEventBus.post(event);
         remoteEventBus.post(event);

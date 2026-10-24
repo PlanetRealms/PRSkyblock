@@ -11,7 +11,7 @@ import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSetti
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetPlayerChangedMemberSettingEvent;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
+import static com.planetrealms.skyblock.planet.remote.listener.player.member.ForwardPlanetPlayerChangedMemberSettingListener.notifyMembers;
 
 public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
@@ -144,7 +144,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 //                    targetServer = INSTANCE.getServerId();
 //                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
 
-                        remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
+                        remoteEventBus.post(new ForwardPlanetPlayerChangedMemberSettingEvent(
                                 planetData.getPlanetId(),
                                 clickerId,
                                 planetMemberId,

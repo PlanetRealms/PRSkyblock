@@ -5,7 +5,7 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.points.RemotePlanetPointsModifyEvent;
+import com.planetrealms.skyblock.planet.remote.event.points.ForwardPlanetPointsModifyEvent;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -28,7 +28,7 @@ public class PlanetPointsUtils {
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new RemotePlanetPointsModifyEvent(planetId, sourceType, context),
+                        new ForwardPlanetPointsModifyEvent(planetId, sourceType, context),
                         targetServer
                 );
                 return;

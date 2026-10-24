@@ -14,6 +14,14 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 
 ---
 
+## Cross-server event naming
+
+- **`Forward*Event`** sends a request to another server to perform an action. It may be fire-and-forget or use RPC when the caller needs a response (for example, `ForwardPlanetVisitorBanEvent` and `ForwardPlanetCreateEvent`).
+- **`Remote*Event`** announces something that has happened so other servers can update their local state or react (for example, `RemotePlanetCreateEvent` and `RemotePlanetPurgeEvent`). These notifications do not use RPC.
+- Use the same prefix for the corresponding `*Listener`. Shared base classes and the toolkit's `RemoteEvent` / `RemoteRPCEvent` types describe transport/inheritance and do not change this naming rule for concrete events.
+
+---
+
 ## How Worlds Are Handled
 
 Worlds in this system operate based on the concept of **start world templates**. These serve as the foundation for creating individualized player worlds and must be prepared in advance. You can now define and use **multiple start worlds**, enabling diverse world templates within the same system.

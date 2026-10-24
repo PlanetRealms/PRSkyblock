@@ -9,8 +9,8 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetMemberRemoveRequestEvent;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetPurgeRequestEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetMemberRemoveEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -120,7 +120,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
             final Boolean result = INSTANCE.getRemoteEventBus()
-                    .postToServerAndWaitForResponse(new RemotePlanetPurgeRequestEvent(planetId), host)
+                    .postToServerAndWaitForResponse(new ForwardPlanetPurgeEvent(planetId), host)
                     .join();
             return Boolean.TRUE.equals(result);
         }
@@ -131,7 +131,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
             final Boolean result = INSTANCE.getRemoteEventBus()
-                    .postToServerAndWaitForResponse(new RemotePlanetMemberRemoveRequestEvent(planetId, playerId), host)
+                    .postToServerAndWaitForResponse(new ForwardPlanetMemberRemoveEvent(planetId, playerId), host)
                     .join();
             return Boolean.TRUE.equals(result);
         }

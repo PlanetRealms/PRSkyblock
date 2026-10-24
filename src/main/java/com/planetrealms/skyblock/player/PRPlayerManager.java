@@ -17,7 +17,7 @@ import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerVariableModifyEvent;
+import com.planetrealms.skyblock.player.remote.event.ForwardPlayerVariableModifyEvent;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
@@ -104,7 +104,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {
             return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                            new RemotePlayerVariableModifyEvent(playerId, key, value),
+                            new ForwardPlayerVariableModifyEvent(playerId, key, value),
                             server
                     )
                     .exceptionally(ex -> {

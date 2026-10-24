@@ -6,10 +6,10 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent.HandlingType;
+import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent.HandlingType;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
+import com.planetrealms.skyblock.player.remote.event.tp.ForwardPlayerTeleportHandleEvent;
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
@@ -158,7 +158,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServerAndWaitForResponse(
-                        new RemotePlayerTeleportHandleEvent(
+                        new ForwardPlayerTeleportHandleEvent(
                                 prPlayer.getPlayerId(),
                                 teleportData
                         ),
@@ -178,7 +178,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending RemotePlayerTeleportHandleEvent for join of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
+                            String.format("Error sending ForwardPlayerTeleportHandleEvent for join of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
                             ex
                     );
                     return null;
@@ -199,7 +199,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServerAndWaitForResponse(
-                        new RemotePlayerTeleportHandleEvent(
+                        new ForwardPlayerTeleportHandleEvent(
                                 prPlayer.getPlayerId(),
                                 data
                         ),
@@ -219,7 +219,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending RemotePlayerTeleportHandleEvent for warp of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
+                            String.format("Error sending ForwardPlayerTeleportHandleEvent for warp of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
                             ex
                     );
                     return null;
@@ -234,7 +234,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
         remoteEventBus.postToServer(
-                new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
+                new ForwardPlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
                 remoteServer
         );
     }

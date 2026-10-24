@@ -12,8 +12,8 @@ import com.planetrealms.skyblock.planet.generator.cmd.arg.PlanetOreGeneratorType
 import com.planetrealms.skyblock.planet.generator.type.PlanetOreGeneratorType;
 import com.planetrealms.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
-import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent.ModifyOperation;
+import com.planetrealms.skyblock.planet.remote.event.generator.ForwardPlanetGeneratorSlotModifyEvent;
+import com.planetrealms.skyblock.planet.remote.event.generator.ForwardPlanetGeneratorSlotModifyEvent.ModifyOperation;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
@@ -124,7 +124,7 @@ public class AdminGeneratorCommand extends PaperUsageCommandTree {
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new RemotePlanetGeneratorSlotModifyEvent(planetId, operation, slots),
+                        new ForwardPlanetGeneratorSlotModifyEvent(planetId, operation, slots),
                         targetServer
                 );
                 return;

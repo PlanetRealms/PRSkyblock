@@ -25,7 +25,7 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
+import com.planetrealms.skyblock.planet.remote.event.generator.ForwardPlanetGeneratorSlotModifyEvent;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -508,7 +508,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    public void modifySlots(RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
+    public void modifySlots(ForwardPlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
         switch (operation) {
             case ADD -> this.oreGeneratorSlots += slots;
             case SET -> this.oreGeneratorSlots = slots;

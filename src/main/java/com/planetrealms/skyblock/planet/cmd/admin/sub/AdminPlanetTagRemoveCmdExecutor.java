@@ -7,7 +7,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetSetPlanetTagEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -87,7 +87,7 @@ public class AdminPlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new RemotePlanetSetPlanetTagEvent(planetId, null, server);
+        final var event = new ForwardPlanetSetPlanetTagEvent(planetId, null, server);
 
         localEventBus.post(event);
         remoteEventBus.post(event);

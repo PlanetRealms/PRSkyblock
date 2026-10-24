@@ -8,7 +8,7 @@ import com.planetrealms.skyblock.economy.context.PaymentEconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
+import com.planetrealms.skyblock.player.remote.event.ForwardPlayerCurrencyModifyEvent;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +55,7 @@ public enum PREconomyType {
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
             return remoteEventBus.postToServerAndWaitForResponse(
-                            new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value),
+                            new ForwardPlayerCurrencyModifyEvent(uuid, this, context, prevValue, value),
                             targetServer
                     )
                     .exceptionally(ex -> {

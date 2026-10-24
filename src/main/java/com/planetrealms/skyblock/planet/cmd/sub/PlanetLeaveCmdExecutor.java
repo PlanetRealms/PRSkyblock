@@ -9,7 +9,7 @@ import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetPlayerLeaveEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
@@ -80,7 +80,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         // FIXME can't this use the same as TP logic and it's classes and we can remove this and RemoteLeaveEvent and Listener? We did the same for join, it was removed 
                         //  (or at least the event is never run now)
-                        remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
+                        remoteEventBus.postToServer(new ForwardPlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500),
                     true

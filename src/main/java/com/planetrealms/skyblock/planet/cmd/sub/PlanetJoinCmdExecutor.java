@@ -17,7 +17,7 @@ import com.planetrealms.skyblock.planet.member.event.PlanetMemberAddEvent;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteAcceptEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -145,7 +145,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServerAndWaitForResponse(
-                                        new RemotePlanetPlayerInviteAcceptEvent(
+                                        new ForwardPlanetPlayerInviteAcceptEvent(
                                                 planetId,
                                                 planetInvite.getRecipientId(),
                                                 planetInvite
@@ -299,7 +299,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         /*
          does not need to send any invite modification event to notify other servers, since he's either
          on the same server as the planet is hosted on in which case it's handled locally, or if he's on a remote server
-         the invite cache is updated by the RPC response when sending the RemotePlanetPlayerInviteAcceptEvent to the remote server.
+         the invite cache is updated by the RPC response when sending the ForwardPlanetPlayerInviteAcceptEvent to the remote server.
         */
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();

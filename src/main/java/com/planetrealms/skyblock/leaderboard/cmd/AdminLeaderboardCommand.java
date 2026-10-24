@@ -16,7 +16,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerLeaderboardPointsModifyEvent;
+import com.planetrealms.skyblock.player.remote.event.ForwardPlayerLeaderboardPointsModifyEvent;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -179,7 +179,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
             remoteEventBus.postToServerAndWaitForResponse(
-                            new RemotePlayerLeaderboardPointsModifyEvent(uuid, leaderboard, prevValue, value),
+                            new ForwardPlayerLeaderboardPointsModifyEvent(uuid, leaderboard, prevValue, value),
                             targetServer
                     )
                     .thenAccept(success -> {

@@ -13,7 +13,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -240,10 +240,10 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     ) {
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
         if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
-            LOCAL_EVENT_BUS.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetId, RemotePlanetMemberKickEvent.HandlingType.PLAYER));
+            LOCAL_EVENT_BUS.post(new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
         else
             REMOTE_EVENT_BUS.postToServer(
-                    new RemotePlanetMemberKickEvent(planetId, senderId, targetId, RemotePlanetMemberKickEvent.HandlingType.PLAYER),
+                    new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER),
                     targetPlayerServer
             );
 

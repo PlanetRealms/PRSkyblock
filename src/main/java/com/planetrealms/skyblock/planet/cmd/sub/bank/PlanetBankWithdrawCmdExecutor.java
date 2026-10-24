@@ -14,7 +14,7 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.bank.ForwardPlanetPlayerBankWithdrawEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
@@ -87,7 +87,7 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServerAndWaitForResponse(
-                                new RemotePlanetPlayerBankWithdrawEvent(planetId, sender.getUniqueId(), amount),
+                                new ForwardPlanetPlayerBankWithdrawEvent(planetId, sender.getUniqueId(), amount),
                                 server
                         ).thenAccept(success -> {
                             if (!Boolean.TRUE.equals(success)) {

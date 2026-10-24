@@ -7,7 +7,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import com.planetrealms.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorBanEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.visitor.ForwardPlanetVisitorBanEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -207,7 +207,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetVisitorBanEvent(planetId, playerId, visitorId), server);
+                        remoteEventBus.postToServer(new ForwardPlanetVisitorBanEvent(planetId, playerId, visitorId), server);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-ban", 3000),
                     true

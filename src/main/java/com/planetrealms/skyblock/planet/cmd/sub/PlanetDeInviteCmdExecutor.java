@@ -12,7 +12,7 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteRemoveEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -80,7 +80,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServerAndWaitForResponse(
-                                new RemotePlanetPlayerInviteRemoveEvent(
+                                new ForwardPlanetPlayerInviteRemoveEvent(
                                         remotePlanetData.getPlanetId(),
                                         playerId,
                                         invite

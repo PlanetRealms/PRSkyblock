@@ -18,7 +18,7 @@ import com.planetrealms.skyblock.planet.exception.PlanetNotCreatedException;
 import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
+import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetBankSetBalanceEvent;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetPurgeEvent;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -573,7 +573,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                 final boolean success = remoteEventBus.postToServerAndWaitForResponse(
-                        new RemotePlanetBankSetBalanceEvent(planetId, newBalance),
+                        new ForwardPlanetBankSetBalanceEvent(planetId, newBalance),
                         targetServer
                 ).join();
                 if (!success) {

@@ -15,7 +15,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteSentEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.message_queue.RemoteEventBus;
@@ -107,7 +107,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServerAndWaitForResponse(
-                                        new RemotePlanetPlayerInviteSentEvent(
+                                        new ForwardPlanetPlayerInviteSentEvent(
                                                 remotePlanetData.getPlanetId(),
                                                 playerId,
                                                 invite
