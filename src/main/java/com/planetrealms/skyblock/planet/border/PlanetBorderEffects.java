@@ -176,11 +176,11 @@ public final class PlanetBorderEffects implements Listener {
         this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty()
                 && this.tickCount - entry.getValue().emptySince >= IDLE_RETENTION_TICKS);
 
-        final var members = this.planet.getPlanetData().getMembersUUIDs(true);
+        final var data = this.planet.getPlanetData();
         for (final Player player : this.planet.getWorldInstance().getBukkitWorld().getPlayers()) {
             final Viewer viewer = this.viewers.computeIfAbsent(player.getUniqueId(), Viewer::new);
             viewer.seenAt = this.tickCount;
-            this.updatePlayer(player, viewer, members.contains(player.getUniqueId()));
+            this.updatePlayer(player, viewer, data.isMember(player.getUniqueId()));
         }
 
         final Iterator<Viewer> iterator = this.viewers.values().iterator();
@@ -229,7 +229,7 @@ public final class PlanetBorderEffects implements Listener {
         final List<Integer> candidates = this.nearbyRuns(location);
         candidates.removeIf(index -> this.runs.get(index).distanceSquared(location)
                 > (viewer.selectedRuns.contains(index)
-                    ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS));
+                ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS));
         candidates.sort(Comparator.comparingDouble(index -> this.runs.get(index).distanceSquared(location)
                 - (viewer.selectedRuns.contains(index) ? RETAINED_RUN_PRIORITY : 0)));
 
@@ -425,24 +425,12 @@ public final class PlanetBorderEffects implements Listener {
 
         for (final PlanetRegionConfig locked : config.getRegions().values()) {
             if (!config.canUnlock(this.unlockedSnapshot, locked.id())) continue;
-            final Set<Long> targetCells = locked.border().getCells();
             final Map<Long, List<BoundaryPoint>> edges = new HashMap<>();
-
             for (final String ownedId : this.unlockedSnapshot) {
-                final PlanetRegionConfig owned = config.getRegions().get(ownedId);
-                if (owned == null || !owned.unlocksRegions().contains(locked.id())) continue;
-                for (final long cell : owned.border().getCells()) {
-                    final int x = PlanetBorder.x(cell);
-                    final int z = PlanetBorder.z(cell);
-                    if (targetCells.contains(PlanetBorder.key(x + 1, z)))
-                        addEdge(edges, new BoundaryPoint(x + 1, z + 0.5, -1, 0));
-                    if (targetCells.contains(PlanetBorder.key(x - 1, z)))
-                        addEdge(edges, new BoundaryPoint(x, z + 0.5, 1, 0));
-                    if (targetCells.contains(PlanetBorder.key(x, z + 1)))
-                        addEdge(edges, new BoundaryPoint(x + 0.5, z + 1, 0, -1));
-                    if (targetCells.contains(PlanetBorder.key(x, z - 1)))
-                        addEdge(edges, new BoundaryPoint(x + 0.5, z, 0, 1));
-                }
+                for (final var contact : config.getBorderContacts(ownedId, locked.id()))
+                    addEdge(edges, new BoundaryPoint(
+                            contact.x(), contact.z(), contact.insideX(), contact.insideZ()
+                    ));
             }
             if (!edges.isEmpty()) this.regionBorders.put(locked.id(), new RegionBorder(locked, edges));
         }
@@ -601,8 +589,9 @@ public final class PlanetBorderEffects implements Listener {
             event.setCancelled(true);
 
             final var data = this.planet.getPlanetData();
-            if (!data.getMembersUUIDs(true).contains(player.getUniqueId())
-                    || data.getUnlockedRegions().contains(entry.getKey())) {
+            if (!data.isMember(player.getUniqueId())
+                    || data.getUnlockedRegions().contains(entry.getKey())
+            ) {
                 this.removeMarker(viewer, entry.getKey());
                 return;
             }
