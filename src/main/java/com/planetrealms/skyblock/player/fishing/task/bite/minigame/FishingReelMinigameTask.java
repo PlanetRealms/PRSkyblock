@@ -96,7 +96,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        INSTANCE.registerListener(this);
 
         // Reset all state
         comboTracker.reset();

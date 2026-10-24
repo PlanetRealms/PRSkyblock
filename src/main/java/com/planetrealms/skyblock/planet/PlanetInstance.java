@@ -42,6 +42,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collections;
@@ -88,7 +89,7 @@ public class PlanetInstance {
     private final Set<PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final Set<UUID> onlineMembers = Sets.newConcurrentHashSet();
     @Getter
-    private PlanetBorder border;
+    private @UnknownNullability PlanetBorder border;
     private @Nullable PlanetBorderEffects borderEffects;
     @Getter
     private int remainingCropTicks;
@@ -426,7 +427,7 @@ public class PlanetInstance {
         );
       
         if (this.borderEffects != null) {
-            this.borderEffects.stop();
+            this.borderEffects.stopSync();
             this.borderEffects = null;
         }
 

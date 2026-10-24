@@ -15,6 +15,7 @@ import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
+import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -26,11 +27,9 @@ import org.bukkit.World;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -115,9 +114,11 @@ public final class PlanetBorderEffects implements Listener {
         }
         if (this.task != null || this.closed) return;
 
-        Bukkit.getPluginManager().registerEvents(this, INSTANCE);
+        INSTANCE.registerListener(this);
         this.task = this.planet.getPlanetScheduler().schedule(
-                "planet_border_update", Tasks.timer(INSTANCE, 0L, UPDATE_TICKS, _ -> this.tick()));
+                "planet_border_update", 
+                Tasks.timer(INSTANCE, 0L, UPDATE_TICKS, _ -> this.tick())
+        );
         this.refreshBorder();
     }
 
@@ -141,24 +142,33 @@ public final class PlanetBorderEffects implements Listener {
                 .whenComplete((index, failure) -> {
                     if (this.closed) return;
                     this.scheduleSync("planet_border_apply_index_" + generation, () -> {
-                        if (this.closed || generation != this.renderGeneration
-                                || this.planet.getBorder() != border) return;
+                        if (this.closed || generation != this.renderGeneration || !this.planet.getBorder().equals(border))
+                            return;
+
                         if (failure != null) {
-                            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_REGIONS,
-                                    "Failed to prepare planet border index asynchronously", failure);
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLANET_REGIONS,
+                                    "Failed to prepare planet border index asynchronously",
+                                    failure
+                            );
                             // A failed worker must not leave the client stuck
                             // with an obsolete border indefinitely.
                             this.applyIndex(buildIndex(border, unlocked, config));
                             return;
                         }
+
                         this.applyIndex(index);
                     });
                 });
     }
 
-    public void stop() {
+    public void stopSync() {
         if (!Bukkit.isPrimaryThread()) {
-            this.scheduleSync("planet_border_stop", this::stop);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_REGIONS,
+                    "PlanetBorderEffects.stop() must be called from the primary thread"
+            );
+            this.scheduleSync("planet_border_stop", this::stopSync);
             return;
         }
         this.closed = true;
@@ -167,14 +177,15 @@ public final class PlanetBorderEffects implements Listener {
             this.task.cancel();
             this.task = null;
         }
-        HandlerList.unregisterAll(this);
+        INSTANCE.unregisterListener(this);
 
         for (final Viewer viewer : this.viewers.values()) {
             final Player player = Bukkit.getPlayer(viewer.playerId);
             if (player != null && player.isOnline()) {
                 for (final PanelKey key : viewer.visible) {
                     final ActivePanel panel = this.panels.get(key);
-                    if (panel != null) this.hidePanel(panel, player);
+                    if (panel != null)
+                        this.hidePanel(panel, player);
                 }
             }
             this.clearMarkers(viewer);
@@ -197,9 +208,9 @@ public final class PlanetBorderEffects implements Listener {
 
     private ItemStack createPanelItem() {
         final ItemStack item = new ItemStack(Material.PAPER);
-        final ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(this.planet.getPlanetData().getPlanetConfig().borderItemModel());
-        item.setItemMeta(meta);
+        item.editMeta(meta ->
+                meta.setItemModel(this.planet.getPlanetData().getPlanetConfig().borderItemModel())
+        );
         return item;
     }
 
@@ -238,9 +249,11 @@ public final class PlanetBorderEffects implements Listener {
 
         // Players may move away before detached displays finish constructing.
         // Don't let unclaimed futures exhaust MAX_ACTIVE_PANELS forever.
-        this.pendingPanels.entrySet().removeIf(entry ->
-                entry.getValue().future().isDone()
-                        && this.tickCount - entry.getValue().createdAt() >= PENDING_RETENTION_TICKS);
+        this.pendingPanels.entrySet()
+                .removeIf(entry ->
+                        entry.getValue().future().isDone()
+                                && this.tickCount - entry.getValue().createdAt() >= PENDING_RETENTION_TICKS
+                );
     }
 
     private void updatePlayer(Player player, Viewer viewer, boolean member) {
@@ -264,8 +277,8 @@ public final class PlanetBorderEffects implements Listener {
         if (viewer.lastRefresh != Long.MIN_VALUE
                 && dx * dx + dz * dz < MOVE_REFRESH_SQUARED
                 && viewer.centerBand == centerBand && viewer.otherBand == nextBand
-                && this.tickCount - viewer.lastRefresh < STATIONARY_REFRESH_TICKS)
-            return;
+                && this.tickCount - viewer.lastRefresh < STATIONARY_REFRESH_TICKS
+        ) return;
 
         viewer.lastX = location.getX();
         viewer.lastZ = location.getZ();
@@ -274,11 +287,15 @@ public final class PlanetBorderEffects implements Listener {
         viewer.lastRefresh = this.tickCount;
 
         final List<Integer> candidates = this.nearbyRuns(location);
-        candidates.removeIf(index -> this.runs.get(index).distanceSquared(location)
-                > (viewer.selectedRuns.contains(this.runs.get(index))
-                ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS));
-        candidates.sort(Comparator.comparingDouble(index -> this.runs.get(index).distanceSquared(location)
-                - (viewer.selectedRuns.contains(this.runs.get(index)) ? RETAINED_RUN_PRIORITY : 0)));
+        candidates.removeIf(index ->
+                this.runs.get(index).distanceSquared(location)
+                        > (viewer.selectedRuns.contains(this.runs.get(index))
+                        ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS)
+        );
+        candidates.sort(Comparator.comparingDouble(index ->
+                this.runs.get(index).distanceSquared(location)
+                        - (viewer.selectedRuns.contains(this.runs.get(index)) ? RETAINED_RUN_PRIORITY : 0)
+        ));
 
         final Set<PanelKey> wanted = new HashSet<>();
         final World world = player.getWorld();
@@ -296,6 +313,7 @@ public final class PlanetBorderEffects implements Listener {
         while (iterator.hasNext()) {
             final PanelKey key = iterator.next();
             if (wanted.contains(key)) continue;
+
             this.releasePanel(player, viewer.playerId, key);
             iterator.remove();
         }
@@ -304,7 +322,8 @@ public final class PlanetBorderEffects implements Listener {
             if (viewer.visible.contains(key)) continue;
             final ActivePanel panel = this.obtainPanel(world, key);
             if (panel == null) {
-                if (this.pendingPanels.containsKey(key)) viewer.lastRefresh = Long.MIN_VALUE;
+                if (this.pendingPanels.containsKey(key))
+                    viewer.lastRefresh = Long.MIN_VALUE;
                 continue;
             }
             try {
@@ -346,14 +365,20 @@ public final class PlanetBorderEffects implements Listener {
                 // their threading assumptions between server versions.
                 // Fall back to primary-thread construction if rejected.
                 this.asynchronousPanelConstruction = false;
-                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_REGIONS,
-                        "Async detached border display creation failed; using main-thread fallback", exception);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_REGIONS,
+                        "Async detached border display creation failed; using main-thread fallback",
+                        exception
+                );
             }
         }
 
         if (this.panels.size() + this.pendingPanels.size() >= MAX_ACTIVE_PANELS) {
-            this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty());
-            if (this.panels.size() + this.pendingPanels.size() >= MAX_ACTIVE_PANELS) return null;
+            this.panels.entrySet()
+                    .removeIf(entry -> entry.getValue().viewers.isEmpty());
+
+            if (this.panels.size() + this.pendingPanels.size() >= MAX_ACTIVE_PANELS)
+                return null;
         }
 
         final PanelPlacement placement = this.preparePanel(world, key);
@@ -361,9 +386,15 @@ public final class PlanetBorderEffects implements Listener {
 
         if (this.asynchronousPanelConstruction) {
             final ItemStack item = this.panelItem.clone();
-            this.pendingPanels.put(key, new PendingPanel(CompletableFuture.supplyAsync(
-                    () -> constructPanel(placement, item)), this.tickCount,
-                    placement.location().getBlockX() >> 4, placement.location().getBlockZ() >> 4));
+            this.pendingPanels.put(
+                    key,
+                    new PendingPanel(
+                            CompletableFuture.supplyAsync(() -> constructPanel(placement, item)),
+                            this.tickCount,
+                            placement.location().getBlockX() >> 4,
+                            placement.location().getBlockZ() >> 4
+                    )
+            );
             return null;
         }
 
@@ -380,8 +411,10 @@ public final class PlanetBorderEffects implements Listener {
     private void releasePanel(@Nullable Player player, UUID playerId, PanelKey key) {
         final ActivePanel panel = this.panels.get(key);
         if (panel == null) return;
-        if (player != null && player.isOnline()
-                && player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld()))
+        if (player != null
+                && player.isOnline()
+                && player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld())
+        )
             this.hidePanel(panel, player);
         panel.viewers.remove(playerId);
         if (panel.viewers.isEmpty()) panel.emptySince = this.tickCount;
@@ -427,11 +460,13 @@ public final class PlanetBorderEffects implements Listener {
 
     private static PacketItemDisplay constructPanel(PanelPlacement placement, ItemStack item) {
         return new PacketItemDisplay(
-                placement.location(), item,
+                placement.location(),
+                item,
                 new Vector3f(placement.translationX(), 0, placement.translationZ()),
                 new Quaternionf().rotationY(placement.yaw()),
                 new Vector3f(placement.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
-                placement.displayWidth(), (float) PANEL_HEIGHT + 1
+                placement.displayWidth(),
+                (float) PANEL_HEIGHT + 1
         );
     }
 
@@ -525,15 +560,19 @@ public final class PlanetBorderEffects implements Listener {
 
     private void handleClientChunk(Player player, int chunkX, int chunkZ) {
         if (!Bukkit.isPrimaryThread()) {
-            this.scheduleSync("planet_border_client_chunk",
-                    () -> this.invalidateClientChunk(player, chunkX, chunkZ));
+            this.scheduleSync(
+                    "planet_border_client_chunk",
+                    () -> this.invalidateClientChunk(player, chunkX, chunkZ)
+            );
             return;
         }
         this.invalidateClientChunk(player, chunkX, chunkZ);
     }
 
     private void invalidateClientChunk(Player player, int chunkX, int chunkZ) {
-        if (player.getWorld() != this.planet.getWorldInstance().getBukkitWorld()) return;
+        if (!player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld()))
+            return;
+
         final Viewer viewer = this.viewers.get(player.getUniqueId());
         if (viewer == null) return;
 
@@ -558,17 +597,23 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private static void addEdge(Map<Long, List<BoundaryPoint>> edges, BoundaryPoint point) {
-        final long key = chunkKey((int) Math.floor(point.x()) >> 4, (int) Math.floor(point.z()) >> 4);
+        final long key = chunkKey(
+                (int) Math.floor(point.x()) >> 4,
+                (int) Math.floor(point.z()) >> 4
+        );
         edges.computeIfAbsent(key, _ -> new ArrayList<>()).add(point);
     }
 
     private void refreshTexts() {
         if (this.regionBorders.isEmpty()) return;
+
         final var context = new PlanetInstanceRequirementContext(this.planet);
         for (final var entry : this.regionBorders.entrySet()) {
             final PlanetRegionConfig region = entry.getValue().region;
             final List<Requirement> requirements = region.requirements().stream()
-                    .map(r -> (Requirement) r.requirement()).toList();
+                    .map(r -> (Requirement) r.requirement())
+                    .toList();
+
             final TagResolver[] parsed = RequirementUtils.parseRequirementPlaceholders(requirements, context)
                     .toArray(TagResolver[]::new);
             final TagResolver[] resolvers = java.util.Arrays.copyOf(parsed, parsed.length + 1);
@@ -576,8 +621,11 @@ public final class PlanetBorderEffects implements Listener {
 
             final RegionText text = new RegionText(
                     ColorUtils.color(region.memberBorderHologramText(), resolvers),
-                    ColorUtils.color(region.visitorBorderHologramText(),
-                            Placeholder.component("region", region.displayName())));
+                    ColorUtils.color(
+                            region.visitorBorderHologramText(),
+                            Placeholder.component("region", region.displayName())
+                    )
+            );
             if (text.equals(this.regionTexts.put(entry.getKey(), text))) continue;
 
             for (final Viewer viewer : this.viewers.values()) {
@@ -601,8 +649,12 @@ public final class PlanetBorderEffects implements Listener {
         for (final var entry : this.regionBorders.entrySet()) {
             final String id = entry.getKey();
             final RegionMarker current = viewer.markers.get(id);
-            final BoundaryPoint edge = entry.getValue().nearest(position,
-                    current == null ? MARKER_ENTER_RADIUS : MARKER_EXIT_RADIUS);
+            final BoundaryPoint edge = entry.getValue().nearest(
+                    position,
+                    current == null
+                            ? MARKER_ENTER_RADIUS
+                            : MARKER_EXIT_RADIUS
+            );
             if (edge == null) {
                 this.removeMarker(viewer, id);
                 continue;
@@ -638,7 +690,8 @@ public final class PlanetBorderEffects implements Listener {
 
             try {
                 marker.text.move(player, textLocation);
-                if (marker.interaction != null) marker.interaction.teleport(base);
+                if (marker.interaction != null)
+                    marker.interaction.teleport(base);
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
                 this.removeMarker(viewer, id);
@@ -649,8 +702,11 @@ public final class PlanetBorderEffects implements Listener {
     private RegionMarker spawnMarker(Player player, RegionText texts, Location textLocation,
                                      Location interactionLocation, boolean member) {
         final PacketTextDisplay text = new PacketTextDisplay(
-                textLocation, texts.forMember(member),
-                MARKER_TEXT_SCALE, MARKER_TEXT_BACKGROUND);
+                textLocation,
+                texts.forMember(member),
+                MARKER_TEXT_SCALE,
+                MARKER_TEXT_BACKGROUND
+        );
         Interaction interaction = null;
         try {
             text.show(player);
@@ -666,7 +722,8 @@ public final class PlanetBorderEffects implements Listener {
             }
             return new RegionMarker(text, interaction, member);
         } catch (RuntimeException exception) {
-            if (interaction != null) interaction.remove();
+            if (interaction != null) 
+                interaction.remove();
             try {
                 text.hide(player);
             } catch (RuntimeException cleanup) {
@@ -679,6 +736,7 @@ public final class PlanetBorderEffects implements Listener {
     private void removeMarker(Viewer viewer, String id) {
         final RegionMarker marker = viewer.markers.remove(id);
         if (marker == null) return;
+        
         final Player player = Bukkit.getPlayer(viewer.playerId);
         if (player != null && player.isOnline()) {
             try {
@@ -686,9 +744,11 @@ public final class PlanetBorderEffects implements Listener {
             } catch (RuntimeException exception) {
                 this.logPacketFailure(exception);
             }
-            if (marker.interaction != null) player.hideEntity(INSTANCE, marker.interaction);
+            if (marker.interaction != null) 
+                player.hideEntity(INSTANCE, marker.interaction);
         }
-        if (marker.interaction != null) marker.interaction.remove();
+        if (marker.interaction != null) 
+            marker.interaction.remove();
     }
 
     private void clearMarkers(Viewer viewer) {
@@ -699,7 +759,8 @@ public final class PlanetBorderEffects implements Listener {
     @EventHandler
     public void onRightClick(PlayerInteractEntityEvent event) {
         final Player player = event.getPlayer();
-        if (player.getWorld() != this.planet.getWorldInstance().getBukkitWorld()) return;
+        if (!player.getWorld().equals(this.planet.getWorldInstance().getBukkitWorld())) return;
+
         final Viewer viewer = this.viewers.get(player.getUniqueId());
         if (viewer == null) return;
 
@@ -726,8 +787,11 @@ public final class PlanetBorderEffects implements Listener {
     private void logPacketFailure(RuntimeException exception) {
         if (this.packetFailureLogged) return;
         this.packetFailureLogged = true;
-        DEBUG_LOGGER.error(DebugSourceImpl.PLANET_REGIONS,
-                "Failed to render packet-only planet border for " + this.planet.getPlanetId(), exception);
+        DEBUG_LOGGER.error(
+                DebugSourceImpl.PLANET_REGIONS,
+                "Failed to render packet-only planet border for " + this.planet.getPlanetId(),
+                exception
+        );
     }
 
     private static long chunkKey(int x, int z) {
@@ -737,17 +801,28 @@ public final class PlanetBorderEffects implements Listener {
     private record PanelKey(PlanetBorderOutline.Segment run, int band) {
     }
 
-    private record PendingPanel(CompletableFuture<PacketItemDisplay> future, long createdAt,
-                                int chunkX, int chunkZ) {
+    private record PendingPanel(
+            CompletableFuture<PacketItemDisplay> future,
+            long createdAt,
+            int chunkX, int chunkZ
+    ) {
     }
 
-    private record PanelPlacement(Location location, float translationX, float translationZ,
-                                  float yaw, float length, float displayWidth) {
+    private record PanelPlacement(
+            Location location,
+            float translationX,
+            float translationZ,
+            float yaw,
+            float length,
+            float displayWidth
+    ) {
     }
 
-    private record RenderIndex(List<PlanetBorderOutline.Segment> runs,
-                               Map<Long, List<Integer>> runsByChunk,
-                               Map<String, RegionBorder> regionBorders) {
+    private record RenderIndex(
+            List<PlanetBorderOutline.Segment> runs,
+            Map<Long, List<Integer>> runsByChunk,
+            Map<String, RegionBorder> regionBorders
+    ) {
     }
 
     private record RegionText(Component member, Component visitor) {
@@ -786,16 +861,14 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
+    @RequiredArgsConstructor
     private static final class ActivePanel {
         private final PacketItemDisplay display;
         private final Set<UUID> viewers = new HashSet<>();
         private long emptySince = Long.MIN_VALUE;
-
-        private ActivePanel(PacketItemDisplay display) {
-            this.display = display;
-        }
     }
 
+    @RequiredArgsConstructor
     private static final class Viewer {
         private final UUID playerId;
         private final Set<PanelKey> visible = new HashSet<>();
@@ -807,10 +880,6 @@ public final class PlanetBorderEffects implements Listener {
         private int otherBand = Integer.MIN_VALUE;
         private long lastRefresh = Long.MIN_VALUE;
         private long seenAt = Long.MIN_VALUE;
-
-        private Viewer(UUID playerId) {
-            this.playerId = playerId;
-        }
     }
 
     private record RegionMarker(PacketTextDisplay text, @Nullable Interaction interaction, boolean member) {
