@@ -334,6 +334,9 @@ public final class PlanetBorderEffects implements Listener {
         if (pending != null) {
             if (!pending.future().isDone()) return null;
             this.pendingPanels.remove(key);
+            // The client may have changed chunks since placement was sampled.
+            // Do not spawn a detached display into an unloaded origin chunk.
+            if (!world.isChunkLoaded(pending.chunkX(), pending.chunkZ())) return null;
             try {
                 panel = new ActivePanel(pending.future().join());
                 this.panels.put(key, panel);
@@ -359,7 +362,8 @@ public final class PlanetBorderEffects implements Listener {
         if (this.asynchronousPanelConstruction) {
             final ItemStack item = this.panelItem.clone();
             this.pendingPanels.put(key, new PendingPanel(CompletableFuture.supplyAsync(
-                    () -> constructPanel(placement, item)), this.tickCount));
+                    () -> constructPanel(placement, item)), this.tickCount,
+                    placement.location().getBlockX() >> 4, placement.location().getBlockZ() >> 4));
             return null;
         }
 
@@ -733,7 +737,8 @@ public final class PlanetBorderEffects implements Listener {
     private record PanelKey(PlanetBorderOutline.Segment run, int band) {
     }
 
-    private record PendingPanel(CompletableFuture<PacketItemDisplay> future, long createdAt) {
+    private record PendingPanel(CompletableFuture<PacketItemDisplay> future, long createdAt,
+                                int chunkX, int chunkZ) {
     }
 
     private record PanelPlacement(Location location, float translationX, float translationZ,
