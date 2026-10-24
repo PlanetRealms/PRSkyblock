@@ -64,6 +64,7 @@ public final class PlanetBorderEffects implements Listener {
     private static final int TEXT_UPDATE_TICKS = 20;
     private static final int STATIONARY_REFRESH_TICKS = 40;
     private static final int IDLE_RETENTION_TICKS = 40;
+    private static final int PENDING_RETENTION_TICKS = 40;
 
     private static final int ENTER_RADIUS = 23;
     private static final int EXIT_RADIUS = 28;
@@ -88,7 +89,7 @@ public final class PlanetBorderEffects implements Listener {
     private final ItemStack panelItem;
     private final Map<Long, List<Integer>> runsByChunk = new HashMap<>();
     private final Map<PanelKey, ActivePanel> panels = new HashMap<>();
-    private final Map<PanelKey, CompletableFuture<PacketItemDisplay>> pendingPanels = new HashMap<>();
+    private final Map<PanelKey, PendingPanel> pendingPanels = new HashMap<>();
     private final Map<String, RegionBorder> regionBorders = new HashMap<>();
     private final Map<String, RegionText> regionTexts = new HashMap<>();
     private final Map<UUID, Viewer> viewers = new HashMap<>();
@@ -139,7 +140,7 @@ public final class PlanetBorderEffects implements Listener {
         CompletableFuture.supplyAsync(() -> buildIndex(border, unlocked, config))
                 .whenComplete((index, failure) -> {
                     if (this.closed) return;
-                    this.scheduleSync("planet_border_apply_index", () -> {
+                    this.scheduleSync("planet_border_apply_index_" + generation, () -> {
                         if (this.closed || generation != this.renderGeneration
                                 || this.planet.getBorder() != border) return;
                         if (failure != null) {
@@ -180,8 +181,8 @@ public final class PlanetBorderEffects implements Listener {
         }
         this.viewers.clear();
         this.panels.clear();
-        for (final var future : this.pendingPanels.values())
-            future.cancel(false);
+        for (final var pending : this.pendingPanels.values())
+            pending.future().cancel(false);
         this.pendingPanels.clear();
         this.regionBorders.clear();
         this.runsByChunk.clear();
@@ -234,6 +235,12 @@ public final class PlanetBorderEffects implements Listener {
             this.clearMarkers(viewer);
             iterator.remove();
         }
+
+        // Players may move away before detached displays finish constructing.
+        // Don't let unclaimed futures exhaust MAX_ACTIVE_PANELS forever.
+        this.pendingPanels.entrySet().removeIf(entry ->
+                entry.getValue().future().isDone()
+                        && this.tickCount - entry.getValue().createdAt() >= PENDING_RETENTION_TICKS);
     }
 
     private void updatePlayer(Player player, Viewer viewer, boolean member) {
@@ -323,12 +330,12 @@ public final class PlanetBorderEffects implements Listener {
         ActivePanel panel = this.panels.get(key);
         if (panel != null) return panel;
 
-        final CompletableFuture<PacketItemDisplay> pending = this.pendingPanels.get(key);
+        final PendingPanel pending = this.pendingPanels.get(key);
         if (pending != null) {
-            if (!pending.isDone()) return null;
+            if (!pending.future().isDone()) return null;
             this.pendingPanels.remove(key);
             try {
-                panel = new ActivePanel(pending.join());
+                panel = new ActivePanel(pending.future().join());
                 this.panels.put(key, panel);
                 return panel;
             } catch (CompletionException | java.util.concurrent.CancellationException exception) {
@@ -351,8 +358,8 @@ public final class PlanetBorderEffects implements Listener {
 
         if (this.asynchronousPanelConstruction) {
             final ItemStack item = this.panelItem.clone();
-            this.pendingPanels.put(key, CompletableFuture.supplyAsync(
-                    () -> constructPanel(placement, item)));
+            this.pendingPanels.put(key, new PendingPanel(CompletableFuture.supplyAsync(
+                    () -> constructPanel(placement, item)), this.tickCount));
             return null;
         }
 
@@ -478,7 +485,7 @@ public final class PlanetBorderEffects implements Listener {
         this.panels.keySet().removeIf(key -> !retained.contains(key.run()));
         this.pendingPanels.entrySet().removeIf(entry -> {
             if (retained.contains(entry.getKey().run())) return false;
-            entry.getValue().cancel(false);
+            entry.getValue().future().cancel(false);
             return true;
         });
 
@@ -724,6 +731,9 @@ public final class PlanetBorderEffects implements Listener {
     }
 
     private record PanelKey(PlanetBorderOutline.Segment run, int band) {
+    }
+
+    private record PendingPanel(CompletableFuture<PacketItemDisplay> future, long createdAt) {
     }
 
     private record PanelPlacement(Location location, float translationX, float translationZ,
