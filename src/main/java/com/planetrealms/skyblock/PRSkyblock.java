@@ -102,6 +102,7 @@ import com.planetrealms.skyblock.server.remote.event.RemoteServerStartEvent;
 import com.planetrealms.skyblock.server.remote.event.RemoteServerStopEvent;
 import com.planetrealms.skyblock.setttings.type.AbstractSettingCodec;
 import com.planetrealms.skyblock.task.tick.TickBalancedTasks;
+import com.planetrealms.skyblock.test.SkyblockTestInfrastructure;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.request.TradeRequestManager;
 import com.planetrealms.skyblock.world.WorldManagerConfig;
@@ -160,6 +161,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private GlowingBlocks glowingBlocks;
     private HoloEasy holoEasy;
     private RabbitManager rabbitManager;
+    private SkyblockTestInfrastructure skyblockTestInfrastructure;
     // needs to be RabbitEvent and not only RemoteEvent as ProtocolEvent also comes through here!
     private EventBus<RabbitEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
@@ -285,6 +287,15 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     CustomBlockData.registerListener(this);
 
                     this.loadDataAfterMessageQueueIsInitiated();
+
+                    if (Boolean.TRUE.equals(com.planetrealms.skyblock.config.PRConfig.Test.ENABLED.get())) {
+                        try {
+                            this.skyblockTestInfrastructure = new SkyblockTestInfrastructure(this);
+                            this.skyblockTestInfrastructure.initialize();
+                        } catch (Exception exception) {
+                            throw new IllegalStateException("Could not start the backend test infrastructure", exception);
+                        }
+                    }
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));

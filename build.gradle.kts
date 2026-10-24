@@ -50,6 +50,7 @@ dependencies {
     }
 
     compileOnly("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")
+    implementation("com.planetrealms:PRTestEvents-backend:0.1-SNAPSHOT") { isTransitive = false }
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 

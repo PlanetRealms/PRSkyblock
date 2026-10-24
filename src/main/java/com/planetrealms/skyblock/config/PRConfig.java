@@ -22,6 +22,11 @@ public class PRConfig extends ConfigPropertyClass {
         public static final ConfigProperty<String> URI = new ConfigProperty<>("mongodb.uri");
     }
 
+    public static class Test {
+        public static final ConfigProperty<Boolean> ENABLED = new ConfigProperty<>("test.enabled");
+        public static final ConfigProperty<String> EXCHANGE = new ConfigProperty<>("test.exchange");
+    }
+
     public static class RabbitMQ {
         public static final ConfigProperty<String> HOST = new ConfigProperty<>("rabbitmq.host");
         public static final ConfigProperty<Integer> PORT = new ConfigProperty<>("rabbitmq.port");

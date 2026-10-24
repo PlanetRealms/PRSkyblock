@@ -14,3 +14,6 @@ rabbitmq:
   password: guest
   events-exchange: planetrealms.skyblock.events
   proxy-events-exchange: planetrealms.proxy.events
+test:
+  enabled: false
+  exchange: pr.test.skyblock.events
