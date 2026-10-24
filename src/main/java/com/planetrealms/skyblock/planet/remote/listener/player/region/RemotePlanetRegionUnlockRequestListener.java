@@ -6,7 +6,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.region.ForwardPlanetRegionUnlockEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.region.RemotePlanetRegionUnlockRequestEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -17,12 +17,12 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetRegionUnlockEvent.class)
-public final class ForwardPlanetRegionUnlockListener implements PlanetEventRPCSubscriber<ForwardPlanetRegionUnlockEvent> {
+@PRRemoteListener(RemotePlanetRegionUnlockRequestEvent.class)
+public final class RemotePlanetRegionUnlockRequestListener implements PlanetEventRPCSubscriber<RemotePlanetRegionUnlockRequestEvent> {
 
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(
-            @NotNull ForwardPlanetRegionUnlockEvent event
+            @NotNull RemotePlanetRegionUnlockRequestEvent event
     ) {
         return handleUnlock(event.getPlayerId(), event.getPlanetId(), event.getRegionId())
                 .<RPCResponse<?>>thenApply(result -> RPCResponse.forEvent(event, result))

@@ -11,9 +11,9 @@ import java.util.UUID;
  * Removes a player from the planet hosted on another server.
  */
 @Getter
-public class ForwardPlanetMemberRemoveEvent extends RemotePlanetPlayerRPCEvent<Boolean> {
+public class RemotePlanetMemberRemoveRequestEvent extends RemotePlanetPlayerRPCEvent<Boolean> {
 
-    public ForwardPlanetMemberRemoveEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
+    public RemotePlanetMemberRemoveRequestEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
         super(planetId, playerId);
     }
 

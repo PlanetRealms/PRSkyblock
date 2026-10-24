@@ -8,8 +8,8 @@ import java.util.UUID;
 /**
  * Asks the planet host to purge its world and persistent data, with an acknowledgement.
  */
-public class ForwardPlanetPurgeEvent extends RemotePlanetRPCEvent<Boolean> {
-    public ForwardPlanetPurgeEvent(@NotNull UUID planetId) {
+public class RemotePlanetPurgeRequestEvent extends RemotePlanetRPCEvent<Boolean> {
+    public RemotePlanetPurgeRequestEvent(@NotNull UUID planetId) {
         super(planetId);
     }
 

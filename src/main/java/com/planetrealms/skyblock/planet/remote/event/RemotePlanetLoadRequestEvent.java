@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Getter
 @RequiredArgsConstructor
-public class ForwardPlanetLoadEvent extends RemoteRPCEvent<RemotePlanetData> {
+public class RemotePlanetLoadRequestEvent extends RemoteRPCEvent<RemotePlanetData> {
     private final @NotNull UUID planetId;
 
     @Override

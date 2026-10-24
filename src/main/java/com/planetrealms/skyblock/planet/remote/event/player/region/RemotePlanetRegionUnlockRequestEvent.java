@@ -10,10 +10,10 @@ import java.lang.reflect.Type;
 import java.util.UUID;
 
 @Getter
-public final class ForwardPlanetRegionUnlockEvent extends RemotePlanetPlayerRPCEvent<@Nullable RemotePlanetData> {
+public final class RemotePlanetRegionUnlockRequestEvent extends RemotePlanetPlayerRPCEvent<@Nullable RemotePlanetData> {
     private final @NotNull String regionId;
 
-    public ForwardPlanetRegionUnlockEvent(@NotNull UUID planetId,
+    public RemotePlanetRegionUnlockRequestEvent(@NotNull UUID planetId,
                                           @NotNull UUID playerId,
                                           @NotNull String regionId) {
         super(planetId, playerId);

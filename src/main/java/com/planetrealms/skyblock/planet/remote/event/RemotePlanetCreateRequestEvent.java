@@ -14,10 +14,10 @@ import java.util.UUID;
  * Expects a {@link RemotePlanetLoadEvent} as a response.
  */
 @Getter
-public class ForwardPlanetCreateEvent extends RemotePlayerRPCEvent<RemotePlanetLoadEvent> {
+public class RemotePlanetCreateRequestEvent extends RemotePlayerRPCEvent<RemotePlanetLoadEvent> {
     private final @NotNull String template;
 
-    public ForwardPlanetCreateEvent(@NotNull UUID playerId, @NotNull String template) {
+    public RemotePlanetCreateRequestEvent(@NotNull UUID playerId, @NotNull String template) {
         super(playerId);
         this.template = template;
     }

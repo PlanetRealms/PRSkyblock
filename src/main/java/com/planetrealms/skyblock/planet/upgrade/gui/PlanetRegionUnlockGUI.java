@@ -11,7 +11,7 @@ import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.region.ForwardPlanetRegionUnlockEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.region.RemotePlanetRegionUnlockRequestEvent;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
@@ -42,7 +42,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.region.ForwardPlanetRegionUnlockListener.handleUnlock;
+import static com.planetrealms.skyblock.planet.remote.listener.player.region.RemotePlanetRegionUnlockRequestListener.handleUnlock;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**
@@ -367,7 +367,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                         (server, _) ->
                                 this.finishUnlock(
                                         INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                                                new ForwardPlanetRegionUnlockEvent(planetId, viewerId, regionId),
+                                                new RemotePlanetRegionUnlockRequestEvent(planetId, viewerId, regionId),
                                                 server
                                         ),
                                         viewerId,
