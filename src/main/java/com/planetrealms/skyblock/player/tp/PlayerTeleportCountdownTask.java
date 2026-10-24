@@ -1,18 +1,16 @@
 
 package com.planetrealms.skyblock.player.tp;
 
+import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.impl.CountdownTask;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,14 +22,14 @@ import java.util.function.Function;
 public class PlayerTeleportCountdownTask extends CountdownTask implements Listener {
     private @Nullable TaskContext countdownContext;
 
-    public PlayerTeleportCountdownTask(@NotNull JavaPlugin plugin,
+    public PlayerTeleportCountdownTask(@NotNull PRSkyblock plugin,
                                        @NotNull Set<@NotNull Player> players,
                                        int seconds,
                                        int[] messagesAtSeconds,
                                        @NotNull Function<@NotNull Integer, @NotNull Component> messageSupplier,
                                        @Nullable Consumer<@NotNull CompletionReason> onComplete) {
         super(plugin, players, seconds, messagesAtSeconds, messageSupplier, onComplete);
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        plugin.registerListener(this);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
@@ -52,7 +50,7 @@ public class PlayerTeleportCountdownTask extends CountdownTask implements Listen
 
 
     public void unregister() {
-        HandlerList.unregisterAll(this);
+        ((PRSkyblock) this.getPlugin()).unregisterListener(this);
     }
 
     @Override
