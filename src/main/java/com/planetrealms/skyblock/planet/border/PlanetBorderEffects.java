@@ -4,6 +4,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
+import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
@@ -37,6 +38,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -51,7 +54,9 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 /**
  * Packet-only border panels shared between nearby viewers, plus per-viewer
  * region labels. Only members receive a Bukkit Interaction for opening the GUI.
- * All entity and packet work runs on the main thread.
+ * Collision is updated independently. Immutable render indexes and detached
+ * panel construction are prepared asynchronously, while viewer bookkeeping,
+ * packets, and real Bukkit Interaction entities remain on the main thread.
  */
 @NotNullByDefault
 public final class PlanetBorderEffects implements Listener {
@@ -83,20 +88,23 @@ public final class PlanetBorderEffects implements Listener {
     private final ItemStack panelItem;
     private final Map<Long, List<Integer>> runsByChunk = new HashMap<>();
     private final Map<PanelKey, ActivePanel> panels = new HashMap<>();
+    private final Map<PanelKey, CompletableFuture<PacketItemDisplay>> pendingPanels = new HashMap<>();
     private final Map<String, RegionBorder> regionBorders = new HashMap<>();
     private final Map<String, RegionText> regionTexts = new HashMap<>();
     private final Map<UUID, Viewer> viewers = new HashMap<>();
 
-    private List<PlanetBorderOutline.Segment> runs;
+    private List<PlanetBorderOutline.Segment> runs = List.of();
     private Set<String> unlockedSnapshot = Set.of();
     private @Nullable TaskContext task;
     private long tickCount;
     private boolean packetFailureLogged;
+    private boolean asynchronousPanelConstruction = true;
+    private volatile boolean closed;
+    private long renderGeneration;
 
     public PlanetBorderEffects(PlanetInstance planet) {
         this.planet = planet;
         this.panelItem = this.createPanelItem();
-        this.indexBorder();
     }
 
     public void start() {
@@ -104,12 +112,12 @@ public final class PlanetBorderEffects implements Listener {
             this.scheduleSync("planet_border_sync", this::start);
             return;
         }
-        if (this.task != null) return;
+        if (this.task != null || this.closed) return;
 
-        this.indexRegions();
         Bukkit.getPluginManager().registerEvents(this, INSTANCE);
         this.task = this.planet.getPlanetScheduler().schedule(
                 "planet_border_update", Tasks.timer(INSTANCE, 0L, UPDATE_TICKS, _ -> this.tick()));
+        this.refreshBorder();
     }
 
     public void refreshBorder() {
@@ -117,9 +125,34 @@ public final class PlanetBorderEffects implements Listener {
             this.scheduleSync("planet_border_refresh", this::refreshBorder);
             return;
         }
-        this.stop();
-        this.indexBorder();
-        this.start();
+        if (this.closed || this.task == null) return;
+
+        // Snapshot Bukkit-dependent state on the server thread. The worker
+        // only reads immutable border geometry, region configuration and IDs.
+        final PlanetBorder border = this.planet.getBorder();
+        final var data = this.planet.getPlanetData();
+        final Set<String> unlocked = Set.copyOf(data.getUnlockedRegions());
+        final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
+        this.unlockedSnapshot = unlocked;
+        final long generation = ++this.renderGeneration;
+
+        CompletableFuture.supplyAsync(() -> buildIndex(border, unlocked, config))
+                .whenComplete((index, failure) -> {
+                    if (this.closed) return;
+                    this.scheduleSync("planet_border_apply_index", () -> {
+                        if (this.closed || generation != this.renderGeneration
+                                || this.planet.getBorder() != border) return;
+                        if (failure != null) {
+                            DEBUG_LOGGER.error(DebugSourceImpl.PLANET_REGIONS,
+                                    "Failed to prepare planet border index asynchronously", failure);
+                            // A failed worker must not leave the client stuck
+                            // with an obsolete border indefinitely.
+                            this.applyIndex(buildIndex(border, unlocked, config));
+                            return;
+                        }
+                        this.applyIndex(index);
+                    });
+                });
     }
 
     public void stop() {
@@ -127,6 +160,8 @@ public final class PlanetBorderEffects implements Listener {
             this.scheduleSync("planet_border_stop", this::stop);
             return;
         }
+        this.closed = true;
+        this.renderGeneration++;
         if (this.task != null) {
             this.task.cancel();
             this.task = null;
@@ -145,7 +180,12 @@ public final class PlanetBorderEffects implements Listener {
         }
         this.viewers.clear();
         this.panels.clear();
+        for (final var future : this.pendingPanels.values())
+            future.cancel(false);
+        this.pendingPanels.clear();
         this.regionBorders.clear();
+        this.runsByChunk.clear();
+        this.runs = List.of();
         this.regionTexts.clear();
         this.unlockedSnapshot = Set.of();
     }
@@ -228,10 +268,10 @@ public final class PlanetBorderEffects implements Listener {
 
         final List<Integer> candidates = this.nearbyRuns(location);
         candidates.removeIf(index -> this.runs.get(index).distanceSquared(location)
-                > (viewer.selectedRuns.contains(index)
+                > (viewer.selectedRuns.contains(this.runs.get(index))
                 ? EXIT_RADIUS * EXIT_RADIUS : ENTER_RADIUS * ENTER_RADIUS));
         candidates.sort(Comparator.comparingDouble(index -> this.runs.get(index).distanceSquared(location)
-                - (viewer.selectedRuns.contains(index) ? RETAINED_RUN_PRIORITY : 0)));
+                - (viewer.selectedRuns.contains(this.runs.get(index)) ? RETAINED_RUN_PRIORITY : 0)));
 
         final Set<PanelKey> wanted = new HashSet<>();
         final World world = player.getWorld();
@@ -241,7 +281,7 @@ public final class PlanetBorderEffects implements Listener {
                 final int band = slice == 0 ? centerBand : nextBand;
                 final double bottom = band * PANEL_HEIGHT;
                 if (bottom + PANEL_HEIGHT > world.getMinHeight() && bottom < world.getMaxHeight())
-                    wanted.add(new PanelKey(run, band));
+                    wanted.add(new PanelKey(this.runs.get(run), band));
             }
         }
 
@@ -256,7 +296,10 @@ public final class PlanetBorderEffects implements Listener {
         for (final PanelKey key : wanted) {
             if (viewer.visible.contains(key)) continue;
             final ActivePanel panel = this.obtainPanel(world, key);
-            if (panel == null) continue;
+            if (panel == null) {
+                if (this.pendingPanels.containsKey(key)) viewer.lastRefresh = Long.MIN_VALUE;
+                continue;
+            }
             try {
                 panel.display.show(player);
                 panel.viewers.add(viewer.playerId);
@@ -273,19 +316,49 @@ public final class PlanetBorderEffects implements Listener {
 
         viewer.selectedRuns.clear();
         for (final PanelKey key : viewer.visible)
-            viewer.selectedRuns.add(key.runIndex());
+            viewer.selectedRuns.add(key.run());
     }
 
     private @Nullable ActivePanel obtainPanel(World world, PanelKey key) {
         ActivePanel panel = this.panels.get(key);
         if (panel != null) return panel;
-        if (this.panels.size() >= MAX_ACTIVE_PANELS) {
-            this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty());
-            if (this.panels.size() >= MAX_ACTIVE_PANELS) return null;
+
+        final CompletableFuture<PacketItemDisplay> pending = this.pendingPanels.get(key);
+        if (pending != null) {
+            if (!pending.isDone()) return null;
+            this.pendingPanels.remove(key);
+            try {
+                panel = new ActivePanel(pending.join());
+                this.panels.put(key, panel);
+                return panel;
+            } catch (CompletionException | java.util.concurrent.CancellationException exception) {
+                // Detached creation uses Paper internals, which may change
+                // their threading assumptions between server versions.
+                // Fall back to primary-thread construction if rejected.
+                this.asynchronousPanelConstruction = false;
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_REGIONS,
+                        "Async detached border display creation failed; using main-thread fallback", exception);
+            }
         }
+
+        if (this.panels.size() + this.pendingPanels.size() >= MAX_ACTIVE_PANELS) {
+            this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty());
+            if (this.panels.size() + this.pendingPanels.size() >= MAX_ACTIVE_PANELS) return null;
+        }
+
+        final PanelPlacement placement = this.preparePanel(world, key);
+        if (placement == null) return null;
+
+        if (this.asynchronousPanelConstruction) {
+            final ItemStack item = this.panelItem.clone();
+            this.pendingPanels.put(key, CompletableFuture.supplyAsync(
+                    () -> constructPanel(placement, item)));
+            return null;
+        }
+
         try {
-            panel = this.createPanel(world, key);
-            if (panel != null) this.panels.put(key, panel);
+            panel = new ActivePanel(constructPanel(placement, this.panelItem));
+            this.panels.put(key, panel);
             return panel;
         } catch (RuntimeException exception) {
             this.logPacketFailure(exception);
@@ -311,14 +384,16 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private @Nullable ActivePanel createPanel(World world, PanelKey key) {
-        final PlanetBorderOutline.Segment run = this.runs.get(key.runIndex());
+    private @Nullable PanelPlacement preparePanel(World world, PanelKey key) {
+        final PlanetBorderOutline.Segment run = key.run();
         final double centerX = (run.startX() + run.endX()) / 2;
         final double centerZ = (run.startZ() + run.endZ()) / 2;
         double x = centerX;
         double z = centerZ;
         boolean centered = true;
 
+        // World chunk state is sampled on the primary thread, never by
+        // the detached display constructor running in the worker.
         if (!world.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4)) {
             if (world.isChunkLoaded((int) Math.floor(run.startX()) >> 4,
                     (int) Math.floor(run.startZ()) >> 4)) {
@@ -333,32 +408,87 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         final float yaw = (float) -Math.atan2(run.endZ() - run.startZ(), run.endX() - run.startX());
-        final PacketItemDisplay display = new PacketItemDisplay(
+        return new PanelPlacement(
                 new Location(world, x, key.band() * PANEL_HEIGHT + PANEL_HEIGHT / 2, z),
-                this.panelItem,
-                new Vector3f((float) (centerX - x), 0, (float) (centerZ - z)),
-                new Quaternionf().rotationY(yaw),
-                new Vector3f((float) run.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
-                (float) (run.length() * (centered ? 1 : 2) + 1),
-                (float) PANEL_HEIGHT + 1
-        );
-        return new ActivePanel(display);
+                (float) (centerX - x), (float) (centerZ - z), yaw,
+                (float) run.length(), (float) (run.length() * (centered ? 1 : 2) + 1));
     }
 
-    private void indexBorder() {
-        this.runs = this.planet.getBorder().getOutline().getSegments();
-        this.runsByChunk.clear();
-        for (int index = 0; index < this.runs.size(); index++) {
-            final var run = this.runs.get(index);
+    private static PacketItemDisplay constructPanel(PanelPlacement placement, ItemStack item) {
+        return new PacketItemDisplay(
+                placement.location(), item,
+                new Vector3f(placement.translationX(), 0, placement.translationZ()),
+                new Quaternionf().rotationY(placement.yaw()),
+                new Vector3f(placement.length(), (float) PANEL_HEIGHT, PANEL_DEPTH),
+                placement.displayWidth(), (float) PANEL_HEIGHT + 1
+        );
+    }
+
+    private static RenderIndex buildIndex(PlanetBorder border, Set<String> unlocked, PlanetRegionsConfig config) {
+        final List<PlanetBorderOutline.Segment> runs = border.getOutline().getSegments();
+        final Map<Long, List<Integer>> runsByChunk = new HashMap<>();
+        for (int index = 0; index < runs.size(); index++) {
+            final var run = runs.get(index);
             final int minX = (int) Math.floor(Math.min(run.startX(), run.endX())) >> 4;
             final int maxX = (int) Math.floor(Math.max(run.startX(), run.endX())) >> 4;
             final int minZ = (int) Math.floor(Math.min(run.startZ(), run.endZ())) >> 4;
             final int maxZ = (int) Math.floor(Math.max(run.startZ(), run.endZ())) >> 4;
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++)
-                    this.runsByChunk.computeIfAbsent(chunkKey(x, z), _ -> new ArrayList<>()).add(index);
+                    runsByChunk.computeIfAbsent(chunkKey(x, z), _ -> new ArrayList<>()).add(index);
             }
         }
+
+        final Map<String, RegionBorder> regionBorders = new HashMap<>();
+        for (final PlanetRegionConfig locked : config.getRegions().values()) {
+            if (!config.canUnlock(unlocked, locked.id())) continue;
+            final Map<Long, List<BoundaryPoint>> edges = new HashMap<>();
+            for (final String ownedId : unlocked) {
+                for (final var contact : config.getBorderContacts(ownedId, locked.id()))
+                    addEdge(edges, new BoundaryPoint(
+                            contact.x(), contact.z(), contact.insideX(), contact.insideZ()));
+            }
+            if (!edges.isEmpty()) regionBorders.put(locked.id(), new RegionBorder(locked, edges));
+        }
+        return new RenderIndex(runs, runsByChunk, regionBorders);
+    }
+
+    private void applyIndex(RenderIndex index) {
+        final Set<PlanetBorderOutline.Segment> retained = new HashSet<>(index.runs());
+        // Identity is the geometry, not the index in a newly-created outline.
+        // Retain unchanged client entities and their viewer subscriptions.
+        for (final Viewer viewer : this.viewers.values()) {
+            final Player player = Bukkit.getPlayer(viewer.playerId);
+            final Iterator<PanelKey> iterator = viewer.visible.iterator();
+            while (iterator.hasNext()) {
+                final PanelKey key = iterator.next();
+                if (retained.contains(key.run())) continue;
+                this.releasePanel(player, viewer.playerId, key);
+                iterator.remove();
+            }
+            viewer.selectedRuns.retainAll(retained);
+            viewer.lastRefresh = Long.MIN_VALUE;
+
+            for (final String id : List.copyOf(viewer.markers.keySet())) {
+                if (!index.regionBorders().containsKey(id))
+                    this.removeMarker(viewer, id);
+            }
+        }
+
+        this.panels.keySet().removeIf(key -> !retained.contains(key.run()));
+        this.pendingPanels.entrySet().removeIf(entry -> {
+            if (retained.contains(entry.getKey().run())) return false;
+            entry.getValue().cancel(false);
+            return true;
+        });
+
+        this.runs = index.runs();
+        this.runsByChunk.clear();
+        this.runsByChunk.putAll(index.runsByChunk());
+        this.regionBorders.clear();
+        this.regionBorders.putAll(index.regionBorders());
+        this.regionTexts.keySet().retainAll(this.regionBorders.keySet());
+        this.refreshTexts();
     }
 
     private List<Integer> nearbyRuns(Location location) {
@@ -414,27 +544,6 @@ public final class PlanetBorderEffects implements Listener {
             if (marker != null && marker.text.isInChunk(chunkX, chunkZ))
                 this.removeMarker(viewer, id);
         }
-    }
-
-    private void indexRegions() {
-        this.regionBorders.clear();
-        this.regionTexts.clear();
-        final var data = this.planet.getPlanetData();
-        this.unlockedSnapshot = Set.copyOf(data.getUnlockedRegions());
-        final var config = data.getPlanetConfig().regionsConfig();
-
-        for (final PlanetRegionConfig locked : config.getRegions().values()) {
-            if (!config.canUnlock(this.unlockedSnapshot, locked.id())) continue;
-            final Map<Long, List<BoundaryPoint>> edges = new HashMap<>();
-            for (final String ownedId : this.unlockedSnapshot) {
-                for (final var contact : config.getBorderContacts(ownedId, locked.id()))
-                    addEdge(edges, new BoundaryPoint(
-                            contact.x(), contact.z(), contact.insideX(), contact.insideZ()
-                    ));
-            }
-            if (!edges.isEmpty()) this.regionBorders.put(locked.id(), new RegionBorder(locked, edges));
-        }
-        this.refreshTexts();
     }
 
     private static void addEdge(Map<Long, List<BoundaryPoint>> edges, BoundaryPoint point) {
@@ -614,7 +723,16 @@ public final class PlanetBorderEffects implements Listener {
         return ((long) x << 32) ^ (z & 0xffffffffL);
     }
 
-    private record PanelKey(int runIndex, int band) {
+    private record PanelKey(PlanetBorderOutline.Segment run, int band) {
+    }
+
+    private record PanelPlacement(Location location, float translationX, float translationZ,
+                                  float yaw, float length, float displayWidth) {
+    }
+
+    private record RenderIndex(List<PlanetBorderOutline.Segment> runs,
+                               Map<Long, List<Integer>> runsByChunk,
+                               Map<String, RegionBorder> regionBorders) {
     }
 
     private record RegionText(Component member, Component visitor) {
@@ -666,7 +784,7 @@ public final class PlanetBorderEffects implements Listener {
     private static final class Viewer {
         private final UUID playerId;
         private final Set<PanelKey> visible = new HashSet<>();
-        private final Set<Integer> selectedRuns = new HashSet<>();
+        private final Set<PlanetBorderOutline.Segment> selectedRuns = new HashSet<>();
         private final Map<String, RegionMarker> markers = new HashMap<>();
         private double lastX = Double.NaN;
         private double lastZ = Double.NaN;
