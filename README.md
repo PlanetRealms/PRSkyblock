@@ -14,6 +14,12 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 
 ---
 
+## Player Glows
+
+Glow colors (including rainbow) and visibility animations (such as blinking) are configured separately. See [Player glow configuration and commands](docs/player-glows.md).
+
+---
+
 ## How Worlds Are Handled
 
 Worlds in this system operate based on the concept of **start world templates**. These serve as the foundation for creating individualized player worlds and must be prepared in advance. You can now define and use **multiple start worlds**, enabling diverse world templates within the same system.
