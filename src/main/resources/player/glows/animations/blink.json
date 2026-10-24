@@ -1,0 +1,7 @@
+{
+  "durationTicks": 20,
+  "keyframes": [
+    { "tick": 0, "visible": true },
+    { "tick": 10, "visible": false }
+  ]
+}

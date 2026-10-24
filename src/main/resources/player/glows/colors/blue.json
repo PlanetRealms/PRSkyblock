@@ -1,0 +1,6 @@
+{
+  "durationTicks": 20,
+  "keyframes": [
+    { "tick": 0, "color": "BLUE" }
+  ]
+}
