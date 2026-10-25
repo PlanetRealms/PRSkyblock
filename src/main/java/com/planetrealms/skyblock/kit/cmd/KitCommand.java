@@ -62,12 +62,14 @@ public class KitCommand extends PaperUsageCommandTree {
 
         final long lastUsed = prPlayer.getLastKitUsage().getOrDefault(kitConfig.getId(), 0L);
         final long timeLeft = (lastUsed + kitConfig.getCooldownMillis() - System.currentTimeMillis());
-        player.sendMessage(ColorUtils.color(
-                PRMessages.KIT_ON_COOLDOWN.get(),
-                Placeholder.parsed("time", TimeUtils.formatTime(timeLeft / 1000))
-        ));
-        sounds.get("kit-on-cooldown").play(player);
-        
+        if (timeLeft > 0) {
+            player.sendMessage(ColorUtils.color(
+                    PRMessages.KIT_ON_COOLDOWN.get(),
+                    Placeholder.parsed("time", TimeUtils.formatTime(timeLeft / 1000))
+            ));
+            sounds.get("kit-on-cooldown").play(player);
+        }
+
         final PlayerRequirementContext requirementContext = new PlayerRequirementContext(prPlayer);
         final List<ActionRequirement> failedRequirements = kitConfig.getRequirements().stream()
                 .filter(requirement -> !requirement.isMet(requirementContext))
@@ -86,7 +88,7 @@ public class KitCommand extends PaperUsageCommandTree {
             });
             return;
         }
-        
+
         if (!InvUtils.canFit(player.getInventory(), kitConfig.getItems())) {
             player.sendMessage(ColorUtils.color(PRMessages.KIT_TAKE_NOT_ENOUGH_SPACE.get()));
             sounds.get("kit-take-not-enough-space").play(player);
