@@ -18,6 +18,12 @@
 # Changes to the number/order of lines or geometry require a hologram reload.
 
 planet:
+  page-names:
+    PLANET_TOTAL_POINTS: "Total Points"
+    PLANET_MINING: "Mining"
+    PLANET_FARMING: "Farming"
+    PLANET_SLAYING: "Slaying"
+    PLANET_FISHING: "Fishing"
   lines:
     - "<gold><bold>Top Planets</bold>"
     - "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)"
