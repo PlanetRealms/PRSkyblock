@@ -25,8 +25,10 @@ public enum LeaderboardHologramType {
         }
 
         // Existing hologram locations used the individual planet ranking names.
-        if (name.startsWith("PLANET_"))
-            return PLANET;
+        for (LeaderboardType page : PLANET.getPages()) {
+            if (page.name().equalsIgnoreCase(name))
+                return PLANET;
+        }
 
         return null;
     }
