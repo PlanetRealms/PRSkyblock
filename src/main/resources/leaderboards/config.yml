@@ -11,7 +11,7 @@
 #   <page>, <page_number>, <total_pages>, <next_page>, <hologram_id>, <leaderboard_type>
 #
 # Entries use existing "entry"/"no-entry" formats. A custom "personal-entry" may use
-# <place>, <entry>, <points> (money/planet/custom) or <playtime> (playtime).
+# <place>, <entry>, <points> (money/planet) or <playtime> (playtime).
 # An empty "personal-unranked" reserves an invisible line for players not ranked.
 # The geometry (line-spacing and planet click-width) is applied when the hologram is created.
 # Reload leaderboard holograms after editing the layout to rebuild their line entities.
