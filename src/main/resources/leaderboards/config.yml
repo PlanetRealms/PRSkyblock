@@ -1,12 +1,47 @@
+# Complete hologram layout is configurable for each hologram type.
+#
+# Each item in "layout" creates one line, except:
+#   "<header>"  expands to the current leaderboard's configured header lines.
+#   "<entries>" expands to "entries-count" ranked lines (including empty slots).
+#   "<personal>" adds one line showing the viewer's own score/rank, or "personal-unranked".
+#   "<page-title>" and "<click-hint>" use planet.hologram.page-title/click-hint.
+#
+# Any other layout item is a MiniMessage-formatted line. Blank strings create blank lines.
+# Dynamic tokens available within regular layout strings:
+#   <page>, <page_number>, <total_pages>, <next_page>, <hologram_id>, <leaderboard_type>
+#
+# Entries use existing "entry"/"no-entry" formats. A custom "personal-entry" may use
+# <place>, <entry>, <points> (money/planet/custom) or <playtime> (playtime).
+# An empty "personal-unranked" reserves an invisible line for players not ranked.
+# The geometry (line-spacing and planet click-width) is applied when the hologram is created.
+# Reload leaderboard holograms after editing the layout to rebuild their line entities.
+
 planet:
   hologram:
-    # Page selection is per player: click the hologram to cycle through total points and skills.
-    # Available: <page>, <page_number>, <total_pages>
+    layout:
+      - "<page-title>"
+      - "<click-hint>"
+      - "<header>"
+      - "<entries>"
+      - "<personal>"
+    entries-count: 10
+    line-spacing: 0.25
+    click-width: 3.0
     page-title: "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)"
     click-hint: "<aqua>Click to view the next leaderboard"
+    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+    personal-unranked: ""
 
 player-playtime:
   hologram:
+    layout:
+      - "<header>"
+      - "<entries>"
+      - "<personal>"
+    entries-count: 10
+    line-spacing: 0.25
+    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
+    personal-unranked: ""
     header:
       - "<gold><bold>Top Players</bold> <gray><italic>(Playtime)"
       - ""
@@ -15,6 +50,14 @@ player-playtime:
 
 player:
   hologram:
+    layout:
+      - "<header>"
+      - "<entries>"
+      - "<personal>"
+    entries-count: 10
+    line-spacing: 0.25
+    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+    personal-unranked: ""
     header:
       - "<gold><bold>Top Players</bold> <gray><italic>(<currency>)"
       - ""
@@ -36,3 +79,16 @@ planet-skill:
       - ""
     entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
     no-entry: "<dark_gray>#<place>. ------"
+
+# Fallback layout for previously saved custom leaderboard holograms.
+# Their individual header/entry/no-entry formats remain defined in custom.json.
+custom:
+  hologram:
+    layout:
+      - "<header>"
+      - "<entries>"
+      - "<personal>"
+    entries-count: 10
+    line-spacing: 0.25
+    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+    personal-unranked: ""
