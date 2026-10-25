@@ -14,9 +14,7 @@ public class LeaderboardHologramTypeArgument extends CustomArgument<LeaderboardH
         super(new StringArgument("type"), info -> {
             final LeaderboardHologramType type = LeaderboardHologramType.fromName(info.input());
             if (type == null)
-                throw CustomArgumentException.fromAdventureComponent(
-                        ColorUtils.color("<red>Unknown hologram type: " + info.input())
-                );
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color("<red>Unknown hologram type: " + info.input()));
 
             return type;
         });
