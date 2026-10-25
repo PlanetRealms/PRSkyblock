@@ -31,6 +31,10 @@ public abstract class AbstractLeaderboard {
         return List.copyOf(this.entries);
     }
 
+    public synchronized @NotNull List<@NotNull LeaderboardEntry> getTopEntries(int limit) {
+        return List.copyOf(this.entries.subList(0, Math.min(Math.max(0, limit), this.entries.size())));
+    }
+
     public synchronized void addEntry(@NotNull LeaderboardEntry entry) {
         if (this.loading) {
             this.entries.add(entry);
