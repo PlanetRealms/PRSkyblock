@@ -50,14 +50,6 @@ public class LeaderboardConfig extends ConfigPropertyClass {
         public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>("player.hologram.no-entry");
     }
 
-    public static class Custom {
-        public static final ConfigProperty<List<String>> HOLOGRAM_LAYOUT = new ConfigProperty<>("custom.hologram.layout");
-        public static final ConfigProperty<Integer> HOLOGRAM_ENTRIES_COUNT = new ConfigProperty<>("custom.hologram.entries-count");
-        public static final ConfigProperty<Double> HOLOGRAM_LINE_SPACING = new ConfigProperty<>("custom.hologram.line-spacing");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_ENTRY = new ConfigProperty<>("custom.hologram.personal-entry");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_UNRANKED = new ConfigProperty<>("custom.hologram.personal-unranked");
-    }
-
     public static class PlanetGlobal {
         public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("planet-global.hologram.header");
         public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("planet-global.hologram.entry");
