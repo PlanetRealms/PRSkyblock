@@ -10,6 +10,7 @@ import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
+import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -51,7 +52,7 @@ public class PlayerPlaytimeTask extends AbstractTask {
             if (leaderboard != null)
                 leaderboard.modifyEntry(new LeaderboardEntry(prPlayer.getPlayerId(), previous), current);
 
-            prPlayer.postRemoteChange();
+            this.plugin.getTaskScheduler().schedule(Tasks.sync(this.plugin, ctx -> prPlayer.postRemoteChange()));
         }
     }
 }
