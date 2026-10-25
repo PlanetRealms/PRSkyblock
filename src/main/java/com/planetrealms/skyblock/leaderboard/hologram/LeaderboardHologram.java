@@ -128,8 +128,11 @@ public class LeaderboardHologram extends Hologram {
         matcher.appendTail(result);
 
         final int pageIndex = this.getPageIndex(player);
-        final String formatted = result.toString()
-                .replace("<personal>", this.getPersonalLine(player))
+        String formatted = result.toString();
+        if (formatted.contains("<personal>"))
+            formatted = formatted.replace("<personal>", this.getPersonalLine(player));
+
+        formatted = formatted
                 .replace("<hologram_id>", this.hologramData.id())
                 .replace("<leaderboard_type>", leaderboardName)
                 .replace("<page_number>", String.valueOf(pageIndex + 1))
