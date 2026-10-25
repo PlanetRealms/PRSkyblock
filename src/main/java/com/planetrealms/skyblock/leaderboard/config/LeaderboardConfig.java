@@ -1,16 +1,14 @@
 package com.planetrealms.skyblock.leaderboard.config;
 
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramType;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.List;
 
-/**
- * Configuration for leaderboards.
- * This configuration file contains settings that apply to leaderboards.
- */
 public class LeaderboardConfig extends ConfigPropertyClass {
 
     public LeaderboardConfig() {
@@ -18,47 +16,61 @@ public class LeaderboardConfig extends ConfigPropertyClass {
     }
 
     public static class Planet {
-        public static final ConfigProperty<String> HOLOGRAM_PAGE_TITLE = new ConfigProperty<>("planet.hologram.page-title");
-        public static final ConfigProperty<String> HOLOGRAM_CLICK_HINT = new ConfigProperty<>("planet.hologram.click-hint");
-        public static final ConfigProperty<List<String>> HOLOGRAM_LAYOUT = new ConfigProperty<>("planet.hologram.layout");
-        public static final ConfigProperty<Integer> HOLOGRAM_ENTRIES_COUNT = new ConfigProperty<>("planet.hologram.entries-count");
-        public static final ConfigProperty<Double> HOLOGRAM_LINE_SPACING = new ConfigProperty<>("planet.hologram.line-spacing");
-        public static final ConfigProperty<Double> HOLOGRAM_CLICK_WIDTH = new ConfigProperty<>("planet.hologram.click-width");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_ENTRY = new ConfigProperty<>("planet.hologram.personal-entry");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_UNRANKED = new ConfigProperty<>("planet.hologram.personal-unranked");
+        public static final ConfigProperty<List<String>> LINES = new ConfigProperty<>("planet.lines");
+        public static final ConfigProperty<String> ENTRY = new ConfigProperty<>("planet.entry");
+        public static final ConfigProperty<String> NO_ENTRY = new ConfigProperty<>("planet.no-entry");
+        public static final ConfigProperty<String> PERSONAL_ENTRY = new ConfigProperty<>("planet.personal-entry");
+        public static final ConfigProperty<String> PERSONAL_UNRANKED = new ConfigProperty<>("planet.personal-unranked");
+        public static final ConfigProperty<Double> LINE_SPACING = new ConfigProperty<>("planet.line-spacing");
+        public static final ConfigProperty<Double> CLICK_WIDTH = new ConfigProperty<>("planet.click-width");
+    }
+
+    public static class PlayerMoney {
+        public static final ConfigProperty<List<String>> LINES = new ConfigProperty<>("player-money.lines");
+        public static final ConfigProperty<String> ENTRY = new ConfigProperty<>("player-money.entry");
+        public static final ConfigProperty<String> NO_ENTRY = new ConfigProperty<>("player-money.no-entry");
+        public static final ConfigProperty<String> PERSONAL_ENTRY = new ConfigProperty<>("player-money.personal-entry");
+        public static final ConfigProperty<String> PERSONAL_UNRANKED = new ConfigProperty<>("player-money.personal-unranked");
+        public static final ConfigProperty<Double> LINE_SPACING = new ConfigProperty<>("player-money.line-spacing");
     }
 
     public static class PlayerPlaytime {
-        public static final ConfigProperty<List<String>> HOLOGRAM_LAYOUT = new ConfigProperty<>("player-playtime.hologram.layout");
-        public static final ConfigProperty<Integer> HOLOGRAM_ENTRIES_COUNT = new ConfigProperty<>("player-playtime.hologram.entries-count");
-        public static final ConfigProperty<Double> HOLOGRAM_LINE_SPACING = new ConfigProperty<>("player-playtime.hologram.line-spacing");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_ENTRY = new ConfigProperty<>("player-playtime.hologram.personal-entry");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_UNRANKED = new ConfigProperty<>("player-playtime.hologram.personal-unranked");
-        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("player-playtime.hologram.header");
-        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("player-playtime.hologram.entry");
-        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>("player-playtime.hologram.no-entry");
+        public static final ConfigProperty<List<String>> LINES = new ConfigProperty<>("player-playtime.lines");
+        public static final ConfigProperty<String> ENTRY = new ConfigProperty<>("player-playtime.entry");
+        public static final ConfigProperty<String> NO_ENTRY = new ConfigProperty<>("player-playtime.no-entry");
+        public static final ConfigProperty<String> PERSONAL_ENTRY = new ConfigProperty<>("player-playtime.personal-entry");
+        public static final ConfigProperty<String> PERSONAL_UNRANKED = new ConfigProperty<>("player-playtime.personal-unranked");
+        public static final ConfigProperty<Double> LINE_SPACING = new ConfigProperty<>("player-playtime.line-spacing");
     }
 
-    public static class Player {
-        public static final ConfigProperty<List<String>> HOLOGRAM_LAYOUT = new ConfigProperty<>("player.hologram.layout");
-        public static final ConfigProperty<Integer> HOLOGRAM_ENTRIES_COUNT = new ConfigProperty<>("player.hologram.entries-count");
-        public static final ConfigProperty<Double> HOLOGRAM_LINE_SPACING = new ConfigProperty<>("player.hologram.line-spacing");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_ENTRY = new ConfigProperty<>("player.hologram.personal-entry");
-        public static final ConfigProperty<String> HOLOGRAM_PERSONAL_UNRANKED = new ConfigProperty<>("player.hologram.personal-unranked");
-        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("player.hologram.header");
-        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("player.hologram.entry");
-        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>("player.hologram.no-entry");
+    public record Hologram(
+            @NotNull List<String> lines,
+            @NotNull String entry,
+            @NotNull String noEntry,
+            @NotNull String personalEntry,
+            @NotNull String personalUnranked,
+            double lineSpacing,
+            double clickWidth
+    ) {
     }
 
-    public static class PlanetGlobal {
-        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("planet-global.hologram.header");
-        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("planet-global.hologram.entry");
-        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>("planet-global.hologram.no-entry");
-    }
-
-    public static class PlanetSkill {
-        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("planet-skill.hologram.header");
-        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("planet-skill.hologram.entry");
-        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>("planet-skill.hologram.no-entry");
+    public static @NotNull Hologram getHologram(@NotNull LeaderboardHologramType type) {
+        return switch (type) {
+            case PLANET -> new Hologram(
+                    Planet.LINES.get(), Planet.ENTRY.get(), Planet.NO_ENTRY.get(),
+                    Planet.PERSONAL_ENTRY.get(), Planet.PERSONAL_UNRANKED.get(),
+                    Planet.LINE_SPACING.get(), Planet.CLICK_WIDTH.get()
+            );
+            case PLAYER_MONEY -> new Hologram(
+                    PlayerMoney.LINES.get(), PlayerMoney.ENTRY.get(), PlayerMoney.NO_ENTRY.get(),
+                    PlayerMoney.PERSONAL_ENTRY.get(), PlayerMoney.PERSONAL_UNRANKED.get(),
+                    PlayerMoney.LINE_SPACING.get(), 0.0
+            );
+            case PLAYER_PLAYTIME -> new Hologram(
+                    PlayerPlaytime.LINES.get(), PlayerPlaytime.ENTRY.get(), PlayerPlaytime.NO_ENTRY.get(),
+                    PlayerPlaytime.PERSONAL_ENTRY.get(), PlayerPlaytime.PERSONAL_UNRANKED.get(),
+                    PlayerPlaytime.LINE_SPACING.get(), 0.0
+            );
+        };
     }
 }
