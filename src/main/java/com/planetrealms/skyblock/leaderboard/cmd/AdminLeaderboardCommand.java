@@ -69,7 +69,9 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("hologram"),
                         new LiteralArgument("list")
-                                .executes((sender, args) -> this.listHolograms(sender))
+                                .executes((sender, args) -> {
+                                    this.listHolograms(sender);
+                                })
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("hologram"),
