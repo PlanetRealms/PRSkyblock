@@ -1,69 +1,60 @@
 package com.planetrealms.skyblock.leaderboard.hologram;
 
-import com.planetrealms.commons.utils.ComponentUtils;
+import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardType;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
 public class LeaderboardHologramLinesManager {
-    private volatile Map<String, CachedLines> lines = Map.of();
+    private volatile Map<String, List<TopEntry>> entries = Map.of();
 
-    public @NotNull List<String> getHeader(@NotNull String leaderboardType) {
-        final CachedLines cached = this.lines.get(leaderboardType);
-        return cached == null ? List.of() : cached.header();
-    }
-
-    public @NotNull String getRankLine(@NotNull String leaderboardType, int rankIndex) {
-        final CachedLines cached = this.lines.get(leaderboardType);
-        return cached == null || rankIndex >= cached.entries().size()
-                ? "" : cached.entries().get(rankIndex);
+    public @Nullable TopEntry getEntry(@NotNull String leaderboardType, int place) {
+        final List<TopEntry> top = this.entries.get(leaderboardType);
+        return top == null || place < 1 || place > top.size() ? null : top.get(place - 1);
     }
 
     public void refresh(@NotNull String leaderboardType) {
-        for (LeaderboardType type : LeaderboardType.values()) {
-            if (!type.name().equals(leaderboardType)) continue;
-
-            final Map<String, CachedLines> updated = new HashMap<>(this.lines);
-            updated.put(leaderboardType, this.buildLines(type));
-            this.lines = Map.copyOf(updated);
-            return;
-        }
+        final LeaderboardType type = LeaderboardType.valueOf(leaderboardType);
+        final Map<String, List<TopEntry>> updated = new HashMap<>(this.entries);
+        updated.put(leaderboardType, this.buildEntries(type));
+        this.entries = Map.copyOf(updated);
     }
 
     public void refresh() {
-        final Map<String, CachedLines> updated = new HashMap<>();
+        final Map<String, List<TopEntry>> updated = new HashMap<>();
         for (LeaderboardType type : LeaderboardType.values())
-            updated.put(type.name(), this.buildLines(type));
+            updated.put(type.name(), this.buildEntries(type));
 
-        this.lines = Map.copyOf(updated);
+        this.entries = Map.copyOf(updated);
     }
 
-    private @NotNull CachedLines buildLines(@NotNull LeaderboardType type) {
+    private @NotNull List<TopEntry> buildEntries(@NotNull LeaderboardType type) {
         final AbstractLeaderboard leaderboard = type.getLeaderboard();
-        final List<String> header = new ArrayList<>();
-        for (Component component : leaderboard.getHologramHeader())
-            header.add(ComponentUtils.toColoredLegacy(component));
+        final int count = LeaderboardConfig.getHologram(LeaderboardHologramType.forLeaderboard(type)).getMaxRank();
 
-        final int entryCount = LeaderboardHologramLayout.forLeaderboard(type).entryCount();
-        final List<LeaderboardEntry> top = leaderboard.getTopEntries(entryCount);
-        final List<String> entries = new ArrayList<>(entryCount);
-
-        for (int place = 1; place <= entryCount; place++) {
-            entries.add(top.size() >= place
-                    ? leaderboard.getHologramEntry(top.get(place - 1), place)
-                    : leaderboard.getNoHologramEntry(place));
-        }
-
-        return new CachedLines(List.copyOf(header), List.copyOf(entries));
+        return leaderboard.getTopEntries(count).stream()
+                .map(entry -> new TopEntry(
+                        INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
+                        getValue(type, entry)
+                ))
+                .toList();
     }
 
-    private record CachedLines(@NotNull List<String> header, @NotNull List<String> entries) {
+    public static @NotNull String getValue(@NotNull LeaderboardType type, @NotNull LeaderboardEntry entry) {
+        return type == LeaderboardType.PLAYER_PLAYTIME
+                ? TimeUtils.formatTime((long) entry.getValue() / 1000L)
+                : String.valueOf((int) entry.getValue());
+    }
+
+    public record TopEntry(@NotNull String name, @NotNull String value) {
     }
 }
