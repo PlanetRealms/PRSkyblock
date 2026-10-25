@@ -135,6 +135,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
             }
 
             int legacyNumber = 1;
+            final Set<String> assigned = new HashSet<>();
             boolean migrated = false;
             for (LeaderboardHologramData data : locations) {
                 final LeaderboardHologramType type = LeaderboardHologramType.fromName(data.leaderboardType());
@@ -142,13 +143,14 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
                     continue;
 
                 String id = data.id();
-                if (id == null || id.isBlank()) {
+                if (id == null || id.isBlank() || assigned.contains(id.toLowerCase(java.util.Locale.ROOT))) {
                     do {
                         id = "legacy-" + legacyNumber++;
                     } while (reserved.contains(id));
                     reserved.add(id);
                     migrated = true;
                 }
+                assigned.add(id.toLowerCase(java.util.Locale.ROOT));
 
                 final String leaderboardType = type == null ? data.leaderboardType() : type.name();
                 if (!leaderboardType.equals(data.leaderboardType()))
