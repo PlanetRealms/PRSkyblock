@@ -68,7 +68,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboard.getEntries();
+        final List<LeaderboardEntry> entries = this.leaderboard.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
         for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
 
