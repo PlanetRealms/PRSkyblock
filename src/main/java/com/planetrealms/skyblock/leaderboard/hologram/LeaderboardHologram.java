@@ -122,6 +122,11 @@ public class LeaderboardHologram extends Hologram {
             }
         }
 
+        // HoloEasy cannot show a hologram with zero lines (e.g. a layout containing
+        // only <entries> with entries-count: 0). Keep a harmless empty text line.
+        if (this.getLines().isEmpty())
+            this.createLine(player -> "");
+
         if (this.pages.size() > 1) {
             final int textLines = this.getLines().size();
             // Center the Interaction entity over all the rendered text rather than
