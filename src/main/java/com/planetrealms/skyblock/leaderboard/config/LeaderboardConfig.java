@@ -8,6 +8,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class LeaderboardConfig extends ConfigPropertyClass {
 
@@ -17,6 +20,7 @@ public class LeaderboardConfig extends ConfigPropertyClass {
 
     public static class Planet {
         public static final ConfigProperty<List<String>> LINES = new ConfigProperty<>("planet.lines");
+        public static final ConfigProperty<Map<String, String>> PAGE_NAMES = new ConfigProperty<>("planet.page-names");
         public static final ConfigProperty<String> ENTRY = new ConfigProperty<>("planet.entry");
         public static final ConfigProperty<String> NO_ENTRY = new ConfigProperty<>("planet.no-entry");
         public static final ConfigProperty<String> PERSONAL_ENTRY = new ConfigProperty<>("planet.personal-entry");
@@ -52,6 +56,17 @@ public class LeaderboardConfig extends ConfigPropertyClass {
             double lineSpacing,
             double clickWidth
     ) {
+        private static final Pattern RANK_PLACEHOLDER = Pattern.compile("<(?:top|name|value)_([1-9][0-9]*)>");
+
+        public int getMaxRank() {
+            int maxRank = 0;
+            for (String line : this.lines) {
+                final Matcher matcher = RANK_PLACEHOLDER.matcher(line);
+                while (matcher.find())
+                    maxRank = Math.max(maxRank, Math.min(Integer.parseInt(matcher.group(1)), 100));
+            }
+            return maxRank;
+        }
     }
 
     public static @NotNull Hologram getHologram(@NotNull LeaderboardHologramType type) {
