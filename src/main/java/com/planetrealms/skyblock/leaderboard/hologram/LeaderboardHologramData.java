@@ -5,5 +5,5 @@ import org.jetbrains.annotations.NotNull;
 
 public record LeaderboardHologramData(@NotNull String id,
                                       @NotNull LocationData locationData,
-                                      @NotNull String leaderboardType) {
+                                      @NotNull LeaderboardHologramType leaderboardType) {
 }
