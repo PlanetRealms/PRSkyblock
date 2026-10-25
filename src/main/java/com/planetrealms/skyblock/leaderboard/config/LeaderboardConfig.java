@@ -19,6 +19,8 @@ public class LeaderboardConfig extends ConfigPropertyClass {
 
     public static class Planet {
         public static final ConfigProperty<Integer> HOLOGRAM_PAGE_DURATION_SECONDS = new ConfigProperty<>("planet.hologram.page-duration-seconds");
+        public static final ConfigProperty<String> HOLOGRAM_PAGE_TITLE = new ConfigProperty<>("planet.hologram.page-title");
+        public static final ConfigProperty<String> HOLOGRAM_NEXT_PAGE = new ConfigProperty<>("planet.hologram.next-page");
     }
 
     public static class PlayerPlaytime {
