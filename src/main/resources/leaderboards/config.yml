@@ -1,13 +1,9 @@
 planet:
   hologram:
-    # Seconds to display total planet points or each skill before switching.
-    page-duration-seconds: 15
-    # Shown above the normal leaderboard header; updates whenever the page changes.
+    # Page selection is per player: click the hologram to cycle through total points and skills.
     # Available: <page>, <page_number>, <total_pages>
     page-title: "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)"
-    # Shown directly below the page title and updated once per second.
-    # Available: <next_page>, <seconds>
-    next-page: "<gray>Next: <yellow><next_page> <gray>in <aqua><seconds>s"
+    click-hint: "<aqua>Click to view the next leaderboard"
 
 player-playtime:
   hologram:
