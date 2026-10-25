@@ -12,7 +12,6 @@ import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.InteractionLine;
 import org.holoeasy.line.Line;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -26,7 +25,7 @@ public class LeaderboardHologram extends Hologram {
     @Getter
     private final @NotNull LeaderboardHologramData hologramData;
     @Getter
-    private final @Nullable LeaderboardHologramType type;
+    private final @NotNull LeaderboardHologramType type;
     @Getter
     private final @NotNull List<@NotNull String> pages;
     private final @NotNull LeaderboardHologramLayout layout;
@@ -38,10 +37,8 @@ public class LeaderboardHologram extends Hologram {
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
-        this.type = LeaderboardHologramType.fromName(data.leaderboardType());
-        this.pages = this.type == null
-                ? List.of(data.leaderboardType())
-                : this.type.getPages().stream().map(Enum::name).toList();
+        this.type = data.leaderboardType();
+        this.pages = this.type.getPages().stream().map(Enum::name).toList();
         this.layout = LeaderboardHologramLayout.forType(this.type);
 
         // Reset each viewer's page when the hologram disappears for them.
@@ -153,16 +150,11 @@ public class LeaderboardHologram extends Hologram {
     }
 
     private @NotNull String formatLayoutLine(@NotNull String template, @NotNull Player player) {
-        final String raw;
-        if ("<page-title>".equals(template)) {
-            final String configured = LeaderboardConfig.Planet.HOLOGRAM_PAGE_TITLE.get();
-            raw = configured == null ? "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)" : configured;
-        } else if ("<click-hint>".equals(template)) {
-            final String configured = LeaderboardConfig.Planet.HOLOGRAM_CLICK_HINT.get();
-            raw = configured == null ? "<aqua>Click to view the next leaderboard" : configured;
-        } else {
-            raw = template;
-        }
+        final String raw = switch (template) {
+            case "<page-title>" -> LeaderboardConfig.Planet.HOLOGRAM_PAGE_TITLE.get();
+            case "<click-hint>" -> LeaderboardConfig.Planet.HOLOGRAM_CLICK_HINT.get();
+            default -> template;
+        };
 
         final int pageIndex = this.getPageIndex(player);
         final String page = this.getPageName(pageIndex);
