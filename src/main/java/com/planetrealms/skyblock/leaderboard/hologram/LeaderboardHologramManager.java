@@ -4,16 +4,23 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
+import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.scheduler.BukkitTask;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +37,11 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
     private volatile int planetPage = 0;
     private int elapsedPageSeconds = 0;
     private BukkitTask refreshTask;
+
+    @Getter
+    private volatile @NotNull String currentPageLine = "";
+    @Getter
+    private volatile @NotNull String nextPageLine = "";
 
     public LeaderboardHologramManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
@@ -55,6 +67,78 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         this.dirtyLeaderboards.addAll(INSTANCE.getLeaderboardManager().getLeaderboardNames());
     }
 
+    /**
+     * Numeric IDs are derived from a sorted snapshot of live holograms.
+     * A list and subsequent remove command use the same deterministic ordering.
+     */
+    public @NotNull List<@NotNull LeaderboardHologram> getOrderedHolograms() {
+        final List<LeaderboardHologram> holograms = new ArrayList<>(this.getValues());
+        holograms.sort(Comparator
+                .comparing((LeaderboardHologram hologram) -> {
+                    final Location location = LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData());
+                    return location.getWorld() == null ? "" : location.getWorld().getName();
+                })
+                .thenComparingDouble(hologram -> LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData()).getX())
+                .thenComparingDouble(hologram -> LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData()).getY())
+                .thenComparingDouble(hologram -> LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData()).getZ())
+                .thenComparing(hologram -> hologram.getHologramData().leaderboardType()));
+        return List.copyOf(holograms);
+    }
+
+    public @Nullable LeaderboardHologram removeHologram(int id) {
+        final List<LeaderboardHologram> holograms = this.getOrderedHolograms();
+        if (id < 1 || id > holograms.size())
+            return null;
+
+        final LeaderboardHologram hologram = holograms.get(id - 1);
+        hologram.hide(this.pool);
+        this.pool.getHolograms().remove(hologram);
+        this.remove(hologram.getHologramData());
+        this.saveAction();
+        return hologram;
+    }
+
+    public int getRemainingPageSeconds() {
+        return Math.max(1, this.getPageDurationSeconds() - this.elapsedPageSeconds);
+    }
+
+    private int getPageDurationSeconds() {
+        final Integer configured = LeaderboardConfig.Planet.HOLOGRAM_PAGE_DURATION_SECONDS.get();
+        return configured == null ? 15 : Math.max(1, configured);
+    }
+
+    private @NotNull String getPageName(int index) {
+        final LeaderboardType page = LeaderboardHologramType.PLANET.getPages().get(index);
+        return switch (page) {
+            case PLANET_TOTAL_POINTS -> "Total Points";
+            case PLANET_MINING -> "Mining";
+            case PLANET_FARMING -> "Farming";
+            case PLANET_SLAYING -> "Slaying";
+            case PLANET_FISHING -> "Fishing";
+            default -> page.name();
+        };
+    }
+
+    private void refreshPageText() {
+        final int pageCount = LeaderboardHologramType.PLANET.getPages().size();
+        final String currentPage = this.getPageName(this.planetPage);
+        final String nextPage = this.getPageName((this.planetPage + 1) % pageCount);
+        final String configuredTitle = LeaderboardConfig.Planet.HOLOGRAM_PAGE_TITLE.get();
+        final String configuredNext = LeaderboardConfig.Planet.HOLOGRAM_NEXT_PAGE.get();
+
+        this.currentPageLine = ColorUtils.toColoredLegacy(
+                (configuredTitle == null ? "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)" : configuredTitle)
+                        .replace("<page>", currentPage)
+                        .replace("<page_number>", String.valueOf(this.planetPage + 1))
+                        .replace("<total_pages>", String.valueOf(pageCount))
+        );
+        this.nextPageLine = ColorUtils.toColoredLegacy(
+                (configuredNext == null ? "<gray>Next: <yellow><next_page> <gray>in <aqua><seconds>s" : configuredNext)
+                        .replace("<next_page>", nextPage)
+                        .replace("<seconds>", String.valueOf(this.getRemainingPageSeconds()))
+        );
+    }
+
     @Override
     public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
         // A newly created hologram may be the first one on this server. In that case
@@ -71,6 +155,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         if (!super.add(key, value))
             return false;
 
+        this.refreshPageText();
         value.displayLines();
         value.show(this.pool);
         this.startRefreshTask();
@@ -100,6 +185,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
             this.linesManager.refresh();
             this.planetPage = 0;
             this.elapsedPageSeconds = 0;
+            this.refreshPageText();
 
             for (LeaderboardHologramData data : locations) {
                 final LeaderboardHologramType type = LeaderboardHologramType.fromName(data.leaderboardType());
@@ -131,15 +217,20 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
             }
         }
 
-        final Integer configuredDuration = LeaderboardConfig.Planet.HOLOGRAM_PAGE_DURATION_SECONDS.get();
-        final int duration = configuredDuration == null ? 15 : Math.max(1, configuredDuration);
-        if (++this.elapsedPageSeconds < duration) return;
+        final boolean changePage = ++this.elapsedPageSeconds >= this.getPageDurationSeconds();
+        if (changePage) {
+            this.elapsedPageSeconds = 0;
+            this.planetPage = (this.planetPage + 1) % LeaderboardHologramType.PLANET.getPages().size();
+        }
 
-        this.elapsedPageSeconds = 0;
-        this.planetPage = (this.planetPage + 1) % LeaderboardHologramType.PLANET.getPages().size();
+        this.refreshPageText();
         for (LeaderboardHologram hologram : this.pool.getHolograms()) {
-            if (hologram.getType() == LeaderboardHologramType.PLANET)
+            if (hologram.getType() != LeaderboardHologramType.PLANET) continue;
+
+            if (changePage)
                 hologram.update();
+            else
+                hologram.updatePageLines();
         }
     }
 }
