@@ -83,10 +83,13 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
 
             for (LeaderboardHologramData data : locations) {
                 final LeaderboardHologramType type = LeaderboardHologramType.fromName(data.leaderboardType());
-                if (type == null) continue;
+                if (type == null && INSTANCE.getLeaderboardManager().getLeaderboard(data.leaderboardType()) == null)
+                    continue;
 
                 // Convert old PLANET_TOTAL_POINTS / PLANET_<SKILL> locations to a rotating planet hologram.
-                final LeaderboardHologramData normalized = new LeaderboardHologramData(data.locationData(), type.name());
+                final LeaderboardHologramData normalized = new LeaderboardHologramData(
+                        data.locationData(), type == null ? data.leaderboardType() : type.name()
+                );
                 this.add(normalized, new LeaderboardHologram(normalized));
             }
 
