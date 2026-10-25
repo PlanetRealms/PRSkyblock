@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
