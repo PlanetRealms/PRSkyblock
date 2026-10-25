@@ -5,18 +5,31 @@ import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
+import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.scheduler.BukkitTask;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardHologramManager extends SavingDataMapManager<LeaderboardHologramData, LeaderboardHologram> {
     @Getter
     private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
     private final IHologramPool<LeaderboardHologram> pool = PRSkyblock.INSTANCE.getHoloEasy().startPool(128, false, false);
+    private final Set<String> dirtyLeaderboards = ConcurrentHashMap.newKeySet();
+
+    @Getter
+    private int planetPage = 0;
+    private int elapsedPageSeconds = 0;
+    private BukkitTask refreshTask;
 
     public LeaderboardHologramManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
@@ -31,21 +44,19 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
     }
 
     public void reload() {
-        Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
-        this.pool.getHolograms().clear();
-
-        this.linesManager.refresh();
         this.loadAction(false);
     }
 
-    public void updateHolograms() {
-        this.linesManager.refresh();
-        this.pool.getHolograms().forEach(LeaderboardHologram::update);
+    public void markDirty(@NotNull String leaderboardType) {
+        this.dirtyLeaderboards.add(leaderboardType);
+    }
+
+    public void markAllDirty() {
+        this.dirtyLeaderboards.addAll(INSTANCE.getLeaderboardManager().getLeaderboardNames());
     }
 
     @Override
     public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
-        linesManager.init(value.getHologramData().leaderboardType());
         value.displayLines();
         value.show(this.pool);
         return super.add(key, value);
@@ -58,13 +69,54 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
 
     @Override
     public void loadSetAction(@NotNull Object object) {
-        this.updateHolograms();
+        final List<LeaderboardHologramData> locations = (List<LeaderboardHologramData>) object;
 
-        this.clear();
+        // Location files are loaded asynchronously; hologram entities and their tick task belong on the main thread.
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
+            this.pool.getHolograms().clear();
+            this.clear();
 
-        final List<LeaderboardHologramData> locations = ((List<LeaderboardHologramData>) object);
-        locations.stream()
-                .map(LeaderboardHologram::new)
-                .forEach(hologram -> this.add(hologram.getHologramData(), hologram));
+            this.linesManager.refresh();
+            this.planetPage = 0;
+            this.elapsedPageSeconds = 0;
+
+            for (LeaderboardHologramData data : locations) {
+                final LeaderboardHologramType type = LeaderboardHologramType.fromName(data.leaderboardType());
+                if (type == null) continue;
+
+                // Convert old PLANET_TOTAL_POINTS / PLANET_<SKILL> locations to a rotating planet hologram.
+                final LeaderboardHologramData normalized = new LeaderboardHologramData(data.locationData(), type.name());
+                this.add(normalized, new LeaderboardHologram(normalized));
+            }
+
+            if (this.refreshTask == null)
+                this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::tick, 20L, 20L);
+        }));
+    }
+
+    private void tick() {
+        if (!this.dirtyLeaderboards.isEmpty()) {
+            final Set<String> changed = Set.copyOf(this.dirtyLeaderboards);
+            this.dirtyLeaderboards.removeAll(changed);
+
+            for (String name : changed)
+                this.linesManager.refresh(name);
+
+            for (LeaderboardHologram hologram : this.pool.getHolograms()) {
+                if (changed.contains(hologram.getCurrentLeaderboardName()))
+                    hologram.update();
+            }
+        }
+
+        final int duration = Math.max(1, LeaderboardConfig.Planet.HOLOGRAM_PAGE_DURATION_SECONDS.get());
+        if (++this.elapsedPageSeconds < duration) return;
+
+        this.elapsedPageSeconds = 0;
+        this.planetPage = (this.planetPage + 1) % LeaderboardHologramType.PLANET.getPages().size();
+        for (LeaderboardHologram hologram : this.pool.getHolograms()) {
+            if (hologram.getType() == LeaderboardHologramType.PLANET)
+                hologram.update();
+        }
     }
 }
