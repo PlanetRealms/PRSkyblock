@@ -57,7 +57,7 @@ public class CustomLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @NotNull String format) {
         return ColorUtils.toColoredLegacy(
-                (format == null ? this.customLeaderboardType.getHologramEntry() : format)
+                format
                         .replace("<place>", place + "")
                         .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
                         .replace("<points>", (int) entry.getValue() + "")
