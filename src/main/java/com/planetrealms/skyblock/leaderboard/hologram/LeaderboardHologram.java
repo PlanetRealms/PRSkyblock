@@ -43,10 +43,12 @@ public class LeaderboardHologram extends Hologram {
                 : this.type.getPages().stream().map(Enum::name).toList();
 
         // Never retain page selections for players who have left the hologram's viewing range.
-        this.getPvt().setHideEvent(player -> {
-            this.playerPages.remove(player.getUniqueId());
-            this.lastPageClicks.remove(player.getUniqueId());
-        });
+        this.getPvt().setHideEvent(player -> this.clearPlayer(player.getUniqueId()));
+    }
+
+    public void clearPlayer(@NotNull UUID playerId) {
+        this.playerPages.remove(playerId);
+        this.lastPageClicks.remove(playerId);
     }
 
     public int getPageIndex(@NotNull Player player) {
