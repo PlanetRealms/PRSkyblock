@@ -31,6 +31,7 @@ public class LeaderboardHologram extends Hologram {
     private final @NotNull List<@NotNull String> pages;
 
     private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastPageClicks = new ConcurrentHashMap<>();
     private double offset = 0.0;
 
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
@@ -42,7 +43,10 @@ public class LeaderboardHologram extends Hologram {
                 : this.type.getPages().stream().map(Enum::name).toList();
 
         // Never retain page selections for players who have left the hologram's viewing range.
-        this.getPvt().setHideEvent(player -> this.playerPages.remove(player.getUniqueId()));
+        this.getPvt().setHideEvent(player -> {
+            this.playerPages.remove(player.getUniqueId());
+            this.lastPageClicks.remove(player.getUniqueId());
+        });
     }
 
     public int getPageIndex(@NotNull Player player) {
@@ -55,6 +59,11 @@ public class LeaderboardHologram extends Hologram {
 
     public void nextPage(@NotNull Player player) {
         if (this.pages.size() <= 1 || !this.isShownFor(player)) return;
+
+        // Some clients send INTERACT and INTERACT_AT for a single right-click.
+        final long now = System.nanoTime();
+        final Long previous = this.lastPageClicks.put(player.getUniqueId(), now);
+        if (previous != null && now - previous < 200_000_000L) return;
 
         this.playerPages.compute(player.getUniqueId(), (id, page) ->
                 (page == null ? 1 : page + 1) % this.pages.size()
