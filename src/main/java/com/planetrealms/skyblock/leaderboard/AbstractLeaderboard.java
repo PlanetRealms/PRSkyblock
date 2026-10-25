@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,10 +22,6 @@ public abstract class AbstractLeaderboard {
     public abstract @NotNull String getLeaderboardName();
     public abstract void loadAction();
     public abstract @Nullable LeaderboardEntry getEntry(@NotNull Player player);
-    public abstract @NotNull List<@NotNull Component> getHologramHeader();
-    public abstract @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place);
-    public abstract @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @NotNull String format);
-    public abstract @NotNull String getNoHologramEntry(int place);
 
     public synchronized @NotNull List<@NotNull LeaderboardEntry> getEntries() {
         return List.copyOf(this.entries);
