@@ -1,82 +1,90 @@
-# Complete hologram layout is configurable for each of the three hologram types.
+# Every hologram type has its own complete, ordered list of text lines.
+# Edit, reorder, add or remove lines as needed. An empty string creates an empty line.
 #
-# Each item in "layout" creates one line, except:
-#   "<header>"  expands to the current leaderboard's configured header lines.
-#   "<entries>" expands to "entries-count" ranked lines (including empty slots).
-#   "<personal>" adds one line showing the viewer's own score/rank, or "personal-unranked".
-#   "<page-title>" and "<click-hint>" use planet.hologram.page-title/click-hint.
+# Dynamic placeholders:
+#   <top_1> ... <top_N>       Full formatted leaderboard entry, or the no-entry format.
+#   <name_1> ... <name_N>     Player / planet owner name at that rank.
+#   <value_1> ... <value_N>   Score at that rank (time formatted for playtime).
+#   <personal>               Current viewer's entry (or personal-unranked).
+#   <page>                   Current planet category (Total Points, Mining, etc.).
+#   <next_page>              Next planet category.
+#   <page_number>            1-based planet page number.
+#   <total_pages>            Number of planet pages.
+#   <hologram_id>            The hologram's ID.
+#   <leaderboard_type>       ID of the current ranking.
 #
-# Any other layout item is a MiniMessage-formatted line. Blank strings create blank lines.
-# Dynamic tokens available within regular layout strings:
-#   <page>, <page_number>, <total_pages>, <next_page>, <hologram_id>, <leaderboard_type>
-#
-# Entries use existing "entry"/"no-entry" formats. A custom "personal-entry" may use
-# <place>, <entry>, <points> (money/planet) or <playtime> (playtime).
-# An empty "personal-unranked" reserves an invisible line for players not ranked.
-# The geometry (line-spacing and planet click-width) is applied when the hologram is created.
-# Reload leaderboard holograms after editing the layout to rebuild their line entities.
+# <place>, <entry>, <points>, <playtime> are used in the entry and personal-entry
+# formats. Empty ranks use no-entry with <place>. All text accepts MiniMessage.
+# Changes to the number/order of lines or geometry require a hologram reload.
 
 planet:
-  hologram:
-    layout:
-      - "<page-title>"
-      - "<click-hint>"
-      - "<header>"
-      - "<entries>"
-      - "<personal>"
-    entries-count: 10
-    line-spacing: 0.25
-    click-width: 3.0
-    page-title: "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)"
-    click-hint: "<aqua>Click to view the next leaderboard"
-    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    personal-unranked: ""
+  lines:
+    - "<gold><bold>Top Planets</bold>"
+    - "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)"
+    - "<aqua>Click to switch leaderboard"
+    - ""
+    - "<top_1>"
+    - "<top_2>"
+    - "<top_3>"
+    - "<top_4>"
+    - "<top_5>"
+    - "<top_6>"
+    - "<top_7>"
+    - "<top_8>"
+    - "<top_9>"
+    - "<top_10>"
+    - ""
+    - "<gray>Your planet:"
+    - "<personal>"
+  entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+  no-entry: "<dark_gray>#<place>. ------"
+  personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+  personal-unranked: "<dark_gray>Not ranked"
+  line-spacing: 0.25
+  click-width: 3.0
+
+player-money:
+  lines:
+    - "<gold><bold>Top Players</bold> <gray><italic>(Money)"
+    - ""
+    - "<top_1>"
+    - "<top_2>"
+    - "<top_3>"
+    - "<top_4>"
+    - "<top_5>"
+    - "<top_6>"
+    - "<top_7>"
+    - "<top_8>"
+    - "<top_9>"
+    - "<top_10>"
+    - ""
+    - "<gray>Your balance:"
+    - "<personal>"
+  entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+  no-entry: "<dark_gray>#<place>. ------"
+  personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
+  personal-unranked: "<dark_gray>Not ranked"
+  line-spacing: 0.25
 
 player-playtime:
-  hologram:
-    layout:
-      - "<header>"
-      - "<entries>"
-      - "<personal>"
-    entries-count: 10
-    line-spacing: 0.25
-    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
-    personal-unranked: ""
-    header:
-      - "<gold><bold>Top Players</bold> <gray><italic>(Playtime)"
-      - ""
-    entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
-    no-entry: "<dark_gray>#<place>. ------"
-
-player:
-  hologram:
-    layout:
-      - "<header>"
-      - "<entries>"
-      - "<personal>"
-    entries-count: 10
-    line-spacing: 0.25
-    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    personal-unranked: ""
-    header:
-      - "<gold><bold>Top Players</bold> <gray><italic>(<currency>)"
-      - ""
-    entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    no-entry: "<dark_gray>#<place>. ------"
-
-planet-global:
-  hologram:
-    header:
-      - "<gold><bold>Top Planets"
-      - ""
-    entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    no-entry: "<dark_gray>#<place>. ------"
-
-planet-skill:
-  hologram:
-    header:
-      - "<gold><bold>Top Planets</bold> <gray><italic>(<skill>)"
-      - ""
-    entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    no-entry: "<dark_gray>#<place>. ------"
-
+  lines:
+    - "<gold><bold>Top Players</bold> <gray><italic>(Playtime)"
+    - ""
+    - "<top_1>"
+    - "<top_2>"
+    - "<top_3>"
+    - "<top_4>"
+    - "<top_5>"
+    - "<top_6>"
+    - "<top_7>"
+    - "<top_8>"
+    - "<top_9>"
+    - "<top_10>"
+    - ""
+    - "<gray>Your playtime:"
+    - "<personal>"
+  entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
+  no-entry: "<dark_gray>#<place>. ------"
+  personal-entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
+  personal-unranked: "<dark_gray>Not ranked"
+  line-spacing: 0.25
