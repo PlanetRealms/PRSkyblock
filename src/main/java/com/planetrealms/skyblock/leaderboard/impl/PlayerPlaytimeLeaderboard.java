@@ -46,8 +46,13 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
+        return this.getHologramEntry(entry, place, null);
+    }
+
+    @Override
+    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @Nullable String format) {
         final String playtime = TimeUtils.formatTime((long) entry.getValue() / 1000L);
-        final String configured = LeaderboardConfig.PlayerPlaytime.HOLOGRAM_ENTRY.get();
+        final String configured = format == null ? LeaderboardConfig.PlayerPlaytime.HOLOGRAM_ENTRY.get() : format;
         return ColorUtils.toColoredLegacy(
                 (configured != null ? configured : "<gray>#<place>. <yellow><entry>: <gold><playtime>")
                         .replace("<place>", String.valueOf(place))
