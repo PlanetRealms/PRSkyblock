@@ -17,6 +17,16 @@ public class LeaderboardConfig extends ConfigPropertyClass {
         super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "leaderboards/config.yml")));
     }
 
+    public static class Planet {
+        public static final ConfigProperty<Integer> HOLOGRAM_PAGE_DURATION_SECONDS = new ConfigProperty<>("planet.hologram.page-duration-seconds");
+    }
+
+    public static class PlayerPlaytime {
+        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("player-playtime.hologram.header");
+        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("player-playtime.hologram.entry");
+        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>("player-playtime.hologram.no-entry");
+    }
+
     public static class Player {
         public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>("player.hologram.header");
         public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>("player.hologram.entry");
