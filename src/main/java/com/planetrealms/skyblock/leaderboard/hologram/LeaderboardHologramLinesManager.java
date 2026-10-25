@@ -14,60 +14,42 @@ import java.util.Map;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardHologramLinesManager {
-    private final Map<String, List<String>> lines = new HashMap<>();
+    private volatile Map<String, List<String>> lines = Map.of();
 
     public @NotNull List<@NotNull String> getLines(@NotNull String leaderboardType) {
-        return this.lines.getOrDefault(leaderboardType, new ArrayList<>());
+        return this.lines.getOrDefault(leaderboardType, List.of());
     }
 
-    public void init(@NotNull String leaderboardType) {
+    public void refresh(@NotNull String leaderboardType) {
         final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardType);
         if (leaderboard == null) return;
 
-        final List<String> temporary = new ArrayList<>();
-
-        for (Component text : leaderboard.getHologramHeader())
-            temporary.add(ComponentUtils.toColoredLegacy(text));
-
-        final List<LeaderboardEntry> entries = leaderboard.getEntries();
-
-        for (int i = 1; i <= 10; i++) {
-            if (entries.size() <= i - 1) {
-                temporary.add(leaderboard.getNoHologramEntry(i));
-                continue;
-            }
-
-            final LeaderboardEntry entry = entries.get(i - 1);
-            temporary.add(leaderboard.getHologramEntry(entry, i));
-        }
-
-        this.lines.put(leaderboardType, temporary);
+        final Map<String, List<String>> updated = new HashMap<>(this.lines);
+        updated.put(leaderboardType, this.buildLines(leaderboard));
+        this.lines = Map.copyOf(updated);
     }
 
     public void refresh() {
-        final Map<String, List<String>> lines = new HashMap<>();
-        for (AbstractLeaderboard leaderboard : INSTANCE.getLeaderboardManager().getLeaderboards()) {
-            final List<String> temporary = new ArrayList<>();
+        final Map<String, List<String>> updated = new HashMap<>();
+        for (AbstractLeaderboard leaderboard : INSTANCE.getLeaderboardManager().getLeaderboards())
+            updated.put(leaderboard.getLeaderboardName(), this.buildLines(leaderboard));
 
-            for (Component text : leaderboard.getHologramHeader())
-                temporary.add(ComponentUtils.toColoredLegacy(text));
+        this.lines = Map.copyOf(updated);
+    }
 
-            final List<LeaderboardEntry> entries = leaderboard.getEntries();
+    private @NotNull List<@NotNull String> buildLines(@NotNull AbstractLeaderboard leaderboard) {
+        final List<String> result = new ArrayList<>();
 
-            for (int i = 1; i <= 10; i++) {
-                if (entries.size() <= i - 1) {
-                    temporary.add(leaderboard.getNoHologramEntry(i));
-                    continue;
-                }
+        for (Component header : leaderboard.getHologramHeader())
+            result.add(ComponentUtils.toColoredLegacy(header));
 
-                final LeaderboardEntry entry = entries.get(i - 1);
-                temporary.add(leaderboard.getHologramEntry(entry, i));
-            }
-
-            lines.put(leaderboard.getLeaderboardName(), temporary);
+        final List<LeaderboardEntry> entries = leaderboard.getEntries();
+        for (int place = 1; place <= 10; place++) {
+            result.add(entries.size() >= place
+                    ? leaderboard.getHologramEntry(entries.get(place - 1), place)
+                    : leaderboard.getNoHologramEntry(place));
         }
 
-        this.lines.clear();
-        this.lines.putAll(lines);
+        return List.copyOf(result);
     }
 }
