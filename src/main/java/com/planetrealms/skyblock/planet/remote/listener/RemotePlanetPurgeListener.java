@@ -24,12 +24,12 @@ public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePl
 
         final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
         if (totalPoints != null)
-            totalPoints.getEntries().removeIf(entry -> entry.getUniqueId().equals(planetId));
+            totalPoints.removeEntry(planetId);
 
         for (LeaderboardType type : LeaderboardType.getPlanetTypes()) {
             final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(type.name());
             if (leaderboard != null)
-                leaderboard.getEntries().removeIf(entry -> entry.getUniqueId().equals(planetId));
+                leaderboard.removeEntry(planetId);
         }
         this.leaderboardManager.updateHolograms();
     }
