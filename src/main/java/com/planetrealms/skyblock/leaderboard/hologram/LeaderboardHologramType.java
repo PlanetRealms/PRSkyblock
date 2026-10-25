@@ -6,13 +6,12 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Getter
 @RequiredArgsConstructor
 public enum LeaderboardHologramType {
-    PLANET(Arrays.asList(LeaderboardType.getPlanetTypes())),
+    PLANET(List.of(LeaderboardType.getPlanetTypes())),
     PLAYER_MONEY(List.of(LeaderboardType.PLAYER_MONEY)),
     PLAYER_PLAYTIME(List.of(LeaderboardType.PLAYER_PLAYTIME));
 
