@@ -43,7 +43,7 @@ public class LeaderboardHologramLinesManager {
         for (Component header : leaderboard.getHologramHeader())
             result.add(ComponentUtils.toColoredLegacy(header));
 
-        final List<LeaderboardEntry> entries = leaderboard.getEntries();
+        final List<LeaderboardEntry> entries = leaderboard.getTopEntries(10);
         for (int place = 1; place <= 10; place++) {
             result.add(entries.size() >= place
                     ? leaderboard.getHologramEntry(entries.get(place - 1), place)
