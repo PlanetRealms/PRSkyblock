@@ -568,6 +568,10 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         return this.getProjectionPlayers("currencies", "customLeaderboardValues", "playerName");
     }
 
+    public @NotNull List<PRPlayer> getPlayerPlaytimeLeaderboard() {
+        return this.getProjectionPlayers("totalPlayTimeMillis", "playerName");
+    }
+
     /**
      * Plays a sound to a set of players, handling both local and remote players.
      *
