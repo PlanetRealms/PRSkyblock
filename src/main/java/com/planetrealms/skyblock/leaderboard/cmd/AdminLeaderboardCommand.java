@@ -56,8 +56,10 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     );
                                     final LeaderboardHologram hologram = new LeaderboardHologram(data);
 
-                                    this.leaderboardHologramManager.add(data, hologram);
-                                    sender.sendMessage(ColorUtils.color("<green>Hologram created!"));
+                                    if (this.leaderboardHologramManager.add(data, hologram))
+                                        sender.sendMessage(ColorUtils.color("<green>Hologram created!"));
+                                    else
+                                        sender.sendMessage(ColorUtils.color("<red>Could not create the hologram. The leaderboard may not be loaded yet."));
                                 })
                 )
                 .thenNestedWithUsage(
