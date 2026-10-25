@@ -70,7 +70,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     final LeaderboardHologramData data = new LeaderboardHologramData(
                                             id,
                                             LocationDataParser.fromBukkitLocation(sender.getLocation().clone()),
-                                            type.name()
+                                            type
                                     );
                                     if (this.leaderboardHologramManager.add(data, new LeaderboardHologram(data))) {
                                         this.leaderboardHologramManager.saveAction();
