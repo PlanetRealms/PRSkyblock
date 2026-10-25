@@ -4,6 +4,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramLinesManager.TopEntry;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -32,7 +33,7 @@ public class LeaderboardHologram extends Hologram {
     private final @NotNull LeaderboardHologramType type;
     @Getter
     private final @NotNull List<@NotNull String> pages;
-    private final @NotNull LeaderboardConfig.Hologram config;
+    private final @NotNull LeaderboardHologramConfig config;
 
     private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastPageClicks = new ConcurrentHashMap<>();
