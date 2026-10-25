@@ -1,3 +1,16 @@
+planet:
+  hologram:
+    # Seconds to display total planet points or each skill before switching.
+    page-duration-seconds: 15
+
+player-playtime:
+  hologram:
+    header:
+      - "<gold><bold>Top Players</bold> <gray><italic>(Playtime)"
+      - ""
+    entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
+    no-entry: "<dark_gray>#<place>. ------"
+
 player:
   hologram:
     header:
