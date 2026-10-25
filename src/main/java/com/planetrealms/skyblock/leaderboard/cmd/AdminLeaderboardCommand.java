@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.leaderboard.cmd;
 
 import com.planetrealms.commandapi.arguments.DoubleArgument;
+import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -24,9 +25,11 @@ import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -56,10 +59,33 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     );
                                     final LeaderboardHologram hologram = new LeaderboardHologram(data);
 
-                                    if (this.leaderboardHologramManager.add(data, hologram))
-                                        sender.sendMessage(ColorUtils.color("<green>Hologram created!"));
-                                    else
+                                    if (this.leaderboardHologramManager.add(data, hologram)) {
+                                        this.leaderboardHologramManager.saveAction();
+                                        sender.sendMessage(ColorUtils.color("<green>Hologram created! Use /adminleaderboard hologram list to see its ID."));
+                                    } else
                                         sender.sendMessage(ColorUtils.color("<red>Could not create the hologram. The leaderboard may not be loaded yet."));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("hologram"),
+                        new LiteralArgument("list")
+                                .executes((sender, args) -> this.listHolograms(sender))
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("hologram"),
+                        new LiteralArgument("remove"),
+                        new IntegerArgument("id", 1, Integer.MAX_VALUE)
+                                .executes((sender, args) -> {
+                                    final int id = args.getUnchecked(0);
+                                    final LeaderboardHologram removed = this.leaderboardHologramManager.removeHologram(id);
+                                    if (removed == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Unknown hologram ID. Use /adminleaderboard hologram list."));
+                                        return;
+                                    }
+
+                                    sender.sendMessage(ColorUtils.color(
+                                            "<green>Removed hologram #" + id + " (" + removed.getHologramData().leaderboardType() + ")."
+                                    ));
                                 })
                 )
                 .thenNestedWithUsage(
@@ -169,6 +195,29 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + this.getPoints(uuid, leaderboardName) + " points in leaderboard " + leaderboardName + "."));
                                 })
                 );
+    }
+
+    private void listHolograms(@NotNull CommandSender sender) {
+        final List<LeaderboardHologram> holograms = this.leaderboardHologramManager.getOrderedHolograms();
+        if (holograms.isEmpty()) {
+            sender.sendMessage(ColorUtils.color("<gray>No leaderboard holograms have been created."));
+            return;
+        }
+
+        sender.sendMessage(ColorUtils.color("<gold>Leaderboard holograms <gray>(" + holograms.size() + ")"));
+        for (int index = 0; index < holograms.size(); index++) {
+            final LeaderboardHologram hologram = holograms.get(index);
+            final Location location = LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData());
+            final String world = location.getWorld() == null ? "unknown" : location.getWorld().getName();
+
+            sender.sendMessage(ColorUtils.color(
+                    "<gray>#" + (index + 1) + " <yellow>" + hologram.getHologramData().leaderboardType()
+                            + " <dark_gray>- <white>" + world
+                            + " <gray>(" + location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ() + ")"
+            ));
+        }
+
+        sender.sendMessage(ColorUtils.color("<gray>Remove with <yellow>/adminleaderboard hologram remove [id]"));
     }
 
     private boolean setPoints(@NotNull UUID uuid, @NotNull String leaderboard, double value) {
