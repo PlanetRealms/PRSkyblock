@@ -50,7 +50,7 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboardType.getEntries();
+        final List<LeaderboardEntry> entries = this.leaderboardType.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
 
         for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
