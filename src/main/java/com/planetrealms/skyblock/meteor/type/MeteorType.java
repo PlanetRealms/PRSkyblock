@@ -87,9 +87,14 @@ public record MeteorType(@NotNull String type,
         final int bz = centerBlock.getBlockZ();
 
         for (int x = bx - radius; x <= bx + radius; ++x) {
+            final int dx = x - bx;
+            final int dx2 = dx * dx;
             for (int y = by - radius; y <= by + radius; ++y) {
+                final int dy = y - by;
+                final int dy2 = dx2 + dy * dy;
                 for (int z = bz - radius; z <= bz + radius; ++z) {
-                    final double distance = (bx - x) * (bx - x) + (bz - z) * (bz - z) + (by - y) * (by - y);
+                    final int dz = z - bz;
+                    final double distance = dy2 + dz * dz;
                     if (distance < (double)(radius * radius) && (!hollow || !(distance < (double)((radius - 1) * (radius - 1))))) {
                         final Location location = new Location(centerBlock.getWorld(), x, y, z);
                         circleBlocks.add(location);

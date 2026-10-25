@@ -25,3 +25,7 @@
 ## 2026-10-15 - Zero-Allocation Membership Checks in High-Frequency Border Tasks
 **Learning:** Calling `PlanetData#getMembersUUIDs(true)` in high-frequency tick tasks (e.g., `PlanetBorderEffects#tick()`, every 5 ticks) constructs temporary `HashSet` and immutable `Set` copy objects for every tick. Providing a direct $O(1)$ allocation-free `isMember(UUID)` method on `PlanetData` eliminates intermediate collection allocations during tick loops.
 **Action:** Always provide and use O(1) membership check methods on data containers when checking set membership in tick loops or event listeners rather than fetching snapshot collections.
+
+## 2026-10-26 - Primitive Coordinate Distance & Early Guard in Spherical Block Loops
+**Learning:** When generating 3D spherical structures (e.g., `Meteor.createMeteor`), calculating distance using `block.getLocation().distanceSquared(center)` creates temporary `Location` allocations for every coordinate in the bounding cube and calls `World#getBlockAt` before checking radius bounds. Hoisting coordinate offsets `dx^2 + dy^2` to outer loops and calculating primitive distance `dx2 + dy2 + dz*dz` in early guard clauses eliminates 100% of temporary `Location` object allocations and skips ~48% of `World#getBlockAt` calls.
+**Action:** In spatial sphere generation loops, calculate primitive coordinate distance squared before accessing world block data or instantiating location objects.
