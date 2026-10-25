@@ -52,11 +52,16 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
+        return this.getHologramEntry(entry, place, LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get());
+    }
+
+    @Override
+    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @Nullable String format) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get()
-                .replace("<place>", place + "")
-                .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
-                .replace("<points>", (int)entry.getValue() + "")
+                (format == null ? LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get() : format)
+                        .replace("<place>", place + "")
+                        .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
+                        .replace("<points>", (int) entry.getValue() + "")
         );
     }
 
