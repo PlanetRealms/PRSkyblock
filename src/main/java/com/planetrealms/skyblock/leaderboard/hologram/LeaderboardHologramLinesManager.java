@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.commons.utils.ComponentUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
+import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -10,8 +11,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardHologramLinesManager {
     private volatile Map<String, CachedLines> lines = Map.of();
@@ -28,30 +27,34 @@ public class LeaderboardHologramLinesManager {
     }
 
     public void refresh(@NotNull String leaderboardType) {
-        final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardType);
-        if (leaderboard == null) return;
+        for (LeaderboardType type : LeaderboardType.values()) {
+            if (!type.name().equals(leaderboardType)) continue;
 
-        final Map<String, CachedLines> updated = new HashMap<>(this.lines);
-        updated.put(leaderboardType, this.buildLines(leaderboard));
-        this.lines = Map.copyOf(updated);
+            final Map<String, CachedLines> updated = new HashMap<>(this.lines);
+            updated.put(leaderboardType, this.buildLines(type));
+            this.lines = Map.copyOf(updated);
+            return;
+        }
     }
 
     public void refresh() {
         final Map<String, CachedLines> updated = new HashMap<>();
-        for (AbstractLeaderboard leaderboard : INSTANCE.getLeaderboardManager().getLeaderboards())
-            updated.put(leaderboard.getLeaderboardName(), this.buildLines(leaderboard));
+        for (LeaderboardType type : LeaderboardType.values())
+            updated.put(type.name(), this.buildLines(type));
 
         this.lines = Map.copyOf(updated);
     }
 
-    private @NotNull CachedLines buildLines(@NotNull AbstractLeaderboard leaderboard) {
+    private @NotNull CachedLines buildLines(@NotNull LeaderboardType type) {
+        final AbstractLeaderboard leaderboard = type.getLeaderboard();
         final List<String> header = new ArrayList<>();
         for (Component component : leaderboard.getHologramHeader())
             header.add(ComponentUtils.toColoredLegacy(component));
 
-        final int entryCount = LeaderboardHologramLayout.forLeaderboard(leaderboard.getLeaderboardName()).entryCount();
+        final int entryCount = LeaderboardHologramLayout.forLeaderboard(type).entryCount();
         final List<LeaderboardEntry> top = leaderboard.getTopEntries(entryCount);
         final List<String> entries = new ArrayList<>(entryCount);
+
         for (int place = 1; place <= entryCount; place++) {
             entries.add(top.size() >= place
                     ? leaderboard.getHologramEntry(top.get(place - 1), place)
