@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.auction_house.task;
 
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
-import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingExpireEvent;
+import com.planetrealms.skyblock.auction_house.remote.event.ForwardAuctionListingExpireEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
@@ -61,7 +61,11 @@ public class AuctionHouseItemExpiryTask extends AbstractTask {
                             return;
                         }
 
-                        INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingExpireEvent(item));
+                        final String targetServer = this.playerManager.getServerByPlayerId(sellerId);
+                        if (targetServer != null)
+                            INSTANCE.getRemoteEventBus().postToServer(new ForwardAuctionListingExpireEvent(item), targetServer);
+                        else
+                            INSTANCE.getRemoteEventBus().post(new ForwardAuctionListingExpireEvent(item));
                     }
                 }));
     }

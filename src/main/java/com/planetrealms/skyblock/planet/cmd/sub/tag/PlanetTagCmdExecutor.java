@@ -258,9 +258,11 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new ForwardPlanetStealPlanetTagEvent(planetId, otherPlanetId, server);
+        final var event = new ForwardPlanetStealPlanetTagEvent(planetId, otherPlanetId);
 
-        localEventBus.post(event);
-        remoteEventBus.postToServer(event, server);
+        if (server.equals(INSTANCE.getServerId()))
+            localEventBus.post(event);
+        else
+            remoteEventBus.postToServer(event, server);
     }
 }

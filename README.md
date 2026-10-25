@@ -23,6 +23,10 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 - In PRSkyblock, one-way actions inherit `ForwardEvent` (or `ForwardPlanetEvent` / `ForwardPlanetPlayerEvent` / `ForwardPlayerEvent`). Actions requiring acknowledgements inherit `ForwardRPCEvent<T>` (or a specialized RPC base) and must declare a non-null `getResponseType()` matching the response payload. The toolkit's `RemoteEvent` / `RemoteRPCEvent` names describe the underlying transport.
 - Planet-tag changes use `ForwardPlanetSetPlanetTagEvent` (RPC request to the planet host) and `RemotePlanetSetPlanetTagEvent` (notification broadcast after the host applies the change). The notification only synchronizes caches and is never used to apply the authoritative database mutation.
 - The command-side call sites currently keep their existing notification/confirmation flow; consuming and handling RPC failures remains separate work.
+- Planet creation RPC returns `RemotePlanetData` directly, rather than reusing a `RemotePlanetLoadEvent` notification as a response DTO.
+- Trade cancellation and expired-auction item return are forwarded actions; other trade-state and auction-listing cache events remain notifications.
+- Private messages are split into `RemotePlayerPrivateMessageEvent` (broadcast for logging/spy visibility) and `ForwardPlayerPrivateMessageSendEvent` (targeted delivery); `RemotePlayerPrivateMessageAcknowledgeEvent` remains a delivery-acknowledgement notification.
+- A stolen planet tag uses only `ForwardPlanetStealPlanetTagEvent` for the requested mutation on its host. `RemotePlanetSetPlanetTagEvent` separately announces the tag release.
 
 ---
 

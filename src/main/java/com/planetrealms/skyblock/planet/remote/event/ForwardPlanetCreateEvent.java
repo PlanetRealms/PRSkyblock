@@ -1,9 +1,8 @@
 package com.planetrealms.skyblock.planet.remote.event;
 
 import com.planetrealms.skyblock.player.remote.event.ForwardPlayerRPCEvent;
-import com.planetrealms.toolkit.message_queue.RemoteRPCEvent;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
@@ -11,10 +10,10 @@ import java.util.UUID;
 
 /**
  * This forwards a planet creation with the RPC feature.
- * Expects a {@link RemotePlanetLoadEvent} as a response.
+ * Expects a {@link RemotePlanetData} as a response.
  */
 @Getter
-public class ForwardPlanetCreateEvent extends ForwardPlayerRPCEvent<RemotePlanetLoadEvent> {
+public class ForwardPlanetCreateEvent extends ForwardPlayerRPCEvent<RemotePlanetData> {
     private final @NotNull String template;
 
     public ForwardPlanetCreateEvent(@NotNull UUID playerId, @NotNull String template) {
@@ -24,6 +23,6 @@ public class ForwardPlanetCreateEvent extends ForwardPlayerRPCEvent<RemotePlanet
 
     @Override
     public @NotNull Type getResponseType() {
-        return RemotePlanetLoadEvent.class;
+        return RemotePlanetData.class;
     }
 }

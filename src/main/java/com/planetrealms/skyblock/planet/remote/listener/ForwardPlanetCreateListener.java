@@ -7,8 +7,7 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetLoadEvent;
-import com.planetrealms.toolkit.message_queue.RemoteRPCEventSubscriber;
+import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -16,9 +15,9 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-// FIXME this is just weird. We are returning an event as response + we are forwarding the whole planet data + we are returning null on some places too!
+// FIXME planet creation still returns null on failure; handle RPC errors in a separate change.
 @PRRemoteListener(ForwardPlanetCreateEvent.class)
-public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<ForwardPlanetCreateEvent> {
+public class ForwardPlanetCreateListener implements PlanetEventRPCSubscriber<ForwardPlanetCreateEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
@@ -45,7 +44,7 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                     return CompletableFuture.completedFuture(
                             RPCResponse.forEvent(
                                     event,
-                                    new RemotePlanetLoadEvent(RemotePlanetData.of(planet))
+                                    RemotePlanetData.of(planet)
                             )
                     );
                 }).exceptionally(throwable -> {

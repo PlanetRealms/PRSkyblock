@@ -11,7 +11,7 @@ import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
+import static com.planetrealms.skyblock.trade.remote.listener.ForwardPlayerTradeCancelListener.handleTradeCancel;
 
 @PRRemoteListener(RemoteServerStopEvent.class)
 public class RemoteServerStopListener implements SkyblockRemoteEventSubscriber<RemoteServerStopEvent> {

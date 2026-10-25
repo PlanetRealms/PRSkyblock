@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageAcknowledgeEvent;
+import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageEvent;
 import com.planetrealms.skyblock.player.remote.event.chat.ForwardPlayerPrivateMessageSendEvent;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
@@ -308,20 +309,25 @@ public class PlayerChatManager {
                 MiniMessage.miniMessage().serialize(messageComponent)
         );
 
-        receiveMessage(event);
-        INSTANCE.getRemoteEventBus().post(event);
+        final RemotePlayerPrivateMessageEvent notification = new RemotePlayerPrivateMessageEvent(
+                event.getSourceId(),
+                event.getTargetId(),
+                event.getTargetServer(),
+                event.getRawMessage()
+        );
+        handlePrivateMessageNotification(notification);
+        INSTANCE.getRemoteEventBus().post(notification);
+
+        if (targetServer.equals(INSTANCE.getServerId()))
+            receiveMessage(event);
+        else
+            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
     }
 
     /**
-     * Handles a remote private message, using the event instance.
-     * Also handles spying for players that have it enabled.
-     * After handling the event, it sends an acknowledgement remote event that
-     * serializes the format, but with the target player's placeholders.
-     *
-     * @param event Event to use
-     * @implNote Internal usage only!
+     * Notifies servers that a private message was sent for logging and message spying.
      */
-    public void receiveMessage(@NotNull ForwardPlayerPrivateMessageSendEvent event) {
+    public void handlePrivateMessageNotification(@NotNull RemotePlayerPrivateMessageEvent event) {
         final String message = event.getRawMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
@@ -361,6 +367,26 @@ public class PlayerChatManager {
                         + ": "
                         + PlainTextComponentSerializer.plainText().serialize(deserializedMessage)
         );
+
+    }
+
+    /**
+     * Delivers a forwarded private message to the player on this server.
+     * After delivery, it sends the existing acknowledgement event.
+     *
+     * @param event Event to use
+     * @implNote Internal usage only!
+     */
+    public void receiveMessage(@NotNull ForwardPlayerPrivateMessageSendEvent event) {
+        final String message = event.getRawMessage();
+
+        final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
+        final UUID sourceId = event.getSourceId();
+        final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
+        final String sourceServer = event.getOriginServerId();
+        final UUID targetId = event.getTargetId();
+        final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
+        final String targetServer = event.getTargetServer();
 
         final Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;

@@ -29,7 +29,7 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
+import static com.planetrealms.skyblock.trade.remote.listener.ForwardPlayerTradeCancelListener.handleTradeCancel;
 import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeSetAcceptListener.handleAcceptSet;
 
 /**
@@ -178,7 +178,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                     if (trade.isSameServerTrade())
                         return;
 
-                    final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(playerId, tradeId);
+                    final ForwardPlayerTradeCancelEvent event = new ForwardPlayerTradeCancelEvent(playerId, tradeId);
                     INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
                 })
                 .exceptionally(throwable -> {

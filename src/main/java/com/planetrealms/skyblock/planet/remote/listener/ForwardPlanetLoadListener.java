@@ -6,7 +6,7 @@ import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
-import com.planetrealms.toolkit.message_queue.RemoteRPCEventSubscriber;
+import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -15,7 +15,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlanetLoadEvent.class)
-public class ForwardPlanetLoadListener implements RemoteRPCEventSubscriber<ForwardPlanetLoadEvent> {
+public class ForwardPlanetLoadListener implements PlanetEventRPCSubscriber<ForwardPlanetLoadEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override

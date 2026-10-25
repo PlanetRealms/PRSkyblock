@@ -23,7 +23,6 @@ public class ForwardPlanetManager {
 
         return INSTANCE.getRemoteEventBus()
                 .postToServerAndWaitForResponse(event, server)
-                .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_ACTION,

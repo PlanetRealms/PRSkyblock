@@ -4,7 +4,7 @@ import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingExpireEvent;
+import com.planetrealms.skyblock.auction_house.remote.event.ForwardAuctionListingExpireEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import org.jetbrains.annotations.NotNull;
@@ -13,11 +13,11 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
-@PRRemoteListener(RemoteAuctionListingExpireEvent.class)
-public class RemoteAuctionListingExpireListener implements SkyblockRemoteEventSubscriber<RemoteAuctionListingExpireEvent> {
+@PRRemoteListener(ForwardAuctionListingExpireEvent.class)
+public class ForwardAuctionListingExpireListener implements SkyblockRemoteEventSubscriber<ForwardAuctionListingExpireEvent> {
 
     @Override
-    public void onEventInternal(@NotNull RemoteAuctionListingExpireEvent event) {
+    public void onEventInternal(@NotNull ForwardAuctionListingExpireEvent event) {
         final AuctionHouseItem item = event.getItem();
         final UUID sellerId = item.getSellerId();
 

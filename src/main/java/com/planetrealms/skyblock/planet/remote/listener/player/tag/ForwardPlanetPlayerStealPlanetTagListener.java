@@ -33,11 +33,6 @@ public class ForwardPlanetPlayerStealPlanetTagListener implements PlanetEventSub
     public void onEventInternal(@NotNull ForwardPlanetStealPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
 
-        if (!event.getTargetServer().equals(INSTANCE.getServerId())) {
-            planetDataManager.setCachedPlanetTag(planetId, null);
-            return;
-        }
-
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(

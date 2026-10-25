@@ -7,7 +7,7 @@ import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
-import com.planetrealms.skyblock.trade.remote.event.RemotePlayerTradeCancelEvent;
+import com.planetrealms.skyblock.trade.remote.event.ForwardPlayerTradeCancelEvent;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -19,13 +19,13 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemotePlayerTradeCancelEvent.class)
-public class RemotePlayerTradeCancelListener implements SkyblockRemoteEventSubscriber<RemotePlayerTradeCancelEvent> {
+@PRRemoteListener(ForwardPlayerTradeCancelEvent.class)
+public class ForwardPlayerTradeCancelListener implements SkyblockRemoteEventSubscriber<ForwardPlayerTradeCancelEvent> {
     private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
 
     @Override
-    public void onEventInternal(@NotNull RemotePlayerTradeCancelEvent event) {
+    public void onEventInternal(@NotNull ForwardPlayerTradeCancelEvent event) {
         handleTradeCancel(event.getTradeId(), event.getPlayerId());
     }
 
