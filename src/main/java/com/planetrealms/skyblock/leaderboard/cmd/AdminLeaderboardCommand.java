@@ -5,13 +5,13 @@ import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.cmd.arg.AbstractLeaderboardArgument;
+import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardHologramTypeArgument;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.CustomLeaderboardTypeArgument;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologram;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramData;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
+import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -45,14 +45,14 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("hologram"),
                         new LiteralArgument("create"),
-                        new AbstractLeaderboardArgument()
+                        new LeaderboardHologramTypeArgument()
                                 .executesPlayer((sender, args) -> {
                                     final Location location = sender.getLocation().clone();
-                                    final AbstractLeaderboard leaderboard = args.getUnchecked(0);
+                                    final LeaderboardHologramType type = args.getUnchecked(0);
 
                                     final LeaderboardHologramData data = new LeaderboardHologramData(
                                             LocationDataParser.fromBukkitLocation(location),
-                                            leaderboard.getLeaderboardName()
+                                            type.name()
                                     );
                                     final LeaderboardHologram hologram = new LeaderboardHologram(data);
 
