@@ -746,7 +746,6 @@ public final class VaultUnlockedEconomy implements Economy {
     ) {
         return switch (economyType) {
             case MONEY -> "Money";
-            case STARS -> plural ? "Stars" : "Star";
         };
     }
 

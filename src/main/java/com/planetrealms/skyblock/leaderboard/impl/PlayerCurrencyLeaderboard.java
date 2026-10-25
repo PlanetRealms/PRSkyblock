@@ -75,7 +75,6 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     public static @NotNull LeaderboardType getLeaderboardFromCurrency(@NotNull PREconomyType economyType) {
         return switch (economyType) {
             case MONEY -> LeaderboardType.PLAYER_MONEY;
-            case STARS -> LeaderboardType.PLAYER_STARS;
         };
     }
 }
