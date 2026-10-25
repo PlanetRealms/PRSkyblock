@@ -4,6 +4,7 @@ import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
+import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
@@ -40,6 +41,12 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                             newBalance
                     );
                 }
+            }
+
+            if (current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
+                final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+                if (leaderboard != null)
+                    leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(current), data.getTotalPlayTimeMillis());
             }
 
             for (CustomLeaderboardType leaderboardType : INSTANCE.getCustomLeaderboardTypeManager().getValues()) {
