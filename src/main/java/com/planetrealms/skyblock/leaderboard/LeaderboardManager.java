@@ -1,16 +1,13 @@
 package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.commons.data.DataMapManager;
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.impl.CustomLeaderboard;
-import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboard> {
@@ -19,10 +16,8 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
         for (LeaderboardType type : LeaderboardType.values())
             this.add(type.name(), type.getLeaderboard());
 
-        for (CustomLeaderboardType leaderboardType : INSTANCE.getCustomLeaderboardTypeManager().getValues()) {
-            final AbstractLeaderboard leaderboard = new CustomLeaderboard(leaderboardType);
-            this.add(leaderboardType.getLeaderboardType(), leaderboard);
-        }
+        for (CustomLeaderboardType type : INSTANCE.getCustomLeaderboardTypeManager().getValues())
+            this.add(type.getLeaderboardType(), new CustomLeaderboard(type));
 
         this.getValues().forEach(AbstractLeaderboard::reload);
     }
@@ -44,13 +39,11 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
         return this.getValues();
     }
 
+    public void updateHolograms(@NotNull String leaderboardType) {
+        INSTANCE.getLeaderboardHologramManager().markDirty(leaderboardType);
+    }
+
     public void updateHolograms() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.LEADERBOARDS,
-                    "Updating leaderboard holograms"
-            );
-            INSTANCE.getLeaderboardHologramManager().updateHolograms();
-        }));
+        INSTANCE.getLeaderboardHologramManager().markAllDirty();
     }
 }
