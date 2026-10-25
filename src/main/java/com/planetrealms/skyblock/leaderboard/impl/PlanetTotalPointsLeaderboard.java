@@ -56,7 +56,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @Nullable String format) {
+    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @NotNull String format) {
         return ColorUtils.toColoredLegacy(
                 (format == null ? LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get() : format)
                         .replace("<place>", place + "")
