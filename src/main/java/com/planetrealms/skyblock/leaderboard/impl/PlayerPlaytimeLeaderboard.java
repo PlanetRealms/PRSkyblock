@@ -38,23 +38,19 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull List<@NotNull Component> getHologramHeader() {
-        final List<String> configured = LeaderboardConfig.PlayerPlaytime.HOLOGRAM_HEADER.get();
-        return ColorUtils.color(configured != null
-                ? configured
-                : List.of("<gold><bold>Top Players</bold> <gray><italic>(Playtime)", ""));
+        return ColorUtils.color(LeaderboardConfig.PlayerPlaytime.HOLOGRAM_HEADER.get());
     }
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
-        return this.getHologramEntry(entry, place, null);
+        return this.getHologramEntry(entry, place, LeaderboardConfig.PlayerPlaytime.HOLOGRAM_ENTRY.get());
     }
 
     @Override
-    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @Nullable String format) {
+    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @NotNull String format) {
         final String playtime = TimeUtils.formatTime((long) entry.getValue() / 1000L);
-        final String configured = format == null ? LeaderboardConfig.PlayerPlaytime.HOLOGRAM_ENTRY.get() : format;
         return ColorUtils.toColoredLegacy(
-                (configured != null ? configured : "<gray>#<place>. <yellow><entry>: <gold><playtime>")
+                format
                         .replace("<place>", String.valueOf(place))
                         .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
                         .replace("<playtime>", playtime)
@@ -63,9 +59,8 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
-        final String configured = LeaderboardConfig.PlayerPlaytime.HOLOGRAM_NO_ENTRY.get();
         return ColorUtils.toColoredLegacy(
-                (configured != null ? configured : "<dark_gray>#<place>. ------")
+                LeaderboardConfig.PlayerPlaytime.HOLOGRAM_NO_ENTRY.get()
                         .replace("<place>", String.valueOf(place))
         );
     }
