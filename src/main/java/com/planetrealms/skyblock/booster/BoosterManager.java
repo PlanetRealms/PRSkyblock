@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
+import com.planetrealms.skyblock.booster.remote.event.RemoteGlobalBoosterAddEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -82,7 +83,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
     public void addGlobalBooster(@NotNull Booster booster) {
         this.add(booster);
 
-        INSTANCE.getRemoteEventBus().post(new ForwardBoosterAddEvent(RemoteBoosterTarget.GLOBAL, null, booster));
+        INSTANCE.getRemoteEventBus().post(new RemoteGlobalBoosterAddEvent(booster));
     }
 
     public void addPlanetBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {

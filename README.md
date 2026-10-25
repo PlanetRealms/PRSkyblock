@@ -26,6 +26,7 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 - Planet creation RPC returns `RemotePlanetData` directly, rather than reusing a `RemotePlanetLoadEvent` notification as a response DTO.
 - Trade cancellation and expired-auction item return are forwarded actions; other trade-state and auction-listing cache events remain notifications.
 - Private messages are split into `RemotePlayerPrivateMessageEvent` (broadcast for logging/spy visibility) and `ForwardPlayerPrivateMessageSendEvent` (targeted delivery); `RemotePlayerPrivateMessageAcknowledgeEvent` remains a delivery-acknowledgement notification.
+- Global booster additions use `RemoteGlobalBoosterAddEvent` to synchronize an already-created booster, whereas `ForwardBoosterAddEvent` is used for requested player/planet booster changes.
 - A stolen planet tag uses only `ForwardPlanetStealPlanetTagEvent` for the requested mutation on its host. `RemotePlanetSetPlanetTagEvent` separately announces the tag release.
 
 ---
