@@ -27,7 +27,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
     private final Set<String> dirtyLeaderboards = ConcurrentHashMap.newKeySet();
 
     @Getter
-    private int planetPage = 0;
+    private volatile int planetPage = 0;
     private int elapsedPageSeconds = 0;
     private BukkitTask refreshTask;
 
@@ -109,7 +109,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
             }
         }
 
-        final int duration = Math.max(1, LeaderboardConfig.Planet.HOLOGRAM_PAGE_DURATION_SECONDS.get());
+        final Integer configuredDuration = LeaderboardConfig.Planet.HOLOGRAM_PAGE_DURATION_SECONDS.get();
+        final int duration = configuredDuration == null ? 15 : Math.max(1, configuredDuration);
         if (++this.elapsedPageSeconds < duration) return;
 
         this.elapsedPageSeconds = 0;
