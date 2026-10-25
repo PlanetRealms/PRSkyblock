@@ -46,6 +46,15 @@ public class LeaderboardHologram extends Hologram {
         this.getLines().forEach(Line::updateAll);
     }
 
+    public void updatePageLines() {
+        if (this.type != LeaderboardHologramType.PLANET) return;
+
+        // The first two lines are the current page and the countdown.
+        // Avoid resending every leaderboard entry to every viewer each second.
+        this.getLines().get(0).updateAll();
+        this.getLines().get(1).updateAll();
+    }
+
     public void displayLines() {
         final LeaderboardHologramLinesManager linesManager = INSTANCE.getLeaderboardHologramManager().getLinesManager();
 
@@ -54,6 +63,11 @@ public class LeaderboardHologram extends Hologram {
                 .mapToInt(page -> linesManager.getLines(page).size())
                 .max()
                 .orElse(0);
+
+        if (this.type == LeaderboardHologramType.PLANET) {
+            this.createLine(player -> INSTANCE.getLeaderboardHologramManager().getCurrentPageLine());
+            this.createLine(player -> INSTANCE.getLeaderboardHologramManager().getNextPageLine());
+        }
 
         for (int index = 0; index < maxLines; index++) {
             final int lineIndex = index;
