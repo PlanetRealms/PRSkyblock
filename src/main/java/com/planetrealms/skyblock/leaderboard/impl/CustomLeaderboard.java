@@ -51,11 +51,16 @@ public class CustomLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
+        return this.getHologramEntry(entry, place, this.customLeaderboardType.getHologramEntry());
+    }
+
+    @Override
+    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @Nullable String format) {
         return ColorUtils.toColoredLegacy(
-                this.customLeaderboardType.getHologramEntry()
+                (format == null ? this.customLeaderboardType.getHologramEntry() : format)
                         .replace("<place>", place + "")
                         .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
-                        .replace("<points>", (int)entry.getValue() + "")
+                        .replace("<points>", (int) entry.getValue() + "")
         );
     }
 
