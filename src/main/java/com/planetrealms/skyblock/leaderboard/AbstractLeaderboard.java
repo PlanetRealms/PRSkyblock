@@ -25,6 +25,9 @@ public abstract class AbstractLeaderboard {
     public abstract @Nullable LeaderboardEntry getEntry(@NotNull Player player);
     public abstract @NotNull List<@NotNull Component> getHologramHeader();
     public abstract @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place);
+    public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place, @Nullable String format) {
+        return this.getHologramEntry(entry, place);
+    }
     public abstract @NotNull String getNoHologramEntry(int place);
 
     public synchronized @NotNull List<@NotNull LeaderboardEntry> getEntries() {
