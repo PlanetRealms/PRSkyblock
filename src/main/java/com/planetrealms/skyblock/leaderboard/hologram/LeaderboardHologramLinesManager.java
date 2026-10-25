@@ -23,10 +23,14 @@ public class LeaderboardHologramLinesManager {
     }
 
     public void refresh(@NotNull String leaderboardType) {
-        final LeaderboardType type = LeaderboardType.valueOf(leaderboardType);
-        final Map<String, List<TopEntry>> updated = new HashMap<>(this.entries);
-        updated.put(leaderboardType, this.buildEntries(type));
-        this.entries = Map.copyOf(updated);
+        for (LeaderboardType type : LeaderboardType.values()) {
+            if (!type.name().equals(leaderboardType)) continue;
+
+            final Map<String, List<TopEntry>> updated = new HashMap<>(this.entries);
+            updated.put(leaderboardType, this.buildEntries(type));
+            this.entries = Map.copyOf(updated);
+            return;
+        }
     }
 
     public void refresh() {
