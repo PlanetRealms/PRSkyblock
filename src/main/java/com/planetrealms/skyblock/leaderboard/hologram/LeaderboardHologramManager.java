@@ -57,9 +57,29 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
 
     @Override
     public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
+        // A newly created hologram may be the first one on this server. In that case
+        // loadSetAction() was never called and the line cache is still empty.
+        // Always build the lines before displayLines(), which allocates hologram lines.
+        for (String leaderboardName : value.getPages()) {
+            if (INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardName) == null)
+                return false;
+        }
+
+        for (String leaderboardName : value.getPages())
+            this.linesManager.refresh(leaderboardName);
+
+        if (!super.add(key, value))
+            return false;
+
         value.displayLines();
         value.show(this.pool);
-        return super.add(key, value);
+        this.startRefreshTask();
+        return true;
+    }
+
+    private void startRefreshTask() {
+        if (this.refreshTask == null || this.refreshTask.isCancelled())
+            this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::tick, 20L, 20L);
     }
 
     @Override
@@ -93,8 +113,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
                 this.add(normalized, new LeaderboardHologram(normalized));
             }
 
-            if (this.refreshTask == null)
-                this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::tick, 20L, 20L);
+            this.startRefreshTask();
         }));
     }
 
