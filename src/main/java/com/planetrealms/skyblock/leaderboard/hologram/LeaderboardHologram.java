@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import lombok.Getter;
@@ -9,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.Line;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Function;
@@ -19,23 +19,26 @@ public class LeaderboardHologram extends Hologram {
     @Getter
     private final @NotNull LeaderboardHologramData hologramData;
     @Getter
-    private final @NotNull LeaderboardHologramType type;
+    private final @Nullable LeaderboardHologramType type;
+    private final @NotNull List<@NotNull String> pages;
 
     private double offset = 0.0;
 
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
-        this.type = java.util.Objects.requireNonNull(LeaderboardHologramType.fromName(data.leaderboardType()));
+        this.type = LeaderboardHologramType.fromName(data.leaderboardType());
+        this.pages = this.type == null
+                ? List.of(data.leaderboardType())
+                : this.type.getPages().stream().map(Enum::name).toList();
     }
 
     public @NotNull String getCurrentLeaderboardName() {
-        final List<LeaderboardType> pages = this.type.getPages();
         final int index = this.type == LeaderboardHologramType.PLANET
                 ? INSTANCE.getLeaderboardHologramManager().getPlanetPage()
                 : 0;
 
-        return pages.get(index).name();
+        return this.pages.get(index);
     }
 
     public void update() {
@@ -46,8 +49,8 @@ public class LeaderboardHologram extends Hologram {
         final LeaderboardHologramLinesManager linesManager = INSTANCE.getLeaderboardHologramManager().getLinesManager();
 
         // HoloEasy lines are allocated once. Every page shares the same lines, only their text changes.
-        final int maxLines = this.type.getPages().stream()
-                .mapToInt(page -> linesManager.getLines(page.name()).size())
+        final int maxLines = this.pages.stream()
+                .mapToInt(page -> linesManager.getLines(page).size())
                 .max()
                 .orElse(0);
 
