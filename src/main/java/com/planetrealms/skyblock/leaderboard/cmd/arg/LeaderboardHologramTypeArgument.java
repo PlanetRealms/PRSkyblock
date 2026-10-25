@@ -21,8 +21,8 @@ public class LeaderboardHologramTypeArgument extends CustomArgument<LeaderboardH
             return type;
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.strings(
-                Arrays.stream(LeaderboardHologramType.values()).map(Enum::name).toArray(String[]::new)
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+                Arrays.stream(LeaderboardHologramType.values()).map(Enum::name).toList()
         ));
     }
 }
