@@ -11,7 +11,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
@@ -39,8 +38,6 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
         return LeaderboardEntry.forPlayerEconomy(prPlayer, this.economyType);
     }
-
-
 
     public static @NotNull LeaderboardType getLeaderboardFromCurrency(@NotNull PREconomyType economyType) {
         return switch (economyType) {
