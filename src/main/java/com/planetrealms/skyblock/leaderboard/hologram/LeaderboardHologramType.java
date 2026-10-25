@@ -23,13 +23,14 @@ public enum LeaderboardHologramType {
             if (type.name().equalsIgnoreCase(name))
                 return type;
         }
-
-        // Existing hologram locations used the individual planet ranking names.
-        for (LeaderboardType page : PLANET.getPages()) {
-            if (page.name().equalsIgnoreCase(name))
-                return PLANET;
-        }
-
         return null;
+    }
+
+    public static @NotNull LeaderboardHologramType forLeaderboard(@NotNull LeaderboardType leaderboardType) {
+        return switch (leaderboardType) {
+            case PLAYER_MONEY -> PLAYER_MONEY;
+            case PLAYER_PLAYTIME -> PLAYER_PLAYTIME;
+            default -> PLANET;
+        };
     }
 }
