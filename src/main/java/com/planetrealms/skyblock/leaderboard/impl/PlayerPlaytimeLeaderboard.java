@@ -38,14 +38,18 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull List<@NotNull Component> getHologramHeader() {
-        return ColorUtils.color(LeaderboardConfig.PlayerPlaytime.HOLOGRAM_HEADER.get());
+        final List<String> configured = LeaderboardConfig.PlayerPlaytime.HOLOGRAM_HEADER.get();
+        return ColorUtils.color(configured != null
+                ? configured
+                : List.of("<gold><bold>Top Players</bold> <gray><italic>(Playtime)", ""));
     }
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
         final String playtime = TimeUtils.formatTime((long) entry.getValue() / 1000L);
+        final String configured = LeaderboardConfig.PlayerPlaytime.HOLOGRAM_ENTRY.get();
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlayerPlaytime.HOLOGRAM_ENTRY.get()
+                (configured != null ? configured : "<gray>#<place>. <yellow><entry>: <gold><playtime>")
                         .replace("<place>", String.valueOf(place))
                         .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
                         .replace("<playtime>", playtime)
@@ -54,8 +58,9 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
+        final String configured = LeaderboardConfig.PlayerPlaytime.HOLOGRAM_NO_ENTRY.get();
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlayerPlaytime.HOLOGRAM_NO_ENTRY.get()
+                (configured != null ? configured : "<dark_gray>#<place>. ------")
                         .replace("<place>", String.valueOf(place))
         );
     }
