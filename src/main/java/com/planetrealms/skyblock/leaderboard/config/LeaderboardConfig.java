@@ -7,6 +7,7 @@ import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -20,7 +21,21 @@ public class LeaderboardConfig extends ConfigPropertyClass {
 
     public static class Planet {
         public static final ConfigProperty<List<String>> LINES = new ConfigProperty<>("planet.lines");
-        public static final ConfigProperty<Map<String, String>> PAGE_NAMES = new ConfigProperty<>("planet.page-names");
+        public static final ConfigProperty<Map<String, String>> PAGE_NAMES = new ConfigProperty<>("planet.page-names", config -> {
+            final var section = config.getConfigurationSection("planet.page-names");
+            if (section == null)
+                throw new IllegalStateException("No planet leaderboard page names configured");
+
+            final Map<String, String> names = new HashMap<>();
+            for (String key : section.getKeys(false)) {
+                final String name = section.getString(key);
+                if (name == null)
+                    throw new IllegalStateException("Invalid planet leaderboard page name: " + key);
+
+                names.put(key, name);
+            }
+            return Map.copyOf(names);
+        });
         public static final ConfigProperty<String> ENTRY = new ConfigProperty<>("planet.entry");
         public static final ConfigProperty<String> NO_ENTRY = new ConfigProperty<>("planet.no-entry");
         public static final ConfigProperty<String> PERSONAL_ENTRY = new ConfigProperty<>("planet.personal-entry");
