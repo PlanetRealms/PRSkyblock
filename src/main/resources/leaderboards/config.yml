@@ -1,4 +1,4 @@
-# Complete hologram layout is configurable for each hologram type.
+# Complete hologram layout is configurable for each of the three hologram types.
 #
 # Each item in "layout" creates one line, except:
 #   "<header>"  expands to the current leaderboard's configured header lines.
@@ -80,15 +80,3 @@ planet-skill:
     entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
     no-entry: "<dark_gray>#<place>. ------"
 
-# Fallback layout for previously saved custom leaderboard holograms.
-# Their individual header/entry/no-entry formats remain defined in custom.json.
-custom:
-  hologram:
-    layout:
-      - "<header>"
-      - "<entries>"
-      - "<personal>"
-    entries-count: 10
-    line-spacing: 0.25
-    personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    personal-unranked: ""
