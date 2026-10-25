@@ -56,7 +56,7 @@ public class LeaderboardConfig extends ConfigPropertyClass {
             double lineSpacing,
             double clickWidth
     ) {
-        private static final Pattern RANK_PLACEHOLDER = Pattern.compile("<(?:top|name|value)_([1-9][0-9]*)>");
+        private static final Pattern RANK_PLACEHOLDER = Pattern.compile("<(?:top|name|value)_([1-9][0-9]{0,2})>");
 
         public int getMaxRank() {
             int maxRank = 0;
