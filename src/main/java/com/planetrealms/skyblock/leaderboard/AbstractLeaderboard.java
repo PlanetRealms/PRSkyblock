@@ -51,13 +51,15 @@ public abstract class AbstractLeaderboard {
         if (index == null) return;
 
         this.entries.remove((int) index);
-        this.reindex(index);
+        this.positions.remove(uniqueId);
+        this.reindex(index, this.entries.size() - 1);
         INSTANCE.getLeaderboardManager().updateHolograms(this.getLeaderboardName());
     }
 
     public synchronized void sort() {
         this.entries.sort(Comparator.comparingDouble(LeaderboardEntry::getValue).reversed());
-        this.reindex(0);
+        this.positions.clear();
+        this.reindex(0, this.entries.size() - 1);
     }
 
     public synchronized void reload() {
@@ -77,8 +79,10 @@ public abstract class AbstractLeaderboard {
         if (previousIndex != null && Double.compare(this.entries.get(previousIndex).getValue(), newValue) == 0)
             return;
 
-        if (previousIndex != null)
+        if (previousIndex != null) {
             this.entries.remove((int) previousIndex);
+            this.positions.remove(entry.getUniqueId());
+        }
 
         // Insert into the descending ranking after entries with an equal score.
         int low = 0;
@@ -92,7 +96,8 @@ public abstract class AbstractLeaderboard {
         }
 
         this.entries.add(low, entry.clone(newValue));
-        this.reindex(previousIndex == null ? low : Math.min(previousIndex, low));
+        this.reindex(previousIndex == null ? low : Math.min(previousIndex, low),
+                previousIndex == null ? this.entries.size() - 1 : Math.max(previousIndex, low));
         INSTANCE.getLeaderboardManager().updateHolograms(this.getLeaderboardName());
     }
 
@@ -100,12 +105,8 @@ public abstract class AbstractLeaderboard {
         return this.positions.getOrDefault(entry.getUniqueId(), -1);
     }
 
-    private void reindex(int start) {
-        for (int index = start; index < this.entries.size(); index++)
+    private void reindex(int start, int end) {
+        for (int index = start; index <= end; index++)
             this.positions.put(this.entries.get(index).getUniqueId(), index);
-
-        // Removed entries are no longer in the leaderboard.
-        this.positions.entrySet().removeIf(entry -> entry.getValue() >= this.entries.size()
-                || !this.entries.get(entry.getValue()).getUniqueId().equals(entry.getKey()));
     }
 }
