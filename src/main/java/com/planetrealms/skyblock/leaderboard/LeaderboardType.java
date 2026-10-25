@@ -26,7 +26,7 @@ public enum LeaderboardType {
 
     private final @NotNull AbstractLeaderboard leaderboard;
 
-    // The planet hologram rotates through these rankings; the GUI uses the same order.
+    // Planet holograms and the leaderboard GUI use this page order.
     private static final LeaderboardType[] PLANET_TYPES = {
             PLANET_TOTAL_POINTS,
             PLANET_MINING,
