@@ -31,6 +31,14 @@ public class LeaderboardEntry implements Cloneable {
         );
     }
 
+    public static @NotNull LeaderboardEntry forPlayerPlaytime(@NotNull PRPlayer player) {
+        return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
+    }
+
+    public static @NotNull LeaderboardEntry forPlayerPlaytime(@NotNull RemotePlayerData player) {
+        return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
+    }
+
     public static @NotNull LeaderboardEntry forCustomLeaderboard(@NotNull PRPlayer player, @NotNull String leaderboardType) {
         return new LeaderboardEntry(
                 player.getPlayerId(),
