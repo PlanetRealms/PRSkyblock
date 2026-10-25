@@ -20,6 +20,7 @@ public class LeaderboardHologram extends Hologram {
     private final @NotNull LeaderboardHologramData hologramData;
     @Getter
     private final @Nullable LeaderboardHologramType type;
+    @Getter
     private final @NotNull List<@NotNull String> pages;
 
     private double offset = 0.0;
