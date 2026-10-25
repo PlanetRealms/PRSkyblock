@@ -39,6 +39,7 @@ public final class RemotePlayerData {
 
     // is saved on player quit
     private final long lastSeenTimestamp;
+    private final long totalPlayTimeMillis;
 
     private final Map<String, Double> customLeaderboardValues;
     private final Map<String, String> playerVariables;
@@ -77,6 +78,7 @@ public final class RemotePlayerData {
                 player.isPaymentsEnabled(),
                 player.isTpaEnabled(),
                 player.getLastSeenTimestamp(),
+                player.getTotalPlayTimeMillis(),
                 player.getCustomLeaderboardValues(),
                 player.getPlayerVariables(),
                 player.getBoosters()
