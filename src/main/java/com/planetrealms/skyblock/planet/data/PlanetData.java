@@ -217,11 +217,10 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     public Set<Player> getOnlineMembers(boolean includeOwner) {
         final Set<Player> onlineMembers = new HashSet<>();
-        for (UUID memberId : this.getMembersUUIDs(includeOwner)) {
+        for (UUID memberId : this.members.keySet()) {
             final Player onlinePlayer = Bukkit.getPlayer(memberId);
-            if (onlinePlayer == null) continue;
-
-            onlineMembers.add(onlinePlayer);
+            if (onlinePlayer != null)
+                onlineMembers.add(onlinePlayer);
         }
         if (includeOwner) {
             final Player owner = Bukkit.getPlayer(planetId);
@@ -236,13 +235,12 @@ public class PlanetData implements PlanetUpgradeView {
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
         final Set<UUID> onlineMembers = new HashSet<>();
-        for (UUID memberId : this.getMembersUUIDs(includeOwner))
+        for (UUID memberId : this.members.keySet())
             if (playerManager.isOnline(memberId))
                 onlineMembers.add(memberId);
 
-        if (includeOwner)
-            if (playerManager.isOnline(this.planetId))
-                onlineMembers.add(this.planetId);
+        if (includeOwner && playerManager.isOnline(this.planetId))
+            onlineMembers.add(this.planetId);
 
         return Set.copyOf(onlineMembers);
     }
