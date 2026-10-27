@@ -88,7 +88,7 @@ public class PlanetBinListener implements Listener {
 
                     final UUID playerUUID = uuidPair.getB();
                     final Player player = Bukkit.getPlayer(playerUUID);
-                    if (player != null && planetData.getMembersUUIDs(true).contains(playerUUID)) {
+                    if (player != null && planetData.isMember(playerUUID)) {
                         player.sendMessage(ColorUtils.color(
                                 PRMessages.PLANET_BIN_NOTIFY.get(),
                                 Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
