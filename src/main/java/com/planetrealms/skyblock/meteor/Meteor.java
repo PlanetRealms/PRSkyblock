@@ -131,13 +131,14 @@ public class Meteor {
         final int highZ = centerZ + radius;
 
         for (int x = lowX; x <= highX; x++) {
+            final int dx = x - centerX;
             for (int y = lowY; y <= highY; y++) {
+                final int dy = y - centerY;
                 for (int z = lowZ; z <= highZ; z++) {
-                    // Calculate distance from the center
-                    final Block block = world.getBlockAt(x, y, z);
-                    final double distance = block.getLocation().distanceSquared(center);
-                    if (distance > squaredRadius) continue;
+                    final int dz = z - centerZ;
+                    if ((dx * dx + dy * dy + dz * dz) > squaredRadius) continue;
 
+                    final Block block = world.getBlockAt(x, y, z);
                     blockData.add(new MeteorBlockData(x, y, z, block.getType()));
                     block.setType(randomCollection.next());
 
