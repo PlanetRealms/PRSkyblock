@@ -146,38 +146,82 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
-                                        economyType.withdraw(playerId, context, finalPrice);
+                                        economyType.withdraw(playerId, context, finalPrice)
+                                                .thenAccept(withdrawSuccess -> {
+                                                    if (!withdrawSuccess) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLAYER_ECONOMY,
+                                                                player,
+                                                                "An error has occurred while trying to withdraw money from the player for planet point purchase."
+                                                        );
+                                                        return;
+                                                    }
 
-                                        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-                                        final int finalAmount = Math.toIntExact(pointsToPurchase);
+                                                    final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+                                                    final int finalAmount = Math.toIntExact(pointsToPurchase);
 
-                                        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-                                            final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
-                                                    this.planetId,
-                                                    playerId,
-                                                    finalAmount
-                                            );
+                                                    if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+                                                        final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
+                                                                this.planetId,
+                                                                playerId,
+                                                                finalAmount
+                                                        );
 
-                                            final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                            eventBus.postToServer(remoteEvent, targetServer);
-                                        } else {
-                                            final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
-                                            if (planetData == null) {
-                                                DEBUG_LOGGER.error(
-                                                        DebugSourceImpl.PLANET_POINTS,
-                                                        player,
-                                                        "Could not handle local purchase points for planet " + planetId + " because planet data is null in cache"
-                                                );
-                                                return;
-                                            }
-                                            handlePurchasePoints(planetData, playerId, finalAmount);
+                                                        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
+                                                        eventBus.postToServerAndWaitForResponse(remoteEvent, targetServer)
+                                                                .thenAccept(response -> {
+                                                                    if (!Boolean.TRUE.equals(response)) {
+                                                                        DEBUG_LOGGER.error(
+                                                                                DebugSourceImpl.PLANET_POINTS,
+                                                                                player,
+                                                                                "Failed to purchase points for remote planet " + planetId + ". Refunding player."
+                                                                        );
+                                                                        economyType.deposit(playerId, context, finalPrice);
+                                                                        return;
+                                                                    }
 
-                                        }
+                                                                    player.sendMessage(ColorUtils.color(
+                                                                            PRMessages.BONUS_POINTS_PURCHASED.get(),
+                                                                            Placeholder.parsed("points", finalAmount + "")
+                                                                    ));
+                                                                })
+                                                                .exceptionally(ex -> {
+                                                                    DEBUG_LOGGER.error(
+                                                                            DebugSourceImpl.PLANET_POINTS,
+                                                                            "Exception encountered during remote planet point purchase for player " + playerId + ". Refunding player.",
+                                                                            ex
+                                                                    );
+                                                                    economyType.deposit(playerId, context, finalPrice);
+                                                                    return null;
+                                                                });
+                                                    } else {
+                                                        final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
+                                                        if (planetData == null) {
+                                                            DEBUG_LOGGER.error(
+                                                                    DebugSourceImpl.PLANET_POINTS,
+                                                                    player,
+                                                                    "Could not handle local purchase points for planet " + planetId + " because planet data is null in cache. Refunding player."
+                                                            );
+                                                            economyType.deposit(playerId, context, finalPrice);
+                                                            return;
+                                                        }
 
-                                        player.sendMessage(ColorUtils.color(
-                                                PRMessages.BONUS_POINTS_PURCHASED.get(),
-                                                Placeholder.parsed("points", finalAmount + "")
-                                        ));
+                                                        try {
+                                                            handlePurchasePoints(planetData, playerId, finalAmount);
+                                                            player.sendMessage(ColorUtils.color(
+                                                                    PRMessages.BONUS_POINTS_PURCHASED.get(),
+                                                                    Placeholder.parsed("points", finalAmount + "")
+                                                            ));
+                                                        } catch (Exception ex) {
+                                                            DEBUG_LOGGER.error(
+                                                                    DebugSourceImpl.PLANET_POINTS,
+                                                                    "Exception occurred during local purchase points for planet " + planetId + ". Refunding player.",
+                                                                    ex
+                                                            );
+                                                            economyType.deposit(playerId, context, finalPrice);
+                                                        }
+                                                    }
+                                                });
                                     }))
                             )
                             .display();
