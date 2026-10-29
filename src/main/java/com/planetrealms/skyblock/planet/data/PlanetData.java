@@ -330,9 +330,8 @@ public class PlanetData implements PlanetUpgradeView {
      */
     @Unmodifiable
     public Set<Player> getVisitors() {
-        final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
         return this.getPlayersInWorld().stream()
-                .filter(player -> !memberUUIDs.contains(player.getUniqueId()))
+                .filter(player -> !this.isMember(player.getUniqueId()))
                 .collect(Collectors.toUnmodifiableSet());
     }
 

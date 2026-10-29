@@ -44,9 +44,8 @@ public class PlanetPlayerCombatListener implements Listener {
 
         // check if both players are members if pvp is set to MEMBERS_ONLY
         if (pvpMode == PlanetPVPMode.MEMBERS_ONLY) {
-            final Set<UUID> members = planetData.getMembersUUIDs(true);
-            final boolean attackerIsMember = members.contains(attacker.getUniqueId());
-            final boolean defenderIsMember = members.contains(defender.getUniqueId());
+            final boolean attackerIsMember = planetData.isMember(attacker.getUniqueId());
+            final boolean defenderIsMember = planetData.isMember(defender.getUniqueId());
             if (!attackerIsMember || !defenderIsMember) {
                 event.setCancelled(true);
             }
