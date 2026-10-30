@@ -1,7 +1,7 @@
 {
   "id": "pet",
   "displayName": "<light_purple>Pet Crate",
-  "gui": "crate_open",
+  "gui": "crates/pet",
   "rewards": [
     {
       "id": "pet",

@@ -1,7 +1,7 @@
 {
   "id": "armor",
   "displayName": "<aqua>Armor Crate",
-  "gui": "crate_open",
+  "gui": "crates/armor",
   "rewards": [
     {
       "id": "helmet",

@@ -31,11 +31,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class CrateOpenGUI extends ConfigChestGUI {
     private static final int REEL_COUNT = 5;
     private static final int REEL_HEIGHT = 5;
-    private static final int SPIN_STEPS = 19;
-    private static final int START_STAGGER_TICKS = 10;
-    private static final int FLASH_DELAY_TICKS = 20;
-    private static final int FLASH_INTERVAL_TICKS = 5;
-    private static final int FLASH_TRANSITIONS = 6;
 
     private final @NotNull CrateConfig crate;
     private final @NotNull CrateGUIConfig guiConfig;
@@ -63,6 +58,8 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.crate = crate;
         this.guiConfig = config;
         this.validateLayout();
+        this.selectedCount = this.guiConfig.getSelections().keySet().stream()
+                .min(Integer::compareTo).orElseThrow();
         this.resetReels();
         this.reelPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
         this.controlsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
@@ -96,6 +93,27 @@ public class CrateOpenGUI extends ConfigChestGUI {
             for (final int column : columns)
                 if (this.config.getPattern()[row].charAt(column) != '0')
                     throw new IllegalArgumentException("All crate reel positions must use empty pattern slots");
+
+        final var selections = this.guiConfig.getSelections();
+        final var animation = this.guiConfig.getAnimation();
+        if (selections == null || selections.isEmpty() || animation == null)
+            throw new IllegalArgumentException("Crate GUI must configure selections and animation");
+
+        for (final var entry : selections.entrySet()) {
+            final int count = entry.getKey();
+            final CrateGUIConfig.SelectionButtons buttons = entry.getValue();
+            if (count < 1 || count > REEL_COUNT || count % 2 == 0 || buttons == null
+                    || !this.config.getItems().containsKey(buttons.available())
+                    || !this.config.getItems().containsKey(buttons.selected()))
+                throw new IllegalArgumentException("Invalid crate reel selection: " + count);
+        }
+        if (this.guiConfig.getOpenButton() == null
+                || !this.config.getItems().containsKey(this.guiConfig.getOpenButton()))
+            throw new IllegalArgumentException("Crate GUI must define an existing openButton");
+        if (animation.spinSteps() < REEL_HEIGHT / 2 + 1
+                || animation.staggerTicks() < 0 || animation.flashDelayTicks() < 0
+                || animation.flashIntervalTicks() < 1 || animation.flashTransitions() < 1)
+            throw new IllegalArgumentException("Invalid crate reel animation timing");
     }
 
     @Override
@@ -120,13 +138,16 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.controlsPane.clear();
         final TagResolver[] resolvers = new TagResolver[0];
 
-        this.setButton(this.controlsPane, this.selectedCount == 1 ? "selected_one" : "one",
-                resolvers, _ -> this.selectCount(1));
-        this.setButton(this.controlsPane, this.selectedCount == 3 ? "selected_three" : "three",
-                resolvers, _ -> this.selectCount(3));
-        this.setButton(this.controlsPane, this.selectedCount == 5 ? "selected_five" : "five",
-                resolvers, _ -> this.selectCount(5));
-        this.setButton(this.controlsPane, "preview", resolvers, event -> {
+        this.guiConfig.getSelections().entrySet().stream()
+                .sorted(java.util.Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    final int count = entry.getKey();
+                    final CrateGUIConfig.SelectionButtons buttons = entry.getValue();
+                    this.setButton(this.controlsPane, this.selectedCount == count
+                                    ? buttons.selected() : buttons.available(),
+                            resolvers, _ -> this.selectCount(count));
+                });
+        this.setButton(this.controlsPane, this.guiConfig.getOpenButton(), resolvers, event -> {
             if (event.getWhoClicked() instanceof Player player)
                 this.startPreview(player);
         });
@@ -201,7 +222,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.animationTick = 0;
         Arrays.fill(this.spinSteps, 0);
         for (int lane = 0; lane < this.selectedCount; lane++) {
-            this.nextSpinTicks[lane] = lane * START_STAGGER_TICKS;
+            this.nextSpinTicks[lane] = lane * this.guiConfig.getAnimation().staggerTicks();
             this.outcomeIndices[lane] = results[lane];
         }
 
@@ -233,11 +254,11 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 return false;
             }
 
-            if (this.flashTick++ % FLASH_INTERVAL_TICKS != 0)
+            if (this.flashTick++ % this.guiConfig.getAnimation().flashIntervalTicks() != 0)
                 return false;
 
             this.flashVisible = !this.flashVisible;
-            if (++this.flashTransitions >= FLASH_TRANSITIONS) {
+            if (++this.flashTransitions >= this.guiConfig.getAnimation().flashTransitions()) {
                 this.flashing = false;
                 this.previewRunning = false;
                 this.flashVisible = true;
@@ -248,7 +269,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         boolean changed = false;
         boolean finished = true;
         for (int lane = 0; lane < this.selectedCount; lane++) {
-            if (this.spinSteps[lane] >= SPIN_STEPS)
+            if (this.spinSteps[lane] >= this.guiConfig.getAnimation().spinSteps())
                 continue;
 
             if (this.animationTick < this.nextSpinTicks[lane]) {
@@ -258,24 +279,25 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
             final int step = ++this.spinSteps[lane];
             System.arraycopy(this.reelItems[lane], 0, this.reelItems[lane], 1, REEL_HEIGHT - 1);
-            this.reelItems[lane][0] = step == SPIN_STEPS - REEL_HEIGHT / 2
+            this.reelItems[lane][0] = step == this.guiConfig.getAnimation().spinSteps() - REEL_HEIGHT / 2
                     ? this.outcomeIndices[lane]
                     : this.crate.rollOccurrenceIndex();
-            final float pitch = 1.6f - (step - 1) * 0.05f + lane * 0.03f;
+            final float progress = (step - 1f) / Math.max(1, this.guiConfig.getAnimation().spinSteps() - 1);
+            final float pitch = 1.6f - progress * 0.9f + lane * 0.03f;
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, pitch);
-            if (step == SPIN_STEPS)
+            if (step == this.guiConfig.getAnimation().spinSteps())
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.3f, 1.0f + lane * 0.08f);
 
             this.nextSpinTicks[lane] = this.animationTick + 2 + step / 3;
             changed = true;
-            if (step < SPIN_STEPS)
+            if (step < this.guiConfig.getAnimation().spinSteps())
                 finished = false;
         }
         this.animationTick++;
 
         if (finished) {
             this.flashing = true;
-            this.flashTick = -FLASH_DELAY_TICKS;
+            this.flashTick = -this.guiConfig.getAnimation().flashDelayTicks();
         }
 
         return changed;

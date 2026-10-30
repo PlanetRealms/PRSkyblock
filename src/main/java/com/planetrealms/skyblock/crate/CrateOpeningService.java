@@ -4,6 +4,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateReward;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -98,8 +99,7 @@ public class CrateOpeningService {
             prPlayer.collectCrateReward(crate.id(), rewardId);
 
         if (!prizeItems.isEmpty()) {
-            final var leftover = player.getInventory().addItem(prizeItems.toArray(ItemStack[]::new));
-            leftover.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+            PlayerItemDelivery.deliver(prPlayer, prizeItems);
         }
 
         return results;

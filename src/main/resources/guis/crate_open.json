@@ -95,5 +95,27 @@
     2,
     3,
     4
-  ]
+  ],
+  "selections": {
+    "1": {
+      "available": "one",
+      "selected": "selected_one"
+    },
+    "3": {
+      "available": "three",
+      "selected": "selected_three"
+    },
+    "5": {
+      "available": "five",
+      "selected": "selected_five"
+    }
+  },
+  "openButton": "preview",
+  "animation": {
+    "spinSteps": 19,
+    "staggerTicks": 10,
+    "flashDelayTicks": 20,
+    "flashIntervalTicks": 5,
+    "flashTransitions": 6
+  }
 }

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.crate.cmd;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
@@ -10,9 +11,11 @@ import com.planetrealms.skyblock.crate.cmd.arg.CrateArgument;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateConfigManager;
 import com.planetrealms.skyblock.crate.config.CrateReward;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
-import com.planetrealms.toolkit.utils.InvUtils;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
@@ -104,30 +107,44 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<red>This reward has no saved items."));
                                         return;
                                     }
-                                    final ItemStack[] copies = Arrays.stream(items).map(ItemStack::clone).toArray(ItemStack[]::new);
-                                    if (!InvUtils.canFit(sender.getInventory(), copies)) {
-                                        sender.sendMessage(ColorUtils.color("<red>Not enough room in your inventory."));
+                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
+                                    if (prPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
                                         return;
                                     }
 
-                                    sender.getInventory().addItem(copies);
-                                    sender.sendMessage(ColorUtils.color("<green>Gave the saved items for " + crate.id() + "/" + reward.getId() + "."));
+                                    PlayerItemDelivery.deliver(prPlayer, Arrays.asList(items));
+                                    sender.sendMessage(ColorUtils.color("<green>Gave the saved items for " + crate.id() + "/"
+                                            + reward.getId() + ". Any overflow is available via /lostitems."));
                                 })
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("givekey"),
                         new CrateArgument(),
-                        new IntegerArgument("amount", 1, 64)
-                                .executesPlayer((sender, args) -> {
+                        new EntitySelectorArgument.OnePlayer("target"),
+                        new IntegerArgument("amount", 1, 4096)
+                                .executes((sender, args) -> {
                                     final CrateConfig crate = args.getUnchecked(0);
-                                    final int amount = args.getUnchecked(1);
-                                    final ItemStack item = CrateKey.create(crate, amount);
-                                    if (!InvUtils.canFit(sender.getInventory(), item)) {
-                                        sender.sendMessage(ColorUtils.color("<red>Not enough space for those keys."));
+                                    final Player target = args.getUnchecked(1);
+                                    final int amount = args.getUnchecked(2);
+
+                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+                                    if (prPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Target player's data is not loaded."));
                                         return;
                                     }
-                                    sender.getInventory().addItem(item);
-                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " keys for " + crate.displayName()));
+
+                                    final int stackSize = Math.max(1, CrateKey.create(crate, 1).getMaxStackSize());
+                                    final List<ItemStack> keys = new ArrayList<>();
+                                    for (int remaining = amount; remaining > 0; remaining -= Math.min(remaining, stackSize))
+                                        keys.add(CrateKey.create(crate, Math.min(remaining, stackSize)));
+
+                                    PlayerItemDelivery.deliver(prPlayer, keys);
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + crate.displayName()
+                                            + " <green>keys to " + target.getName() + "."));
+                                    if (!sender.equals(target))
+                                        target.sendMessage(ColorUtils.color("<green>Received " + amount + " " + crate.displayName()
+                                                + " <green>keys. Any overflow is available in /lostitems."));
                                 })
                 )
                 .thenNestedWithUsage(
