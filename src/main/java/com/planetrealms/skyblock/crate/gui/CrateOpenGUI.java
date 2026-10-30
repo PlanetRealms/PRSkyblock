@@ -160,7 +160,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 return;
             }
 
-            if (this.advanceAnimation()) {
+            if (this.advanceAnimation(player)) {
                 this.drawReels();
                 this.update();
             }
@@ -172,7 +172,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         }));
     }
 
-    private boolean advanceAnimation() {
+    private boolean advanceAnimation(@NotNull Player player) {
         if (this.flashing) {
             if (this.animationTick++ % FLASH_INTERVAL_TICKS != 0)
                 return false;
@@ -198,6 +198,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
             }
 
             this.rewardIndices[lane] = (this.rewardIndices[lane] + 1) % this.crate.rewards().size();
+            this.guiConfig.getReelTickSound().play(player);
             final int step = ++this.spinSteps[lane];
             this.nextSpinTicks[lane] = this.animationTick + 2 + step / 3;
             changed = true;

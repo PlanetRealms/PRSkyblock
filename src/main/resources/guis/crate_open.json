@@ -84,5 +84,10 @@
     22,
     23,
     24
-  ]
+  ],
+  "reelTickSound": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.4,
+    "pitch": 1.2
+  }
 }
