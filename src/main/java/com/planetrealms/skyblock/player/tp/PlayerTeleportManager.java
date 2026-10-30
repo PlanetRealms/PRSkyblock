@@ -320,7 +320,7 @@ public class PlayerTeleportManager {
         }
 
         final int visitorLimit = remotePlanetData.getPlanetConfig().visitorLimit();
-        if (remotePlanetData.getVisitorsUUIDs().size() >= visitorLimit) {
+        if (remotePlanetData.getVisitorCount() >= visitorLimit) {
             visitor.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_WARP_VISITOR_LIMIT_REACHED.get(),
                     Placeholder.parsed("planet_owner", ownerName),
