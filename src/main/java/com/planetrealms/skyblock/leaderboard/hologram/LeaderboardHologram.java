@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
@@ -42,8 +41,10 @@ public class LeaderboardHologram extends Hologram {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
         this.type = data.leaderboardType();
-        this.pages = this.type.getPages().stream().map(Enum::name).toList();
         this.config = LeaderboardConfig.getHologram(this.type);
+        this.pages = List.copyOf(this.config.pages());
+        if (this.pages.isEmpty())
+            throw new IllegalStateException("No pages configured for hologram type: " + this.type);
 
         this.getPvt().setHideEvent(player -> this.clearPlayer(player.getUniqueId()));
     }
@@ -148,21 +149,20 @@ public class LeaderboardHologram extends Hologram {
         final int place = leaderboard.getIndex(entry) + 1;
         if (place <= 0) return this.config.personalUnranked();
 
-        final LeaderboardType type = this.type.getPages().get(this.getPageIndex(player));
         return formatEntry(
                 this.config.personalEntry(),
                 place,
                 INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
-                LeaderboardHologramLinesManager.getValue(type, entry)
+                LeaderboardHologramLinesManager.getValue(leaderboardName, entry)
         );
     }
 
     private @NotNull String getPageName(int pageIndex) {
-        final String page = this.pages.get(pageIndex);
-        if (this.type == LeaderboardHologramType.PLANET)
-            return LeaderboardConfig.Planet.PAGE_NAMES.get().get(page);
-
-        return this.type == LeaderboardHologramType.PLAYER_MONEY ? "Money" : "Playtime";
+        final String leaderboard = this.pages.get(pageIndex);
+        return this.config.pageNames().getOrDefault(
+                leaderboard,
+                leaderboard.substring(leaderboard.indexOf('_') + 1).replace('_', ' ')
+        );
     }
 
     private static @NotNull String formatEntry(@NotNull String template, int place, @NotNull String name, @NotNull String value) {
