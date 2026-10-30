@@ -47,7 +47,7 @@ public class PlanetDataListener implements Listener {
                 lastLocation
         );
 
-        if (planetData.isMember(playerId))
+        if (planetData.isMember(playerId, true))
             planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
     }
 }
