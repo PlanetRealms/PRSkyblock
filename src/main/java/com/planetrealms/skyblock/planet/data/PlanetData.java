@@ -200,10 +200,12 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Checks whether a player is the owner or a member without creating a member UUID set.
+     * Checks membership without creating a member UUID set.
+     *
+     * @param includeOwner whether the planet owner is considered a member
      */
-    public boolean isMember(UUID playerId) {
-        return this.planetId.equals(playerId) || this.members.containsKey(playerId);
+    public boolean isMember(UUID playerId, boolean includeOwner) {
+        return (includeOwner && this.planetId.equals(playerId)) || this.members.containsKey(playerId);
     }
 
     @Unmodifiable
@@ -331,7 +333,7 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     public Set<Player> getVisitors() {
         return this.getPlayersInWorld().stream()
-                .filter(player -> !this.isMember(player.getUniqueId()))
+                .filter(player -> !this.isMember(player.getUniqueId(), true))
                 .collect(Collectors.toUnmodifiableSet());
     }
 
