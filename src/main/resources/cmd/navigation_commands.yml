@@ -4,13 +4,19 @@
 # Valid types: LOBBY, NETHER, PLANETS.
 # /planet go and /planet home share the planet-go rule.
 spawn:
+  # Leave empty to disable
   permission: ''
-  server-types: []
+  server-types:
+    - LOBBY
 
 nether:
+  # Leave empty to disable
   permission: ''
-  server-types: []
+  server-types:
+    - NETHER
 
 planet-go:
+  # Leave empty to disable
   permission: ''
-  server-types: []
+  server-types:
+    - PLANETS

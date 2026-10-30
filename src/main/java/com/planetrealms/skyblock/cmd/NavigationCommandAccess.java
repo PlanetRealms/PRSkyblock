@@ -4,6 +4,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.config.PRMessages;
 import lombok.experimental.UtilityClass;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +27,14 @@ public class NavigationCommandAccess {
         }
 
         if (!allowedServerTypes.isEmpty() && !allowedServerTypes.contains(INSTANCE.getServerType())) {
-            player.sendMessage(ColorUtils.color(PRMessages.NAVIGATION_COMMAND_WRONG_SERVER.get()));
+            player.sendMessage(ColorUtils.color(
+                    PRMessages.NAVIGATION_COMMAND_WRONG_SERVER.get(),
+                    Placeholder.parsed("allowed_server_types", allowedServerTypes.stream()
+                            .map(ProtocolServerType::name)
+                            .reduce((a, b) -> a + ", " + b)
+                            .orElse("")
+                    )
+            ));
             return false;
         }
 
