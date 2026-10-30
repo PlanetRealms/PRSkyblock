@@ -21,6 +21,11 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
         this.members = members;
     }
 
+    @Override
+    public @NotNull PlanetLeaderboardEntry withValue(double value) {
+        return new PlanetLeaderboardEntry(this.getUniqueId(), this.members, value);
+    }
+
     public static @NotNull PlanetLeaderboardEntry forPlanetPoints(@NotNull PlanetData entry) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
