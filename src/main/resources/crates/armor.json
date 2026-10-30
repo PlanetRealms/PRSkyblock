@@ -11,7 +11,8 @@
       "previewItem": {
         "material": "NETHERITE_HELMET",
         "display": "<aqua>Armor Helmet"
-      }
+      },
+      "occurrenceWeight": 15
     },
     {
       "id": "chestplate",
@@ -21,7 +22,8 @@
       "previewItem": {
         "material": "NETHERITE_CHESTPLATE",
         "display": "<aqua>Armor Chestplate"
-      }
+      },
+      "occurrenceWeight": 15
     },
     {
       "id": "leggings",
@@ -31,7 +33,8 @@
       "previewItem": {
         "material": "NETHERITE_LEGGINGS",
         "display": "<aqua>Armor Leggings"
-      }
+      },
+      "occurrenceWeight": 15
     },
     {
       "id": "boots",
@@ -41,7 +44,8 @@
       "previewItem": {
         "material": "NETHERITE_BOOTS",
         "display": "<aqua>Armor Boots"
-      }
+      },
+      "occurrenceWeight": 15
     },
     {
       "id": "money",
@@ -51,7 +55,8 @@
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      }
+      },
+      "occurrenceWeight": 40
     }
   ]
 }

@@ -39,7 +39,8 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private final @NotNull CrateGUIConfig guiConfig;
     private final StaticPane reelPane;
     private final StaticPane controlsPane;
-    private final int[] rewardIndices = {0, 1, 2, 3, 4};
+    private final int[][] reelItems = new int[REEL_COUNT][REEL_HEIGHT];
+    private final int[] outcomeIndices = new int[REEL_COUNT];
     private final int[] spinSteps = new int[REEL_COUNT];
     private final int[] nextSpinTicks = new int[REEL_COUNT];
 
@@ -60,6 +61,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.crate = crate;
         this.guiConfig = config;
         this.validateLayout();
+        this.resetReels();
         this.reelPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
         this.controlsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
@@ -143,14 +145,21 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
                 final ItemStack item = rewards.isEmpty()
                         ? new ItemStack(Material.BARRIER)
-                        : rewards.get(Math.floorMod(
-                                this.rewardIndices[lane] + rowIndex - REEL_HEIGHT / 2, rewards.size()
-                        )).getPreviewItem().builder().build();
+                        : rewards.get(this.reelItems[lane][rowIndex]).getPreviewItem().builder().build();
 
                 this.reelPane.addItem(new GuiItem(item),
                         Slot.fromIndex(rows.get(rowIndex) * 9 + column));
             }
         }
+    }
+
+    private void resetReels() {
+        if (this.crate.rewards().isEmpty())
+            return;
+
+        for (final int[] reel : this.reelItems)
+            for (int row = 0; row < REEL_HEIGHT; row++)
+                reel[row] = this.crate.rollOccurrenceIndex();
     }
 
     private void startPreview(@NotNull Player player) {
@@ -169,8 +178,10 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.flashTick = 0;
         this.animationTick = 0;
         Arrays.fill(this.spinSteps, 0);
-        for (int lane = 0; lane < this.selectedCount; lane++)
+        for (int lane = 0; lane < this.selectedCount; lane++) {
             this.nextSpinTicks[lane] = lane * START_STAGGER_TICKS;
+            this.outcomeIndices[lane] = this.crate.rollRewardIndex();
+        }
 
         INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 0L, 1L, context -> {
             if (this.getViewerCount() == 0 || !player.isOnline()) {
@@ -223,8 +234,11 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 continue;
             }
 
-            this.rewardIndices[lane] = (this.rewardIndices[lane] + 1) % this.crate.rewards().size();
             final int step = ++this.spinSteps[lane];
+            System.arraycopy(this.reelItems[lane], 1, this.reelItems[lane], 0, REEL_HEIGHT - 1);
+            this.reelItems[lane][REEL_HEIGHT - 1] = step == SPIN_STEPS - REEL_HEIGHT / 2
+                    ? this.outcomeIndices[lane]
+                    : this.crate.rollOccurrenceIndex();
             final float pitch = 1.6f - (step - 1) * 0.05f + lane * 0.03f;
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, pitch);
             if (step == SPIN_STEPS)

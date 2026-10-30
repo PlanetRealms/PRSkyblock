@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 public class CrateReward {
     private final String id;
     private final double weight;
+    private final double occurrenceWeight;
     // Reserved for the later shard/guaranteed-drop implementation.
     private final boolean guaranteed;
     // Reserved for rewards that must be collected once before duplicates are allowed.

@@ -14,7 +14,8 @@
         "lore": [
           "<gray>Rare pet reward"
         ]
-      }
+      },
+      "occurrenceWeight": 50
     },
     {
       "id": "money",
@@ -24,7 +25,8 @@
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      }
+      },
+      "occurrenceWeight": 35
     },
     {
       "id": "booster",
@@ -34,7 +36,8 @@
       "previewItem": {
         "material": "EXPERIENCE_BOTTLE",
         "display": "<aqua>Booster"
-      }
+      },
+      "occurrenceWeight": 15
     }
   ]
 }
