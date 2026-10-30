@@ -27,7 +27,7 @@ public class CustomLeaderboardTypeArgument extends CustomArgument<CustomLeaderbo
             );
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
                 INSTANCE.getCustomLeaderboardTypeManager().getKeys()
         ));
     }

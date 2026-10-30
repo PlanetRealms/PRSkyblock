@@ -27,7 +27,7 @@ public class AbstractLeaderboardArgument extends CustomArgument<AbstractLeaderbo
             );
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
                 INSTANCE.getLeaderboardManager().getLeaderboardNames()
         ));
     }

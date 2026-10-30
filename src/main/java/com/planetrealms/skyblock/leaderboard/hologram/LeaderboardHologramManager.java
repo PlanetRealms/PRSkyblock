@@ -34,13 +34,15 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
-                gson,
+                gson.newBuilder().setPrettyPrinting().create(),
                 new File(plugin.getDataFolder(), "leaderboards/hologram_locations.json"),
                 new TypeToken<List<LeaderboardHologramData>>() {
                 }.getType(),
                 false
         );
     }
+    
+    
 
     public void reload() {
         this.loadAction(false);
