@@ -6,57 +6,57 @@
     {
       "id": "helmet",
       "weight": 5,
+      "occurrenceWeight": 15,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_HELMET",
         "display": "<aqua>Armor Helmet"
-      },
-      "occurrenceWeight": 15
+      }
     },
     {
       "id": "chestplate",
       "weight": 5,
+      "occurrenceWeight": 15,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_CHESTPLATE",
         "display": "<aqua>Armor Chestplate"
-      },
-      "occurrenceWeight": 15
+      }
     },
     {
       "id": "leggings",
       "weight": 5,
+      "occurrenceWeight": 15,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_LEGGINGS",
         "display": "<aqua>Armor Leggings"
-      },
-      "occurrenceWeight": 15
+      }
     },
     {
       "id": "boots",
       "weight": 5,
+      "occurrenceWeight": 15,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_BOOTS",
         "display": "<aqua>Armor Boots"
-      },
-      "occurrenceWeight": 15
+      }
     },
     {
       "id": "money",
       "weight": 80,
+      "occurrenceWeight": 40,
       "guaranteed": false,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      },
-      "occurrenceWeight": 40
+      }
     }
   ]
 }

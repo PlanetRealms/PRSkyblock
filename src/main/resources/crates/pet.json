@@ -6,6 +6,7 @@
     {
       "id": "pet",
       "weight": 5,
+      "occurrenceWeight": 50,
       "guaranteed": true,
       "uniqueUntilComplete": false,
       "previewItem": {
@@ -14,30 +15,29 @@
         "lore": [
           "<gray>Rare pet reward"
         ]
-      },
-      "occurrenceWeight": 50
+      }
     },
     {
       "id": "money",
       "weight": 75,
+      "occurrenceWeight": 35,
       "guaranteed": false,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      },
-      "occurrenceWeight": 35
+      }
     },
     {
       "id": "booster",
       "weight": 20,
+      "occurrenceWeight": 15,
       "guaranteed": false,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "EXPERIENCE_BOTTLE",
         "display": "<aqua>Booster"
-      },
-      "occurrenceWeight": 15
+      }
     }
   ]
 }
