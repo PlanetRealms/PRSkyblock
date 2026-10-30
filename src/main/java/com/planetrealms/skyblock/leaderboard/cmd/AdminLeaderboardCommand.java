@@ -33,7 +33,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -62,7 +64,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<red>IDs must contain 1-48 letters, digits, underscores or hyphens."));
                                         return;
                                     }
-                                    if (this.leaderboardHologramManager.getHologram(id) != null) {
+                                    if (this.leaderboardHologramManager.has(id.toLowerCase(Locale.ROOT))) {
                                         sender.sendMessage(ColorUtils.color("<red>A hologram with the ID " + id + " already exists."));
                                         return;
                                     }
@@ -72,7 +74,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                             LocationDataParser.fromBukkitLocation(sender.getLocation().clone()),
                                             type
                                     );
-                                    if (this.leaderboardHologramManager.add(data, new LeaderboardHologram(data))) {
+                                    if (this.leaderboardHologramManager.add(id.toLowerCase(Locale.ROOT), new LeaderboardHologram(data))) {
                                         this.leaderboardHologramManager.saveAction();
                                         sender.sendMessage(ColorUtils.color("<green>Created hologram <yellow>" + id + "<green> (" + type.name() + ")."));
                                     } else
@@ -93,7 +95,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                 .executes((sender, args) -> {
                                     final LeaderboardHologram hologram = args.getUnchecked(0);
                                     final String id = hologram.getHologramData().id();
-                                    this.leaderboardHologramManager.removeHologram(id);
+                                    this.leaderboardHologramManager.remove(id.toLowerCase(Locale.ROOT));
                                     sender.sendMessage(ColorUtils.color("<green>Removed hologram <yellow>" + id + "<green>."));
                                 })
                 )
@@ -223,7 +225,9 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
     }
 
     private void listHolograms(CommandSender sender) {
-        final List<LeaderboardHologram> holograms = this.leaderboardHologramManager.getOrderedHolograms();
+        final List<LeaderboardHologram> holograms = this.leaderboardHologramManager.getValues().stream()
+                .sorted(Comparator.comparing(hologram -> hologram.getHologramData().id(), String.CASE_INSENSITIVE_ORDER))
+                .toList();
         if (holograms.isEmpty()) {
             sender.sendMessage(ColorUtils.color("<gray>No leaderboard holograms have been created."));
             return;
