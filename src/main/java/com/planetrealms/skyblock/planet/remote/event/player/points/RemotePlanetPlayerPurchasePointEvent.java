@@ -1,9 +1,10 @@
 package com.planetrealms.skyblock.planet.remote.event.player.points;
 
-import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerRPCEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -12,7 +13,7 @@ import java.util.UUID;
  * so that it can handle it accordingly.
  */
 @Getter
-public class RemotePlanetPlayerPurchasePointEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerPurchasePointEvent extends RemotePlanetPlayerRPCEvent<Boolean> {
     private final int pointsPurchased;
 
     public RemotePlanetPlayerPurchasePointEvent(@NotNull UUID planetId,
@@ -20,5 +21,10 @@ public class RemotePlanetPlayerPurchasePointEvent extends RemotePlanetPlayerEven
                                                 int pointsPurchased) {
         super(planetId, playerId);
         this.pointsPurchased = pointsPurchased;
+    }
+
+    @Override
+    public @NotNull Type getResponseType() {
+        return Boolean.class;
     }
 }
