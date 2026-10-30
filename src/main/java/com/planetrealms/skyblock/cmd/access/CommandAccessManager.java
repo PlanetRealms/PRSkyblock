@@ -19,25 +19,25 @@ import java.util.stream.Collectors;
 @NotNullByDefault
 public class CommandAccessManager extends SavingDataMapManager<String, Map<ProtocolServerType, CommandServerAccess>> {
 
-    private final PRSkyblock plugin;
-
     public CommandAccessManager(PRSkyblock plugin, DataSavingManager dataSavingManager, Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "cmd/command_access.json"),
-                new TypeToken<Map<String, Map<ProtocolServerType, CommandServerAccess>>>() {}.getType(),
+                new TypeToken<Map<String, Map<ProtocolServerType, CommandServerAccess>>>() {
+                }.getType(),
                 true
         );
-        this.plugin = plugin;
     }
 
     public boolean check(Player player, String command) {
-        final Map<ProtocolServerType, CommandServerAccess> serverRules = this.getOrThrow(command,
-                () -> new IllegalArgumentException("Missing command access configuration: " + command));
+        final Map<ProtocolServerType, CommandServerAccess> serverRules = this.getOrThrow(
+                command,
+                () -> new IllegalArgumentException("Missing command access configuration: " + command)
+        );
 
-        final ProtocolServerType serverType = this.plugin.getServerType();
+        final ProtocolServerType serverType = PRSkyblock.INSTANCE.getServerType();
         final CommandServerAccess access = serverRules.get(serverType);
         if (access == null)
             throw new IllegalStateException("Missing command access rule for " + command + " on " + serverType);
