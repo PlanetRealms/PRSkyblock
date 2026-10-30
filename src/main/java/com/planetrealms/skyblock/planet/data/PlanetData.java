@@ -199,7 +199,9 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableMap(members);
     }
 
-    // FIXME find more uses too as this will optimize instead of using getMembersUUIDs
+    /**
+     * Checks whether a player is the owner or a member without creating a member UUID set.
+     */
     public boolean isMember(UUID playerId) {
         return this.planetId.equals(playerId) || this.members.containsKey(playerId);
     }
