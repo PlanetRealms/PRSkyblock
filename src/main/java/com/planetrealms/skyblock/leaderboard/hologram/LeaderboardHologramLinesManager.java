@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import org.jetbrains.annotations.NotNull;
@@ -23,27 +22,31 @@ public class LeaderboardHologramLinesManager {
     }
 
     public void refresh() {
+        final Map<String, Integer> ranks = new HashMap<>();
+        for (LeaderboardHologramType type : LeaderboardHologramType.values()) {
+            final var config = LeaderboardConfig.getHologram(type);
+            for (String page : config.pages())
+                ranks.merge(page, config.getMaxRank(), Math::max);
+        }
+
         final Map<String, List<TopEntry>> updated = new HashMap<>();
-        for (LeaderboardType type : LeaderboardType.values())
-            updated.put(type.name(), this.buildEntries(type));
+        for (Map.Entry<String, Integer> rank : ranks.entrySet()) {
+            final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(rank.getKey());
+            if (leaderboard == null) continue;
+
+            updated.put(rank.getKey(), leaderboard.getTopEntries(rank.getValue()).stream()
+                    .map(entry -> new TopEntry(
+                            INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
+                            getValue(rank.getKey(), entry)
+                    ))
+                    .toList());
+        }
 
         this.entries = Map.copyOf(updated);
     }
 
-    private @NotNull List<TopEntry> buildEntries(@NotNull LeaderboardType type) {
-        final AbstractLeaderboard leaderboard = type.getLeaderboard();
-        final int count = LeaderboardConfig.getHologram(LeaderboardHologramType.forLeaderboard(type)).getMaxRank();
-
-        return leaderboard.getTopEntries(count).stream()
-                .map(entry -> new TopEntry(
-                        INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
-                        getValue(type, entry)
-                ))
-                .toList();
-    }
-
-    public static @NotNull String getValue(@NotNull LeaderboardType type, @NotNull LeaderboardEntry entry) {
-        return type == LeaderboardType.PLAYER_PLAYTIME
+    public static @NotNull String getValue(@NotNull String leaderboardName, @NotNull LeaderboardEntry entry) {
+        return leaderboardName.equals("PLAYER_PLAYTIME")
                 ? TimeUtils.formatTime((long) entry.getValue() / 1000L)
                 : String.valueOf((int) entry.getValue());
     }
