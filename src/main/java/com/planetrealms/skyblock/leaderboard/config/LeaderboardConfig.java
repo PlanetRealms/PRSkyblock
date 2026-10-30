@@ -3,11 +3,10 @@ package com.planetrealms.skyblock.leaderboard.config;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramType;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
+import org.bukkit.configuration.Configuration;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
-import org.bukkit.configuration.Configuration;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,8 +63,8 @@ public class LeaderboardConfig extends ConfigPropertyClass {
             case PLANET -> new LeaderboardHologramConfig(
                     Planet.PAGES.get(),
                     Planet.PAGE_NAMES.get(),
-                    Planet.LINES.get(), 
-                    Planet.ENTRY.get(), 
+                    Planet.LINES.get(),
+                    Planet.ENTRY.get(),
                     Planet.NO_ENTRY.get(),
                     Planet.PERSONAL_ENTRY.get(),
                     Planet.PERSONAL_UNRANKED.get(),
@@ -75,8 +74,8 @@ public class LeaderboardConfig extends ConfigPropertyClass {
             case PLAYER_MONEY -> new LeaderboardHologramConfig(
                     PlayerMoney.PAGES.get(),
                     PlayerMoney.PAGE_NAMES.get(),
-                    PlayerMoney.LINES.get(), 
-                    PlayerMoney.ENTRY.get(), 
+                    PlayerMoney.LINES.get(),
+                    PlayerMoney.ENTRY.get(),
                     PlayerMoney.NO_ENTRY.get(),
                     PlayerMoney.PERSONAL_ENTRY.get(),
                     PlayerMoney.PERSONAL_UNRANKED.get(),
@@ -86,16 +85,17 @@ public class LeaderboardConfig extends ConfigPropertyClass {
             case PLAYER_PLAYTIME -> new LeaderboardHologramConfig(
                     PlayerPlaytime.PAGES.get(),
                     PlayerPlaytime.PAGE_NAMES.get(),
-                    PlayerPlaytime.LINES.get(), 
-                    PlayerPlaytime.ENTRY.get(), 
+                    PlayerPlaytime.LINES.get(),
+                    PlayerPlaytime.ENTRY.get(),
                     PlayerPlaytime.NO_ENTRY.get(),
-                    PlayerPlaytime.PERSONAL_ENTRY.get(), 
+                    PlayerPlaytime.PERSONAL_ENTRY.get(),
                     PlayerPlaytime.PERSONAL_UNRANKED.get(),
                     PlayerPlaytime.LINE_SPACING.get(),
                     PlayerPlaytime.CLICK_WIDTH.get()
             );
         };
     }
+
     private static Map<String, String> parsePageNames(Configuration config, String path) {
         final var section = config.getConfigurationSection(path);
         if (section == null) return Map.of();
@@ -110,5 +110,4 @@ public class LeaderboardConfig extends ConfigPropertyClass {
         }
         return Map.copyOf(names);
     }
-
 }
