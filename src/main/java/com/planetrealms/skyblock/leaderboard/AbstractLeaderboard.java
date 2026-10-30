@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-
 public abstract class AbstractLeaderboard {
     private final @NotNull List<@NotNull LeaderboardEntry> entries = new ArrayList<>();
     private final @NotNull Map<@NotNull UUID, @NotNull Integer> positions = new HashMap<>();
