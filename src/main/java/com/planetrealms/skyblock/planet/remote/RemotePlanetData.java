@@ -92,8 +92,8 @@ public final class RemotePlanetData implements PlanetUpgradeView {
         );
     }
 
-    public boolean isMember(UUID playerId) {
-        return this.planetId.equals(playerId) || this.members.containsKey(playerId);
+    public boolean isMember(UUID playerId, boolean includeOwner) {
+        return (includeOwner && this.planetId.equals(playerId)) || this.members.containsKey(playerId);
     }
 
     @Unmodifiable
@@ -113,7 +113,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
      */
     public Set<UUID> getVisitorsUUIDs() {
         return playersInWorld.stream()
-                .filter(uuid -> !this.isMember(uuid))
+                .filter(uuid -> !this.isMember(uuid, true))
                 .collect(Collectors.toUnmodifiableSet());
     }
     
