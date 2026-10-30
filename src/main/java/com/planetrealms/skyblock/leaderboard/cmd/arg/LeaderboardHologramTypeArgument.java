@@ -19,8 +19,10 @@ public class LeaderboardHologramTypeArgument extends CustomArgument<LeaderboardH
             return type;
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                Arrays.stream(LeaderboardHologramType.values()).map(Enum::name).toList()
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
+                Arrays.stream(LeaderboardHologramType.values())
+                        .map(Enum::name)
+                        .toList()
         ));
     }
 }

@@ -27,11 +27,11 @@ public class PlanetTopCmdExecutor extends PlanetCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-top-gui-open", 1500))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
             final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
 
-            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ ->
                     new PlanetLeaderboardGUI(remotePlanetData, 0).show(sender)
             ));
         }));

@@ -19,28 +19,29 @@ import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class PlayerLeaderboardGUI extends ConfigChestGUI {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final OutlinePane outlinePane;
     private final StaticPane staticPane;
 
     private final LeaderboardGUIConfig leaderboardConfig;
-    private final @NotNull PRPlayer player;
-    private final @NotNull LeaderboardType type;
-    private final @NotNull AbstractLeaderboard leaderboard;
+    private final PRPlayer player;
+    private final LeaderboardType type;
+    private final AbstractLeaderboard leaderboard;
 
-    public PlayerLeaderboardGUI(@NotNull PRPlayer player, @NotNull PREconomyType economyType) {
+    public PlayerLeaderboardGUI(PRPlayer player, PREconomyType economyType) {
         this(player, LeaderboardType.PLAYER_MONEY);
     }
 
-    public PlayerLeaderboardGUI(@NotNull PRPlayer player, @NotNull LeaderboardType type) {
+    public PlayerLeaderboardGUI(PRPlayer player, LeaderboardType type) {
         super("player_leaderboard");
         if (type != LeaderboardType.PLAYER_MONEY && type != LeaderboardType.PLAYER_PLAYTIME)
             throw new IllegalArgumentException("Not a player leaderboard: " + type);
@@ -78,7 +79,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
                 this.staticPane,
                 "switch_currency",
                 new TagResolver[0],
-                event -> INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                event -> INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
                         new PlayerLeaderboardGUI(
                                 this.player,
                                 this.type == LeaderboardType.PLAYER_MONEY
@@ -92,7 +93,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.outlinePane);
     }
 
-    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+    private GuiItem getEntry(LeaderboardEntry entry, int place) {
         final UUID uuid = entry.getUniqueId();
         final String value = this.type == LeaderboardType.PLAYER_MONEY
                 ? String.valueOf((long) entry.getValue())

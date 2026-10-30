@@ -6,54 +6,55 @@ import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.SneakyThrows;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
 
 // I can't use the remote wrappers because the references here use projections
 @Getter
 @AllArgsConstructor
+@NotNullByDefault
 public class LeaderboardEntry implements Cloneable {
-    private final @NotNull UUID uniqueId;
+    private final UUID uniqueId;
     private double value;
 
-    public static @NotNull LeaderboardEntry forPlayerEconomy(@NotNull PRPlayer player, @NotNull PREconomyType economyType) {
+    public static LeaderboardEntry forPlayerEconomy(PRPlayer player, PREconomyType economyType) {
         return new LeaderboardEntry(
                 player.getPlayerId(),
                 player.getCurrency(economyType)
         );
     }
 
-    public static @NotNull LeaderboardEntry forPlayerEconomy(@NotNull RemotePlayerData playerData, @NotNull PREconomyType economyType) {
+    public static LeaderboardEntry forPlayerEconomy(RemotePlayerData playerData, PREconomyType economyType) {
         return new LeaderboardEntry(
                 playerData.getPlayerId(),
                 playerData.getBalance(economyType)
         );
     }
 
-    public static @NotNull LeaderboardEntry forPlayerPlaytime(@NotNull PRPlayer player) {
+    public static LeaderboardEntry forPlayerPlaytime(PRPlayer player) {
         return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
     }
 
-    public static @NotNull LeaderboardEntry forPlayerPlaytime(@NotNull RemotePlayerData player) {
+    public static LeaderboardEntry forPlayerPlaytime(RemotePlayerData player) {
         return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
     }
 
-    public static @NotNull LeaderboardEntry forCustomLeaderboard(@NotNull PRPlayer player, @NotNull String leaderboardType) {
+    public static LeaderboardEntry forCustomLeaderboard(PRPlayer player, String leaderboardType) {
         return new LeaderboardEntry(
                 player.getPlayerId(),
                 player.getCustomLeaderboardValue(leaderboardType)
         );
     }
 
-    public static @NotNull LeaderboardEntry forCustomLeaderboard(@NotNull RemotePlayerData playerData, @NotNull String leaderboardType) {
+    public static LeaderboardEntry forCustomLeaderboard(RemotePlayerData playerData, String leaderboardType) {
         return new LeaderboardEntry(
                 playerData.getPlayerId(),
                 playerData.getCustomLeaderboardValue(leaderboardType)
         );
     }
 
-    public @NotNull LeaderboardEntry clone(double newValue) {
+    public LeaderboardEntry clone(double newValue) {
         final LeaderboardEntry clone = this.clone();
         clone.value = newValue;
 
@@ -62,7 +63,7 @@ public class LeaderboardEntry implements Cloneable {
 
     @SneakyThrows
     @Override
-    public @NotNull LeaderboardEntry clone() {
+    public LeaderboardEntry clone() {
         final LeaderboardEntry clone = (LeaderboardEntry) super.clone();
         clone.value = this.value;
 

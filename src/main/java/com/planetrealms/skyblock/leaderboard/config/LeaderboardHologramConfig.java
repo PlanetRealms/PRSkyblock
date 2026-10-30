@@ -1,17 +1,18 @@
 package com.planetrealms.skyblock.leaderboard.config;
 
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@NotNullByDefault
 public record LeaderboardHologramConfig(
-        @NotNull List<String> lines,
-        @NotNull String entry,
-        @NotNull String noEntry,
-        @NotNull String personalEntry,
-        @NotNull String personalUnranked,
+        List<String> lines,
+        String entry,
+        String noEntry,
+        String personalEntry,
+        String personalUnranked,
         double lineSpacing,
         double clickWidth
 ) {
@@ -22,7 +23,7 @@ public record LeaderboardHologramConfig(
         for (String line : this.lines) {
             final Matcher matcher = RANK_PLACEHOLDER.matcher(line);
             while (matcher.find())
-                maxRank = Math.max(maxRank, Math.min(Integer.parseInt(matcher.group(1)), 100));
+                maxRank = Math.clamp(Integer.parseInt(matcher.group(1)), maxRank, 100);
         }
         return maxRank;
     }

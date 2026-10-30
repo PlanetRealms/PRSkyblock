@@ -31,7 +31,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +40,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
+@NotNullByDefault
 public class AdminLeaderboardCommand extends PaperUsageCommandTree {
     private final LeaderboardHologramManager leaderboardHologramManager = INSTANCE.getLeaderboardHologramManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -221,7 +222,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                 );
     }
 
-    private void listHolograms(@NotNull CommandSender sender) {
+    private void listHolograms(CommandSender sender) {
         final List<LeaderboardHologram> holograms = this.leaderboardHologramManager.getOrderedHolograms();
         if (holograms.isEmpty()) {
             sender.sendMessage(ColorUtils.color("<gray>No leaderboard holograms have been created."));
@@ -267,7 +268,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
         }
     }
 
-    private boolean setPoints(@NotNull UUID uuid, @NotNull String leaderboard, double value) {
+    private boolean setPoints(UUID uuid, String leaderboard, double value) {
         if (this.playerManager.getPlayerNameById(uuid) == null)
             return false;
 
@@ -306,12 +307,12 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
 
         final Player bukkitPlayer = Bukkit.getPlayer(uuid);
         if (bukkitPlayer == null)
-            this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.playerManager.saveValue(player)));
+            this.taskScheduler.schedule(Tasks.async(INSTANCE, _ -> this.playerManager.saveValue(player)));
 
         return true;
     }
 
-    private double getPoints(@NotNull UUID uuid, @NotNull String leaderboard) {
+    private double getPoints(UUID uuid, String leaderboard) {
         if (this.playerManager.getPlayerNameById(uuid) == null)
             return -1;
 
@@ -322,7 +323,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
         return -1;
     }
 
-    private boolean removePoints(@NotNull UUID uuid, @NotNull String leaderboard, double value) {
+    private boolean removePoints(UUID uuid, String leaderboard, double value) {
         final double points = this.getPoints(uuid, leaderboard);
         if (points < 0 || value > points) return false;
 
@@ -331,7 +332,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
         return this.setPoints(uuid, leaderboard, newPoints);
     }
 
-    private boolean addPoints(@NotNull UUID uuid, @NotNull String leaderboard, double value) {
+    private boolean addPoints(UUID uuid, String leaderboard, double value) {
         final double balance = this.getPoints(uuid, leaderboard);
         if (balance < 0) return false;
 

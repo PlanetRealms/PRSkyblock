@@ -1,20 +1,22 @@
 package com.planetrealms.skyblock.leaderboard.config;
 
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramType;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+@NotNullByDefault
 public class LeaderboardConfig extends ConfigPropertyClass {
 
     public LeaderboardConfig() {
-        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "leaderboards/config.yml")));
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "leaderboards/config.yml")));
     }
 
     public static class Planet {
@@ -60,22 +62,34 @@ public class LeaderboardConfig extends ConfigPropertyClass {
         public static final ConfigProperty<Double> LINE_SPACING = new ConfigProperty<>("player-playtime.line-spacing");
     }
 
-    public static @NotNull LeaderboardHologramConfig getHologram(@NotNull LeaderboardHologramType type) {
+    public static LeaderboardHologramConfig getHologram(LeaderboardHologramType type) {
         return switch (type) {
             case PLANET -> new LeaderboardHologramConfig(
-                    Planet.LINES.get(), Planet.ENTRY.get(), Planet.NO_ENTRY.get(),
-                    Planet.PERSONAL_ENTRY.get(), Planet.PERSONAL_UNRANKED.get(),
-                    Planet.LINE_SPACING.get(), Planet.CLICK_WIDTH.get()
+                    Planet.LINES.get(), 
+                    Planet.ENTRY.get(), 
+                    Planet.NO_ENTRY.get(),
+                    Planet.PERSONAL_ENTRY.get(),
+                    Planet.PERSONAL_UNRANKED.get(),
+                    Planet.LINE_SPACING.get(),
+                    Planet.CLICK_WIDTH.get()
             );
             case PLAYER_MONEY -> new LeaderboardHologramConfig(
-                    PlayerMoney.LINES.get(), PlayerMoney.ENTRY.get(), PlayerMoney.NO_ENTRY.get(),
-                    PlayerMoney.PERSONAL_ENTRY.get(), PlayerMoney.PERSONAL_UNRANKED.get(),
-                    PlayerMoney.LINE_SPACING.get(), 0.0
+                    PlayerMoney.LINES.get(), 
+                    PlayerMoney.ENTRY.get(), 
+                    PlayerMoney.NO_ENTRY.get(),
+                    PlayerMoney.PERSONAL_ENTRY.get(),
+                    PlayerMoney.PERSONAL_UNRANKED.get(),
+                    PlayerMoney.LINE_SPACING.get(), 
+                    0.0
             );
             case PLAYER_PLAYTIME -> new LeaderboardHologramConfig(
-                    PlayerPlaytime.LINES.get(), PlayerPlaytime.ENTRY.get(), PlayerPlaytime.NO_ENTRY.get(),
-                    PlayerPlaytime.PERSONAL_ENTRY.get(), PlayerPlaytime.PERSONAL_UNRANKED.get(),
-                    PlayerPlaytime.LINE_SPACING.get(), 0.0
+                    PlayerPlaytime.LINES.get(), 
+                    PlayerPlaytime.ENTRY.get(), 
+                    PlayerPlaytime.NO_ENTRY.get(),
+                    PlayerPlaytime.PERSONAL_ENTRY.get(), 
+                    PlayerPlaytime.PERSONAL_UNRANKED.get(),
+                    PlayerPlaytime.LINE_SPACING.get(), 
+                    0.0
             );
         };
     }

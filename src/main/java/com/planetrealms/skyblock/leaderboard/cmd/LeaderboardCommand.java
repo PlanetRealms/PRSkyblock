@@ -22,7 +22,7 @@ public class  LeaderboardCommand extends PaperUsageCommandTree {
                         new LiteralArgument("playtime")
                                 .executesPlayer((player, args) -> {
                                     final PRPlayer prPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-                                    new PlayerLeaderboardGUI(prPlayer, LeaderboardType.PLAYER_PLAYTIME).show(player);
+                                    new PlayerLeaderboardGUI(prPlayer, LeaderboardType.PLAYER_MONEY).show(player);
                                 })
                 );
     }
