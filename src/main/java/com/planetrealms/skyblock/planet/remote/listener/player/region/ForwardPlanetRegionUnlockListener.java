@@ -57,7 +57,7 @@ public final class ForwardPlanetRegionUnlockListener implements PlanetEventRPCSu
         final CompletableFuture<RemotePlanetData> result = new CompletableFuture<>();
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             try {
-                if (!instance.getPlanetData().isMember(playerId)
+                if (!instance.getPlanetData().isMember(playerId, true)
                         || !instance.unlockRegion(regionId, false)
                 ) {
                     result.complete(null);
