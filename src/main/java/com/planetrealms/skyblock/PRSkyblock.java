@@ -36,6 +36,7 @@ import com.planetrealms.skyblock.auction_house.history.AuctionHistoryManager;
 import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.item.BoosterItemManager;
 import com.planetrealms.skyblock.cmd.CommandForwardsManager;
+import com.planetrealms.skyblock.cmd.access.CommandAccessManager;
 import com.planetrealms.skyblock.cmd.custom.CustomCommandManager;
 import com.planetrealms.skyblock.config.PRConfig.MongoDB;
 import com.planetrealms.skyblock.config.PRConfig.RabbitMQ;
@@ -184,6 +185,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
     private CommandForwardsManager commandForwardsManager;
+    private CommandAccessManager commandAccessManager;
     private RemotePlayerManager remotePlayerManager;
     private AuctionHistoryManager auctionHistoryManager;
     private TradeManager tradeManager;
@@ -396,6 +398,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
         this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
+        this.commandAccessManager = new CommandAccessManager(this, dataSavingManager, gson);
         this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
@@ -522,6 +525,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     }
 
     private void loadData() {
+        this.commandAccessManager.loadAction(true);
         this.requirementTemplateManager.loadAction(true);
         this.planetOreGeneratorTypeManager.loadFilesAction();
         this.planetSpawnerTypeManager.loadFilesAction();

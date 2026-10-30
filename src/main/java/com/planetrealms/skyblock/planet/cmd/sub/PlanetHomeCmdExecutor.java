@@ -3,8 +3,6 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
-import com.planetrealms.skyblock.cmd.NavigationCommandAccess;
-import com.planetrealms.skyblock.cmd.config.NavigationCommandConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -37,8 +35,7 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
-        if (!NavigationCommandAccess.check(sender, NavigationCommandConfig.PLANET_GO_PERMISSION.get(),
-                NavigationCommandConfig.PLANET_GO_SERVER_TYPES.get())) return;
+        if (!INSTANCE.getCommandAccessManager().check(sender, "planet-go")) return;
 
         final UUID playerId = sender.getUniqueId();
 
