@@ -11,9 +11,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
@@ -108,15 +106,11 @@ public class CrateOpenGUI extends ConfigChestGUI {
         for (int lane = 0; lane < this.selectedCount; lane++) {
             final int column = columns.get(startColumn + lane);
             for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-                final ItemStack item;
-                if (rewards.isEmpty()) {
-                    item = new ItemStack(Material.BARRIER);
-                } else {
-                    final int rewardIndex = Math.floorMod(this.previewStep + lane * 2 + rowIndex, rewards.size());
-                    item = rewards.get(rewardIndex).getPreviewItem().build();
-                }
+                if (rewards.isEmpty())
+                    continue;
 
-                this.reelPane.addItem(new GuiItem(item),
+                final int rewardIndex = Math.floorMod(this.previewStep + lane * 2 + rowIndex, rewards.size());
+                this.reelPane.addItem(new GuiItem(rewards.get(rewardIndex).getPreview()),
                         Slot.fromIndex(rows.get(rowIndex) * 9 + column));
             }
         }

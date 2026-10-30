@@ -142,6 +142,9 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String path) {
+        if (path.startsWith("crates/"))
+            return CrateGUIConfig.class;
+
         return DEFAULT_FILES.getOrDefault(path, GUIConfig.class);
     }
 }
