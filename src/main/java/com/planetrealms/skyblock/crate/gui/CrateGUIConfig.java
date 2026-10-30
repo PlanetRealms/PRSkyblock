@@ -10,15 +10,13 @@ import java.util.Map;
 @Getter
 @NotNullByDefault
 public class CrateGUIConfig extends GUIConfig {
-    private final List<Integer> reelColumns;
-    private final List<Integer> reelRows;
+    private final List<Integer> reelSlots;
 
     public CrateGUIConfig(String title, String[] pattern,
                           Map<Character, ButtonMapping> buttonMappings,
                           Map<String, GUIButton> items,
-                          List<Integer> reelColumns, List<Integer> reelRows) {
+                          List<Integer> reelSlots) {
         super(title, pattern, buttonMappings, items);
-        this.reelColumns = reelColumns;
-        this.reelRows = reelRows;
+        this.reelSlots = reelSlots;
     }
 }

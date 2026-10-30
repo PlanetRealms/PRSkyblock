@@ -16,24 +16,35 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * A visual-only crate slotbot. Selecting or previewing reels never consumes
- * items, rolls rewards, or grants anything.
+ * Visual-only horizontal crate slotbot. A preview never consumes or awards items.
  */
 public class CrateOpenGUI extends ConfigChestGUI {
+    private static final int REEL_COUNT = 5;
+    private static final int SPIN_STEPS = 19;
+    private static final int START_STAGGER_TICKS = 10;
+    private static final int FLASH_INTERVAL_TICKS = 4;
+    private static final int FLASH_TRANSITIONS = 6;
+
     private final @NotNull CrateConfig crate;
     private final @NotNull CrateGUIConfig guiConfig;
     private final StaticPane reelPane;
     private final StaticPane controlsPane;
+    private final int[] rewardIndices = {0, 1, 2, 3, 4};
+    private final int[] spinSteps = new int[REEL_COUNT];
+    private final int[] nextSpinTicks = new int[REEL_COUNT];
 
     private int selectedCount = 1;
-    private int previewStep;
+    private int animationTick;
+    private int flashTransitions;
     private boolean previewRunning;
+    private boolean flashing;
+    private boolean flashVisible = true;
 
     public CrateOpenGUI(@NotNull CrateConfig crate) {
         super(crate.gui());
@@ -52,15 +63,19 @@ public class CrateOpenGUI extends ConfigChestGUI {
     }
 
     private void validateLayout() {
-        final List<Integer> columns = this.guiConfig.getReelColumns();
-        final List<Integer> rows = this.guiConfig.getReelRows();
-        if (columns == null || rows == null
-                || columns.size() != 5 || rows.size() != 3
-                || new HashSet<>(columns).size() != 5
-                || new HashSet<>(rows).size() != 3
-                || columns.stream().anyMatch(column -> column < 0 || column > 8)
-                || rows.stream().anyMatch(row -> row < 0 || row >= this.getRows()))
-            throw new IllegalArgumentException("Crate GUI requires five distinct columns and three distinct rows");
+        final List<Integer> slots = this.guiConfig.getReelSlots();
+        if (slots == null || slots.size() != REEL_COUNT)
+            throw new IllegalArgumentException("Crate GUI requires five reel slots");
+
+        int previousSlot = -1;
+        for (final int slot : slots) {
+            if (slot < 0 || slot >= this.getRows() * 9
+                    || slot <= previousSlot
+                    || (previousSlot >= 0 && slot / 9 != previousSlot / 9)
+                    || this.config.getPattern()[slot / 9].charAt(slot % 9) != '0')
+                throw new IllegalArgumentException("Crate reel slots must form one left-to-right row on empty pattern slots");
+            previousSlot = slot;
+        }
     }
 
     @Override
@@ -100,25 +115,21 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private void drawReels() {
         this.reelPane.clear();
 
+        if (this.flashing && !this.flashVisible)
+            return;
+
         final List<CrateReward> rewards = this.crate.rewards();
-        final List<Integer> columns = this.guiConfig.getReelColumns();
-        final List<Integer> rows = this.guiConfig.getReelRows();
-        final int startColumn = (columns.size() - this.selectedCount) / 2;
+        final List<Integer> slots = this.guiConfig.getReelSlots();
+        final int startSlot = (REEL_COUNT - this.selectedCount) / 2;
 
         for (int lane = 0; lane < this.selectedCount; lane++) {
-            final int column = columns.get(startColumn + lane);
-            for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-                final ItemStack item;
-                if (rewards.isEmpty()) {
-                    item = new ItemStack(Material.BARRIER);
-                } else {
-                    final int rewardIndex = Math.floorMod(this.previewStep + lane * 2 + rowIndex, rewards.size());
-                    item = rewards.get(rewardIndex).getPreviewItem().builder().build();
-                }
+            final ItemStack item = rewards.isEmpty()
+                    ? new ItemStack(Material.BARRIER)
+                    : rewards.get(Math.floorMod(this.rewardIndices[lane], rewards.size()))
+                            .getPreviewItem().builder().build();
 
-                this.reelPane.addItem(new GuiItem(item),
-                        Slot.fromIndex(rows.get(rowIndex) * 9 + column));
-            }
+            this.reelPane.addItem(new GuiItem(item),
+                    Slot.fromIndex(slots.get(startSlot + lane)));
         }
     }
 
@@ -132,23 +143,74 @@ public class CrateOpenGUI extends ConfigChestGUI {
         }
 
         this.previewRunning = true;
-        this.previewStep = 0;
-        INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 0L, 3L, context -> {
-            if (this.getViewerCount() == 0) {
+        this.flashing = false;
+        this.flashVisible = true;
+        this.flashTransitions = 0;
+        this.animationTick = 0;
+        Arrays.fill(this.spinSteps, 0);
+        for (int lane = 0; lane < this.selectedCount; lane++)
+            this.nextSpinTicks[lane] = lane * START_STAGGER_TICKS;
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 0L, 1L, context -> {
+            if (this.getViewerCount() == 0 || !player.isOnline()) {
                 this.previewRunning = false;
+                this.flashing = false;
+                this.flashVisible = true;
                 context.cancel();
                 return;
             }
 
-            if (++this.previewStep >= 24) {
-                this.previewStep = 0;
-                this.previewRunning = false;
+            if (this.advanceAnimation()) {
+                this.drawReels();
+                this.update();
+            }
+
+            if (!this.previewRunning) {
                 context.cancel();
                 player.sendMessage(ColorUtils.color("<yellow>Crate preview finished. No rewards were granted."));
             }
-
-            this.drawReels();
-            this.update();
         }));
+    }
+
+    private boolean advanceAnimation() {
+        if (this.flashing) {
+            if (this.animationTick++ % FLASH_INTERVAL_TICKS != 0)
+                return false;
+
+            this.flashVisible = !this.flashVisible;
+            if (++this.flashTransitions >= FLASH_TRANSITIONS) {
+                this.flashing = false;
+                this.previewRunning = false;
+                this.flashVisible = true;
+            }
+            return true;
+        }
+
+        boolean changed = false;
+        boolean finished = true;
+        for (int lane = 0; lane < this.selectedCount; lane++) {
+            if (this.spinSteps[lane] >= SPIN_STEPS)
+                continue;
+
+            if (this.animationTick < this.nextSpinTicks[lane]) {
+                finished = false;
+                continue;
+            }
+
+            this.rewardIndices[lane] = (this.rewardIndices[lane] + 1) % this.crate.rewards().size();
+            final int step = ++this.spinSteps[lane];
+            this.nextSpinTicks[lane] = this.animationTick + 2 + step / 3;
+            changed = true;
+            if (step < SPIN_STEPS)
+                finished = false;
+        }
+        this.animationTick++;
+
+        if (finished) {
+            this.flashing = true;
+            this.animationTick = 0;
+        }
+
+        return changed;
     }
 }
