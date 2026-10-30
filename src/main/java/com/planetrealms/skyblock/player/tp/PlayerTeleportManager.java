@@ -301,7 +301,7 @@ public class PlayerTeleportManager {
             @NotNull Player visitor,
             @NotNull RemotePlanetData remotePlanetData
     ) {
-        final boolean isMember = remotePlanetData.isMember(visitor.getUniqueId());
+        final boolean isMember = remotePlanetData.isMember(visitor.getUniqueId(), true);
         // members can always warp
         if (isMember) return false;
 
@@ -386,7 +386,7 @@ public class PlayerTeleportManager {
                             );
                             teleported.set(false);
                         },
-                        remotePlanetData.isMember(player.getUniqueId())
+                        remotePlanetData.isMember(player.getUniqueId(), true)
                 );
                 return teleported.get();
             }).exceptionally(
