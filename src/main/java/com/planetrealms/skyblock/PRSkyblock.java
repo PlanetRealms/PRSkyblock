@@ -227,9 +227,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private BoosterItemManager boosterItemManager;
 
 
-    // FIXME MAKE IT POSSIBLE TO MAKE /spawn /nether and /planet go permissable and server type (LOBBY, NETHER, PLANETS) limited!
-    //  so for example only a player with certain perm and only on planets can do /planet go
-
     @Override
     public void onLoad() {
         INSTANCE = this;

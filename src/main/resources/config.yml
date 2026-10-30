@@ -14,3 +14,18 @@ rabbitmq:
   password: guest
   events-exchange: planetrealms.skyblock.events
   proxy-events-exchange: planetrealms.proxy.events
+# Optional access restrictions for player teleport commands.
+# Empty permission: anyone may use the command.
+# Empty server-types: allowed on every server type.
+# Valid server types: LOBBY, NETHER, PLANETS.
+# /planet home and /planet go use the same rule.
+teleport-commands:
+  spawn:
+    permission: ''
+    server-types: []
+  nether:
+    permission: ''
+    server-types: []
+  planet-go:
+    permission: ''
+    server-types: []

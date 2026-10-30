@@ -3,6 +3,8 @@ unexpected-error: "<red>(!) An unexpected error occurred! Please try again later
 positive-number: "<red>(!) Please enter a positive number!"
 not-valid-number: "<red>(!) <input> is not a valid number! Please enter a valid number."
 command-incorrect-usage: "<red>(!) Incorrect command usage!<newline>Correct usage: /<usage>"
+teleport-command-no-permission: "<red>(!) You do not have permission to use this command."
+teleport-command-wrong-server: "<red>(!) You cannot use this command on this server."
 
 player-cmd-cooldown: "<red>(!) This command is on cooldown! You can use it again in <time>."
 
