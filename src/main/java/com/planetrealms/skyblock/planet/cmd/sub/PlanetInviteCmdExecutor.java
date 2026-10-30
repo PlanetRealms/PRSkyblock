@@ -142,7 +142,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         }
 
         // player is already a member of the planet (including its owner)
-        if (remotePlanetData.isMember(targetPlayerId)) {
+        if (remotePlanetData.isMember(targetPlayerId, true)) {
             sender.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
                     Placeholder.parsed("player", targetName)
