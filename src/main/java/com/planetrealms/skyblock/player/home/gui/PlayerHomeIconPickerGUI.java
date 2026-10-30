@@ -1,70 +1,51 @@
 package com.planetrealms.skyblock.player.home.gui;
 
-import com.planetrealms.IF.adventuresupport.ComponentHolder;
-import com.planetrealms.IF.gui.GuiItem;
-import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.IF.gui.type.ChestGui;
-import com.planetrealms.IF.pane.OutlinePane;
+import com.planetrealms.IF.pane.Pane;
+import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
-import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.home.PlayerHome;
-import com.planetrealms.skyblock.player.home.config.PlayerHomeConfig.IconPickerGUI;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class PlayerHomeIconPickerGUI extends ChestGui {
-    private final OutlinePane pane = new OutlinePane(9, getRows(IconPickerGUI.ICONS.get().size()));
+public class PlayerHomeIconPickerGUI extends ConfigChestGUI {
+    private final StaticPane pane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
     private final @NotNull PRPlayer player;
     private final @NotNull PlayerHome home;
 
     public PlayerHomeIconPickerGUI(@NotNull PRPlayer player, @NotNull PlayerHome home) {
-        super(
-                getRows(IconPickerGUI.ICONS.get().size()),
-                ComponentHolder.of(ColorUtils.color(
-                        IconPickerGUI.TITLE.get(),
-                        Placeholder.parsed("home_name", home.getName())
-                ))
-        );
+        super("home_icon_picker");
 
         this.player = player;
         this.home = home;
 
+        this.addResolver(Placeholder.parsed("home_name", home.getName()));
+
         this.initialize();
     }
 
-    private static int getRows(int materials) {
-        return (int) Math.ceil((double) materials / 9);
-    }
+    @Override
+    protected void fill() {
+        this.pane.clear();
 
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
-        for (ConfigItemBuilder configBuilder : IconPickerGUI.ICONS.get())
-            pane.addItem(this.getIconButton(configBuilder));
-
-        this.addPane(Slot.fromIndex(0), pane);
-    }
-
-    private GuiItem getIconButton(ConfigItemBuilder configBuilder) {
-        return GuiButton.of(configBuilder.clone().builder()
-                .hideFlags(),
-                event -> {
-                    event.setCancelled(true);
-
+        this.items.forEach((name, button) ->
+                this.setButton(this.pane, name, new TagResolver[0], event -> {
                     final HumanEntity viewer = event.getWhoClicked();
-                    home.setIcon(configBuilder.builder().getMaterial());
+                    this.home.setIcon(button.itemBuilder().builder().getMaterial());
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                            new PlayerHomesGUI(player, viewer).show(viewer)
+                            new PlayerHomesGUI(this.player, viewer).show(viewer)
                     ));
-                }
+                })
         );
+
+        this.addPane(Slot.fromIndex(0), this.pane);
     }
 }

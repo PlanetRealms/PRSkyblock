@@ -1,0 +1,49 @@
+{
+  "title": "<blue>Pick Icon for Home <home_name>",
+  "pattern": [
+    "000000000"
+  ],
+  "buttonMappings": {},
+  "items": {
+    "default": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<red>Red Bed",
+        "lore": [
+          "<gray>Click to select this icon"
+        ]
+      }
+    },
+    "green_bed": {
+      "slot": 1,
+      "itemBuilder": {
+        "material": "GREEN_BED",
+        "display": "<green>Green Bed",
+        "lore": [
+          "<gray>Click to select this icon"
+        ]
+      }
+    },
+    "blue_bed": {
+      "slot": 2,
+      "itemBuilder": {
+        "material": "BLUE_BED",
+        "display": "<blue>Blue Bed",
+        "lore": [
+          "<gray>Click to select this icon"
+        ]
+      }
+    },
+    "yellow_bed": {
+      "slot": 3,
+      "itemBuilder": {
+        "material": "YELLOW_BED",
+        "display": "<yellow>Yellow Bed",
+        "lore": [
+          "<gray>Click to select this icon"
+        ]
+      }
+    }
+  }
+}
