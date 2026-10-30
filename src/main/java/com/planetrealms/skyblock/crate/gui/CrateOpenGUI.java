@@ -113,7 +113,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
                     item = new ItemStack(Material.BARRIER);
                 } else {
                     final int rewardIndex = Math.floorMod(this.previewStep + lane * 2 + rowIndex, rewards.size());
-                    item = rewards.get(rewardIndex).getPreviewItem().builder().build();
+                    item = rewards.get(rewardIndex).getPreviewItem().build();
                 }
 
                 this.reelPane.addItem(new GuiItem(item),
