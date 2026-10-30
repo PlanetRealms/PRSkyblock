@@ -401,6 +401,10 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
+    public boolean hasPetEgg(PetEgg petEgg) {
+        return this.petEggs.contains(petEgg);
+    }
+
     @Unmodifiable
     public Set<PetEgg> getPetEggs() {
         return Collections.unmodifiableSet(petEggs);
@@ -418,6 +422,10 @@ public class PlanetData implements PlanetUpgradeView {
 
     public int getOreGeneratorCount() {
         return this.oreGenerators.size();
+    }
+
+    public boolean hasOreGenerator(PlanetOreGenerator generator) {
+        return this.oreGenerators.contains(generator);
     }
 
     @Unmodifiable
@@ -656,6 +664,10 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
+    public boolean hasSpawner(PlanetSpawner spawner) {
+        return this.spawners.contains(spawner);
+    }
+
     @Unmodifiable
     public Set<PlanetSpawner> getSpawners() {
         return Collections.unmodifiableSet(spawners);
@@ -669,6 +681,10 @@ public class PlanetData implements PlanetUpgradeView {
     public void removeCrop(PlanetCrop crop) {
         this.crops.remove(crop);
         // postRemote not needed because it's not in RemotePlanetData
+    }
+
+    public boolean hasCrop(PlanetCrop crop) {
+        return this.crops.contains(crop);
     }
 
     @Unmodifiable
