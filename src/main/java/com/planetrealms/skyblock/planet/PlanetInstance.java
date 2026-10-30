@@ -44,6 +44,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.Objects;
@@ -188,7 +189,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of spawned pet eggs.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PetEggInstance> getSpawnedPetEggs() {
         return Collections.unmodifiableSet(this.spawnedPetEggs);
     }
@@ -226,7 +227,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active ore generators.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetOreGeneratorInstance> getActiveOreGenerators() {
         return Collections.unmodifiableSet(this.activeOreGenerators);
     }
@@ -264,7 +265,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active spawners.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetSpawnerInstance> getActiveSpawners() {
         return Collections.unmodifiableSet(this.activeSpawners);
     }
@@ -310,7 +311,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active crops.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetCropInstance> getActiveCrops() {
         return Collections.unmodifiableSet(this.activeCrops);
     }
@@ -603,7 +604,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of online members.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<UUID> getOnlineMembers() {
         return Collections.unmodifiableSet(this.onlineMembers);
     }
