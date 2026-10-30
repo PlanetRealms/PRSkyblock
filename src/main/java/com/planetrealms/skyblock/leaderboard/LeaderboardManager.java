@@ -6,7 +6,6 @@ import com.planetrealms.skyblock.leaderboard.impl.CustomLeaderboard;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -31,19 +30,4 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
         return this.get(leaderboardType);
     }
 
-    public @NotNull Collection<@NotNull String> getLeaderboardNames() {
-        return this.getKeys();
-    }
-
-    public @NotNull Collection<@NotNull AbstractLeaderboard> getLeaderboards() {
-        return this.getValues();
-    }
-
-    public void updateHolograms(@NotNull String leaderboardType) {
-        INSTANCE.getLeaderboardHologramManager().markDirty(leaderboardType);
-    }
-
-    public void updateHolograms() {
-        INSTANCE.getLeaderboardHologramManager().markAllDirty();
-    }
 }
