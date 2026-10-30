@@ -5,28 +5,27 @@ import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class LeaderboardHologramManager extends SavingDataMapManager<LeaderboardHologramData, LeaderboardHologram> {
+public class LeaderboardHologramManager extends SavingDataMapManager<String, LeaderboardHologram> {
     @Getter
     private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
     private final IHologramPool<LeaderboardHologram> pool = PRSkyblock.INSTANCE.getHoloEasy().startPool(128, true, false);
-    private final Set<String> dirtyLeaderboards = ConcurrentHashMap.newKeySet();
 
     private BukkitTask refreshTask;
 
@@ -41,77 +40,56 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
                 false
         );
     }
-    
-    
 
     public void reload() {
         this.loadAction(false);
     }
 
-    public void markDirty(@NotNull String leaderboardType) {
-        this.dirtyLeaderboards.add(leaderboardType);
-    }
+    @Override
+    public boolean add(@NotNull String id, @NotNull LeaderboardHologram hologram) {
+        if (this.has(id))
+            return false;
 
-    public void markAllDirty() {
-        this.dirtyLeaderboards.addAll(INSTANCE.getLeaderboardManager().getLeaderboardNames());
-    }
-
-    public @NotNull List<@NotNull LeaderboardHologram> getOrderedHolograms() {
-        final List<LeaderboardHologram> holograms = new ArrayList<>(this.getValues());
-        holograms.sort(Comparator.comparing(hologram -> hologram.getHologramData().id()));
-        return List.copyOf(holograms);
-    }
-
-    public @Nullable LeaderboardHologram getHologram(@NotNull String id) {
-        for (LeaderboardHologram hologram : this.getValues()) {
-            if (hologram.getHologramData().id().equalsIgnoreCase(id))
-                return hologram;
+        for (String name : hologram.getPages()) {
+            if (INSTANCE.getLeaderboardManager().getLeaderboard(name) == null)
+                return false;
         }
-        return null;
-    }
 
-    public boolean removeHologram(@NotNull String id) {
-        final LeaderboardHologram hologram = this.getHologram(id);
-        if (hologram == null) return false;
+        this.linesManager.refresh();
+        if (!super.add(id, hologram))
+            return false;
 
-        hologram.hide(this.pool);
-        this.remove(hologram.getHologramData());
-        this.saveAction();
+        hologram.displayLines();
+        hologram.show(this.pool);
+
+        if (this.refreshTask == null || this.refreshTask.isCancelled()) {
+            final long interval = Math.max(1, LeaderboardConfig.REFRESH_INTERVAL_SECONDS.get()) * 20L;
+            this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::refresh, interval, interval);
+        }
         return true;
     }
 
     @Override
-    public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
-        if (this.getHologram(key.id()) != null)
-            return false;
+    public boolean remove(@NotNull String id) {
+        final LeaderboardHologram hologram = this.get(id);
+        if (hologram == null) return false;
 
-        // Fill the static ranking lines before constructing HoloEasy line entities.
-        for (String leaderboardName : value.getPages()) {
-            if (INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardName) == null)
-                return false;
+        hologram.hide(this.pool);
+        super.remove(id);
+        this.saveAction();
+
+        if (this.getKeys().isEmpty() && this.refreshTask != null) {
+            this.refreshTask.cancel();
+            this.refreshTask = null;
         }
-
-        for (String leaderboardName : value.getPages())
-            this.linesManager.refresh(leaderboardName);
-
-        if (!super.add(key, value))
-            return false;
-
-        value.displayLines();
-        value.show(this.pool);
-        this.startRefreshTask();
         return true;
-    }
-
-    private void startRefreshTask() {
-        if (this.refreshTask == null || this.refreshTask.isCancelled())
-            this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::tick, 20L, 20L);
     }
 
     @Override
     public @NotNull Object getSaveObject() {
-        return this.getOrderedHolograms().stream()
+        return this.getValues().stream()
                 .map(LeaderboardHologram::getHologramData)
+                .sorted(Comparator.comparing(LeaderboardHologramData::id, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
@@ -121,28 +99,22 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
+            if (this.refreshTask != null) {
+                this.refreshTask.cancel();
+                this.refreshTask = null;
+            }
             this.clear();
-            this.linesManager.refresh();
 
             for (LeaderboardHologramData data : locations)
-                this.add(data, new LeaderboardHologram(data));
+                this.add(data.id().toLowerCase(Locale.ROOT), new LeaderboardHologram(data));
         }));
     }
 
-    private void tick() {
-        if (this.dirtyLeaderboards.isEmpty()) return;
-
-        final Set<String> changed = Set.copyOf(this.dirtyLeaderboards);
-        this.dirtyLeaderboards.removeAll(changed);
-
-        for (String name : changed)
-            this.linesManager.refresh(name);
-
-        for (LeaderboardHologram hologram : this.pool.getHolograms()) {
-            for (String name : hologram.getPages()) {
-                if (changed.contains(name))
-                    hologram.updateLeaderboard(name);
-            }
+    private void refresh() {
+        this.linesManager.refresh();
+        for (LeaderboardHologram hologram : this.getValues()) {
+            for (Player player : hologram.getPvt().getSeeingPlayers())
+                hologram.update(player);
         }
     }
 }
