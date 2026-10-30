@@ -2,19 +2,12 @@
   "title": "Manage Home",
   "pattern": [
     "111111111",
-    "110000011",
-    "110000011",
+    "111111111",
+    "111111111",
     "111111111",
     "111111111"
   ],
   "buttonMappings": {
-    "0": {
-      "itemBuilder": {
-        "material": "RED_STAINED_GLASS_PANE",
-        "display": "<gray>Purchase rank to unlock more homes"
-      },
-      "actions": []
-    },
     "1": {
       "itemBuilder": {
         "material": "GRAY_STAINED_GLASS_PANE",
@@ -44,6 +37,24 @@
           "<gray>Run /sethome <home_name>",
           "<gray>to create a new home"
         ]
+      }
+    },
+    "locked": {
+      "slot": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Purchase rank to unlock more homes"
       }
     }
   }
