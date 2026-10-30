@@ -106,6 +106,23 @@ public final class RemotePlanetData implements PlanetUpgradeView {
         return Set.copyOf(members.keySet());
     }
 
+    public boolean isVisitor(UUID playerId) {
+        return this.playersInWorld.contains(playerId) && !this.isMember(playerId, true);
+    }
+
+    public boolean hasVisitors() {
+        for (UUID playerId : this.playersInWorld)
+            if (!this.isMember(playerId, true)) return true;
+        return false;
+    }
+
+    public int getVisitorCount() {
+        int count = 0;
+        for (UUID playerId : this.playersInWorld)
+            if (!this.isMember(playerId, true)) count++;
+        return count;
+    }
+
     /**
      * Retrieves the UUIDs of all visitors (non-members) currently in the planet's world.
      *
