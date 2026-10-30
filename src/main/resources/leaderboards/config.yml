@@ -6,20 +6,29 @@
 #   <name_1> ... <name_N>     Player / planet owner name at that rank.
 #   <value_1> ... <value_N>   Score at that rank (time formatted for playtime).
 #   <personal>               Current viewer's entry (or personal-unranked).
-#   <page>                   Current planet category (Total Points, Mining, etc.).
-#   <next_page>              Next planet category.
-#   <page_number>            1-based planet page number.
-#   <total_pages>            Number of planet pages.
+#   <page>                   Current leaderboard page label.
+#   <next_page>              Next leaderboard page label.
+#   <page_number>            1-based page number.
+#   <total_pages>            Number of pages.
 #   <hologram_id>            The hologram's ID.
 #   <leaderboard_type>       ID of the current ranking.
 #
 # <place>, <entry>, <points>, <playtime> are used in the entry and personal-entry
 # formats. Empty ranks use no-entry with <place>. All text accepts MiniMessage.
-# Changes to the number/order of lines or geometry require a hologram reload.
+# Every type has an ordered pages list and optional page-names overrides.
+# Pages must reference registered leaderboards; adding a new leaderboard requires its implementation.
+# A hologram is clickable whenever its pages list contains more than one entry.
+# Changes to pages, lines, or geometry require a hologram reload.
 
 refresh-interval-seconds: 30
 
 planet:
+  pages:
+    - PLANET_TOTAL_POINTS
+    - PLANET_MINING
+    - PLANET_FARMING
+    - PLANET_SLAYING
+    - PLANET_FISHING
   page-names:
     PLANET_TOTAL_POINTS: "Total Points"
     PLANET_MINING: "Mining"
@@ -52,8 +61,12 @@ planet:
   click-width: 3.0
 
 player-money:
+  pages:
+    - PLAYER_MONEY
+  page-names:
+    PLAYER_MONEY: "Money"
   lines:
-    - "<gold><bold>Top Players</bold> <gray><italic>(Money)"
+    - "<gold><bold>Top Players</bold> <gray><italic>(<page>)"
     - ""
     - "<top_1>"
     - "<top_2>"
@@ -73,10 +86,15 @@ player-money:
   personal-entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
   personal-unranked: "<dark_gray>Not ranked"
   line-spacing: 0.25
+  click-width: 3.0
 
 player-playtime:
+  pages:
+    - PLAYER_PLAYTIME
+  page-names:
+    PLAYER_PLAYTIME: "Playtime"
   lines:
-    - "<gold><bold>Top Players</bold> <gray><italic>(Playtime)"
+    - "<gold><bold>Top Players</bold> <gray><italic>(<page>)"
     - ""
     - "<top_1>"
     - "<top_2>"
@@ -96,3 +114,4 @@ player-playtime:
   personal-entry: "<gray>#<place>. <yellow><entry>: <gold><playtime>"
   personal-unranked: "<dark_gray>Not ranked"
   line-spacing: 0.25
+  click-width: 3.0
