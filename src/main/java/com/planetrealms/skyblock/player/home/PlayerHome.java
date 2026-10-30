@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 public class PlayerHome {
     private String name;
     private LocationData locationData;
-    private Material icon = Material.RED_BED;
+    private Material icon;
 
     public PlayerHome(String name, LocationData locationData) {
         this.name = name;
