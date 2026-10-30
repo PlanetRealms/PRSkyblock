@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public abstract class AbstractLeaderboard {
     private final @NotNull List<@NotNull LeaderboardEntry> entries = new ArrayList<>();
@@ -43,7 +42,6 @@ public abstract class AbstractLeaderboard {
 
         this.entries.add(entry);
         this.sort();
-        INSTANCE.getLeaderboardManager().updateHolograms(this.getLeaderboardName());
     }
 
     public synchronized void removeEntry(@NotNull UUID uniqueId) {
@@ -53,7 +51,6 @@ public abstract class AbstractLeaderboard {
         this.entries.remove((int) index);
         this.positions.remove(uniqueId);
         this.reindex(index, this.entries.size() - 1);
-        INSTANCE.getLeaderboardManager().updateHolograms(this.getLeaderboardName());
     }
 
     public synchronized void sort() {
@@ -98,7 +95,6 @@ public abstract class AbstractLeaderboard {
         this.entries.add(low, entry.clone(newValue));
         this.reindex(previousIndex == null ? low : Math.min(previousIndex, low),
                 previousIndex == null ? this.entries.size() - 1 : Math.max(previousIndex, low));
-        INSTANCE.getLeaderboardManager().updateHolograms(this.getLeaderboardName());
     }
 
     public synchronized int getIndex(@NotNull LeaderboardEntry entry) {
