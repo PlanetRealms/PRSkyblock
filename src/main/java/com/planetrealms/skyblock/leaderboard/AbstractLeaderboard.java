@@ -91,7 +91,7 @@ public abstract class AbstractLeaderboard {
                 high = middle;
         }
 
-        this.entries.add(low, entry.clone(newValue));
+        this.entries.add(low, entry.withValue(newValue));
         this.reindex(previousIndex == null ? low : Math.min(previousIndex, low),
                 previousIndex == null ? this.entries.size() - 1 : Math.max(previousIndex, low));
     }
