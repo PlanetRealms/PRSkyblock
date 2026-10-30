@@ -8,7 +8,6 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.home.PlayerHome;
-import com.planetrealms.skyblock.player.home.config.PlayerHomeConfig;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -19,12 +18,13 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
+
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerHomesGUI extends ConfigChestGUI {
     private final OutlinePane homesPane;
     private final OutlinePane unlockedPane;
-    private final OutlinePane lockedPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
@@ -34,19 +34,24 @@ public class PlayerHomesGUI extends ConfigChestGUI {
     public PlayerHomesGUI(@NotNull PRPlayer player, @NotNull HumanEntity bukkitPlayer) {
         super("player_homes");
 
-        this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "pr.player.homes", 0);
+        this.unlockedSlots = Math.min(PermissionUtils.getAmount(bukkitPlayer, "pr.player.homes", 0), getHomeSlotCount());
 
         this.homesPane = new OutlinePane(9, this.getRows(), Pane.Priority.HIGH);
         this.unlockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.NORMAL);
-        this.lockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.LOWEST);
 
         this.homesPane.applyMask(this.mask);
         this.unlockedPane.applyMask(this.mask);
-        this.lockedPane.applyMask(this.mask);
 
         this.player = player;
 
         this.initialize();
+    }
+
+    public static int getHomeSlotCount() {
+        return (int) Arrays.stream(INSTANCE.getGUIConfigManager().getOrThrow("player_homes").getPattern())
+                .flatMapToInt(String::chars)
+                .filter(character -> character == '0')
+                .count();
     }
 
     @Override
@@ -70,21 +75,8 @@ public class PlayerHomesGUI extends ConfigChestGUI {
                 ));
             }
 
-        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
-        if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.get(); i++) {
-                this.lockedPane.addItem(GuiButton.of(
-                        locked.clone()
-                                .builder()
-                                .hideFlags(),
-                        event -> event.setCancelled(true)
-                ));
-            }
-        }
-
         this.addPane(Slot.fromIndex(0), homesPane);
         this.addPane(Slot.fromIndex(0), unlockedPane);
-        this.addPane(Slot.fromIndex(0), lockedPane);
     }
 
     private GuiItem getHomeButton(@NotNull PlayerHome home) {

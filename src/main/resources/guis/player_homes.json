@@ -2,15 +2,25 @@
   "title": "Manage Home",
   "pattern": [
     "111111111",
-    "100000001",
-    "100000001",
-    "100000001",
+    "110000011",
+    "110000011",
+    "111111111",
     "111111111"
   ],
   "buttonMappings": {
+    "0": {
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Purchase rank to unlock more homes"
+      },
+      "actions": []
+    },
     "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
-      "display": ""
+      "itemBuilder": {
+        "material": "GRAY_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "actions": []
     }
   },
   "items": {
@@ -23,13 +33,6 @@
           "<gray>Left-Click to teleport to this home",
           "<gray>Right-Click to manage this home"
         ]
-      }
-    },
-    "locked": {
-      "slot": 0,
-      "itemBuilder": {
-        "material": "RED_STAINED_GLASS_PANE",
-        "display": "<gray>Purchase rank to unlock more homes"
       }
     },
     "unlocked": {
