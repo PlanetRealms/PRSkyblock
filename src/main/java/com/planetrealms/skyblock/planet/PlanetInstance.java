@@ -166,7 +166,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the pet egg is not part of the planet data.
      */
     private void spawnPetEgg(PetEgg petEgg) {
-        if (!this.getPlanetData().getPetEggs().contains(petEgg))
+        if (!this.getPlanetData().hasPetEgg(petEgg))
             throw new IllegalStateException("Cannot spawn pet egg that is not part of the planet data");
         final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
         spawnedPetEggs.add(instance);
@@ -212,7 +212,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the ore generator is not part of the planet data.
      */
     private void activateGenerator(PlanetOreGenerator generator) {
-        if (!this.getPlanetData().getOreGenerators().contains(generator))
+        if (!this.getPlanetData().hasOreGenerator(generator))
             throw new IllegalStateException("Cannot activate ore generator that is not part of the planet data");
         final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
         this.activeOreGenerators.add(instance);
@@ -250,7 +250,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the spawner is not part of the planet data.
      */
     public void activateSpawner(PlanetSpawner spawner) {
-        if (!this.getPlanetData().getSpawners().contains(spawner))
+        if (!this.getPlanetData().hasSpawner(spawner))
             throw new IllegalStateException("Cannot activate spawner that is not part of the planet data");
         final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
         this.activeSpawners.add(instance);
@@ -276,7 +276,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the crop is not part of the planet data.
      */
     public PlanetCropInstance activateCrop(PlanetCrop crop) {
-        if (!this.getPlanetData().getCrops().contains(crop))
+        if (!this.getPlanetData().hasCrop(crop))
             throw new IllegalStateException("Cannot activate crop that is not part of the planet data");
         final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
         instance.initialize();
@@ -327,19 +327,8 @@ public class PlanetInstance {
         this.playerOwnedBlocks.remove(block);
     }
 
-    /**
-     * Returns an unmodifiable view of player-owned blocks.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during block break checks.
-     */
-    // FIXME THIS IS ACTUALLY AN UNMODIFIABLE VIEW OF THE UNDERLYING SET, NOT A COPY. IF SOMEONE MODIFIES THE UNDERLYING SET, THIS WILL CHANGE.
-    //  CHANGE THIS EVERYWHERE WHERE THIS IS THE CASE!!
     public boolean isPlayerOwnedBlock(Block block) {
         return this.playerOwnedBlocks.contains(block);
-    }
-
-    @Unmodifiable
-    public Set<Block> getPlayerOwnedBlocks() {
-        return Collections.unmodifiableSet(this.playerOwnedBlocks);
     }
 
     public void setBorder() {
