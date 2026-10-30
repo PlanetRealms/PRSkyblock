@@ -17,6 +17,8 @@
 # formats. Empty ranks use no-entry with <place>. All text accepts MiniMessage.
 # Changes to the number/order of lines or geometry require a hologram reload.
 
+refresh-interval-seconds: 30
+
 planet:
   page-names:
     PLANET_TOTAL_POINTS: "Total Points"
