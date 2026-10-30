@@ -31,6 +31,5 @@ public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePl
             if (leaderboard != null)
                 leaderboard.removeEntry(planetId);
         }
-        this.leaderboardManager.updateHolograms();
     }
 }
