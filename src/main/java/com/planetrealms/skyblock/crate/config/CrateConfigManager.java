@@ -31,6 +31,7 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
                 plugin.getFileLoader(),
                 dataSavingManager,
                 gson.newBuilder()
+                        .registerTypeAdapter(CrateReward.class, new CrateRewardAdapter())
                         .setPrettyPrinting()
                         .disableHtmlEscaping()
                         .create(),

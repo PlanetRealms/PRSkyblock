@@ -5,58 +5,53 @@
   "rewards": [
     {
       "id": "helmet",
-      "weight": 5.0,
+      "weight": 5,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_HELMET",
         "display": "<aqua>Armor Helmet"
-      },
-      "items": []
+      }
     },
     {
       "id": "chestplate",
-      "weight": 5.0,
+      "weight": 5,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_CHESTPLATE",
         "display": "<aqua>Armor Chestplate"
-      },
-      "items": []
+      }
     },
     {
       "id": "leggings",
-      "weight": 5.0,
+      "weight": 5,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_LEGGINGS",
         "display": "<aqua>Armor Leggings"
-      },
-      "items": []
+      }
     },
     {
       "id": "boots",
-      "weight": 5.0,
+      "weight": 5,
       "guaranteed": true,
       "uniqueUntilComplete": true,
       "previewItem": {
         "material": "NETHERITE_BOOTS",
         "display": "<aqua>Armor Boots"
-      },
-      "items": []
+      }
     },
     {
       "id": "money",
-      "weight": 80.0,
+      "weight": 80,
       "guaranteed": false,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      },
-      "items": []
+      }
     }
   ]
 }
