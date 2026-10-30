@@ -333,6 +333,10 @@ public class PlanetInstance {
      */
     // FIXME THIS IS ACTUALLY AN UNMODIFIABLE VIEW OF THE UNDERLYING SET, NOT A COPY. IF SOMEONE MODIFIES THE UNDERLYING SET, THIS WILL CHANGE.
     //  CHANGE THIS EVERYWHERE WHERE THIS IS THE CASE!!
+    public boolean isPlayerOwnedBlock(Block block) {
+        return this.playerOwnedBlocks.contains(block);
+    }
+
     @Unmodifiable
     public Set<Block> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(this.playerOwnedBlocks);
@@ -683,7 +687,7 @@ public class PlanetInstance {
     }
 
     public boolean isPlanetActive() {
-        return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
+        return !this.onlineMembers.isEmpty() || this.getPlanetData().hasPlayersInWorld();
     }
 
     /**
