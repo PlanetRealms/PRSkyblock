@@ -12,6 +12,7 @@ import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -22,13 +23,16 @@ import java.util.List;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Visual-only horizontal crate slotbot. A preview never consumes or awards items.
+ * Visual-only crate slotbot. Each reel scrolls through five vertical positions;
+ * the center row is the final preview. No rewards are consumed or awarded.
  */
 public class CrateOpenGUI extends ConfigChestGUI {
     private static final int REEL_COUNT = 5;
+    private static final int REEL_HEIGHT = 5;
     private static final int SPIN_STEPS = 19;
     private static final int START_STAGGER_TICKS = 10;
-    private static final int FLASH_INTERVAL_TICKS = 4;
+    private static final int FLASH_DELAY_TICKS = 20;
+    private static final int FLASH_INTERVAL_TICKS = 5;
     private static final int FLASH_TRANSITIONS = 6;
 
     private final @NotNull CrateConfig crate;
@@ -41,6 +45,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
     private int selectedCount = 1;
     private int animationTick;
+    private int flashTick;
     private int flashTransitions;
     private boolean previewRunning;
     private boolean flashing;
@@ -63,19 +68,29 @@ public class CrateOpenGUI extends ConfigChestGUI {
     }
 
     private void validateLayout() {
-        final List<Integer> slots = this.guiConfig.getReelSlots();
-        if (slots == null || slots.size() != REEL_COUNT)
-            throw new IllegalArgumentException("Crate GUI requires five reel slots");
+        final List<Integer> columns = this.guiConfig.getReelColumns();
+        final List<Integer> rows = this.guiConfig.getReelRows();
+        if (columns == null || columns.size() != REEL_COUNT || rows == null || rows.size() != REEL_HEIGHT)
+            throw new IllegalArgumentException("Crate GUI requires five reel columns and five reel rows");
 
-        int previousSlot = -1;
-        for (final int slot : slots) {
-            if (slot < 0 || slot >= this.getRows() * 9
-                    || slot <= previousSlot
-                    || (previousSlot >= 0 && slot / 9 != previousSlot / 9)
-                    || this.config.getPattern()[slot / 9].charAt(slot % 9) != '0')
-                throw new IllegalArgumentException("Crate reel slots must form one left-to-right row on empty pattern slots");
-            previousSlot = slot;
+        int previousColumn = -1;
+        for (final int column : columns) {
+            if (column <= previousColumn || column > 8)
+                throw new IllegalArgumentException("Crate reel columns must increase left to right");
+            previousColumn = column;
         }
+
+        int previousRow = -1;
+        for (final int row : rows) {
+            if (row <= previousRow || row >= this.getRows() - 1)
+                throw new IllegalArgumentException("Crate reel rows must increase top to bottom and leave the control row free");
+            previousRow = row;
+        }
+
+        for (final int row : rows)
+            for (final int column : columns)
+                if (this.config.getPattern()[row].charAt(column) != '0')
+                    throw new IllegalArgumentException("All crate reel positions must use empty pattern slots");
     }
 
     @Override
@@ -115,21 +130,26 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private void drawReels() {
         this.reelPane.clear();
 
-        if (this.flashing && !this.flashVisible)
-            return;
-
         final List<CrateReward> rewards = this.crate.rewards();
-        final List<Integer> slots = this.guiConfig.getReelSlots();
-        final int startSlot = (REEL_COUNT - this.selectedCount) / 2;
+        final List<Integer> columns = this.guiConfig.getReelColumns();
+        final List<Integer> rows = this.guiConfig.getReelRows();
+        final int startColumn = (REEL_COUNT - this.selectedCount) / 2;
 
         for (int lane = 0; lane < this.selectedCount; lane++) {
-            final ItemStack item = rewards.isEmpty()
-                    ? new ItemStack(Material.BARRIER)
-                    : rewards.get(Math.floorMod(this.rewardIndices[lane], rewards.size()))
-                            .getPreviewItem().builder().build();
+            final int column = columns.get(startColumn + lane);
+            for (int rowIndex = 0; rowIndex < REEL_HEIGHT; rowIndex++) {
+                if (this.flashing && !this.flashVisible && rowIndex == REEL_HEIGHT / 2)
+                    continue;
 
-            this.reelPane.addItem(new GuiItem(item),
-                    Slot.fromIndex(slots.get(startSlot + lane)));
+                final ItemStack item = rewards.isEmpty()
+                        ? new ItemStack(Material.BARRIER)
+                        : rewards.get(Math.floorMod(
+                                this.rewardIndices[lane] + rowIndex - REEL_HEIGHT / 2, rewards.size()
+                        )).getPreviewItem().builder().build();
+
+                this.reelPane.addItem(new GuiItem(item),
+                        Slot.fromIndex(rows.get(rowIndex) * 9 + column));
+            }
         }
     }
 
@@ -146,6 +166,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.flashing = false;
         this.flashVisible = true;
         this.flashTransitions = 0;
+        this.flashTick = 0;
         this.animationTick = 0;
         Arrays.fill(this.spinSteps, 0);
         for (int lane = 0; lane < this.selectedCount; lane++)
@@ -174,7 +195,12 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
     private boolean advanceAnimation(@NotNull Player player) {
         if (this.flashing) {
-            if (this.animationTick++ % FLASH_INTERVAL_TICKS != 0)
+            if (this.flashTick < 0) {
+                this.flashTick++;
+                return false;
+            }
+
+            if (this.flashTick++ % FLASH_INTERVAL_TICKS != 0)
                 return false;
 
             this.flashVisible = !this.flashVisible;
@@ -198,8 +224,12 @@ public class CrateOpenGUI extends ConfigChestGUI {
             }
 
             this.rewardIndices[lane] = (this.rewardIndices[lane] + 1) % this.crate.rewards().size();
-            this.guiConfig.getReelTickSound().play(player);
             final int step = ++this.spinSteps[lane];
+            final float pitch = 1.6f - (step - 1) * 0.05f + lane * 0.03f;
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, pitch);
+            if (step == SPIN_STEPS)
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.3f, 1.0f + lane * 0.08f);
+
             this.nextSpinTicks[lane] = this.animationTick + 2 + step / 3;
             changed = true;
             if (step < SPIN_STEPS)
@@ -209,7 +239,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
         if (finished) {
             this.flashing = true;
-            this.animationTick = 0;
+            this.flashTick = -FLASH_DELAY_TICKS;
         }
 
         return changed;

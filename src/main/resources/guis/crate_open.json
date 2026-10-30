@@ -1,16 +1,20 @@
 {
   "title": "<gold><crate> <gray>— Slotbot Preview",
   "pattern": [
-    "111111111",
-    "111111111",
     "110000011",
-    "111111111",
-    "111111111",
+    "110000011",
+    "120000021",
+    "110000011",
+    "110000011",
     "101010101"
   ],
   "buttonMappings": {
     "1": {
       "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "2": {
+      "material": "YELLOW_STAINED_GLASS_PANE",
       "display": ""
     }
   },
@@ -78,16 +82,18 @@
       }
     }
   },
-  "reelSlots": [
-    20,
-    21,
-    22,
-    23,
-    24
+  "reelColumns": [
+    2,
+    3,
+    4,
+    5,
+    6
   ],
-  "reelTickSound": {
-    "sound": "minecraft:ui.button.click",
-    "volume": 0.4,
-    "pitch": 1.2
-  }
+  "reelRows": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
 }
