@@ -1,0 +1,41 @@
+{
+  "id": "pet",
+  "displayName": "<light_purple>Pet Crate",
+  "gui": "crate_open",
+  "rewards": [
+    {
+      "id": "pet",
+      "weight": 5.0,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "DRAGON_EGG",
+        "display": "<light_purple><bold>Random Pet",
+        "lore": ["<gray>Rare pet reward"]
+      },
+      "items": []
+    },
+    {
+      "id": "money",
+      "weight": 75.0,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<green>Money Voucher"
+      },
+      "items": []
+    },
+    {
+      "id": "booster",
+      "weight": 20.0,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "EXPERIENCE_BOTTLE",
+        "display": "<aqua>Booster"
+      },
+      "items": []
+    }
+  ]
+}

@@ -43,6 +43,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.vault.LegacyVaultEconomy;
 import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
+import com.planetrealms.skyblock.crate.config.CrateConfigManager;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
@@ -204,6 +205,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetSpawnerTypeManager planetSpawnerTypeManager;
     private MomentumBoosterManager momentumBoosterManager;
     private KitConfigManager kitConfigManager;
+    private CrateConfigManager crateConfigManager;
     private MomentumBagManager momentumBagManager;
     private PlayerTeleportManager playerTeleportManager;
     private PlayerTPRequestManager playerTPRequestManager;
@@ -419,6 +421,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetSpawnerTypeManager = new PlanetSpawnerTypeManager(this, dataSavingManager, gson);
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
+        this.crateConfigManager = new CrateConfigManager(this, dataSavingManager, gson);
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
         this.playerTeleportManager = new PlayerTeleportManager(this);
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
@@ -538,6 +541,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.globalSeasonManager.loadAction();
         this.momentumBoosterManager.loadAction(true);
         this.kitConfigManager.loadAction(true);
+        this.crateConfigManager.loadFilesAction();
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
         this.menuConfigManager.loadFilesAction();

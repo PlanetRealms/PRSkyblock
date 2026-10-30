@@ -1,0 +1,77 @@
+{
+  "title": "<gold><crate> <gray>— Slotbot Preview",
+  "pattern": [
+    "111111111",
+    "110000011",
+    "110000011",
+    "110000011",
+    "111111111",
+    "101010101"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "reelColumns": [2, 3, 4, 5, 6],
+  "reelRows": [1, 2, 3],
+  "items": {
+    "one": {
+      "slot": 46,
+      "itemBuilder": {
+        "material": "LIGHT_GRAY_DYE",
+        "display": "<gray>1 Crate",
+        "lore": ["<yellow>Click to view one reel"]
+      }
+    },
+    "selected_one": {
+      "slot": 46,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>1 Crate Selected"
+      }
+    },
+    "three": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "LIGHT_GRAY_DYE",
+        "display": "<gray>3 Crates",
+        "lore": ["<yellow>Click to view three reels"]
+      }
+    },
+    "selected_three": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>3 Crates Selected"
+      }
+    },
+    "five": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "LIGHT_GRAY_DYE",
+        "display": "<gray>5 Crates",
+        "lore": ["<yellow>Click to view five reels"]
+      }
+    },
+    "selected_five": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>5 Crates Selected"
+      }
+    },
+    "preview": {
+      "slot": 52,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<gold><bold>Preview Spin",
+        "lore": [
+          "<gray>Animated visual preview only.",
+          "<red>No keys consumed, no rewards granted."
+        ]
+      }
+    }
+  }
+}
