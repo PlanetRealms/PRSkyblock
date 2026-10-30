@@ -24,10 +24,9 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
@@ -229,24 +228,42 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
             return;
         }
 
-        sender.sendMessage(ColorUtils.color("<gold>Leaderboard holograms <gray>(" + holograms.size() + ")"));
+        sender.sendMessage(ColorUtils.color(
+                "<gold>Leaderboard holograms <gray>(<count>)",
+                Placeholder.unparsed("count", String.valueOf(holograms.size()))
+        ));
+
         for (LeaderboardHologram hologram : holograms) {
             final LeaderboardHologramData data = hologram.getHologramData();
             final Location location = LocationDataParser.toBukkitLocation(data.locationData());
             final String world = location.getWorld() == null ? "unknown" : location.getWorld().getName();
             final String coords = location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
 
-            final Component entry = ColorUtils.color(
-                    "<yellow>" + data.id() + " <gray>(" + data.leaderboardType() + ") <dark_gray>- <white>"
-                            + world + " <gray>(" + coords + ") "
-            );
-            final Component remove = Component.text("[Remove]", NamedTextColor.RED)
-                    .clickEvent(ClickEvent.suggestCommand("/adminleaderboard hologram remove " + data.id()))
-                    .hoverEvent(HoverEvent.showText(Component.text("Suggest removal of " + data.id())));
-            final Component teleport = Component.text(" [TP]", NamedTextColor.AQUA)
-                    .clickEvent(ClickEvent.suggestCommand("/adminleaderboard hologram tp " + data.id()))
-                    .hoverEvent(HoverEvent.showText(Component.text("Suggest teleport to " + world + " at " + coords)));
-            sender.sendMessage(entry.append(remove).append(teleport));
+            sender.sendMessage(ColorUtils.color(
+                    "<yellow><id> <gray>(<type>) <dark_gray>- <white><world> <gray>(<coords>) "
+                            + "<remove><red>[Remove]</red></remove> <teleport><aqua>[TP]</aqua></teleport>",
+                    Placeholder.unparsed("id", data.id()),
+                    Placeholder.unparsed("type", data.leaderboardType().name()),
+                    Placeholder.unparsed("world", world),
+                    Placeholder.unparsed("coords", coords),
+                    Placeholder.styling(
+                            "remove",
+                            ClickEvent.suggestCommand("/adminleaderboard hologram remove " + data.id()),
+                            HoverEvent.showText(ColorUtils.color(
+                                    "<gray>Suggest removal of <id>",
+                                    Placeholder.unparsed("id", data.id())
+                            ))
+                    ),
+                    Placeholder.styling(
+                            "teleport",
+                            ClickEvent.suggestCommand("/adminleaderboard hologram tp " + data.id()),
+                            HoverEvent.showText(ColorUtils.color(
+                                    "<gray>Suggest teleport to <world> at <coords>",
+                                    Placeholder.unparsed("world", world),
+                                    Placeholder.unparsed("coords", coords)
+                            ))
+                    )
+            ));
         }
     }
 
