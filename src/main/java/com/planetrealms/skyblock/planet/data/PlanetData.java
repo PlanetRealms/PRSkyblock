@@ -280,6 +280,12 @@ public class PlanetData implements PlanetUpgradeView {
         return removed;
     }
 
+    public boolean hasBinnedItems() {
+        synchronized (binnedItemsLock) {
+            return !this.binnedItems.isEmpty();
+        }
+    }
+
     /**
      * Retrieves an unmodifiable set of the current binned items.
      * This method is synchronized to ensure thread safety when accessing the binned items list.
@@ -287,12 +293,6 @@ public class PlanetData implements PlanetUpgradeView {
      * @return An unmodifiable set of binned items.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
-    public boolean hasBinnedItems() {
-        synchronized (binnedItemsLock) {
-            return !this.binnedItems.isEmpty();
-        }
-    }
-
     @Unmodifiable
     public Set<BinnedItem> getBinnedItems() {
         synchronized (binnedItemsLock) {
