@@ -5,10 +5,8 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
-import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.Requirement;
-import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Type;
@@ -25,10 +23,8 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
     @Override
     public JsonElement serialize(KitConfig kitConfig, Type type, JsonSerializationContext ctx) {
         final JsonObject jsonObject = new JsonObject();
-        jsonObject.add("displayName", ctx.serialize(kitConfig.getDisplayName()));
-        jsonObject.add("guiConfig", ctx.serialize(kitConfig.getGuiConfig(), GUIConfig.class));
+        jsonObject.addProperty("id", kitConfig.getId());
         jsonObject.addProperty("cooldownMillis", kitConfig.getCooldownMillis());
-        jsonObject.add("icon", ctx.serialize(kitConfig.getIcon(), ConfigItemBuilder.class));
         jsonObject.add("items", ctx.serialize(kitConfig.getItems(), ItemStack[].class));
         jsonObject.add("requirements", ctx.serialize(kitConfig.getRequirements(), requirementListType));
         jsonObject.add("actions", ctx.serialize(kitConfig.getActions()));
@@ -38,10 +34,9 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
     @Override
     public KitConfig deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = jsonElement.getAsJsonObject();
-        final String displayName = jsonObject.get("displayName").getAsString();
-        final GUIConfig guiConfig = ctx.deserialize(jsonObject.get("guiConfig"), GUIConfig.class);
+        
+        final String id = jsonObject.get("id").getAsString();
         final long cooldownMillis = jsonObject.get("cooldownMillis").getAsLong();
-        final ConfigItemBuilder icon = ctx.deserialize(jsonObject.get("icon"), ConfigItemBuilder.class);
         final ItemStack[] items =  ctx.deserialize(jsonObject.get("items"), ItemStack[].class);
 
         final List<ActionRequirement> requirements = new ArrayList<>();
@@ -55,7 +50,7 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
                 if (requirement == null) {
                     DEBUG_LOGGER.warn(
                             DebugSourceImpl.CONFIG,
-                            "Unknown requirement type: " + requirementType + " for kit: " + displayName
+                            "Unknown requirement type: " + requirementType + " for kit: " + id
                     );
                     continue;
                 }
@@ -68,6 +63,6 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
                 .map(JsonElement::getAsString)
                 .toList();
 
-        return new KitConfig(displayName, cooldownMillis, icon, items, requirements, actions, guiConfig);
+        return new KitConfig(id, cooldownMillis, items, requirements, actions);
     }
 }

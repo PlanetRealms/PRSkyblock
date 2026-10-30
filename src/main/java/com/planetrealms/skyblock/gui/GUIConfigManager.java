@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.leaderboard.gui.config.PlanetLeaderboardGUIConf
 import com.planetrealms.skyblock.planet.bin.PlanetBinGUIConfig;
 import com.planetrealms.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import com.planetrealms.skyblock.player.filter.gui.PlayerFilterGUIConfig;
-import com.planetrealms.skyblock.player.rank.RankGUIConfig;
 import com.planetrealms.skyblock.player.vault.gui.config.PlayerVaultSearchGUIConfig;
 import com.planetrealms.skyblock.trade.gui.PlayerTradeConfigGUI;
 import org.jetbrains.annotations.NotNull;
@@ -67,8 +66,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("planet_skills_main.json", GUIConfig.class),
             Map.entry("player_vault_search.json", PlayerVaultSearchGUIConfig.class),
             Map.entry("planet_boosters.json", GUIConfig.class),
-            Map.entry("planet_booster_list.json", GUIConfig.class),
-            Map.entry("ranks.json", RankGUIConfig.class)
+            Map.entry("planet_booster_list.json", GUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

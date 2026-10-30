@@ -56,7 +56,8 @@ public class Meteor {
             }
 
             for (Player player : this.world.getPlayers()) {
-                if (!this.boundingBox.contains(player.getLocation().toVector())) continue;
+                final Location loc = player.getLocation();
+                if (!this.boundingBox.contains(loc.getX(), loc.getY(), loc.getZ())) continue;
 
                 player.sendMessage(ColorUtils.color(PRMessages.TELEPORTED_NETHER_SPAWN_SAFETY.get()));
                 player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
@@ -131,13 +132,17 @@ public class Meteor {
         final int highZ = centerZ + radius;
 
         for (int x = lowX; x <= highX; x++) {
+            final int dx = x - centerX;
+            final int dx2 = dx * dx;
             for (int y = lowY; y <= highY; y++) {
+                final int dy = y - centerY;
+                final int dy2 = dx2 + dy * dy;
                 for (int z = lowZ; z <= highZ; z++) {
-                    // Calculate distance from the center
-                    final Block block = world.getBlockAt(x, y, z);
-                    final double distance = block.getLocation().distanceSquared(center);
-                    if (distance > squaredRadius) continue;
+                    final int dz = z - centerZ;
+                    final int distanceSquared = dy2 + dz * dz;
+                    if (distanceSquared > squaredRadius) continue;
 
+                    final Block block = world.getBlockAt(x, y, z);
                     blockData.add(new MeteorBlockData(x, y, z, block.getType()));
                     block.setType(randomCollection.next());
 

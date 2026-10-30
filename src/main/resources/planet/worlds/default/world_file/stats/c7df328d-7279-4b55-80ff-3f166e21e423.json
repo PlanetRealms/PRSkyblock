@@ -1,0 +1,35 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:grass_block": 1,
+      "minecraft:diamond_sword": 1,
+      "minecraft:green_stained_glass": 2
+    },
+    "minecraft:dropped": {
+      "minecraft:white_stained_glass": 1,
+      "minecraft:orange_stained_glass": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 173715,
+      "minecraft:walk_one_cm": 7924,
+      "minecraft:leave_game": 3,
+      "minecraft:mob_kills": 1,
+      "minecraft:walk_under_water_one_cm": 60390,
+      "minecraft:damage_taken": 10,
+      "minecraft:play_time": 173715,
+      "minecraft:damage_dealt": 70,
+      "minecraft:jump": 84,
+      "minecraft:time_since_death": 173715,
+      "minecraft:drop": 2,
+      "minecraft:sprint_one_cm": 10425,
+      "minecraft:fall_one_cm": 425,
+      "minecraft:swim_one_cm": 244,
+      "minecraft:total_world_time": 173715,
+      "minecraft:fly_one_cm": 5296063,
+      "minecraft:crouch_one_cm": 2064,
+      "minecraft:walk_on_water_one_cm": 28298,
+      "minecraft:sneak_time": 15032
+    }
+  },
+  "DataVersion": 4671
+}

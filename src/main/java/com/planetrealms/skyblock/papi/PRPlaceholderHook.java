@@ -1,6 +1,8 @@
 package com.planetrealms.skyblock.papi;
 
+import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.economy.PREconomyType;
+import com.planetrealms.skyblock.kit.config.KitConfig;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
@@ -54,18 +56,33 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         final UUID playerId = player.getUniqueId();
 
-        // TAB owns the scoreboard team color. Color sequences (including rainbow)
-        // can change independently of a visibility animation such as blinking.
-        if (params.equals("glow_color")) {
-            final ChatColor color = INSTANCE.getPlayerGlowManager().getCurrentGlowColor(playerId);
-            return color == null ? "&f" : "&" + color.getChar();
-        }
-
         final PRPlayer prPlayer = playerManager.get(playerId, false);
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+        
+        if (params.startsWith("kit_on_cooldown_")) {
+            final String kitId = params.substring("kit_on_cooldown_".length());
+            final KitConfig kitConfig = INSTANCE.getKitConfigManager().get(kitId);
+            
+            final Long lastUsage = prPlayer.getLastKitUsage().get(kitId);
+            return String.valueOf(lastUsage != null && System.currentTimeMillis() - lastUsage < kitConfig.getCooldownMillis());
+        }
+        if (params.startsWith("kit_cooldown_time_formatted_")) {
+            final String kitId = params.substring("kit_cooldown_time_formatted_".length());
+            final KitConfig kitConfig = INSTANCE.getKitConfigManager().get(kitId);
 
+            final Long lastUsage = prPlayer.getLastKitUsage().get(kitId);
+            if (lastUsage == null) return "0s";
+            
+            final long remainingMillis = kitConfig.getCooldownMillis() - (System.currentTimeMillis() - lastUsage);
+            return TimeUtils.formatTime(remainingMillis / 1000);
+        }
+        
         return switch (params) {
+            case "glow_color" -> {
+                final ChatColor color = INSTANCE.getPlayerGlowManager().getCurrentGlowColor(playerId);
+                yield color == null ? "&f" : "&" + color.getChar();
+            }
             case "glow_color_id" -> prPlayer.getGlowId() == null ? "" : prPlayer.getGlowId();
             case "glow_animation_id" -> prPlayer.getGlowAnimationId() == null ? "" : prPlayer.getGlowAnimationId();
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));

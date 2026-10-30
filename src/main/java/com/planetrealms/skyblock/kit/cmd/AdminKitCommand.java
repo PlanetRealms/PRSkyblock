@@ -6,26 +6,34 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.kit.cmd.arg.KitArgument;
 import com.planetrealms.skyblock.kit.config.KitConfig;
-import com.planetrealms.skyblock.kit.gui.AdminKitContentsGUI;
+import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Arrays;
 
 @PRCommand
 public class AdminKitCommand extends PaperUsageCommandTree {
     private final PRPlayerManager playerManager = PRSkyblock.INSTANCE.getPlayerManager();
+    private final KitConfigManager kitConfigManager = PRSkyblock.INSTANCE.getKitConfigManager();
 
     public AdminKitCommand() {
         super("adminkit");
 
         this.withPermission("pr.admin.command.adminkit")
-                .thenNestedWithUsage(
-                        new LiteralArgument("contents"),
+                .thenNested(
+                        new LiteralArgument("setcontents"),
                         new KitArgument()
                                 .executesPlayer((sender, args) -> {
-                                    final KitConfig kitConfig = args.getUnchecked(0);
-                                    final String kitId = args.getRaw(0);
-                                    new AdminKitContentsGUI(sender, kitId, kitConfig);
+                                    final KitConfig kit = args.getUnchecked(0);
+                                    
+                                    final @NotNull ItemStack @NotNull [] newContents = Arrays.stream(sender.getInventory().getContents())
+                                            .filter(itemStack -> itemStack != null && !itemStack.isEmpty())
+                                            .toArray(ItemStack[]::new);
+                                    kitConfigManager.setKitContents(kit.getId(), newContents);
                                 })
                 )
                 .thenNestedWithUsage(

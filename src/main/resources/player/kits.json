@@ -1,0 +1,23 @@
+[
+  {
+    "id": "default",
+    "cooldownMillis": 30000,
+    "items": "{items:[{DataVersion:4671,Slot:0,count:1,id:\"minecraft:copper_helmet\"},{DataVersion:4671,Slot:1,count:1,id:\"minecraft:copper_boots\"},{DataVersion:4671,Slot:2,count:1,id:\"minecraft:copper_chestplate\"},{DataVersion:4671,Slot:3,count:1,id:\"minecraft:copper_leggings\"}],size:4}",
+    "requirements": [
+      {
+        "type": "PLAYER_PERMISSION",
+        "permission": "pr.player.kit.default",
+        "status": "true",
+        "metDescription": "",
+        "notMetDescription": "",
+        "notMetActions": [
+          "MESSAGE:<player>:<red>You don't have permission to use this kit."
+        ]
+      }
+    ],
+    "actions": [
+      "SOUND:false:1.0:1.2:minecraft:entity.player.levelup",
+      "MESSAGE:<player>:<green>You have claimed the <white>Default Kit<green>!"
+    ]
+  }
+]

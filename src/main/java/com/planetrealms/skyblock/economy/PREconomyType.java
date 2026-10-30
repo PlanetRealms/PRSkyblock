@@ -25,9 +25,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
 public enum PREconomyType {
-    MONEY,
-    STARS;
-
+    MONEY;
+    
     public @NotNull String getBalanceFormatted(@NotNull UUID uuid) {
         return INSTANCE.getCompactNumberFormat().format(this.getBalance(uuid));
     }
