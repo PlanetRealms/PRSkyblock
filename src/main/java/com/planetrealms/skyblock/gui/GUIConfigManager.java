@@ -100,6 +100,12 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
                 this.getFileLoader().loadSingleFile(new File(folder, filename));
         }
 
+        // Existing servers already have a guis/ directory. Install the new
+        // default GUI only if it is missing, without replacing server customizations.
+        final File crateGuiFile = new File(folder, "crate_open.json");
+        if (!crateGuiFile.exists())
+            this.getFileLoader().loadSingleFile(crateGuiFile);
+
         this.getNameToFileMap().clear();
         boolean success = true;
         try (Stream<Path> stream = Files.walk(folder.toPath())) {

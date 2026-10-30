@@ -108,7 +108,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                                     sender.sendMessage(ColorUtils.color("<green>Gave the saved items for " + crate.id() + "/" + reward.getId() + "."));
                                 })
                 )
-                .thenNested(
+                .then(
                         new LiteralArgument("reload")
                                 .executes((sender, args) -> {
                                     final boolean loaded = this.crateConfigManager.loadFilesAction();
