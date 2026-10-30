@@ -95,8 +95,6 @@ import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.skyblock.requirement.template.RequirementTemplateManager;
-import com.planetrealms.skyblock.season.GlobalSeasonManager;
-import com.planetrealms.skyblock.season.info.SeasonInfoManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
 import com.planetrealms.skyblock.server.remote.event.RemoteServerStartEvent;
 import com.planetrealms.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -194,7 +192,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private LeaderboardManager leaderboardManager;
     private LeaderboardHologramManager leaderboardHologramManager;
     private PlayerAFKManager playerAFKManager;
-    private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
     private PetSkinShardConfigManager petSkinShardConfigManager;
     private PetSkinSocketConfigManager petSkinSocketConfigManager;
@@ -213,7 +210,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private RequirementTemplateManager requirementTemplateManager;
     private MenuConfigManager menuConfigManager;
     private MeteorManager meteorManager;
-    private SeasonInfoManager seasonInfoManager;
     private LootTableManager lootTableManager;
     private CustomLootActionManager customLootActionManager;
     private PlanetAdvertisementManager planetAdvertisementManager;
@@ -408,8 +404,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.leaderboardManager = new LeaderboardManager();
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
-        this.seasonInfoManager = new SeasonInfoManager(this, dataSavingManager, gson);
-        this.globalSeasonManager = new GlobalSeasonManager(mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
         this.petSkinShardConfigManager = new PetSkinShardConfigManager(this, dataSavingManager, gson);
         this.petSkinSocketConfigManager = new PetSkinSocketConfigManager(this, dataSavingManager, gson);
@@ -535,13 +529,11 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.auctionHouseManager.loadAction();
         this.GUIConfigManager.loadFilesAction();
         this.planetSkillManager.loadFilesAction();
-        this.globalSeasonManager.loadAction();
         this.momentumBoosterManager.loadAction(true);
         this.kitConfigManager.loadAction(true);
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
         this.menuConfigManager.loadFilesAction();
-        this.seasonInfoManager.loadAction(true);
         this.lootTableManager.loadFilesAction();
         this.customLootActionManager.loadAction(true);
         this.planetAdvertisementBidManager.loadAction();

@@ -36,7 +36,6 @@ public class PlanetDataTimeCheckTask extends AbstractTask {
         if (System.currentTimeMillis() >= this.timestamp) {
             for (PlanetData data : INSTANCE.getPlanetDataManager().getValues()) {
                 data.setPurchasedPointsToday(0);
-                data.setAmplifiedPoints(0);
             }
 
             this.calculateTimestamp();

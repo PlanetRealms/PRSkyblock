@@ -26,7 +26,6 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
-import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
@@ -108,7 +107,6 @@ public class PlanetData implements PlanetUpgradeView {
     @UnknownNullability
     private Set<String> unlockedRegions;
     private Set<Booster> boosters = Sets.newConcurrentHashSet();
-    private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
     private Set<PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
     @Getter
@@ -367,16 +365,6 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableSet(boosters);
     }
 
-    public void addSeasonalData(int seasonNumber, SeasonalPlanetData data) {
-        this.seasonalData.put(seasonNumber, data);
-        this.postRemoteChange();
-    }
-
-    @Unmodifiable
-    public Map<Integer, SeasonalPlanetData> getSeasonalData() {
-        return Map.copyOf(seasonalData);
-    }
-
     public void addPetEgg(PetEgg petEgg) {
         this.petEggs.add(petEgg);
         // postRemote not needed because it's not in RemotePlanetData
@@ -410,15 +398,6 @@ public class PlanetData implements PlanetUpgradeView {
     public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {
         points.addPoints(this, source, context);
         this.postRemoteChange();
-    }
-
-    public void setAmplifiedPoints(float points) {
-        this.points.setAmplifiedPointsEarnedToday(points);
-        this.postRemoteChange();
-    }
-
-    public float getRemainingDailyAmplifiedPoints() {
-        return INSTANCE.getGlobalSeasonManager().getSeasonInfo().maxAmplifiedPointsPerDay() - this.points.getAmplifiedPointsEarnedToday();
     }
 
     public PlanetConfig getPlanetConfig() {
@@ -672,12 +651,6 @@ public class PlanetData implements PlanetUpgradeView {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         new PlanetDataUpdateEvent(this).callEvent();
-    }
-
-    public void setNewSeason(int currentSeason) {
-        this.addSeasonalData(currentSeason, new SeasonalPlanetData(points));
-        this.points = new PlanetPoints();
-        // postRemoteChange either not needed or will be called by the season change task
     }
 
     @Override

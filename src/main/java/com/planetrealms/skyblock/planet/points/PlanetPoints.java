@@ -1,9 +1,7 @@
 package com.planetrealms.skyblock.planet.points;
 
-import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Indexed;
-import com.planetrealms.morphia.annotations.PostLoad;
 import com.planetrealms.morphia.utils.IndexDirection;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
@@ -16,7 +14,6 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,11 +31,6 @@ public class PlanetPoints {
     private float totalPoints;
     @Getter
     private float bonusPoints;
-    @Getter
-    @Setter
-    private float amplifiedPointsEarnedToday;
-    @Getter
-    private long amplifiedPointsTimestamp;
 
     public PlanetPoints() {
         this.sources = new HashMap<>();
@@ -54,7 +46,7 @@ public class PlanetPoints {
 
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
-        final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
+        final float pointsToAdd = context.getPoints();
         final float points = this.calculateTotalPoints() + pointsToAdd;
 
         final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
@@ -78,8 +70,6 @@ public class PlanetPoints {
         // Delegate to the specific source to handle the context
         sourceInstance.addPoints(data, context);
         this.totalPoints = points;
-        this.amplifiedPointsEarnedToday += pointsToAdd;
-        this.amplifiedPointsTimestamp = TimeUtils.getNextDayStartTimestamp();
     }
 
     public float calculateTotalPoints() {
@@ -100,9 +90,4 @@ public class PlanetPoints {
         );
     }
 
-    @PostLoad
-    void postPointsLoad() {
-        if (System.currentTimeMillis() >= this.amplifiedPointsTimestamp)
-            this.amplifiedPointsEarnedToday = 0.0f;
-    }
 }
