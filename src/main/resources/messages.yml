@@ -269,8 +269,6 @@ trade-summary-given-entry: "<red>- <item> x<amount>"
 player-offline: "<red>That player is offline."
 type-another-player: "<red>Type another player that is not you."
 
-season-end-kick: "<red>Season is ending!"
-
 cannot-place-ore-generator-here: "<red>You can only place an ore generator inside of your planet."
 placed-ore-generator: "<green>Placed ore generator! <slots> slots left."
 ore-generator-broken: "<green>Ore generator broken!"

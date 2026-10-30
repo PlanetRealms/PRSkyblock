@@ -106,9 +106,6 @@ permissions:
   pr.admin.command.adminpet:
     description: Allows the player to use the /adminpet command.
     default: op
-  pr.admin.command.adminseason:
-    description: Allows the player to use the /adminseason command.
-    default: op
   pr.admin.command.adminmenu:
     description: Allows the player to use the /adminmenu command.
     default: op
