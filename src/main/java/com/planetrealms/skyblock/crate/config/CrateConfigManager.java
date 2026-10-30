@@ -1,6 +1,10 @@
 package com.planetrealms.skyblock.crate.config;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataFilesMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
@@ -58,8 +62,30 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
 
         Path temporaryFile = null;
         try {
+            // Update just the reward inventory NBT, preserving custom JSON fields,
+            // GUI previews and future reward settings we do not yet interpret.
+            final JsonObject document;
+            try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                document = JsonParser.parseReader(reader).getAsJsonObject();
+            }
+
+            final JsonArray rewards = document.getAsJsonArray("rewards");
+            boolean found = false;
+            for (final JsonElement element : rewards) {
+                final JsonObject entry = element.getAsJsonObject();
+                if (!entry.get("id").getAsString().equals(reward.getId()))
+                    continue;
+
+                entry.add("items", this.getGson().toJsonTree(reward.getItems(), ItemStack[].class));
+                found = true;
+                break;
+            }
+
+            if (!found)
+                throw new IOException("Reward not found in crate file: " + reward.getId());
+
             temporaryFile = Files.createTempFile(this.getFile().toPath(), crate.id() + "-", ".json.tmp");
-            Files.writeString(temporaryFile, this.getGson().toJson(crate), StandardCharsets.UTF_8);
+            Files.writeString(temporaryFile, this.getGson().toJson(document), StandardCharsets.UTF_8);
             try {
                 Files.move(temporaryFile, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException ignored) {
@@ -68,6 +94,9 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
         } catch (IOException exception) {
             reward.setItems(previous);
             throw exception;
+        } catch (RuntimeException exception) {
+            reward.setItems(previous);
+            throw new IOException("Could not serialize crate reward: " + reward.getId(), exception);
         } finally {
             if (temporaryFile != null)
                 Files.deleteIfExists(temporaryFile);

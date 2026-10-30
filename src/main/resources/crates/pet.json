@@ -5,36 +5,37 @@
   "rewards": [
     {
       "id": "pet",
-      "weight": 5,
+      "weight": 5.0,
       "guaranteed": true,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "DRAGON_EGG",
         "display": "<light_purple><bold>Random Pet",
-        "lore": [
-          "<gray>Rare pet reward"
-        ]
-      }
+        "lore": ["<gray>Rare pet reward"]
+      },
+      "items": []
     },
     {
       "id": "money",
-      "weight": 75,
+      "weight": 75.0,
       "guaranteed": false,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      }
+      },
+      "items": []
     },
     {
       "id": "booster",
-      "weight": 20,
+      "weight": 20.0,
       "guaranteed": false,
       "uniqueUntilComplete": false,
       "previewItem": {
         "material": "EXPERIENCE_BOTTLE",
         "display": "<aqua>Booster"
-      }
+      },
+      "items": []
     }
   ]
 }
