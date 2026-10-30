@@ -4,7 +4,7 @@ import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -13,10 +13,11 @@ import java.util.Map;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class LeaderboardHologramLinesManager {
     private volatile Map<String, List<TopEntry>> entries = Map.of();
 
-    public @Nullable TopEntry getEntry(@NotNull String leaderboardType, int place) {
+    public @Nullable TopEntry getEntry(String leaderboardType, int place) {
         final List<TopEntry> top = this.entries.get(leaderboardType);
         return top == null || place < 1 || place > top.size() ? null : top.get(place - 1);
     }
@@ -45,12 +46,12 @@ public class LeaderboardHologramLinesManager {
         this.entries = Map.copyOf(updated);
     }
 
-    public static @NotNull String getValue(@NotNull String leaderboardName, @NotNull LeaderboardEntry entry) {
+    public static String getValue(String leaderboardName, LeaderboardEntry entry) {
         return leaderboardName.equals("PLAYER_PLAYTIME")
                 ? TimeUtils.formatTime((long) entry.getValue() / 1000L)
                 : String.valueOf((int) entry.getValue());
     }
 
-    public record TopEntry(@NotNull String name, @NotNull String value) {
+    public record TopEntry(String name, String value) {
     }
 }
