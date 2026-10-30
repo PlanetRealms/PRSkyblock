@@ -6,7 +6,6 @@ import com.planetrealms.skyblock.leaderboard.impl.CustomLeaderboard;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboard> {
@@ -29,5 +28,4 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
     public @Nullable AbstractLeaderboard getLeaderboard(@NotNull String leaderboardType) {
         return this.get(leaderboardType);
     }
-
 }
