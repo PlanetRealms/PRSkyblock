@@ -199,9 +199,13 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableMap(members);
     }
 
-    // FIXME find more uses too as this will optimize instead of using getMembersUUIDs
-    public boolean isMember(UUID playerId) {
-        return this.planetId.equals(playerId) || this.members.containsKey(playerId);
+    /**
+     * Checks whether a player is a planet member.
+     *
+     * @param includeOwner whether the planet owner is considered a member
+     */
+    public boolean isMember(UUID playerId, boolean includeOwner) {
+        return (includeOwner && this.planetId.equals(playerId)) || this.members.containsKey(playerId);
     }
 
     @Unmodifiable
@@ -276,6 +280,12 @@ public class PlanetData implements PlanetUpgradeView {
         return removed;
     }
 
+    public boolean hasBinnedItems() {
+        synchronized (binnedItemsLock) {
+            return !this.binnedItems.isEmpty();
+        }
+    }
+
     /**
      * Retrieves an unmodifiable set of the current binned items.
      * This method is synchronized to ensure thread safety when accessing the binned items list.
@@ -300,7 +310,11 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    public boolean hasPlayersInWorld() {
+        return !this.playersInWorld.isEmpty();
+    }
+
+    @UnmodifiableView
     public Set<Player> getPlayersInWorld() {
         return Collections.unmodifiableSet(this.playersInWorld);
     }
@@ -315,7 +329,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<UUID> getBannedVisitors() {
         return Collections.unmodifiableSet(this.bannedVisitors);
     }
@@ -329,7 +343,7 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     public Set<Player> getVisitors() {
         return this.getPlayersInWorld().stream()
-                .filter(player -> !this.isMember(player.getUniqueId()))
+                .filter(player -> !this.isMember(player.getUniqueId(), true))
                 .collect(Collectors.toUnmodifiableSet());
     }
 
@@ -362,7 +376,7 @@ public class PlanetData implements PlanetUpgradeView {
             this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<Booster> getBoosters() {
         return Collections.unmodifiableSet(boosters);
     }
@@ -387,7 +401,11 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    @Unmodifiable
+    public boolean hasPetEgg(PetEgg petEgg) {
+        return this.petEggs.contains(petEgg);
+    }
+
+    @UnmodifiableView
     public Set<PetEgg> getPetEggs() {
         return Collections.unmodifiableSet(petEggs);
     }
@@ -402,7 +420,15 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    @Unmodifiable
+    public int getOreGeneratorCount() {
+        return this.oreGenerators.size();
+    }
+
+    public boolean hasOreGenerator(PlanetOreGenerator generator) {
+        return this.oreGenerators.contains(generator);
+    }
+
+    @UnmodifiableView
     public Set<PlanetOreGenerator> getOreGenerators() {
         return Collections.unmodifiableSet(oreGenerators);
     }
@@ -623,7 +649,7 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<LocationData> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(playerOwnedBlocks);
     }
@@ -638,7 +664,11 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    @Unmodifiable
+    public boolean hasSpawner(PlanetSpawner spawner) {
+        return this.spawners.contains(spawner);
+    }
+
+    @UnmodifiableView
     public Set<PlanetSpawner> getSpawners() {
         return Collections.unmodifiableSet(spawners);
     }
@@ -653,7 +683,11 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    @Unmodifiable
+    public boolean hasCrop(PlanetCrop crop) {
+        return this.crops.contains(crop);
+    }
+
+    @UnmodifiableView
     public Set<PlanetCrop> getCrops() {
         return Collections.unmodifiableSet(crops);
     }

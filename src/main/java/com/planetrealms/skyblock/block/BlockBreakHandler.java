@@ -274,7 +274,7 @@ public class BlockBreakHandler {
     private static boolean isValidForBonus(@NotNull Block block) {
         final PlanetInstance planetInstance = PLANET_WORLD_MANAGER.getInstanceFromWorld(block.getWorld().getName());
         if (planetInstance != null)
-            return !planetInstance.getPlayerOwnedBlocks().contains(block)
+            return !planetInstance.isPlayerOwnedBlock(block)
                     || (block.getBlockData() instanceof Ageable ageable && ageable.getAge() >= ageable.getMaximumAge());
         return false;
     }

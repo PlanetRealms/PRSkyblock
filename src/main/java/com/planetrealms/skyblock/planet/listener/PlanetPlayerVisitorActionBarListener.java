@@ -39,7 +39,7 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
         planetData.addPlayerToWorld(bukkitPlayer);
 
         // don't send action bar to planet members
-        if (planetData.isMember(player.getPlayerId()))
+        if (planetData.isMember(player.getPlayerId(), true))
             return;
 
         final World world = planetInstance.getWorldInstance().getBukkitWorld();

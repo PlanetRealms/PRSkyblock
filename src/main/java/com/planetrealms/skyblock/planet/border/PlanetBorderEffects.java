@@ -232,7 +232,7 @@ public final class PlanetBorderEffects implements Listener {
         for (final Player player : this.planet.getWorldInstance().getBukkitWorld().getPlayers()) {
             final Viewer viewer = this.viewers.computeIfAbsent(player.getUniqueId(), Viewer::new);
             viewer.seenAt = this.tickCount;
-            this.updatePlayer(player, viewer, data.isMember(player.getUniqueId()));
+            this.updatePlayer(player, viewer, data.isMember(player.getUniqueId(), true));
         }
 
         final Iterator<Viewer> iterator = this.viewers.values().iterator();
@@ -789,7 +789,7 @@ public final class PlanetBorderEffects implements Listener {
             event.setCancelled(true);
 
             final var data = this.planet.getPlanetData();
-            if (!data.isMember(player.getUniqueId())
+            if (!data.isMember(player.getUniqueId(), true)
                     || data.getUnlockedRegions().contains(entry.getKey())
             ) {
                 this.removeMarker(viewer, entry.getKey());
