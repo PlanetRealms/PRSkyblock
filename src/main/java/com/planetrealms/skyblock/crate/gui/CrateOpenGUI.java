@@ -235,8 +235,8 @@ public class CrateOpenGUI extends ConfigChestGUI {
             }
 
             final int step = ++this.spinSteps[lane];
-            System.arraycopy(this.reelItems[lane], 1, this.reelItems[lane], 0, REEL_HEIGHT - 1);
-            this.reelItems[lane][REEL_HEIGHT - 1] = step == SPIN_STEPS - REEL_HEIGHT / 2
+            System.arraycopy(this.reelItems[lane], 0, this.reelItems[lane], 1, REEL_HEIGHT - 1);
+            this.reelItems[lane][0] = step == SPIN_STEPS - REEL_HEIGHT / 2
                     ? this.outcomeIndices[lane]
                     : this.crate.rollOccurrenceIndex();
             final float pitch = 1.6f - (step - 1) * 0.05f + lane * 0.03f;
