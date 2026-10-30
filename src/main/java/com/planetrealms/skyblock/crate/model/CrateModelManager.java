@@ -7,6 +7,7 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Mob;
@@ -30,21 +31,33 @@ public class CrateModelManager {
     }
 
     public void spawnForWorld(@NotNull World world) {
+        for (final Chunk chunk : world.getLoadedChunks())
+            this.spawnForChunk(chunk);
+    }
+
+    public void spawnForChunk(@NotNull Chunk chunk) {
+        final World world = chunk.getWorld();
         for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
             if (crate.modelId() == null || crate.modelId().isBlank() || crate.locations() == null)
                 continue;
 
             for (final LocationData location : crate.locations()) {
-                if (!world.getName().equals(location.worldName()))
+                if (!world.getName().equals(location.worldName())
+                        || Math.floorDiv((int) Math.floor(location.x()), 16) != chunk.getX()
+                        || Math.floorDiv((int) Math.floor(location.z()), 16) != chunk.getZ())
+                    continue;
+
+                if (this.models.values().stream().anyMatch(spawned ->
+                        spawned.crateId().equals(crate.id()) && spawned.location().equals(location)))
                     continue;
 
                 final Location spawn = new Location(world, location.x(), location.y(), location.z(), location.yaw(), location.pitch());
-                this.spawn(crate, spawn);
+                this.spawn(crate, location, spawn);
             }
         }
     }
 
-    private void spawn(@NotNull CrateConfig crate, @NotNull Location location) {
+    private void spawn(@NotNull CrateConfig crate, @NotNull LocationData data, @NotNull Location location) {
         final Mob mob = ModelEngineMob.newEntity(location.getWorld(), location, Pig.class, entity -> {
             entity.setAI(false);
             entity.setAgeLock(true);
@@ -66,7 +79,7 @@ public class CrateModelManager {
                 throw new IllegalArgumentException("Unknown ModelEngine model: " + crate.modelId());
 
             entity.addModel(model, true);
-            this.models.put(model, new SpawnedCrate(crate.id(), mob, model));
+            this.models.put(model, new SpawnedCrate(crate.id(), data, mob, model));
         } catch (RuntimeException exception) {
             if (entity != null)
                 entity.destroy();
@@ -79,6 +92,18 @@ public class CrateModelManager {
     public @Nullable CrateConfig getCrate(@NotNull ActiveModel model) {
         final SpawnedCrate spawned = this.models.get(model);
         return spawned == null ? null : INSTANCE.getCrateConfigManager().get(spawned.crateId());
+    }
+
+    public void removeForChunk(@NotNull Chunk chunk) {
+        this.models.values().removeIf(spawned -> {
+            if (!spawned.mob().getWorld().equals(chunk.getWorld())
+                    || Math.floorDiv((int) Math.floor(spawned.location().x()), 16) != chunk.getX()
+                    || Math.floorDiv((int) Math.floor(spawned.location().z()), 16) != chunk.getZ())
+                return false;
+
+            this.remove(spawned);
+            return true;
+        });
     }
 
     public void removeForWorld(@NotNull World world) {
@@ -103,6 +128,6 @@ public class CrateModelManager {
         ModelEngineMob.unregisterEntity(spawned.mob());
     }
 
-    private record SpawnedCrate(String crateId, Mob mob, ActiveModel model) {
+    private record SpawnedCrate(String crateId, LocationData location, Mob mob, ActiveModel model) {
     }
 }

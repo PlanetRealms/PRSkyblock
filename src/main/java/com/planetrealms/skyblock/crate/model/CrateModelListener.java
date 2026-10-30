@@ -5,6 +5,8 @@ import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.gui.CrateOpenGUI;
 import com.ticxo.modelengine.api.events.BaseEntityInteractEvent;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
@@ -20,6 +22,16 @@ public class CrateModelListener implements Listener {
         final CrateConfig crate = INSTANCE.getCrateModelManager().getCrate(event.getModel());
         if (crate != null)
             new CrateOpenGUI(crate, event.getPlayer()).show(event.getPlayer());
+    }
+
+    @EventHandler
+    private void onChunkLoad(ChunkLoadEvent event) {
+        INSTANCE.getCrateModelManager().spawnForChunk(event.getChunk());
+    }
+
+    @EventHandler
+    private void onChunkUnload(ChunkUnloadEvent event) {
+        INSTANCE.getCrateModelManager().removeForChunk(event.getChunk());
     }
 
     @EventHandler
