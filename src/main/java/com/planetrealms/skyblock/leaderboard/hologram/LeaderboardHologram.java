@@ -83,13 +83,6 @@ public class LeaderboardHologram extends Hologram {
         }
     }
 
-    public void updateLeaderboard(@NotNull String leaderboardName) {
-        for (Player player : this.getPvt().getSeeingPlayers()) {
-            if (this.getCurrentLeaderboardName(player).equals(leaderboardName))
-                this.update(player);
-        }
-    }
-
     public void displayLines() {
         double offset = 0.0;
         for (String text : this.config.lines()) {
