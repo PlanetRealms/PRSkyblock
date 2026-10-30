@@ -22,10 +22,6 @@ public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePl
         this.planetDataManager.removeFromCache(planetId);
         this.planetDataManager.setCachedPlanetTag(planetId, null);
 
-        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-        if (totalPoints != null)
-            totalPoints.removeEntry(planetId);
-
         for (LeaderboardType type : LeaderboardType.getPlanetTypes()) {
             final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(type.name());
             if (leaderboard != null)
