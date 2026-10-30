@@ -17,8 +17,8 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> POSITIVE_NUMBER = new ConfigProperty<>("positive-number");
     public static final ConfigProperty<String> NOT_VALID_NUMBER = new ConfigProperty<>("not-valid-number");
     public static final ConfigProperty<String> COMMAND_INCORRECT_USAGE = new ConfigProperty<>("command-incorrect-usage");
-    public static final ConfigProperty<String> TELEPORT_COMMAND_NO_PERMISSION = new ConfigProperty<>("teleport-command-no-permission");
-    public static final ConfigProperty<String> TELEPORT_COMMAND_WRONG_SERVER = new ConfigProperty<>("teleport-command-wrong-server");
+    public static final ConfigProperty<String> NAVIGATION_COMMAND_NO_PERMISSION = new ConfigProperty<>("navigation-command-no-permission");
+    public static final ConfigProperty<String> NAVIGATION_COMMAND_WRONG_SERVER = new ConfigProperty<>("navigation-command-wrong-server");
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET = new ConfigProperty<>("player-walkspeed-set");
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_SENDER = new ConfigProperty<>("player-walkspeed-set-sender");
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_RECIPIENT = new ConfigProperty<>("player-walkspeed-set-recipient");

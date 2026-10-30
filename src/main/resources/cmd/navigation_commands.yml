@@ -1,4 +1,4 @@
-# Optional access restrictions for player teleport commands.
+# Optional access restrictions for player navigation commands.
 # An empty permission allows all players.
 # An empty server-types list allows all server types.
 # Valid types: LOBBY, NETHER, PLANETS.

@@ -13,20 +13,20 @@ import java.util.Set;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Checks the optional permission and current server type restrictions for teleport commands.
+ * Checks the optional permission and current server type restrictions for navigation commands.
  */
 @UtilityClass
-public class TeleportCommandAccess {
+public class NavigationCommandAccess {
 
     public static boolean check(@NotNull Player player, @Nullable String permission,
                                 @NotNull Set<ProtocolServerType> allowedServerTypes) {
         if (permission != null && !permission.isBlank() && !player.hasPermission(permission)) {
-            player.sendMessage(ColorUtils.color(PRMessages.TELEPORT_COMMAND_NO_PERMISSION.get()));
+            player.sendMessage(ColorUtils.color(PRMessages.NAVIGATION_COMMAND_NO_PERMISSION.get()));
             return false;
         }
 
         if (!allowedServerTypes.isEmpty() && !allowedServerTypes.contains(INSTANCE.getServerType())) {
-            player.sendMessage(ColorUtils.color(PRMessages.TELEPORT_COMMAND_WRONG_SERVER.get()));
+            player.sendMessage(ColorUtils.color(PRMessages.NAVIGATION_COMMAND_WRONG_SERVER.get()));
             return false;
         }
 

@@ -12,13 +12,13 @@ import java.util.stream.Collectors;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Optional permissions and server-type restrictions for player teleport commands.
+ * Optional permissions and server-type restrictions for player navigation commands.
  * The /planet go rule also applies to its /planet home alias.
  */
-public class TeleportCommandConfig extends ConfigPropertyClass {
+public class NavigationCommandConfig extends ConfigPropertyClass {
 
-    public TeleportCommandConfig() {
-        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "cmd/teleport_commands.yml")));
+    public NavigationCommandConfig() {
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "cmd/navigation_commands.yml")));
     }
 
     public static final ConfigProperty<String> SPAWN_PERMISSION = new ConfigProperty<>(
