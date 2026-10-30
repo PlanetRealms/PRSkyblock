@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.BoosterType;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
+import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.attribute.PlayerAttributes;
 import com.planetrealms.skyblock.player.death.PlayerDeath;
@@ -99,11 +100,7 @@ public class PRPlayer {
     // is saved on player quit
     @Setter
     private long lastSeenTimestamp;
-    /*
-     if we ever need to display the playtime for anyone else than the player themselves we will need to
-     postRemote changes when this value is changed, which will also mean changing the task so it's not
-     ran every second for every player online
-    */
+    // Updated every second locally; synchronized to other servers on player actions.
     @Setter
     private long totalPlayTimeMillis;
     private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();
@@ -344,6 +341,11 @@ public class PRPlayer {
          This can happen when we do a modification on an offline player and we don't need to notify other servers about it
         */
         if (Bukkit.getPlayer(this.playerId) == null) return;
+
+        final var playtimeLeaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+        if (playtimeLeaderboard != null)
+            playtimeLeaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(this), this.totalPlayTimeMillis);
+
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }
