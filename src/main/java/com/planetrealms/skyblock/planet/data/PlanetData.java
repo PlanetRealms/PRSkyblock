@@ -287,6 +287,12 @@ public class PlanetData implements PlanetUpgradeView {
      * @return An unmodifiable set of binned items.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
+    public boolean hasBinnedItems() {
+        synchronized (binnedItemsLock) {
+            return !this.binnedItems.isEmpty();
+        }
+    }
+
     @Unmodifiable
     public Set<BinnedItem> getBinnedItems() {
         synchronized (binnedItemsLock) {
@@ -302,6 +308,10 @@ public class PlanetData implements PlanetUpgradeView {
     public void removePlayerFromWorld(Player player) {
         this.playersInWorld.remove(player);
         this.postRemoteChange();
+    }
+
+    public boolean hasPlayersInWorld() {
+        return !this.playersInWorld.isEmpty();
     }
 
     @Unmodifiable
@@ -404,6 +414,10 @@ public class PlanetData implements PlanetUpgradeView {
     public void removeOreGenerator(PlanetOreGenerator oreGenerator) {
         this.oreGenerators.remove(oreGenerator);
         // postRemote not needed because it's not in RemotePlanetData
+    }
+
+    public int getOreGeneratorCount() {
+        return this.oreGenerators.size();
     }
 
     @Unmodifiable
