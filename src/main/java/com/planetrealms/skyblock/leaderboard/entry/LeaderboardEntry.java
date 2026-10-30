@@ -5,7 +5,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.SneakyThrows;
+import lombok.With;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
@@ -14,9 +14,10 @@ import java.util.UUID;
 @Getter
 @AllArgsConstructor
 @NotNullByDefault
-public class LeaderboardEntry implements Cloneable {
+public class LeaderboardEntry {
     private final UUID uniqueId;
-    private double value;
+    @With
+    private final double value;
 
     public static LeaderboardEntry forPlayerEconomy(PRPlayer player, PREconomyType economyType) {
         return new LeaderboardEntry(
@@ -54,19 +55,4 @@ public class LeaderboardEntry implements Cloneable {
         );
     }
 
-    public LeaderboardEntry clone(double newValue) {
-        final LeaderboardEntry clone = this.clone();
-        clone.value = newValue;
-
-        return clone;
-    }
-
-    @SneakyThrows
-    @Override
-    public LeaderboardEntry clone() {
-        final LeaderboardEntry clone = (LeaderboardEntry) super.clone();
-        clone.value = this.value;
-
-        return clone;
-    }
 }
