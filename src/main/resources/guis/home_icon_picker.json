@@ -1,9 +1,22 @@
 {
   "title": "<blue>Pick Icon for Home <home_name>",
   "pattern": [
-    "000000000"
+    "000000001"
   ],
-  "buttonMappings": {},
+  "buttonMappings": {
+    "1": {
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<red>Back",
+        "lore": [
+          "<gray>Return to your homes"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:home"
+      ]
+    }
+  },
   "items": {
     "default": {
       "slot": 0,
