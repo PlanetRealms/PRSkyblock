@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.leaderboard.cmd;
 
-import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.DoubleArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
@@ -8,6 +7,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.CustomLeaderboardTypeArgument;
+import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardHologramArgument;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardHologramTypeArgument;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologram;
@@ -89,36 +89,21 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("hologram"),
                         new LiteralArgument("remove"),
-                        new StringArgument("id")
-                                .replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                                        this.leaderboardHologramManager.getOrderedHolograms().stream()
-                                                .map(hologram -> hologram.getHologramData().id()).toList()
-                                ))
+                        new LeaderboardHologramArgument()
                                 .executes((sender, args) -> {
-                                    final String id = args.getUnchecked(0);
-                                    if (!this.leaderboardHologramManager.removeHologram(id)) {
-                                        sender.sendMessage(ColorUtils.color("<red>Unknown hologram ID. Use /adminleaderboard hologram list."));
-                                        return;
-                                    }
+                                    final LeaderboardHologram hologram = args.getUnchecked(0);
+                                    final String id = hologram.getHologramData().id();
+                                    this.leaderboardHologramManager.removeHologram(id);
                                     sender.sendMessage(ColorUtils.color("<green>Removed hologram <yellow>" + id + "<green>."));
                                 })
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("hologram"),
                         new LiteralArgument("tp"),
-                        new StringArgument("id")
-                                .replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                                        this.leaderboardHologramManager.getOrderedHolograms().stream()
-                                                .map(hologram -> hologram.getHologramData().id()).toList()
-                                ))
+                        new LeaderboardHologramArgument()
                                 .executesPlayer((sender, args) -> {
-                                    final String id = args.getUnchecked(0);
-                                    final LeaderboardHologram hologram = this.leaderboardHologramManager.getHologram(id);
-                                    if (hologram == null) {
-                                        sender.sendMessage(ColorUtils.color("<red>Unknown hologram ID. Use /adminleaderboard hologram list."));
-                                        return;
-                                    }
-
+                                    final LeaderboardHologram hologram = args.getUnchecked(0);
+                                    final String id = hologram.getHologramData().id();
                                     final Location location = LocationDataParser.toBukkitLocation(hologram.getHologramData().locationData());
                                     if (location.getWorld() == null) {
                                         sender.sendMessage(ColorUtils.color("<red>The hologram world is not loaded."));
