@@ -174,7 +174,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
             final HumanEntity clicker = event.getWhoClicked();
 
             if (event.isRightClick()) {
-                this.removePetFromSlot(clicker, guiItem, pet, index);
+                this.removePetFromSlot(clicker, pet, index);
             } else if (event.isLeftClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
@@ -219,7 +219,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
             if (event.isRightClick()) {
                 this.killSpawnedPet(petInstance, clicker);
-                this.removePetFromSlot(clicker, guiItem, pet, index);
+                this.removePetFromSlot(clicker, pet, index);
             } else if (event.isLeftClick()) {
                 this.killSpawnedPet(petInstance, clicker);
 
@@ -233,7 +233,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         return guiItem;
     }
 
-    private void removePetFromSlot(HumanEntity clicker, GuiItem guiItem, PlayerPet pet, int index) {
+    private void removePetFromSlot(HumanEntity clicker, PlayerPet pet, int index) {
         final ItemStack item = pet.getItem();
 
         if (!InvUtils.canFit(clicker.getInventory(), item)) {
