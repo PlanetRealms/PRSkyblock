@@ -53,7 +53,7 @@ public class CrateOpeningService {
             if (!exclusive.isEmpty() && exclusive.stream().allMatch(reward -> collected.contains(reward.getId())))
                 collected.clear();
 
-            final boolean guaranteed = crate.shardsRequired() > 0 && shards + 1 >= crate.shardsRequired();
+            final boolean guaranteed = crate.shardsRequired() > 0 && shards >= crate.shardsRequired() - 1;
             final boolean hasGuaranteed = rewards.stream().anyMatch(reward ->
                     reward.isGuaranteed() && (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId())));
 
