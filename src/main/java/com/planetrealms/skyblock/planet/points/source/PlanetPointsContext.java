@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 public abstract class PlanetPointsContext {
     private final float points;
-    private final float amplifiedPoints;
     private final int count;
 
     public abstract @NotNull PlanetPointsSourceType getSourceType();

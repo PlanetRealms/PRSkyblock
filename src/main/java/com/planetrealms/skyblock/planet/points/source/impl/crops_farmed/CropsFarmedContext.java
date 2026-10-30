@@ -14,21 +14,19 @@ public class CropsFarmedContext extends PlanetPlayerPointsContext {
     private final @NotNull Material material;
 
     public CropsFarmedContext(float points,
-                              float amplifiedPoints,
                               int count,
                               @NotNull UUID playerId,
                               float multiplier,
                               @NotNull Material material) {
-        super(points, amplifiedPoints, count, playerId, multiplier);
+        super(points, count, playerId, multiplier);
         this.material = material;
     }
 
     public CropsFarmedContext(float points,
-                              float amplifiedPoints,
                               int count,
                               @NotNull PRPlayer prPlayer,
                               @NotNull Material material) {
-        super(points, amplifiedPoints, count, prPlayer);
+        super(points, count, prPlayer);
         this.material = material;
     }
 
