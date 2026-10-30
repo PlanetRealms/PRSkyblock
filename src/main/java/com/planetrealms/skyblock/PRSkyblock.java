@@ -44,6 +44,7 @@ import com.planetrealms.skyblock.economy.vault.LegacyVaultEconomy;
 import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.crate.config.CrateConfigManager;
+import com.planetrealms.skyblock.crate.model.CrateModelManager;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
@@ -206,6 +207,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private MomentumBoosterManager momentumBoosterManager;
     private KitConfigManager kitConfigManager;
     private CrateConfigManager crateConfigManager;
+    private CrateModelManager crateModelManager;
     private MomentumBagManager momentumBagManager;
     private PlayerTeleportManager playerTeleportManager;
     private PlayerTPRequestManager playerTPRequestManager;
@@ -267,6 +269,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         CommandAPI.unregister("msg");
 
         this.loadData();
+        this.crateModelManager.reload();
 
         PaperUsageCommandTree.INCORRECT_USAGE_MSG = PRMessages.COMMAND_INCORRECT_USAGE.get();
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
@@ -308,6 +311,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     @Override
     public void onDisable() {
+        this.crateModelManager.removeAll();
         this.tradeManager.shutdown();
         this.planetManager.serverShutdown();
         this.saveData();
@@ -422,6 +426,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
         this.crateConfigManager = new CrateConfigManager(this, dataSavingManager, gson);
+        this.crateModelManager = new CrateModelManager();
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
         this.playerTeleportManager = new PlayerTeleportManager(this);
         this.playerTPRequestManager = new PlayerTPRequestManager(this);

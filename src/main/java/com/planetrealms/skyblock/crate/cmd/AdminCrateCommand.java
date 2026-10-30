@@ -1,19 +1,25 @@
 package com.planetrealms.skyblock.crate.cmd;
 
+import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.skyblock.crate.CrateKey;
 import com.planetrealms.skyblock.crate.cmd.arg.CrateArgument;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateConfigManager;
 import com.planetrealms.skyblock.crate.config.CrateReward;
+import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.utils.InvUtils;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -108,10 +114,97 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                                     sender.sendMessage(ColorUtils.color("<green>Gave the saved items for " + crate.id() + "/" + reward.getId() + "."));
                                 })
                 )
+                .thenNestedWithUsage(
+                        new LiteralArgument("givekey"),
+                        new CrateArgument(),
+                        new IntegerArgument("amount", 1, 64)
+                                .executesPlayer((sender, args) -> {
+                                    final CrateConfig crate = args.getUnchecked(0);
+                                    final int amount = args.getUnchecked(1);
+                                    final ItemStack item = CrateKey.create(crate, amount);
+                                    if (!InvUtils.canFit(sender.getInventory(), item)) {
+                                        sender.sendMessage(ColorUtils.color("<red>Not enough space for those keys."));
+                                        return;
+                                    }
+                                    sender.getInventory().addItem(item);
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " keys for " + crate.displayName()));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("place"),
+                        new CrateArgument()
+                                .executesPlayer((sender, args) -> {
+                                    final CrateConfig crate = args.getUnchecked(0);
+                                    final var location = sender.getLocation();
+                                    final LocationData data = new LocationData(
+                                            location.getWorld().getName(),
+                                            (float) location.getX(),
+                                            (float) location.getY(),
+                                            (float) location.getZ(),
+                                            location.getYaw(),
+                                            location.getPitch()
+                                    );
+                                    final List<LocationData> locations = new ArrayList<>(crate.locations());
+                                    locations.add(data);
+                                    try {
+                                        this.crateConfigManager.saveLocations(crate, locations);
+                                        INSTANCE.getCrateModelManager().reload();
+                                        sender.sendMessage(ColorUtils.color("<green>Placed " + crate.displayName() + " <green>at your location."));
+                                    } catch (IOException exception) {
+                                        sender.sendMessage(ColorUtils.color("<red>Could not place crate: " + exception.getMessage()));
+                                    }
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("remove"),
+                        new CrateArgument()
+                                .executesPlayer((sender, args) -> {
+                                    final CrateConfig crate = args.getUnchecked(0);
+                                    final var here = sender.getLocation();
+                                    final LocationData nearest = crate.locations().stream()
+                                            .filter(loc -> here.getWorld().getName().equals(loc.worldName()))
+                                            .min(Comparator.comparingDouble(loc ->
+                                                    Math.pow(loc.x() - here.getX(), 2)
+                                                    + Math.pow(loc.y() - here.getY(), 2)
+                                                    + Math.pow(loc.z() - here.getZ(), 2)))
+                                            .orElse(null);
+                                    if (nearest == null || Math.pow(nearest.x() - here.getX(), 2)
+                                            + Math.pow(nearest.y() - here.getY(), 2)
+                                            + Math.pow(nearest.z() - here.getZ(), 2) > 64) {
+                                        sender.sendMessage(ColorUtils.color("<red>No matching crate model within 8 blocks."));
+                                        return;
+                                    }
+
+                                    final List<LocationData> locations = new ArrayList<>(crate.locations());
+                                    locations.remove(nearest);
+                                    try {
+                                        this.crateConfigManager.saveLocations(crate, locations);
+                                        INSTANCE.getCrateModelManager().reload();
+                                        sender.sendMessage(ColorUtils.color("<green>Removed nearest " + crate.displayName() + " <green>model."));
+                                    } catch (IOException exception) {
+                                        sender.sendMessage(ColorUtils.color("<red>Could not remove crate: " + exception.getMessage()));
+                                    }
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("setshards"),
+                        new CrateArgument(),
+                        new IntegerArgument("amount", 0)
+                                .executesPlayer((sender, args) -> {
+                                    final CrateConfig crate = args.getUnchecked(0);
+                                    final int amount = args.getUnchecked(1);
+                                    final var player = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
+                                    if (player != null) {
+                                        player.setCrateShards(crate.id(), amount);
+                                        sender.sendMessage(ColorUtils.color("<green>Set " + crate.displayName() + " <green>shards to " + amount));
+                                    }
+                                })
+                )
                 .then(
                         new LiteralArgument("reload")
                                 .executes((sender, args) -> {
                                     final boolean loaded = this.crateConfigManager.loadFilesAction();
+                                    INSTANCE.getCrateModelManager().reload();
                                     sender.sendMessage(ColorUtils.color(loaded
                                             ? "<green>Crate configs reloaded."
                                             : "<red>Some crate configs failed to load. Check the console."));

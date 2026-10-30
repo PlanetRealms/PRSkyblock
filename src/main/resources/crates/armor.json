@@ -58,5 +58,15 @@
         "display": "<green>Money Voucher"
       }
     }
-  ]
+  ],
+  "keyItem": {
+    "material": "TRIPWIRE_HOOK",
+    "display": "<aqua><bold>Armor Crate Key",
+    "lore": [
+      "<gray>Use this key to open the crate."
+    ]
+  },
+  "modelId": "armor_crate",
+  "locations": [],
+  "shardsRequired": 20
 }

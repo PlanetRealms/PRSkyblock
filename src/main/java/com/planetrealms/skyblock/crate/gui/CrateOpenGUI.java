@@ -5,9 +5,11 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.skyblock.crate.CrateOpeningService;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateReward;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
+import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -24,7 +26,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Visual-only crate slotbot. Each reel scrolls through five vertical positions;
- * the center row is the final preview. No rewards are consumed or awarded.
+ * the center row shows the selected reward; keys are consumed on spin.
  */
 public class CrateOpenGUI extends ConfigChestGUI {
     private static final int REEL_COUNT = 5;
@@ -52,7 +54,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private boolean flashing;
     private boolean flashVisible = true;
 
-    public CrateOpenGUI(@NotNull CrateConfig crate) {
+    public CrateOpenGUI(@NotNull CrateConfig crate, @NotNull Player player) {
         super(crate.gui());
 
         if (!(this.config instanceof CrateGUIConfig config))
@@ -66,6 +68,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.controlsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
         this.addResolver(Placeholder.parsed("crate", crate.displayName()));
+        this.addShardResolvers(player);
         this.initialize();
     }
 
@@ -162,6 +165,20 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 reel[row] = this.crate.rollOccurrenceIndex();
     }
 
+    private void addShardResolvers(@NotNull Player player) {
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.id());
+        this.addResolver(Placeholder.unparsed("shards", String.valueOf(shards)));
+        this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(this.crate.shardsRequired())));
+    }
+
+    private void refreshShardTitle(@NotNull Player player) {
+        this.clearResolvers();
+        this.addResolver(Placeholder.parsed("crate", this.crate.displayName()));
+        this.addShardResolvers(player);
+        this.updateTitle();
+    }
+
     private void startPreview(@NotNull Player player) {
         if (this.previewRunning)
             return;
@@ -171,6 +188,11 @@ public class CrateOpenGUI extends ConfigChestGUI {
             return;
         }
 
+        final int[] results = CrateOpeningService.open(player, this.crate, this.selectedCount);
+        if (results == null)
+            return;
+
+        this.refreshShardTitle(player);
         this.previewRunning = true;
         this.flashing = false;
         this.flashVisible = true;
@@ -180,7 +202,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         Arrays.fill(this.spinSteps, 0);
         for (int lane = 0; lane < this.selectedCount; lane++) {
             this.nextSpinTicks[lane] = lane * START_STAGGER_TICKS;
-            this.outcomeIndices[lane] = this.crate.rollRewardIndex();
+            this.outcomeIndices[lane] = results[lane];
         }
 
         INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 0L, 1L, context -> {
@@ -199,7 +221,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
             if (!this.previewRunning) {
                 context.cancel();
-                player.sendMessage(ColorUtils.color("<yellow>Crate preview finished. No rewards were granted."));
+                player.sendMessage(ColorUtils.color("<green>Crate opening finished. Your rewards were credited when the spin started."));
             }
         }));
     }

@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.planetrealms.commons.data.DataSavingManager;
+import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.commons.data.SavingDataFilesMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
 import org.bukkit.inventory.ItemStack;
@@ -43,6 +44,37 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
     @Override
     public Type getTypeFromFileName(String key) {
         return CrateConfig.class;
+    }
+
+    public void saveLocations(CrateConfig crate, List<LocationData> locations) throws IOException {
+        if (!crate.id().matches("[a-zA-Z0-9_-]+"))
+            throw new IOException("Invalid crate ID: " + crate.id());
+
+        final Path file = new File(this.getFile(), crate.id() + ".json").toPath();
+        if (!Files.isRegularFile(file))
+            throw new IOException("Crate config does not exist: " + file);
+
+        final JsonObject document;
+        try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            document = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        document.add("locations", this.getGson().toJsonTree(locations));
+
+        Path temporaryFile = null;
+        try {
+            temporaryFile = Files.createTempFile(this.getFile().toPath(), crate.id() + "-", ".json.tmp");
+            Files.writeString(temporaryFile, this.getGson().toJson(document), StandardCharsets.UTF_8);
+            try {
+                Files.move(temporaryFile, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporaryFile, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            crate.locations().clear();
+            crate.locations().addAll(locations);
+        } finally {
+            if (temporaryFile != null)
+                Files.deleteIfExists(temporaryFile);
+        }
     }
 
     public void setRewardItems(CrateConfig crate, CrateReward reward, ItemStack[] contents) throws IOException {

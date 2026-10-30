@@ -60,6 +60,19 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
         
+        if (params.startsWith("crate_shards_required_")) {
+            final var crate = INSTANCE.getCrateConfigManager().get(params.substring("crate_shards_required_".length()));
+            return crate == null ? "0" : String.valueOf(crate.shardsRequired());
+        }
+        if (params.startsWith("crate_shards_remaining_")) {
+            final var crate = INSTANCE.getCrateConfigManager().get(params.substring("crate_shards_remaining_".length()));
+            return crate == null ? "0" : String.valueOf(Math.max(0,
+                    crate.shardsRequired() - prPlayer.getCrateShards(crate.id())));
+        }
+        if (params.startsWith("crate_shards_")) {
+            return String.valueOf(prPlayer.getCrateShards(params.substring("crate_shards_".length())));
+        }
+
         if (params.startsWith("kit_on_cooldown_")) {
             final String kitId = params.substring("kit_on_cooldown_".length());
             final KitConfig kitConfig = INSTANCE.getKitConfigManager().get(kitId);

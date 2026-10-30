@@ -39,5 +39,15 @@
         "display": "<aqua>Booster"
       }
     }
-  ]
+  ],
+  "keyItem": {
+    "material": "TRIPWIRE_HOOK",
+    "display": "<light_purple><bold>Pet Crate Key",
+    "lore": [
+      "<gray>Use this key to open the crate."
+    ]
+  },
+  "modelId": "pet_crate",
+  "locations": [],
+  "shardsRequired": 20
 }

@@ -15,7 +15,7 @@ public class CrateCommand extends PaperUsageCommandTree {
         this.then(new CrateArgument()
                 .executesPlayer((sender, args) -> {
                     final CrateConfig crate = args.getUnchecked(0);
-                    new CrateOpenGUI(crate).show(sender);
+                    new CrateOpenGUI(crate, sender).show(sender);
                 })
         );
     }

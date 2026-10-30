@@ -1,6 +1,11 @@
 package com.planetrealms.skyblock.crate.config;
 
+import com.planetrealms.protocol.location.LocationData;
+import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -11,9 +16,13 @@ public record CrateConfig(
         String id,
         String displayName,
         String gui,
-        List<CrateReward> rewards
+        List<CrateReward> rewards,
+        ConfigItemBuilder keyItem,
+        String modelId,
+        List<LocationData> locations,
+        int shardsRequired
 ) {
-    public CrateReward getReward(String id) {
+    public @Nullable CrateReward getReward(String id) {
         return this.rewards.stream()
                 .filter(reward -> reward.getId().equalsIgnoreCase(id))
                 .findFirst()
@@ -21,7 +30,11 @@ public record CrateConfig(
     }
 
     public int rollRewardIndex() {
-        return this.rollIndex(CrateReward::getWeight);
+        return this.rollRewardIndex(_ -> true);
+    }
+
+    public int rollRewardIndex(Predicate<CrateReward> eligible) {
+        return this.rollIndex(reward -> eligible.test(reward) ? reward.getWeight() : 0);
     }
 
     public int rollOccurrenceIndex() {

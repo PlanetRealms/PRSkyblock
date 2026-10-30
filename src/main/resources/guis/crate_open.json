@@ -1,5 +1,5 @@
 {
-  "title": "<gold><crate> <gray>— Slotbot Preview",
+  "title": "<gold><crate> <gray>— <yellow><shards><gray>/<shards_required> <gold>Shards",
   "pattern": [
     "110000011",
     "110000011",
@@ -74,10 +74,10 @@
       "slot": 52,
       "itemBuilder": {
         "material": "CLOCK",
-        "display": "<gold><bold>Preview Spin",
+        "display": "<gold><bold>Open Crate",
         "lore": [
-          "<gray>Animated visual preview only.",
-          "<red>No keys consumed, no rewards granted."
+          "<gray>Consumes one physical key per reel.",
+          "<yellow>Click to spin your selected reels."
         ]
       }
     }

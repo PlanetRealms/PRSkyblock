@@ -134,6 +134,10 @@ public class PRPlayer {
     private @Nullable ProtocolServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull ProtocolServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
+    @Getter(AccessLevel.NONE)
+    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Integer> crateShards = new ConcurrentHashMap<>();
+    @Getter(AccessLevel.NONE)
+    private @NotNull Set<@NotNull String> collectedCrateRewards = Sets.newConcurrentHashSet();
     @Setter
     private boolean paymentsEnabled = true;
     @Setter
@@ -185,6 +189,28 @@ public class PRPlayer {
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
         this.firstJoin = true;
+    }
+
+    public int getCrateShards(@NotNull String crateId) {
+        return this.crateShards.getOrDefault(crateId, 0);
+    }
+
+    public void setCrateShards(@NotNull String crateId, int shards) {
+        if (shards < 0)
+            throw new IllegalArgumentException("Crate shards cannot be negative");
+        this.crateShards.put(crateId, shards);
+    }
+
+    public boolean hasCollectedCrateReward(@NotNull String crateId, @NotNull String rewardId) {
+        return this.collectedCrateRewards.contains(crateId + ":" + rewardId);
+    }
+
+    public void collectCrateReward(@NotNull String crateId, @NotNull String rewardId) {
+        this.collectedCrateRewards.add(crateId + ":" + rewardId);
+    }
+
+    public void resetCollectedCrateRewards(@NotNull String crateId) {
+        this.collectedCrateRewards.removeIf(id -> id.startsWith(crateId + ":"));
     }
 
     public @Nullable PlayerFilter getCurrentFilter() {
