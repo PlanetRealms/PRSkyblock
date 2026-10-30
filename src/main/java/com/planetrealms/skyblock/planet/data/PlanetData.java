@@ -314,7 +314,7 @@ public class PlanetData implements PlanetUpgradeView {
         return !this.playersInWorld.isEmpty();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<Player> getPlayersInWorld() {
         return Collections.unmodifiableSet(this.playersInWorld);
     }
@@ -329,7 +329,7 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<UUID> getBannedVisitors() {
         return Collections.unmodifiableSet(this.bannedVisitors);
     }
@@ -376,7 +376,7 @@ public class PlanetData implements PlanetUpgradeView {
             this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<Booster> getBoosters() {
         return Collections.unmodifiableSet(boosters);
     }
@@ -405,7 +405,7 @@ public class PlanetData implements PlanetUpgradeView {
         return this.petEggs.contains(petEgg);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PetEgg> getPetEggs() {
         return Collections.unmodifiableSet(petEggs);
     }
@@ -428,7 +428,7 @@ public class PlanetData implements PlanetUpgradeView {
         return this.oreGenerators.contains(generator);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetOreGenerator> getOreGenerators() {
         return Collections.unmodifiableSet(oreGenerators);
     }
@@ -649,7 +649,7 @@ public class PlanetData implements PlanetUpgradeView {
         // postRemote not needed because it's not in RemotePlanetData
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<LocationData> getPlayerOwnedBlocks() {
         return Collections.unmodifiableSet(playerOwnedBlocks);
     }
@@ -668,7 +668,7 @@ public class PlanetData implements PlanetUpgradeView {
         return this.spawners.contains(spawner);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetSpawner> getSpawners() {
         return Collections.unmodifiableSet(spawners);
     }
@@ -687,7 +687,7 @@ public class PlanetData implements PlanetUpgradeView {
         return this.crops.contains(crop);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetCrop> getCrops() {
         return Collections.unmodifiableSet(crops);
     }
