@@ -16,7 +16,7 @@ public class LeaderboardHologramClickListener implements Listener {
 
     @EventHandler
     private void onPlayerQuit(PlayerQuitEvent event) {
-        for (LeaderboardHologram hologram : INSTANCE.getLeaderboardHologramManager().getOrderedHolograms())
+        for (LeaderboardHologram hologram : INSTANCE.getLeaderboardHologramManager().getValues())
             hologram.clearPlayer(event.getPlayer().getUniqueId());
     }
 
