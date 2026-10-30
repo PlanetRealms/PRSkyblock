@@ -200,7 +200,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Checks membership without creating a member UUID set.
+     * Checks whether a player is a planet member.
      *
      * @param includeOwner whether the planet owner is considered a member
      */
