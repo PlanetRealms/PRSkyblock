@@ -4,7 +4,8 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,10 +14,11 @@ import java.util.List;
  * Universal item delivery: fill the online inventory and route anything that
  * cannot fit to the existing persistent /lostitems claim inventory.
  */
+@NotNullByDefault
 @UtilityClass
 public class PlayerItemDelivery {
 
-    public void deliver(@NotNull PRPlayer recipient, @NotNull Collection<@NotNull ItemStack> items) {
+    public void deliver(PRPlayer recipient, Collection<@Nullable ItemStack> items) {
         if (items.isEmpty())
             return;
 

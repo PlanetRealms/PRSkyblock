@@ -17,7 +17,7 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Arrays;
 import java.util.List;
@@ -25,15 +25,15 @@ import java.util.List;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Visual-only crate slotbot. Each reel scrolls through five vertical positions;
- * the center row shows the selected reward; keys are consumed on spin.
+ * Crate slotbot with five vertical positions per reel and a centered result.
  */
+@NotNullByDefault
 public class CrateOpenGUI extends ConfigChestGUI {
     private static final int REEL_COUNT = 5;
     private static final int REEL_HEIGHT = 5;
 
-    private final @NotNull CrateConfig crate;
-    private final @NotNull CrateGUIConfig guiConfig;
+    private final CrateConfig crate;
+    private final CrateGUIConfig guiConfig;
     private final StaticPane reelPane;
     private final StaticPane controlsPane;
     private final int[][] reelItems = new int[REEL_COUNT][REEL_HEIGHT];
@@ -49,7 +49,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private boolean flashing;
     private boolean flashVisible = true;
 
-    public CrateOpenGUI(@NotNull CrateConfig crate, @NotNull Player player) {
+    public CrateOpenGUI(CrateConfig crate, Player player) {
         super(crate.gui());
 
         if (!(this.config instanceof CrateGUIConfig config))
@@ -72,7 +72,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private void validateLayout() {
         final List<Integer> columns = this.guiConfig.getReelColumns();
         final List<Integer> rows = this.guiConfig.getReelRows();
-        if (columns == null || columns.size() != REEL_COUNT || rows == null || rows.size() != REEL_HEIGHT)
+        if (columns.size() != REEL_COUNT || rows.size() != REEL_HEIGHT)
             throw new IllegalArgumentException("Crate GUI requires five reel columns and five reel rows");
 
         int previousColumn = -1;
@@ -96,7 +96,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
         final var selections = this.guiConfig.getSelections();
         final var animation = this.guiConfig.getAnimation();
-        if (selections == null || selections.isEmpty() || animation == null)
+        if (selections.isEmpty() || animation == null)
             throw new IllegalArgumentException("Crate GUI must configure selections and animation");
 
         for (final var entry : selections.entrySet()) {
@@ -186,21 +186,21 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 reel[row] = this.crate.rollOccurrenceIndex();
     }
 
-    private void addShardResolvers(@NotNull Player player) {
+    private void addShardResolvers(Player player) {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.id());
         this.addResolver(Placeholder.unparsed("shards", String.valueOf(shards)));
         this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(this.crate.shardsRequired())));
     }
 
-    private void refreshShardTitle(@NotNull Player player) {
+    private void refreshShardTitle(Player player) {
         this.clearResolvers();
         this.addResolver(Placeholder.parsed("crate", this.crate.displayName()));
         this.addShardResolvers(player);
         this.updateTitle();
     }
 
-    private void startPreview(@NotNull Player player) {
+    private void startPreview(Player player) {
         if (this.previewRunning)
             return;
 
@@ -247,7 +247,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         }));
     }
 
-    private boolean advanceAnimation(@NotNull Player player) {
+    private boolean advanceAnimation(Player player) {
         if (this.flashing) {
             if (this.flashTick < 0) {
                 this.flashTick++;

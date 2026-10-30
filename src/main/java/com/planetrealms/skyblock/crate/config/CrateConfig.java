@@ -4,11 +4,12 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnmodifiableView;
 
-import java.util.function.Predicate;
-
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 @NotNullByDefault
@@ -22,15 +23,26 @@ public record CrateConfig(
         List<LocationData> locations,
         int shardsRequired
 ) {
+    @UnmodifiableView
+    public List<CrateReward> rewards() {
+        return Collections.unmodifiableList(this.rewards);
+    }
+
+    @UnmodifiableView
+    public List<LocationData> locations() {
+        return Collections.unmodifiableList(this.locations);
+    }
+
+    void replaceLocations(List<LocationData> locations) {
+        this.locations.clear();
+        this.locations.addAll(locations);
+    }
+
     public @Nullable CrateReward getReward(String id) {
         return this.rewards.stream()
                 .filter(reward -> reward.getId().equalsIgnoreCase(id))
                 .findFirst()
                 .orElse(null);
-    }
-
-    public int rollRewardIndex() {
-        return this.rollRewardIndex(_ -> true);
     }
 
     public int rollRewardIndex(Predicate<CrateReward> eligible) {

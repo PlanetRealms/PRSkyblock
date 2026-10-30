@@ -5,9 +5,11 @@ import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class CrateArgument extends CustomArgument<CrateConfig, String> {
 
     public CrateArgument() {

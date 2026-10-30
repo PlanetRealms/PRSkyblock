@@ -12,7 +12,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Pig;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -21,6 +21,7 @@ import java.util.logging.Level;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class CrateModelManager {
     private final Map<ActiveModel, SpawnedCrate> models = new HashMap<>();
 
@@ -30,21 +31,19 @@ public class CrateModelManager {
             this.spawnForWorld(world);
     }
 
-    public void spawnForWorld(@NotNull World world) {
+    public void spawnForWorld(World world) {
         for (final Chunk chunk : world.getLoadedChunks())
             this.spawnForChunk(chunk);
     }
 
-    public void spawnForChunk(@NotNull Chunk chunk) {
+    public void spawnForChunk(Chunk chunk) {
         final World world = chunk.getWorld();
         for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
             if (crate.modelId() == null || crate.modelId().isBlank() || crate.locations() == null)
                 continue;
 
             for (final LocationData location : crate.locations()) {
-                if (!world.getName().equals(location.worldName())
-                        || Math.floorDiv((int) Math.floor(location.x()), 16) != chunk.getX()
-                        || Math.floorDiv((int) Math.floor(location.z()), 16) != chunk.getZ())
+                if (!world.getName().equals(location.worldName()) || !isInChunk(location, chunk))
                     continue;
 
                 if (this.models.values().stream().anyMatch(spawned ->
@@ -57,7 +56,7 @@ public class CrateModelManager {
         }
     }
 
-    private void spawn(@NotNull CrateConfig crate, @NotNull LocationData data, @NotNull Location location) {
+    private void spawn(CrateConfig crate, LocationData data, Location location) {
         final Mob mob = ModelEngineMob.newEntity(location.getWorld(), location, Pig.class, entity -> {
             entity.setAI(false);
             entity.setAgeLock(true);
@@ -89,16 +88,19 @@ public class CrateModelManager {
         }
     }
 
-    public @Nullable CrateConfig getCrate(@NotNull ActiveModel model) {
+    public @Nullable CrateConfig getCrate(ActiveModel model) {
         final SpawnedCrate spawned = this.models.get(model);
         return spawned == null ? null : INSTANCE.getCrateConfigManager().get(spawned.crateId());
     }
 
-    public void removeForChunk(@NotNull Chunk chunk) {
+    private static boolean isInChunk(LocationData location, Chunk chunk) {
+        return Math.floorDiv((int) Math.floor(location.x()), 16) == chunk.getX()
+                && Math.floorDiv((int) Math.floor(location.z()), 16) == chunk.getZ();
+    }
+
+    public void removeForChunk(Chunk chunk) {
         this.models.values().removeIf(spawned -> {
-            if (!spawned.mob().getWorld().equals(chunk.getWorld())
-                    || Math.floorDiv((int) Math.floor(spawned.location().x()), 16) != chunk.getX()
-                    || Math.floorDiv((int) Math.floor(spawned.location().z()), 16) != chunk.getZ())
+            if (!spawned.mob().getWorld().equals(chunk.getWorld()) || !isInChunk(spawned.location(), chunk))
                 return false;
 
             this.remove(spawned);
@@ -106,7 +108,7 @@ public class CrateModelManager {
         });
     }
 
-    public void removeForWorld(@NotNull World world) {
+    public void removeForWorld(World world) {
         this.models.values().removeIf(spawned -> {
             if (!spawned.mob().getWorld().equals(world))
                 return false;
@@ -121,7 +123,7 @@ public class CrateModelManager {
         this.models.clear();
     }
 
-    private void remove(@NotNull SpawnedCrate spawned) {
+    private void remove(SpawnedCrate spawned) {
         if (spawned.model().getModeledEntity() != null)
             spawned.model().getModeledEntity().destroy();
         spawned.mob().remove();

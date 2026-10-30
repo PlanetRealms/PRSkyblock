@@ -8,7 +8,7 @@ import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -18,14 +18,14 @@ import java.util.Set;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 @UtilityClass
 public class CrateOpeningService {
 
     /**
-     * Reserves the physical keys and immediately credits the results so a logout
-     * during the cosmetic animation cannot lose any paid rewards.
+     * Consumes keys and credits the selected rewards before the visual animation.
      */
-    public @Nullable int[] open(@NotNull Player player, @NotNull CrateConfig crate, int count) {
+    public @Nullable int[] open(Player player, CrateConfig crate, int count) {
         if (count < 1 || count > 5)
             throw new IllegalArgumentException("Invalid crate opening count: " + count);
 
@@ -41,6 +41,9 @@ public class CrateOpeningService {
         if (rewards.isEmpty()) return null;
 
         final Set<String> collected = new HashSet<>();
+        final List<CrateReward> uniqueRewards = rewards.stream()
+                .filter(CrateReward::isUniqueUntilComplete)
+                .toList();
         for (final CrateReward reward : rewards)
             if (reward.isUniqueUntilComplete() && prPlayer.hasCollectedCrateReward(crate.id(), reward.getId()))
                 collected.add(reward.getId());
@@ -50,8 +53,7 @@ public class CrateOpeningService {
         final List<ItemStack> prizeItems = new ArrayList<>();
 
         for (int lane = 0; lane < count; lane++) {
-            final List<CrateReward> exclusive = rewards.stream().filter(CrateReward::isUniqueUntilComplete).toList();
-            if (!exclusive.isEmpty() && exclusive.stream().allMatch(reward -> collected.contains(reward.getId())))
+            if (!uniqueRewards.isEmpty() && uniqueRewards.stream().allMatch(reward -> collected.contains(reward.getId())))
                 collected.clear();
 
             final boolean guaranteed = crate.shardsRequired() > 0 && shards >= crate.shardsRequired() - 1;
@@ -98,9 +100,8 @@ public class CrateOpeningService {
         for (final String rewardId : collected)
             prPlayer.collectCrateReward(crate.id(), rewardId);
 
-        if (!prizeItems.isEmpty()) {
+        if (!prizeItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
-        }
 
         return results;
     }
