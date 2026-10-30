@@ -6,21 +6,20 @@ import com.planetrealms.skyblock.PRSkyblock;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
+import org.jetbrains.annotations.NotNullByDefault;
 
 @Entity
 @Data
 @NoArgsConstructor
+@NotNullByDefault
 public class PlayerHome {
-    private @NotNull String name;
-    private @NotNull LocationData locationData;
-    private @NotNull Material icon = Material.RED_BED;
+    private String name;
+    private LocationData locationData;
+    private Material icon = Material.RED_BED;
 
-    public PlayerHome(@NotNull String name, @NotNull LocationData locationData) {
-        this.name = Objects.requireNonNull(name, "name");
-        this.locationData = Objects.requireNonNull(locationData, "locationData");
+    public PlayerHome(String name, LocationData locationData) {
+        this.name = name;
+        this.locationData = locationData;
         this.icon = PRSkyblock.INSTANCE.getGUIConfigManager()
                 .getOrThrow("home_icon_picker")
                 .getItems().get("default").itemBuilder().builder().getMaterial();
