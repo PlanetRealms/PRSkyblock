@@ -2,10 +2,8 @@ package com.planetrealms.skyblock.player.pet.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
-import com.planetrealms.IF.pane.util.Mask;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSound;
@@ -16,7 +14,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.pet.PlayerPet;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
-import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.skyblock.player.pet.item.PetItem;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
@@ -35,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -42,8 +40,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerPetSlotsGUI extends ConfigChestGUI {
     private final StaticPane petsPane;
-    private final OutlinePane unlockedPane;
-    private final OutlinePane lockedPane;
+    private final List<Integer> petSlots;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PRSounds sounds = INSTANCE.getSounds();
@@ -54,14 +51,12 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     public PlayerPetSlotsGUI(@NotNull PRPlayer player, @NotNull HumanEntity bukkitPlayer) {
         super("player_pet_slots");
 
-        this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "pr.player.pet.slots", 0);
-
+        this.petSlots = this.items.get("locked").slots().stream().sorted().toList();
+        this.unlockedSlots = Math.min(
+                PermissionUtils.getAmount(bukkitPlayer, "pr.player.pet.slots", 0),
+                this.petSlots.size()
+        );
         this.petsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
-        this.unlockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.NORMAL);
-        this.lockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.LOWEST);
-
-        this.unlockedPane.applyMask(this.mask);
-        this.lockedPane.applyMask(this.mask);
 
         this.player = player;
 
@@ -70,38 +65,8 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        this.fillPetsPane();
-
-        // fill only unlocked slots
-        final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
-        if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
-            for (int i = 0; i < unlockedSlots; i++) {
-                unlockedPane.addItem(GuiButton.of(
-                        unlocked.clone()
-                                .setTagResolvers(
-                                        Placeholder.parsed("slot", String.valueOf(i + 1))
-                                )
-                                .builder()
-                                .hideFlags(),
-                        event -> event.setCancelled(true)
-                ));
-            }
-
-        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
-        if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            for (int i = 0; i < PetConfig.MAX_PET_SLOTS.get(); i++) {
-                this.lockedPane.addItem(GuiButton.of(
-                        locked.clone()
-                                .builder()
-                                .hideFlags(),
-                        event -> event.setCancelled(true)
-                ));
-            }
-        }
-
-        this.addPane(Slot.fromIndex(0), petsPane);
-        this.addPane(Slot.fromIndex(0), unlockedPane);
-        this.addPane(Slot.fromIndex(0), lockedPane);
+        this.fillPetSlots();
+        this.addPane(Slot.fromIndex(0), this.petsPane);
 
         this.setOnBottomClick(event -> {
             event.setCancelled(true);
@@ -134,8 +99,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
             player.getSlottedPets().put(freeSlot, playerPet);
 
-            petsPane.clear();
-            this.fillPetsPane();
+            this.fillPetSlots();
 
             clicker.sendMessage(ColorUtils.color(
                     PRMessages.PLAYER_PET_PUT_SLOT_SUCCESS.get(),
@@ -148,37 +112,42 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         });
     }
 
+    private void fillPetSlots() {
+        this.petsPane.clear();
+
+        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
+        if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR"))
+            this.setButton(this.petsPane, "locked", new TagResolver[0], event -> event.setCancelled(true));
+
+        final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
+        if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR")) {
+            for (int i = 0; i < this.unlockedSlots; i++) {
+                this.petsPane.addItem(GuiButton.of(
+                        unlocked.clone()
+                                .setTagResolvers(Placeholder.parsed("slot", String.valueOf(i + 1)))
+                                .builder()
+                                .hideFlags(),
+                        event -> event.setCancelled(true)
+                ), Slot.fromIndex(this.petSlots.get(i)));
+            }
+        }
+
+        this.fillPetsPane();
+    }
+
     private void fillPetsPane() {
-        final Mask mask = unlockedPane.getMask();
-
-        player.getSlottedPets().entrySet().stream()
+        this.player.getSlottedPets().entrySet().stream()
+                .filter(entry -> entry.getKey() >= 0 && entry.getKey() < this.petSlots.size())
                 .sorted(Comparator.comparingInt(Map.Entry::getKey))
-                .map(entry -> {
-                    final PlayerPet pet = entry.getValue();
-                    final int index = entry.getKey();
-                    final GuiItem guiItem = player.getSpawnedPet() != null &&
-                            player.getSpawnedPet().getPlayerPet().equals(pet)
-                            ? this.getPetSpawnedButton(player.getSpawnedPet(), index)
-                            : this.getPetUnSpawnedButton(pet, index);
-                    return Map.entry(index, guiItem);
-                })
                 .forEach(entry -> {
-                    final int petSlotIndex = entry.getKey();
-                    final GuiItem guiItem = entry.getValue();
+                    final int index = entry.getKey();
+                    final PlayerPet pet = entry.getValue();
+                    final GuiItem guiItem = this.player.getSpawnedPet() != null
+                            && this.player.getSpawnedPet().getPlayerPet().equals(pet)
+                            ? this.getPetSpawnedButton(this.player.getSpawnedPet(), index)
+                            : this.getPetUnSpawnedButton(pet, index);
 
-                    // Use the new method to get actual slot from logical index
-                    int actualSlotIndex = this.getActualSlotFromLogicalIndex(mask, petSlotIndex);
-
-                    if (actualSlotIndex != -1) {
-                        // Place pet in the correct enabled slot
-                        this.petsPane.addItem(guiItem, Slot.fromIndex(actualSlotIndex));
-                    } else {
-                        // Fallback: if petSlotIndex is out of bounds, try to place at the last available slot
-                        int lastAvailableSlot = getActualSlotFromLogicalIndex(mask, this.getEnabledSlotCount(mask) - 1);
-                        if (lastAvailableSlot != -1) {
-                            this.petsPane.addItem(guiItem, Slot.fromIndex(lastAvailableSlot));
-                        }
-                    }
+                    this.petsPane.addItem(guiItem, Slot.fromIndex(this.petSlots.get(index)));
                 });
     }
 
@@ -254,8 +223,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
             } else if (event.isLeftClick()) {
                 this.killSpawnedPet(petInstance, clicker);
 
-                this.petsPane.clear();
-                this.fillPetsPane();
+                this.fillPetSlots();
                 this.update();
 
                 this.sendDespawnMsgAndSound(clicker, petInstance);
@@ -275,8 +243,8 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         }
 
         clicker.getInventory().addItem(item);
-        petsPane.removeItem(guiItem);
         player.getSlottedPets().remove(index);
+        this.fillPetSlots();
 
         clicker.sendMessage(ColorUtils.color(
                 PRMessages.PLAYER_PET_SLOT_REMOVE_SUCCESS.get(),
