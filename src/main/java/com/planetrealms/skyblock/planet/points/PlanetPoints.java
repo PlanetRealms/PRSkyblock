@@ -47,7 +47,7 @@ public class PlanetPoints {
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
         final float pointsToAdd = context.getPoints();
-        final float points = this.calculateTotalPoints() + pointsToAdd;
+        final float points = this.totalPoints + pointsToAdd;
 
         final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
         leaderboard.modifyEntry(
@@ -70,12 +70,6 @@ public class PlanetPoints {
         // Delegate to the specific source to handle the context
         sourceInstance.addPoints(data, context);
         this.totalPoints = points;
-    }
-
-    public float calculateTotalPoints() {
-        return this.bonusPoints + (float)this.sources.values().stream()
-                .mapToDouble(PlanetPointsSource::getTotalPoints)
-                .sum();
     }
 
     public void addBonusPoints(float points) {
