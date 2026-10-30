@@ -7,7 +7,7 @@ import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.cmd.TeleportCommandAccess;
-import com.planetrealms.skyblock.config.PRConfig;
+import com.planetrealms.skyblock.cmd.config.TeleportCommandConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportCountdownTask;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
@@ -32,8 +32,8 @@ public class SpawnCommand extends PaperUsageCommandTree {
         super("spawn");
 
         this.executesPlayer((sender, args) -> {
-                    if (!TeleportCommandAccess.check(sender, PRConfig.TeleportCommands.SPAWN_PERMISSION.get(),
-                            PRConfig.TeleportCommands.SPAWN_SERVER_TYPES.get())) return;
+                    if (!TeleportCommandAccess.check(sender, TeleportCommandConfig.SPAWN_PERMISSION.get(),
+                            TeleportCommandConfig.SPAWN_SERVER_TYPES.get())) return;
 
                     teleportManager.teleportWithCountdown(sender, new PlayerTeleportCountdownTask(
                             INSTANCE,

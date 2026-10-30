@@ -4,7 +4,7 @@ import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.cmd.TeleportCommandAccess;
-import com.planetrealms.skyblock.config.PRConfig;
+import com.planetrealms.skyblock.cmd.config.TeleportCommandConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -37,8 +37,8 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
-        if (!TeleportCommandAccess.check(sender, PRConfig.TeleportCommands.PLANET_GO_PERMISSION.get(),
-                PRConfig.TeleportCommands.PLANET_GO_SERVER_TYPES.get())) return;
+        if (!TeleportCommandAccess.check(sender, TeleportCommandConfig.PLANET_GO_PERMISSION.get(),
+                TeleportCommandConfig.PLANET_GO_SERVER_TYPES.get())) return;
 
         final UUID playerId = sender.getUniqueId();
 

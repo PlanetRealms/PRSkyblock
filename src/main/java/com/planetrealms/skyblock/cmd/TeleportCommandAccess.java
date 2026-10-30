@@ -3,7 +3,10 @@ package com.planetrealms.skyblock.cmd;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.config.PRMessages;
+import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
@@ -12,10 +15,11 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 /**
  * Checks the optional permission and current server type restrictions for teleport commands.
  */
-public final class TeleportCommandAccess {
-    private TeleportCommandAccess() {}
+@UtilityClass
+public class TeleportCommandAccess {
 
-    public static boolean check(Player player, String permission, Set<ProtocolServerType> allowedServerTypes) {
+    public static boolean check(@NotNull Player player, @Nullable String permission,
+                                @NotNull Set<ProtocolServerType> allowedServerTypes) {
         if (permission != null && !permission.isBlank() && !player.hasPermission(permission)) {
             player.sendMessage(ColorUtils.color(PRMessages.TELEPORT_COMMAND_NO_PERMISSION.get()));
             return false;
