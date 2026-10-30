@@ -19,6 +19,8 @@ public class LeaderboardConfig extends ConfigPropertyClass {
         super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "leaderboards/config.yml")));
     }
 
+    public static final ConfigProperty<Integer> REFRESH_INTERVAL_SECONDS = new ConfigProperty<>("refresh-interval-seconds");
+
     public static class Planet {
         public static final ConfigProperty<List<String>> LINES = new ConfigProperty<>("planet.lines");
         public static final ConfigProperty<Map<String, String>> PAGE_NAMES = new ConfigProperty<>("planet.page-names", config -> {
