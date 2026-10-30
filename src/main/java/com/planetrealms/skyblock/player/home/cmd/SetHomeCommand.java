@@ -14,6 +14,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.home.PlayerHome;
+import com.planetrealms.skyblock.player.home.gui.PlayerHomesGUI;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import com.planetrealms.toolkit.utils.PermissionUtils;
@@ -50,7 +51,10 @@ public class SetHomeCommand extends PaperUsageCommandTree {
                     // the player is definitely on this server. It's safe to call this since it should
                     final PRPlayer player = playerManager.getFromCache(playerId);
 
-                    int unlockedSlots = PermissionUtils.getAmount(sender, "pr.player.homes", 0);
+                    final int unlockedSlots = Math.min(
+                            PermissionUtils.getAmount(sender, "pr.player.homes", 0),
+                            PlayerHomesGUI.getHomeSlotCount()
+                    );
                     if (unlockedSlots <= player.getHomes().size()) {
                         sender.sendMessage(ColorUtils.color(
                                 PRMessages.PLAYER_HOMES_LIMIT_REACHED.get(),

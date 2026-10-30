@@ -76,7 +76,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
 
         event.setDropItems(playerEvent.isDropItems());
 
-        if (planet.getPlayerOwnedBlocks().contains(block)) {
+        if (planet.isPlayerOwnedBlock(block)) {
             planet.removePlayerOwnedBlock(block);
             return;
         }
@@ -133,7 +133,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
         if (planet == null) return;
 
-        if (planet.getPlayerOwnedBlocks().contains(block)) {
+        if (planet.isPlayerOwnedBlock(block)) {
             planet.removePlayerOwnedBlock(block);
             return;
         }

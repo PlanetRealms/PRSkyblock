@@ -1,5 +1,3 @@
-# including all the vip ranks. Just the highest possible amount of slots that a player can have.
-max-pet-slots: 10
 egg:
   item:
     customModel: 12010400

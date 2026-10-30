@@ -35,7 +35,6 @@ import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
 import com.planetrealms.skyblock.auction_house.history.AuctionHistoryManager;
 import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.item.BoosterItemManager;
-import com.planetrealms.skyblock.cmd.CommandForwardsManager;
 import com.planetrealms.skyblock.cmd.access.CommandAccessManager;
 import com.planetrealms.skyblock.cmd.custom.CustomCommandManager;
 import com.planetrealms.skyblock.config.PRConfig.MongoDB;
@@ -184,7 +183,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
-    private CommandForwardsManager commandForwardsManager;
     private CommandAccessManager commandAccessManager;
     private RemotePlayerManager remotePlayerManager;
     private AuctionHistoryManager auctionHistoryManager;
@@ -274,8 +272,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     CommandAPI.unregister("gamemode");
 
                     this.commands.addAll(PRAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
-
-                    this.commandForwardsManager.loadAction(true);
 
                     // automatically puts the bukkit listeners into the listeners set
                     // and the remote listeners into the local event registry
@@ -397,7 +393,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
-        this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
         this.commandAccessManager = new CommandAccessManager(this, dataSavingManager, gson);
         this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
         this.tradeManager = new TradeManager();

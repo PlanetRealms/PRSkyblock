@@ -74,7 +74,7 @@ public class PlanetVisitorKickAllCmdExecutor extends PlanetCommandExecutor {
     }
 
     private static boolean handlePreKickChecks(RemotePlanetData remotePlanetData, Player sender) {
-        if (remotePlanetData.getVisitorsUUIDs().isEmpty()) {
+        if (!remotePlanetData.hasVisitors()) {
             sender.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_VISITOR_KICK_ALL_NO_VISITORS.get()
             ));

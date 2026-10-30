@@ -109,7 +109,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                     ? setting.getNextValue()
                                     : setting.getPreviousValue()
                             );
-                            if (upcomingMode == PlanetPVPMode.EVERYONE && !planetData.getVisitorsUUIDs().isEmpty()) {
+                            if (upcomingMode == PlanetPVPMode.EVERYONE && planetData.hasVisitors()) {
                                 clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS.get()));
                                 sounds.get("planet-setting-cannot-enable-pvp-with-visitors").play(clicker);
                                 return;

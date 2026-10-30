@@ -88,7 +88,7 @@ public class PlanetBinListener implements Listener {
 
                     final UUID playerUUID = uuidPair.getB();
                     final Player player = Bukkit.getPlayer(playerUUID);
-                    if (player != null && planetData.isMember(playerUUID)) {
+                    if (player != null && planetData.isMember(playerUUID, true)) {
                         player.sendMessage(ColorUtils.color(
                                 PRMessages.PLANET_BIN_NOTIFY.get(),
                                 Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
@@ -140,7 +140,7 @@ public class PlanetBinListener implements Listener {
         final PlanetData planetData = planetInstance.getPlanetData();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             planetData.filterBinnedItems();
-            if (planetData.getBinnedItems().isEmpty()) return;
+            if (!planetData.hasBinnedItems()) return;
 
             final var player = prPlayer.getOnlinePlayer();
 
