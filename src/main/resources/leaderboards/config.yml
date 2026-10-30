@@ -17,6 +17,8 @@
 # formats. Empty ranks use no-entry with <place>. All text accepts MiniMessage.
 # Every type has an ordered pages list and optional page-names overrides.
 # Pages must reference registered leaderboards; adding a new leaderboard requires its implementation.
+# For example, after registering PLAYER_EXP, add it to player-money.pages to enable switching.
+# An unlisted page label defaults to its leaderboard ID without the first prefix (PLAYER_EXP -> EXP).
 # A hologram is clickable whenever its pages list contains more than one entry.
 # Changes to pages, lines, or geometry require a hologram reload.
 
@@ -79,7 +81,7 @@ player-money:
     - "<top_9>"
     - "<top_10>"
     - ""
-    - "<gray>Your balance:"
+    - "<gray>Your position:"
     - "<personal>"
   entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
   no-entry: "<dark_gray>#<place>. ------"
