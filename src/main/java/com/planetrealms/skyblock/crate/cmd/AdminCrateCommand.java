@@ -65,11 +65,6 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                                     }
 
                                     final ItemStack[] contents = reward.getItems();
-                                    if (contents == null || contents.length == 0) {
-                                        sender.sendMessage(ColorUtils.color("<red>This reward has no saved items to load."));
-                                        return;
-                                    }
-
                                     // Only replace storage, not armor or offhand.
                                     final ItemStack[] storage = new ItemStack[sender.getInventory().getStorageContents().length];
                                     if (contents != null && contents.length > storage.length) {
