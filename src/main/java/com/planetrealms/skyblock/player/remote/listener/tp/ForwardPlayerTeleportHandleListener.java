@@ -5,7 +5,7 @@ import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.remote.event.tp.ForwardPlayerTeleportHandleEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.server.remote.SkyblockRPCRequestSubscriber;
+import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -14,7 +14,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlayerTeleportHandleEvent.class)
-public class ForwardPlayerTeleportHandleListener implements SkyblockRPCRequestSubscriber<ForwardPlayerTeleportHandleEvent> {
+public class ForwardPlayerTeleportHandleListener implements ForwardRPCRequestSubscriber<ForwardPlayerTeleportHandleEvent> {
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @Override

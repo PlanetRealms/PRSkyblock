@@ -6,7 +6,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.event.ForwardPlayerLeaderboardPointsModifyEvent;
-import com.planetrealms.skyblock.server.remote.SkyblockRPCRequestSubscriber;
+import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -16,7 +16,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlayerLeaderboardPointsModifyEvent.class)
-public class ForwardPlayerLeaderboardPointsModifyListener implements SkyblockRPCRequestSubscriber<ForwardPlayerLeaderboardPointsModifyEvent> {
+public class ForwardPlayerLeaderboardPointsModifyListener implements ForwardRPCRequestSubscriber<ForwardPlayerLeaderboardPointsModifyEvent> {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override

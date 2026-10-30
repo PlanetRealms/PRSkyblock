@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
 import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetPlayerChangeMemberSettingEvent;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
@@ -144,12 +145,26 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 //                    targetServer = INSTANCE.getServerId();
 //                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
 
+                        final var forwardEvent = new ForwardPlanetPlayerChangeMemberSettingEvent(
+                                planetData.getPlanetId(),
+                                clickerId,
+                                planetMemberId,
+                                settingImpl,
+                                setting.getValue()
+                        );
+                        if (INSTANCE.getPlanetManager().has(planetId))
+                            INSTANCE.getLocalEventBus().post(forwardEvent);
+                        else {
+                            final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
+                            if (hostServer != null)
+                                remoteEventBus.postToServer(forwardEvent, hostServer);
+                        }
+
                         remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
                                 planetData.getPlanetId(),
                                 clickerId,
                                 planetMemberId,
                                 settingImpl,
-                                setting.getValue(),
                                 setting.getStringRepresentation(),
                                 planetData.getMembersUUIDs(true),
                                 sound

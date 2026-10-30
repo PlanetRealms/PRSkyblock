@@ -6,9 +6,7 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetUtils;
-import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.member.PlanetMember;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
@@ -51,13 +49,6 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEve
             this.updateGuis(memberId);
             return;
         }
-
-        final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        final PlanetMember member = planetData.getMembers().get(memberId);
-
-        // we want to update the value here so it's up to date with the data from the remote server
-        // where the change was initiated from
-        member.getSettings().getSetting(settingImpl).setValue(event.getValue());
 
         notifyMembers(
                 event.getMembers(),

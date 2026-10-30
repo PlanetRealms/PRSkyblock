@@ -189,14 +189,13 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
 
     private void removeGlobal(CommandSender sender, CommandArguments args) {
         final UUID uuid = args.getUnchecked(0);
-        final boolean success = this.boosterManager.getSet().removeIf(booster -> booster.getUuid().equals(uuid));
+        final boolean success = this.boosterManager.removeGlobalBooster(uuid);
         if (!success) {
             sender.sendMessage(ColorUtils.color("<red>Booster not found"));
             return;
         }
 
         sender.sendMessage(ColorUtils.color("<green>Booster removed"));
-        this.boosterManager.saveAction();
     }
 
     private void removePlayer(CommandSender sender, CommandArguments args) {

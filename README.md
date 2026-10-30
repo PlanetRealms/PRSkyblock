@@ -26,8 +26,10 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 - Planet creation RPC returns `RemotePlanetData` directly, rather than reusing a `RemotePlanetLoadEvent` notification as a response DTO.
 - Trade cancellation and expired-auction item return are forwarded actions; other trade-state and auction-listing cache events remain notifications.
 - Private messages are split into `RemotePlayerPrivateMessageEvent` (broadcast for logging/spy visibility) and `ForwardPlayerPrivateMessageSendEvent` (targeted delivery); `RemotePlayerPrivateMessageAcknowledgeEvent` remains a delivery-acknowledgement notification.
-- Global booster additions use `RemoteGlobalBoosterAddEvent` to synchronize an already-created booster, whereas `ForwardBoosterAddEvent` is used for requested player/planet booster changes.
+- Global booster additions/removals use `RemoteGlobalBoosterAddEvent` / `RemoteGlobalBoosterRemoveEvent` to synchronize caches; targeted player/planet booster operations use `ForwardBoosterAddEvent` / `ForwardBoosterRemoveEvent` with the separate `ForwardBoosterTarget` enum (PLAYER, PLANET only).
 - A stolen planet tag uses only `ForwardPlanetStealPlanetTagEvent` for the requested mutation on its host. `RemotePlanetSetPlanetTagEvent` separately announces the tag release.
+- Planet settings and member settings use `ForwardPlanetPlayerChangePlanetSettingEvent` / `ForwardPlanetPlayerChangeMemberSettingEvent` for authoritative host-side changes, while the existing `RemotePlanetPlayerChangedPlanetSettingEvent` / `RemotePlanetPlayerChangedMemberSettingEvent` provide the original cross-server notification and GUI/sound updates.
+- `ForwardRPCRequestSubscriber` constrains **Skyblock forwarding** RPC handlers to `ForwardRPCEvent<?>`, while `SkyblockRPCRequestSubscriber` continues to support both these and PRProtocol `Downstream*` RPC requests (e.g. AI usage statistics).
 
 ---
 

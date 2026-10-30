@@ -6,7 +6,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.event.ForwardPlayerVariableModifyEvent;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
-import com.planetrealms.skyblock.server.remote.SkyblockRPCRequestSubscriber;
+import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlayerVariableModifyEvent.class)
-public class ForwardPlayerVariableModifyListener implements SkyblockRPCRequestSubscriber<ForwardPlayerVariableModifyEvent> {
+public class ForwardPlayerVariableModifyListener implements ForwardRPCRequestSubscriber<ForwardPlayerVariableModifyEvent> {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override

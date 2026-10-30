@@ -28,7 +28,6 @@ public class ForwardBoosterRemoveListener implements SkyblockRemoteEventSubscrib
 
         // if it's planet or player type then this server holds the data
         switch (event.getBoosterTarget()) {
-            case GLOBAL -> this.boosterManager.removeFromCache(boosterId);
             case PLANET -> {
                 final PlanetData planetData = this.planetDataManager.getFromCache(event.getTargetId()); // target is not null if it's a planet type
                 if (planetData == null) {

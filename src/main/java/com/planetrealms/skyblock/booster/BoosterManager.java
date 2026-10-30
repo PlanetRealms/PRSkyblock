@@ -3,10 +3,11 @@ package com.planetrealms.skyblock.booster;
 import com.planetrealms.commons.mongo.MongoDataManager;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
-import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
+import com.planetrealms.skyblock.booster.remote.ForwardBoosterTarget;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.booster.remote.event.RemoteGlobalBoosterAddEvent;
+import com.planetrealms.skyblock.booster.remote.event.RemoteGlobalBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -65,7 +66,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             final String targetServer = this.playerManager.getServerByPlayerId(targetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new ForwardBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
+                        new ForwardBoosterAddEvent(ForwardBoosterTarget.PLAYER, targetId, booster),
                         targetServer
                 );
                 return;
@@ -84,6 +85,24 @@ public class BoosterManager extends MongoDataManager<Booster> {
         this.add(booster);
 
         INSTANCE.getRemoteEventBus().post(new RemoteGlobalBoosterAddEvent(booster));
+    }
+
+    /**
+     * Adds a booster received from the global booster notification to the local cache.
+     * The originating server has already requested the database save.
+     */
+    public void cacheGlobalBoosterFromRemote(@NotNull Booster booster) {
+        super.add(booster);
+    }
+
+    public boolean removeGlobalBooster(@NotNull UUID boosterId) {
+        final boolean removed = this.getSet().removeIf(booster -> booster.getUuid().equals(boosterId));
+        if (!removed)
+            return false;
+
+        this.saveAction();
+        INSTANCE.getRemoteEventBus().post(new RemoteGlobalBoosterRemoveEvent(boosterId));
+        return true;
     }
 
     public void addPlanetBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {
@@ -105,7 +124,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new ForwardBoosterAddEvent(RemoteBoosterTarget.PLANET, planetId, booster),
+                        new ForwardBoosterAddEvent(ForwardBoosterTarget.PLANET, planetId, booster),
                         targetServer
                 );
                 return;
@@ -126,7 +145,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
                 INSTANCE.getRemoteEventBus().postToServer(
-                        new ForwardBoosterRemoveEvent(RemoteBoosterTarget.PLANET, planetId, boosterId),
+                        new ForwardBoosterRemoveEvent(ForwardBoosterTarget.PLANET, planetId, boosterId),
                         targetServer
                 );
                 return;
@@ -144,7 +163,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             INSTANCE.getRemoteEventBus().postToServer(
-                    new ForwardBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
+                    new ForwardBoosterRemoveEvent(ForwardBoosterTarget.PLAYER, targetId, boosterId),
                     targetServer
             );
             return;

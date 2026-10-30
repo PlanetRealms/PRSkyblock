@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
+import com.planetrealms.skyblock.planet.remote.event.player.ForwardPlanetPlayerChangePlanetSettingEvent;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -157,11 +158,21 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
 //                    targetServer = INSTANCE.getServerId();
 //                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
 
+                        if (!planetManager.has(planetId)) {
+                            final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
+                            if (hostServer != null)
+                                remoteEventBus.postToServer(new ForwardPlanetPlayerChangePlanetSettingEvent(
+                                        planetId,
+                                        clickerId,
+                                        settingImpl,
+                                        setting.getStringRepresentation()
+                                ), hostServer);
+                        }
+
                         remoteEventBus.post(new RemotePlanetPlayerChangedPlanetSettingEvent(
                                 planetData.getPlanetId(),
                                 clicker.getUniqueId(),
                                 settingImpl,
-                                setting.getValue(),
                                 setting.getStringRepresentation(),
                                 planetData.getMembersUUIDs(true),
                                 sound

@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.server.remote;
 
-import com.planetrealms.skyblock.remote.event.ForwardRPCEvent;
+import com.planetrealms.event.impl.rabbitmq.rpc.RPCEvent;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCEventSubscriber;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -10,7 +10,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
-public interface SkyblockRPCRequestSubscriber<E extends ForwardRPCEvent<?>> extends RPCEventSubscriber<E> {
+public interface SkyblockRPCRequestSubscriber<E extends RPCEvent<?>> extends RPCEventSubscriber<E> {
 
     @Override
     default @NotNull CompletableFuture<RPCResponse<?>> onEvent(@NotNull E e) {

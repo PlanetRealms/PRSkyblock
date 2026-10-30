@@ -14,6 +14,6 @@ public class RemoteGlobalBoosterAddListener implements SkyblockRemoteEventSubscr
 
     @Override
     public void onEventInternal(@NotNull RemoteGlobalBoosterAddEvent event) {
-        this.boosterManager.add(event.getBooster());
+        this.boosterManager.cacheGlobalBoosterFromRemote(event.getBooster());
     }
 }

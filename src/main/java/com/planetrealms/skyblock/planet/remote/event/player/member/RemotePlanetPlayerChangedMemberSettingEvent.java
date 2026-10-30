@@ -13,14 +13,13 @@ import java.util.UUID;
 
 /**
  * Event triggered when a {@link PlanetMember}'s {@link AbstractSetting} on a remote planet are changed.
- * This event is used to notify the remote server about changes in a member's settings
- * and should be used to synchronize the member's settings across different servers.
+ * It announces a changed member setting for cross-server notifications and GUI refreshes.
+ * The authoritative update uses a separate Forward event.
  */
 @Getter
 public class RemotePlanetPlayerChangedMemberSettingEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetMemberSettingImpl setting;
     private final @NotNull UUID memberId;
-    private final @NotNull Object value;
     private final @NotNull String valueString;
     private final @NotNull Set<@NotNull UUID> members;
     private final @NotNull PRSound sound;
@@ -29,14 +28,12 @@ public class RemotePlanetPlayerChangedMemberSettingEvent extends RemotePlanetPla
                                                        @NotNull UUID playerId,
                                                        @NotNull UUID memberId,
                                                        @NotNull PlanetMemberSettingImpl setting,
-                                                       @NotNull Object value,
                                                        @NotNull String valueString,
                                                        @NotNull Set<@NotNull UUID> members,
                                                        @NotNull PRSound sound) {
         super(planetId, playerId);
         this.memberId = memberId;
         this.setting = setting;
-        this.value = value;
         this.valueString = valueString;
         this.members = members;
         this.sound = sound;

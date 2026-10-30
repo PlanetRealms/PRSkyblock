@@ -10,7 +10,7 @@ import com.planetrealms.skyblock.economy.context.PaymentEconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.event.ForwardPlayerCurrencyModifyEvent;
-import com.planetrealms.skyblock.server.remote.SkyblockRPCRequestSubscriber;
+import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardPlayerCurrencyModifyEvent.class)
-public class ForwardPlayerCurrencyModifyListener implements SkyblockRPCRequestSubscriber<ForwardPlayerCurrencyModifyEvent> {
+public class ForwardPlayerCurrencyModifyListener implements ForwardRPCRequestSubscriber<ForwardPlayerCurrencyModifyEvent> {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
