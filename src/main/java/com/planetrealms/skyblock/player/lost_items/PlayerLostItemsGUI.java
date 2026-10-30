@@ -131,7 +131,7 @@ public class PlayerLostItemsGUI extends ChestGui {
 
                     // delete item
                     if (event.isRightClick()) {
-                        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
 
                             synchronized (prPlayer.getLostItemsLock()) {
                                 prPlayer.getLostItems().remove(lostItem);
@@ -143,15 +143,17 @@ public class PlayerLostItemsGUI extends ChestGui {
                             this.reloadGui();
                         }));
                     } else if (event.isLeftClick()) {
-                        if (!InvUtils.canFit(player.getInventory(), lostItem.itemStack())) {
-                            player.sendMessage(ColorUtils.color(PRMessages.PLAYER_LOST_ITEMS_TAKE_INV_FULL.get()));
-                            SOUNDS.get("player-lost-items-take-inv-full").play(player);
-                            return;
-                        }
-
-                        // take item
-                        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
                             synchronized (prPlayer.getLostItemsLock()) {
+                                if (!prPlayer.getLostItems().contains(lostItem))
+                                    return;
+
+                                if (!InvUtils.canFit(player.getInventory(), lostItem.itemStack())) {
+                                    player.sendMessage(ColorUtils.color(PRMessages.PLAYER_LOST_ITEMS_TAKE_INV_FULL.get()));
+                                    SOUNDS.get("player-lost-items-take-inv-full").play(player);
+                                    return;
+                                }
+
                                 if (prPlayer.getLostItems().remove(lostItem)) {
                                     player.getInventory().addItem(lostItem.itemStack());
                                     player.sendMessage(ColorUtils.color(PRMessages.PLAYER_LOST_ITEMS_TAKE_SUCCESS.get()));
@@ -193,7 +195,7 @@ public class PlayerLostItemsGUI extends ChestGui {
                         return;
                     }
 
-                    TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                    TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
                         synchronized (prPlayer.getLostItemsLock()) {
                             if (prPlayer.getLostItems().removeAll(lostItems)) {
                                 itemsPane.setPage(0);
