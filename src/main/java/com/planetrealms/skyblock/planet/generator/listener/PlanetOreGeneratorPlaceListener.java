@@ -55,7 +55,7 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
         }
 
         final PlanetData planetData = planet.getPlanetData();
-        final int gens = planetData.getOreGenerators().size();
+        final int gens = planetData.getOreGeneratorCount();
         final int slots = planetData.getOreGeneratorSlots();
         if (gens >= slots) {
             player.sendMessage(ColorUtils.color(PRMessages.MAXIMUM_ORE_GENERATORS_REACHED.get()));
