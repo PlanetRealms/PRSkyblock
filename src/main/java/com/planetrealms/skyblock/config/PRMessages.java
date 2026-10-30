@@ -292,7 +292,6 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> ALREADY_TRADING = new ConfigProperty<>("already-trading");
     public static final ConfigProperty<String> PLAYER_OFFLINE = new ConfigProperty<>("player-offline");
     public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>("type-another-player");
-    public static final ConfigProperty<String> SEASON_END_KICK = new ConfigProperty<>("season-end-kick");
     public static final ConfigProperty<String> CANNOT_PLACE_ORE_GENERATOR_HERE = new ConfigProperty<>("cannot-place-ore-generator-here");
     public static final ConfigProperty<String> PLACED_ORE_GENERATOR = new ConfigProperty<>("placed-ore-generator");
     public static final ConfigProperty<String> ORE_GENERATOR_BROKEN = new ConfigProperty<>("ore-generator-broken");

@@ -8,7 +8,6 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
-import com.planetrealms.skyblock.planet.skills.PlanetSkillConfig;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.planet.mobs.event.StackableMobKillEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -51,17 +50,17 @@ public class PlayerPlanetEntityKillListener implements Listener {
                            int amount) {
         final EntityType entityType = entity.getType();
 
-        final PlanetSkillConfig.PointsData points = INSTANCE.getPlanetSkillManager()
+        final float points = INSTANCE.getPlanetSkillManager()
                 .get(PlanetSkillType.SLAYING)
                 .getPointsFromSubtype(entityType.name());
 
         final PlanetData planetData = planet.getPlanetData();
         planetData.addPoints(
                 PlanetPointsSourceType.ENTITY_KILLS,
-                new EntityKillsContext(points.basePoints() * amount, points.amplifiedPoints() * amount, amount, prPlayer, entityType)
+                new EntityKillsContext(points * amount, amount, prPlayer, entityType)
         );
 
-        if (points.basePoints() > 0)
+        if (points > 0)
             prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.SLAYING, entityType.name());
 
         final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();

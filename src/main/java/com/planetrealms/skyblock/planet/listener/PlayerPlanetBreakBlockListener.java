@@ -16,7 +16,6 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
 import com.planetrealms.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedContext;
-import com.planetrealms.skyblock.planet.skills.PlanetSkillConfig;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillManager;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -85,29 +84,29 @@ public class PlayerPlanetBreakBlockListener implements Listener {
 
         final MomentumData momentumData = prPlayer.getMomentumData();
         final Material material = block.getType();
-        final PlanetSkillConfig.PointsData pointData = this.skillManager.get(PlanetSkillType.MINING)
+        final float pointData = this.skillManager.get(PlanetSkillType.MINING)
                 .getPointsFromSubtype(material.name());
 
         planetData.addPoints(
                 PlanetPointsSourceType.BLOCKS_BROKEN,
-                new BlocksBrokenContext(pointData.basePoints(), pointData.amplifiedPoints(), 1, prPlayer, material)
+                new BlocksBrokenContext(pointData, 1, prPlayer, material)
         );
-        if (pointData.basePoints() > 0) {
+        if (pointData > 0) {
             momentumData.renewMomentum(prPlayer, MomentumActionType.MINING, material.name());
             this.grindAction(prPlayer, petInstance, PlanetSkillType.MINING);
         }
         
-        final PlanetSkillConfig.PointsData cropPoints = this.skillManager.get(PlanetSkillType.FARMING)
+        final float cropPoints = this.skillManager.get(PlanetSkillType.FARMING)
                 .getPointsFromSubtype(material.name());
 
         if (block.getBlockData() instanceof Ageable ageable && ageable.getAge() != ageable.getMaximumAge()) return;
 
         planetData.addPoints(
                 PlanetPointsSourceType.CROPS_FARMED,
-                new CropsFarmedContext(cropPoints.basePoints(), cropPoints.amplifiedPoints(), 1, prPlayer, material)
+                new CropsFarmedContext(cropPoints, 1, prPlayer, material)
         );
 
-        if (cropPoints.basePoints() > 0) {
+        if (cropPoints > 0) {
             momentumData.renewMomentum(prPlayer, MomentumActionType.FARMING, material.name());
             this.grindAction(prPlayer, petInstance, PlanetSkillType.FARMING);
         }

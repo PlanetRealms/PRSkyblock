@@ -42,14 +42,14 @@ public class PlayerFishingSuccessListener implements Listener {
         // FIXME add back when we have loot tables for fishing figured out!
 //        final ItemStack fishItem = event.getCaughtItem();
 //        final Material material = fishItem.getType();
-//        final PlanetSkillConfig.PointsData points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
+//        final float points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
 //
 //        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 //
 //        PlanetPointsUtils.addPoints(
 //                planetId,
 //                PlanetPointsSourceType.FISH_CAUGHT,
-//                new FishCaughtContext(points.basePoints(), points.amplifiedPoints(), fishItem.getAmount(), prPlayer, fishItem.getType())
+//                new FishCaughtContext(points, fishItem.getAmount(), prPlayer, fishItem.getType())
 //        );
 //        prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.FISHING, material.name());
     }
