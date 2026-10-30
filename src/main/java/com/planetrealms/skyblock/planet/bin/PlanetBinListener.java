@@ -140,7 +140,7 @@ public class PlanetBinListener implements Listener {
         final PlanetData planetData = planetInstance.getPlanetData();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             planetData.filterBinnedItems();
-            if (planetData.getBinnedItems().isEmpty()) return;
+            if (!planetData.hasBinnedItems()) return;
 
             final var player = prPlayer.getOnlinePlayer();
 
