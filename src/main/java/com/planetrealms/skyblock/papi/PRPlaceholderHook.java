@@ -14,21 +14,11 @@ import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.text.NumberFormat;
-import java.util.Locale;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PRPlaceholderHook extends PlaceholderExpansion {
-    private final NumberFormat numberFormat;
-
-    public PRPlaceholderHook() {
-        this.numberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
-        this.numberFormat.setMaximumFractionDigits(3);
-        this.numberFormat.setMinimumFractionDigits(1);
-    }
-
     @Override
     public @NotNull String getIdentifier() {
         return "pr";
@@ -86,19 +76,11 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
             case "glow_color_id" -> prPlayer.getGlowId() == null ? "" : prPlayer.getGlowId();
             case "glow_animation_id" -> prPlayer.getGlowAnimationId() == null ? "" : prPlayer.getGlowAnimationId();
             case "money" -> String.valueOf(prPlayer.getCurrency(PREconomyType.MONEY));
-            case "money_formatted" -> numberFormat.format(prPlayer.getCurrency(PREconomyType.MONEY));
             case "planet_bank" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "0";
                 yield String.valueOf(planetData.getBankBalance());
-            }
-            // FIXME we can probs create the formatted variant universally
-            case "planet_bank_formatted" -> {
-                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-                if (planetData == null)
-                    yield "0";
-                yield numberFormat.format(planetData.getBankBalance());
             }
             case "planet_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
