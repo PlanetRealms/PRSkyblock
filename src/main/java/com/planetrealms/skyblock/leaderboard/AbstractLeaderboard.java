@@ -2,8 +2,9 @@ package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,24 +13,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@NotNullByDefault
 public abstract class AbstractLeaderboard {
-    private final @NotNull List<@NotNull LeaderboardEntry> entries = new ArrayList<>();
-    private final @NotNull Map<@NotNull UUID, @NotNull Integer> positions = new HashMap<>();
+    private final List<LeaderboardEntry> entries = new ArrayList<>();
+    private final Map<UUID, Integer> positions = new HashMap<>();
     private boolean loading;
 
-    public abstract @NotNull String getLeaderboardName();
-    public abstract void loadAction();
-    public abstract @Nullable LeaderboardEntry getEntry(@NotNull Player player);
+    public abstract String getLeaderboardName();
 
-    public synchronized @NotNull List<@NotNull LeaderboardEntry> getEntries() {
+    public abstract void loadAction();
+
+    public abstract @Nullable LeaderboardEntry getEntry(Player player);
+
+    @Unmodifiable
+    public synchronized List<LeaderboardEntry> getEntries() {
         return List.copyOf(this.entries);
     }
 
-    public synchronized @NotNull List<@NotNull LeaderboardEntry> getTopEntries(int limit) {
-        return List.copyOf(this.entries.subList(0, Math.min(Math.max(0, limit), this.entries.size())));
+    @Unmodifiable
+    public synchronized List<LeaderboardEntry> getTopEntries(int limit) {
+        return List.copyOf(this.entries.subList(0, Math.clamp(limit, 0, this.entries.size())));
     }
 
-    public synchronized void addEntry(@NotNull LeaderboardEntry entry) {
+    public synchronized void addEntry(LeaderboardEntry entry) {
         if (this.loading) {
             this.entries.add(entry);
             return;
@@ -43,7 +49,7 @@ public abstract class AbstractLeaderboard {
         this.sort();
     }
 
-    public synchronized void removeEntry(@NotNull UUID uniqueId) {
+    public synchronized void removeEntry(UUID uniqueId) {
         final Integer index = this.positions.get(uniqueId);
         if (index == null) return;
 
@@ -70,7 +76,7 @@ public abstract class AbstractLeaderboard {
         this.sort();
     }
 
-    public synchronized void modifyEntry(@NotNull LeaderboardEntry entry, double newValue) {
+    public synchronized void modifyEntry(LeaderboardEntry entry, double newValue) {
         final Integer previousIndex = this.positions.get(entry.getUniqueId());
         if (previousIndex != null && Double.compare(this.entries.get(previousIndex).getValue(), newValue) == 0)
             return;
@@ -92,11 +98,17 @@ public abstract class AbstractLeaderboard {
         }
 
         this.entries.add(low, entry.withValue(newValue));
-        this.reindex(previousIndex == null ? low : Math.min(previousIndex, low),
-                previousIndex == null ? this.entries.size() - 1 : Math.max(previousIndex, low));
+        this.reindex(
+                previousIndex == null
+                        ? low
+                        : Math.min(previousIndex, low),
+                previousIndex == null
+                        ? this.entries.size() - 1
+                        : Math.max(previousIndex, low)
+        );
     }
 
-    public synchronized int getIndex(@NotNull LeaderboardEntry entry) {
+    public synchronized int getIndex(LeaderboardEntry entry) {
         return this.positions.getOrDefault(entry.getUniqueId(), -1);
     }
 

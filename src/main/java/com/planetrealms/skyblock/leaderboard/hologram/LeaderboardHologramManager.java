@@ -65,6 +65,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
 
         if (this.refreshTask == null || this.refreshTask.isCancelled()) {
             final long interval = Math.max(1, LeaderboardConfig.REFRESH_INTERVAL_SECONDS.get()) * 20L;
+            // FIXME nuhuh
             this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::refresh, interval, interval);
         }
         return true;

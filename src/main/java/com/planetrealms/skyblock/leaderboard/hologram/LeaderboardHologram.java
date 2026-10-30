@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.InteractionLine;
 import org.holoeasy.line.Line;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.Map;
@@ -23,21 +23,22 @@ import java.util.regex.Pattern;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class LeaderboardHologram extends Hologram {
     private static final Pattern RANK_PLACEHOLDER = Pattern.compile("<(top|name|value)_([1-9][0-9]{0,2})>");
 
     @Getter
-    private final @NotNull LeaderboardHologramData hologramData;
+    private final LeaderboardHologramData hologramData;
     @Getter
-    private final @NotNull LeaderboardHologramType type;
+    private final LeaderboardHologramType type;
     @Getter
-    private final @NotNull List<@NotNull String> pages;
-    private final @NotNull LeaderboardHologramConfig config;
+    private final List<String> pages;
+    private final LeaderboardHologramConfig config;
 
     private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastPageClicks = new ConcurrentHashMap<>();
 
-    public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
+    public LeaderboardHologram(LeaderboardHologramData data) {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
         this.type = data.leaderboardType();
@@ -49,33 +50,33 @@ public class LeaderboardHologram extends Hologram {
         this.getPvt().setHideEvent(player -> this.clearPlayer(player.getUniqueId()));
     }
 
-    public void clearPlayer(@NotNull UUID playerId) {
+    public void clearPlayer(UUID playerId) {
         this.playerPages.remove(playerId);
         this.lastPageClicks.remove(playerId);
     }
 
-    public int getPageIndex(@NotNull Player player) {
+    public int getPageIndex(Player player) {
         return this.playerPages.getOrDefault(player.getUniqueId(), 0);
     }
 
-    public @NotNull String getCurrentLeaderboardName(@NotNull Player player) {
+    public String getCurrentLeaderboardName(Player player) {
         return this.pages.get(this.getPageIndex(player));
     }
 
-    public void nextPage(@NotNull Player player) {
+    public void nextPage(Player player) {
         if (this.pages.size() <= 1 || !this.isShownFor(player)) return;
 
         final long now = System.nanoTime();
         final Long previous = this.lastPageClicks.put(player.getUniqueId(), now);
         if (previous != null && now - previous < 200_000_000L) return;
 
-        this.playerPages.compute(player.getUniqueId(), (id, page) ->
+        this.playerPages.compute(player.getUniqueId(), (_, page) ->
                 (page == null ? 1 : page + 1) % this.pages.size()
         );
         this.update(player);
     }
 
-    public void update(@NotNull Player player) {
+    public void update(Player player) {
         if (!this.isShownFor(player)) return;
 
         for (Line<?> line : this.getLines()) {
@@ -100,7 +101,7 @@ public class LeaderboardHologram extends Hologram {
         }
     }
 
-    private @NotNull String formatLine(@NotNull String text, @NotNull Player player) {
+    private String formatLine(String text, Player player) {
         final String leaderboardName = this.getCurrentLeaderboardName(player);
         final LeaderboardHologramLinesManager linesManager = INSTANCE.getLeaderboardHologramManager().getLinesManager();
 
@@ -138,7 +139,7 @@ public class LeaderboardHologram extends Hologram {
         return ColorUtils.toColoredLegacy(formatted);
     }
 
-    private @NotNull String getPersonalLine(@NotNull Player player) {
+    private String getPersonalLine(Player player) {
         final String leaderboardName = this.getCurrentLeaderboardName(player);
         final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardName);
         if (leaderboard == null) return this.config.personalUnranked();
@@ -157,7 +158,7 @@ public class LeaderboardHologram extends Hologram {
         );
     }
 
-    private @NotNull String getPageName(int pageIndex) {
+    private String getPageName(int pageIndex) {
         final String leaderboard = this.pages.get(pageIndex);
         return this.config.pageNames().getOrDefault(
                 leaderboard,
@@ -165,7 +166,7 @@ public class LeaderboardHologram extends Hologram {
         );
     }
 
-    private static @NotNull String formatEntry(@NotNull String template, int place, @NotNull String name, @NotNull String value) {
+    private static String formatEntry(String template, int place, String name, String value) {
         return template
                 .replace("<place>", String.valueOf(place))
                 .replace("<entry>", name)

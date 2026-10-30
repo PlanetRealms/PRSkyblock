@@ -13,17 +13,16 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class LeaderboardHologramArgument extends CustomArgument<LeaderboardHologram, String> {
 
     public LeaderboardHologramArgument() {
-        super(new StringArgument("id"), info -> {
-            final LeaderboardHologram hologram = INSTANCE.getLeaderboardHologramManager().get(info.input().toLowerCase(Locale.ROOT));
-            if (hologram == null)
-                throw CustomArgumentException.fromAdventureComponent(
-                        ColorUtils.color("<red>Unknown hologram ID. Use /adminleaderboard hologram list.")
-                );
+        super(new StringArgument("id"), info ->
+                INSTANCE.getLeaderboardHologramManager().getOrThrow(
+                        info.input().toLowerCase(Locale.ROOT),
+                        () -> CustomArgumentException.fromAdventureComponent(
+                                ColorUtils.color("<red>Unknown hologram ID. Use /adminleaderboard hologram list.")
+                        )
+                )
+        );
 
-            return hologram;
-        });
-
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
                 INSTANCE.getLeaderboardHologramManager().getKeys()
         ));
     }

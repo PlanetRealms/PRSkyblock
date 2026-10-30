@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.protocol.annotation.PRListener;
-import org.bukkit.Bukkit;
+import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -27,9 +27,9 @@ public class LeaderboardHologramClickListener implements Listener {
 
         // PacketEvents fires the interaction event off-thread. Refresh hologram packets on the main thread.
         final Player player = event.getPlayer();
-        Bukkit.getScheduler().runTask(INSTANCE, () -> {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             if (player.isOnline())
                 hologram.nextPage(player);
-        });
+        }));
     }
 }

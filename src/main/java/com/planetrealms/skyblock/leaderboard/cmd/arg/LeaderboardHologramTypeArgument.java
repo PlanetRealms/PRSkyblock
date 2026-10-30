@@ -12,11 +12,11 @@ public class LeaderboardHologramTypeArgument extends CustomArgument<LeaderboardH
 
     public LeaderboardHologramTypeArgument() {
         super(new StringArgument("type"), info -> {
-            final LeaderboardHologramType type = LeaderboardHologramType.fromName(info.input());
-            if (type == null)
+            try {
+                return LeaderboardHologramType.valueOf(info.input().toUpperCase());
+            } catch (IllegalArgumentException e) {
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color("<red>Unknown hologram type: " + info.input()));
-
-            return type;
+            }
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
