@@ -55,7 +55,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                 return false;
         }
 
-        this.linesManager.refresh();
+        if (this.getKeys().isEmpty())
+            this.linesManager.refresh();
         if (!super.add(id, hologram))
             return false;
 
