@@ -61,9 +61,9 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                         PRMessages.PLANET_NOT_CREATED.get()
                 ));
             }
-            final Set<UUID> planetMembers = planetData.getMembersUUIDs(includeOwner);
-
-            if (!planetMembers.contains(planetMemberId)) {
+            // The owner counts as a member, but is not accepted for every command.
+            if (!planetData.isMember(planetMemberId)
+                    || (!includeOwner && planetData.getPlanetId().equals(planetMemberId))) {
                 INSTANCE.getSounds().get("planet-player-not-member").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         PRMessages.PLANET_PLAYER_NOT_MEMBER.get(),
