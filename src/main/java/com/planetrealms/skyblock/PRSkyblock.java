@@ -35,6 +35,7 @@ import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
 import com.planetrealms.skyblock.auction_house.history.AuctionHistoryManager;
 import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.item.BoosterItemManager;
+import com.planetrealms.skyblock.cmd.access.CommandAccessManager;
 import com.planetrealms.skyblock.cmd.custom.CustomCommandManager;
 import com.planetrealms.skyblock.config.PRConfig.MongoDB;
 import com.planetrealms.skyblock.config.PRConfig.RabbitMQ;
@@ -182,6 +183,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
+    private CommandAccessManager commandAccessManager;
     private RemotePlayerManager remotePlayerManager;
     private AuctionHistoryManager auctionHistoryManager;
     private TradeManager tradeManager;
@@ -224,9 +226,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlayerChatManager playerChatManager;
     private BoosterItemManager boosterItemManager;
 
-
-    // FIXME MAKE IT POSSIBLE TO MAKE /spawn /nether and /planet go permissable and server type (LOBBY, NETHER, PLANETS) limited!
-    //  so for example only a player with certain perm and only on planets can do /planet go
 
     @Override
     public void onLoad() {
@@ -394,6 +393,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
+        this.commandAccessManager = new CommandAccessManager(this, dataSavingManager, gson);
         this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
@@ -520,6 +520,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     }
 
     private void loadData() {
+        this.commandAccessManager.loadAction(true);
         this.requirementTemplateManager.loadAction(true);
         this.planetOreGeneratorTypeManager.loadFilesAction();
         this.planetSpawnerTypeManager.loadFilesAction();

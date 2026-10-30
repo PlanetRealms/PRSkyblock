@@ -35,6 +35,8 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
+        if (!INSTANCE.getCommandAccessManager().check(sender, "planet-go")) return;
+
         final UUID playerId = sender.getUniqueId();
 
         if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-home"))
