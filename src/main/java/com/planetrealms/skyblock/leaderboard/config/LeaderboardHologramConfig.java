@@ -3,11 +3,14 @@ package com.planetrealms.skyblock.leaderboard.config;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @NotNullByDefault
 public record LeaderboardHologramConfig(
+        List<String> pages,
+        Map<String, String> pageNames,
         List<String> lines,
         String entry,
         String noEntry,
