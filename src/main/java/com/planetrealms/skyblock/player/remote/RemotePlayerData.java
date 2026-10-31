@@ -41,16 +41,11 @@ public final class RemotePlayerData {
     private final long lastSeenTimestamp;
     private final long totalPlayTimeMillis;
 
-    private final Map<String, Double> customLeaderboardValues;
     private final Map<String, String> playerVariables;
     private final Set<Booster> boosters;
 
     public long getBalance(PREconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);
-    }
-
-    public double getCustomLeaderboardValue(String customLeaderboard) {
-        return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
     }
 
     public @Nullable String getPlayerVariable(String key) {
@@ -79,7 +74,6 @@ public final class RemotePlayerData {
                 player.isTpaEnabled(),
                 player.getLastSeenTimestamp(),
                 player.getTotalPlayTimeMillis(),
-                player.getCustomLeaderboardValues(),
                 player.getPlayerVariables(),
                 player.getBoosters()
         );
