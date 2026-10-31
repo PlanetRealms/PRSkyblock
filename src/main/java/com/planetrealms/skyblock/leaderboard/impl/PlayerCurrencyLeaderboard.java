@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.leaderboard.impl;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardLoadContext;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -39,11 +38,5 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
         if (prPlayer == null) return null;
 
         return LeaderboardEntry.forPlayerEconomy(prPlayer, this.economyType);
-    }
-
-    public static @NotNull LeaderboardType getLeaderboardFromCurrency(@NotNull PREconomyType economyType) {
-        return switch (economyType) {
-            case MONEY -> LeaderboardType.PLAYER_MONEY;
-        };
     }
 }
