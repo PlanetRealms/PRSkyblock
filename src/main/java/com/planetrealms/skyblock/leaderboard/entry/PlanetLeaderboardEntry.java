@@ -6,69 +6,61 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 @Getter
 @NotNullByDefault
 public class PlanetLeaderboardEntry extends LeaderboardEntry {
+    @Unmodifiable
     private final Set<UUID> members;
+    @Unmodifiable
+    private final Map<UUID, Float> contributions;
 
     public PlanetLeaderboardEntry(UUID uniqueId,
                                   Set<UUID> members,
-                                  double value) {
+                                  double value,
+                                  Map<UUID, Float> contributions) {
         super(uniqueId, value);
         this.members = members;
+        this.contributions = contributions;
     }
 
     @Override
     public PlanetLeaderboardEntry withValue(double value) {
-        return new PlanetLeaderboardEntry(this.getUniqueId(), this.members, value);
+        return new PlanetLeaderboardEntry(this.getUniqueId(), this.members, value, this.contributions);
     }
 
     public static PlanetLeaderboardEntry forPlanetPoints(PlanetData entry) {
-        final UUID planetId = entry.getPlanetId();
-        final PlanetPoints points = entry.getPoints();
-
-        return new PlanetLeaderboardEntry(
-                planetId,
-                entry.getMembersUUIDs(false),
-                points.getTotalPoints()
-        );
+        return create(entry.getPlanetId(), entry.getMembersUUIDs(true), entry.getPoints(), null);
     }
 
     public static PlanetLeaderboardEntry forPlanetPoints(RemotePlanetData entry) {
-        final UUID planetId = entry.getPlanetId();
-        final PlanetPoints points = entry.getPoints();
-
-        return new PlanetLeaderboardEntry(
-                planetId,
-                entry.getMembersUUIDs(false),
-                points.getTotalPoints()
-        );
+        return create(entry.getPlanetId(), entry.getMembersUUIDs(true), entry.getPoints(), null);
     }
 
     public static PlanetLeaderboardEntry forPlanetPoints(PlanetData entry, PlanetSkillType skillType) {
-        final UUID planetId = entry.getPlanetId();
-        final PlanetPoints points = entry.getPoints();
-
-        return new PlanetLeaderboardEntry(
-                planetId,
-                entry.getMembersUUIDs(false),
-                points.getSource(skillType.getSourceType()).getTotalPoints()
-        );
+        return create(entry.getPlanetId(), entry.getMembersUUIDs(true), entry.getPoints(), skillType);
     }
 
     public static PlanetLeaderboardEntry forPlanetPoints(RemotePlanetData entry, PlanetSkillType skillType) {
-        final UUID planetId = entry.getPlanetId();
-        final PlanetPoints points = entry.getPoints();
+        return create(entry.getPlanetId(), entry.getMembersUUIDs(true), entry.getPoints(), skillType);
+    }
+
+    private static PlanetLeaderboardEntry create(UUID planetId, Set<UUID> members, PlanetPoints points, @Nullable PlanetSkillType skillType) {
+        final double value = skillType == null
+                ? points.getTotalPoints()
+                : points.getSource(skillType.getSourceType()).getTotalPoints();
 
         return new PlanetLeaderboardEntry(
                 planetId,
-                entry.getMembersUUIDs(false),
-                points.getSource(skillType.getSourceType()).getTotalPoints()
+                members,
+                value,
+                points.getPlayerContributions(skillType)
         );
     }
-
 }
