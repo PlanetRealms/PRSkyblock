@@ -20,7 +20,6 @@ import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,11 +55,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.staticPane = new StaticPane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
-        this.addResolver(Placeholder.parsed("leaderboard",
-                WordUtils.capitalizeFully(this.leaderboard.getLeaderboardName()
-                        .replace("PLANET_", "")
-                        .replace("_", " "))
-        ));
+        this.addResolver(Placeholder.parsed("leaderboard", this.leaderboardType.getDisplayName()));
 
         this.initialize();
     }
