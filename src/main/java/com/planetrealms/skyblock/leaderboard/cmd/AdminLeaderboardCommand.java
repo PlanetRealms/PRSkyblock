@@ -8,12 +8,12 @@ import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.CustomLeaderboardTypeArgument;
 import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardHologramArgument;
-import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardHologramTypeArgument;
+import com.planetrealms.skyblock.leaderboard.cmd.arg.LeaderboardHologramConfigArgument;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologram;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramData;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
-import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -56,10 +56,10 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                         new LiteralArgument("hologram"),
                         new LiteralArgument("create"),
                         new StringArgument("id"),
-                        new LeaderboardHologramTypeArgument()
+                        new LeaderboardHologramConfigArgument()
                                 .executesPlayer((sender, args) -> {
                                     final String id = args.getUnchecked(0);
-                                    final LeaderboardHologramType type = args.getUnchecked(1);
+                                    final LeaderboardHologramConfig config = args.getUnchecked(1);
                                     if (!id.matches("[a-zA-Z0-9_-]{1,48}")) {
                                         sender.sendMessage(ColorUtils.color("<red>IDs must contain 1-48 letters, digits, underscores or hyphens."));
                                         return;
@@ -72,11 +72,11 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                                     final LeaderboardHologramData data = new LeaderboardHologramData(
                                             id,
                                             LocationDataParser.fromBukkitLocation(sender.getLocation().clone()),
-                                            type
+                                            config.id()
                                     );
-                                    if (this.leaderboardHologramManager.add(id.toLowerCase(Locale.ROOT), new LeaderboardHologram(data))) {
+                                    if (this.leaderboardHologramManager.add(id.toLowerCase(Locale.ROOT), new LeaderboardHologram(data, config))) {
                                         this.leaderboardHologramManager.saveAction();
-                                        sender.sendMessage(ColorUtils.color("<green>Created hologram <yellow>" + id + "<green> (" + type.name() + ")."));
+                                        sender.sendMessage(ColorUtils.color("<green>Created hologram <yellow>" + id + "<green> (" + config.id() + ")."));
                                     } else
                                         sender.sendMessage(ColorUtils.color("<red>Could not create the hologram. The leaderboard may not be loaded yet."));
                                 })
@@ -248,7 +248,7 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                     "<yellow><id> <gray>(<type>) <dark_gray>- <white><world> <gray>(<coords>) "
                             + "<remove><red>[Remove]</red></remove> <teleport><aqua>[TP]</aqua></teleport>",
                     Placeholder.unparsed("id", data.id()),
-                    Placeholder.unparsed("type", data.leaderboardType().name()),
+                    Placeholder.unparsed("type", data.configId().name()),
                     Placeholder.unparsed("world", world),
                     Placeholder.unparsed("coords", coords),
                     Placeholder.styling(
