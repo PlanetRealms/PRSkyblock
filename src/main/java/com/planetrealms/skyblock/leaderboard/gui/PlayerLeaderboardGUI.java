@@ -4,7 +4,6 @@ import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
-import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.gui.GUIConfig;
@@ -55,7 +54,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.staticPane = new StaticPane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
-        this.addResolver(Placeholder.parsed("leaderboard", this.type == LeaderboardType.PLAYER_MONEY ? "Money" : "Playtime"));
+        this.addResolver(Placeholder.parsed("leaderboard", this.type.getDisplayName()));
         this.initialize();
     }
 
@@ -98,9 +97,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
 
     private GuiItem getEntry(LeaderboardEntry entry, int place) {
         final UUID uuid = entry.getUniqueId();
-        final String value = this.type == LeaderboardType.PLAYER_MONEY
-                ? String.valueOf((long) entry.getValue())
-                : TimeUtils.formatTime((long) entry.getValue() / 1000L);
+        final String value = this.leaderboard.formatValue(entry.getValue());
 
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
