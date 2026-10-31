@@ -105,7 +105,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 .stream()
                 .map(memberId -> this.leaderboardConfig.getMemberEntry()
                         .replace("<name>", this.playerManager.getPlayerNameByIdSafe(memberId))
-                        .replace("<points>", String.valueOf(planetEntry.getContributions().getOrDefault(memberId, 0.0f).intValue()))
+                        .replace("<points>", this.leaderboard.formatValue(planetEntry.getContributions().getOrDefault(memberId, 0.0f)))
                 )
                 .collect(Collectors.toList());
         if (members.isEmpty())
@@ -117,7 +117,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 .setTagResolvers(
                         Placeholder.parsed("color", this.leaderboardConfig.getEntryColors().getOrDefault(place, "")),
                         Placeholder.parsed("owner", this.playerManager.getPlayerNameByIdSafe(uuid)),
-                        Placeholder.parsed("points", (int) entry.getValue() + ""),
+                        Placeholder.parsed("points", this.leaderboard.formatValue(entry.getValue())),
                         Placeholder.parsed("place", place + "")
                 )
                 .addListReplacement(
