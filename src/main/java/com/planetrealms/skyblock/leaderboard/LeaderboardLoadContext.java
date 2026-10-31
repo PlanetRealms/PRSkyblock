@@ -8,4 +8,7 @@ import java.util.List;
 
 @NotNullByDefault
 public record LeaderboardLoadContext(@Unmodifiable List<PlanetData> planets) {
+    public LeaderboardLoadContext {
+        planets = List.copyOf(planets);
+    }
 }
