@@ -101,9 +101,13 @@
         "lore": [
           "<gray>Selected: <white><selected_category>",
           "",
-          "<blue>[▶] <gray>Left click for next category.",
-          "<blue>[▶] <gray>Right click for previous category.",
-          "<blue>[▶] <gray>Shift-right click to reset."
+          "<dark_gray>All | Brewing | Building Blocks",
+          "<dark_gray>Combat | Decorations | Tools",
+          "<dark_gray>Food | Redstone | Transportation | Misc",
+          "",
+          "<blue>[▶] <gray>Left click: next category.",
+          "<blue>[▶] <gray>Right click: previous category.",
+          "<blue>[▶] <gray>Shift-right click: reset."
         ]
       }
     },
@@ -115,9 +119,13 @@
         "lore": [
           "<gray>Selected: <white><selected_order>",
           "",
-          "<blue>[▶] <gray>Left click for next order.",
-          "<blue>[▶] <gray>Right click for previous order.",
-          "<blue>[▶] <gray>Shift-right click to reset."
+          "<dark_gray>Name | Material | Seller",
+          "<dark_gray>Newest | Oldest",
+          "<dark_gray>Most Expensive | Least Expensive",
+          "",
+          "<blue>[▶] <gray>Left click: next order.",
+          "<blue>[▶] <gray>Right click: previous order.",
+          "<blue>[▶] <gray>Shift-right click: reset."
         ]
       }
     }
