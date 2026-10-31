@@ -1,12 +1,6 @@
 package com.planetrealms.skyblock.player.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRemoteListener;
-import com.planetrealms.skyblock.economy.PREconomyType;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
-import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import com.planetrealms.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
@@ -19,36 +13,13 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(RemotePlayerDataModifyEvent.class)
 public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscriber<RemotePlayerDataModifyEvent> {
-    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
     public void onEventInternal(@NotNull RemotePlayerDataModifyEvent event) {
         final UUID playerId = event.getPlayerId();
 
-        final RemotePlayerData current = this.playerManager.getRemotePlayerData(playerId);
         final RemotePlayerData data = event.getData();
-
-        if (current != null) {
-            for (PREconomyType economyType : PREconomyType.values()) {
-                final long previousBalance = current.getBalance(economyType);
-                final long newBalance = data.getBalance(economyType);
-                if (previousBalance != newBalance) {
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager
-                            .get(PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType).name());
-                    leaderboard.modifyEntry(
-                            LeaderboardEntry.forPlayerEconomy(current, economyType),
-                            newBalance
-                    );
-                }
-            }
-        }
-
-        if (current == null || current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.get(LeaderboardType.PLAYER_PLAYTIME.name());
-            if (leaderboard != null)
-                leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(data), data.getTotalPlayTimeMillis());
-        }
 
         if (!event.isUnloading()) {
             this.playerManager.addOnlinePlayer(event.getOriginServerId(), data);
