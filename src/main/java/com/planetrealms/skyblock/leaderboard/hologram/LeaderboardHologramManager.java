@@ -3,11 +3,9 @@ package com.planetrealms.skyblock.leaderboard.hologram;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
-import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -21,8 +19,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
 public class LeaderboardHologramManager extends SavingDataMapManager<String, LeaderboardHologram> {
-    private static final long REFRESH_INTERVAL_TICKS = 20L * 30L;
-
     private final IHologramPool<LeaderboardHologram> pool = INSTANCE.getHoloEasy().startPool(128, true, false);
     private volatile Map<String, List<TopEntry>> entries = Map.of();
 
@@ -36,9 +32,6 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                 false
         );
 
-        INSTANCE.getTaskScheduler().schedule(
-                Tasks.timerAsync(INSTANCE, REFRESH_INTERVAL_TICKS, REFRESH_INTERVAL_TICKS, _ -> this.refresh())
-        );
     }
 
     @Override
@@ -96,14 +89,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
         return top == null || place < 1 || place > top.size() ? null : top.get(place - 1);
     }
 
-    // FIXME--
-    public static String getValue(String leaderboardName, LeaderboardEntry entry) {
-        return leaderboardName.equals("PLAYER_PLAYTIME")
-                ? TimeUtils.formatTime((long) entry.getValue() / 1000L)
-                : String.valueOf((int) entry.getValue());
-    }
-
-    private void refresh() {
+    public void refresh() {
         this.refreshEntries();
         for (LeaderboardHologram hologram : this.getValues()) {
             for (Player player : hologram.getPvt().getSeeingPlayers())
@@ -127,7 +113,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
             updated.put(rank.getKey(), leaderboard.getTopEntries(rank.getValue()).stream()
                     .map(entry -> new TopEntry(
                             INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
-                            getValue(rank.getKey(), entry)
+                            leaderboard.formatValue(entry.getValue())
                     ))
                     .toList());
         }
