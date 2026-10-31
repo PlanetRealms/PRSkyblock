@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.leaderboard.config;
 
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,7 @@ import java.util.regex.Pattern;
 public record LeaderboardHologramConfig(
         String id,
         List<String> pages,
-        Map<String, String> pageNames,
+        @Nullable Map<String, String> pageNames,
         List<String> lines,
         String entry,
         String noEntry,
