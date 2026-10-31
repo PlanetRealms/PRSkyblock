@@ -5,10 +5,6 @@ import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Indexed;
 import com.planetrealms.morphia.annotations.PostLoad;
 import com.planetrealms.morphia.utils.IndexDirection;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
-import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSource;
@@ -30,7 +26,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @Entity
 @AllArgsConstructor
@@ -60,30 +55,9 @@ public class PlanetPoints {
                 k -> sourceType.getNewSourceSupplier().get()
         );
 
-        final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-
         final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
         final float points = this.calculateTotalPoints() + pointsToAdd;
-        final double previousSkillPoints = sourceInstance.getTotalPoints();
         sourceInstance.addPoints(data, context);
-
-        final AbstractLeaderboard leaderboard = leaderboardManager.get(LeaderboardType.PLANET_TOTAL_POINTS.name());
-        leaderboard.modifyEntry(
-                PlanetLeaderboardEntry.forPlanetPoints(data),
-                points
-        );
-
-        final LeaderboardType leaderboardType = sourceType.getLeaderboardType();
-        final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
-
-        final double newSkillPoints = previousSkillPoints + context.getPoints();
-
-        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.get(leaderboardType.name());
-        pointsLeaderboard.modifyEntry(
-                PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
-                newSkillPoints
-        );
-
         this.totalPoints = points;
         this.amplifiedPointsEarnedToday += pointsToAdd;
         this.amplifiedPointsTimestamp = TimeUtils.getNextDayStartTimestamp();
