@@ -74,7 +74,10 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
                 : LeaderboardEntry.forPlayerPlaytime(this.player);
         place = this.leaderboard.getIndex(ownEntry) + 1;
 
-        this.staticPane.addItem(this.getEntry(ownEntry, place), Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot()));
+        this.staticPane.addItem(
+                this.getEntry(ownEntry, place), 
+                Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot())
+        );
         this.setButton(
                 this.staticPane,
                 "switch_currency",
