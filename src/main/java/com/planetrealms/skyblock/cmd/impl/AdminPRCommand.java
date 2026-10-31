@@ -11,6 +11,7 @@ import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.arg.EnumArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
+import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 
@@ -34,7 +35,6 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
                             // json files
                             INSTANCE.getGUIConfigManager().reload();
-                            INSTANCE.getLeaderboardManager().reload();
                             INSTANCE.getPetSkinShardConfigManager().reload();
                             INSTANCE.getPetSkinSocketConfigManager().reload();
                             INSTANCE.getPetSkinTierManager().reload(true);
@@ -57,7 +57,8 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
                             FakeItemStackHandler.reload();
 
-                            sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
+                            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> INSTANCE.getLeaderboardManager().reload()));
+                            sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded. <yellow>Leaderboards are refreshing asynchronously."));
                         })
                 )
                 .then(new LiteralArgument("info")
