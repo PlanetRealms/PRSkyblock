@@ -5,7 +5,6 @@ import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardType;
-import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -43,20 +42,7 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                 }
             }
 
-            for (CustomLeaderboardType leaderboardType : INSTANCE.getCustomLeaderboardTypeManager().getValues()) {
-                final String leaderboardName = leaderboardType.getLeaderboardType();
 
-                final double previousPoints = current.getCustomLeaderboardValue(leaderboardName);
-                final double newPoints = data.getCustomLeaderboardValue(leaderboardName);
-
-                if (previousPoints != newPoints) {
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardName);
-                    leaderboard.modifyEntry(
-                            LeaderboardEntry.forCustomLeaderboard(current, leaderboardName),
-                            newPoints
-                    );
-                }
-            }
         }
 
         if (current == null || current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
