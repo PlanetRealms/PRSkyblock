@@ -5,7 +5,8 @@ import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
+import com.planetrealms.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -69,8 +70,24 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
     }
 
     @Override
+    public void reload(boolean createDefault) {
+        if (!this.getFile().exists() && !createDefault)
+            this.loadSetAction(new LeaderboardHologramData[0]);
+        else
+            this.loadAction(createDefault);
+    }
+
+    @Override
     public void loadSetAction(Object object) {
         final LeaderboardHologramData[] locations = (LeaderboardHologramData[]) object;
+        if (Bukkit.isPrimaryThread())
+            this.loadHolograms(locations);
+        else
+            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.loadHolograms(locations)));
+    }
+
+    private void loadHolograms(LeaderboardHologramData[] locations) {
+        this.getValues().forEach(hologram -> hologram.hide(this.pool));
 
         this.set(Arrays.stream(locations)
                 .map(data -> {
@@ -81,6 +98,12 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                 .map(hologram -> Map.entry(hologram.getHologramData().id().toLowerCase(Locale.ROOT), hologram))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))
         );
+
+        this.refreshEntries();
+        for (LeaderboardHologram hologram : this.getValues()) {
+            hologram.displayLines();
+            hologram.show(this.pool);
+        }
     }
 
     public @Nullable TopEntry getEntry(String leaderboardType, int place) {
