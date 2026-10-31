@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -88,7 +89,8 @@ public class PlanetPoints {
         this.amplifiedPointsTimestamp = TimeUtils.getNextDayStartTimestamp();
     }
 
-    public @NotNull Map<@NotNull UUID, @NotNull Float> getPlayerContributions(@Nullable PlanetSkillType skillType) {
+    public @NotNull Map<@NotNull UUID, @NotNull Float> getPlayerContributions(@NotNull Set<@NotNull UUID> members,
+                                                                               @Nullable PlanetSkillType skillType) {
         final Map<UUID, Float> contributions = new HashMap<>();
         final Collection<PlanetPointsSource<?>> sources = skillType == null
                 ? this.sources.values()
@@ -98,9 +100,11 @@ public class PlanetPoints {
             if (!(source instanceof PlanetPlayerPointsSkillSource<?, ?> playerSource)) continue;
 
             for (PlayerPointStats stats : playerSource.getStatsMap().values())
-                stats.getPointsFromSources().forEach((playerId, points) ->
-                        contributions.merge(UUID.fromString(playerId), points, Float::sum)
-                );
+                stats.getPointsFromSources().forEach((playerId, points) -> {
+                    final UUID memberId = UUID.fromString(playerId);
+                    if (members.contains(memberId))
+                        contributions.merge(memberId, points, Float::sum);
+                });
         }
 
         return Map.copyOf(contributions);
