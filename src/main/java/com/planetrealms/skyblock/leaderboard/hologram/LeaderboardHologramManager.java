@@ -31,7 +31,6 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                 LeaderboardHologramData[].class,
                 false
         );
-
     }
 
     @Override
