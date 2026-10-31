@@ -5,28 +5,29 @@ import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Set;
 import java.util.UUID;
 
 @Getter
+@NotNullByDefault
 public class PlanetLeaderboardEntry extends LeaderboardEntry {
-    private final @NotNull Set<@NotNull UUID> members;
+    private final Set<UUID> members;
 
-    public PlanetLeaderboardEntry(@NotNull UUID uniqueId,
-                                  @NotNull Set<@NotNull UUID> members,
+    public PlanetLeaderboardEntry(UUID uniqueId,
+                                  Set<UUID> members,
                                   double value) {
         super(uniqueId, value);
         this.members = members;
     }
 
     @Override
-    public @NotNull PlanetLeaderboardEntry withValue(double value) {
+    public PlanetLeaderboardEntry withValue(double value) {
         return new PlanetLeaderboardEntry(this.getUniqueId(), this.members, value);
     }
 
-    public static @NotNull PlanetLeaderboardEntry forPlanetPoints(@NotNull PlanetData entry) {
+    public static PlanetLeaderboardEntry forPlanetPoints(PlanetData entry) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -37,7 +38,7 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
         );
     }
 
-    public static @NotNull PlanetLeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry) {
+    public static PlanetLeaderboardEntry forPlanetPoints(RemotePlanetData entry) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -48,7 +49,7 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
         );
     }
 
-    public static @NotNull PlanetLeaderboardEntry forPlanetPoints(@NotNull PlanetData entry, @NotNull PlanetSkillType skillType) {
+    public static PlanetLeaderboardEntry forPlanetPoints(PlanetData entry, PlanetSkillType skillType) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -59,7 +60,7 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
         );
     }
 
-    public static @NotNull PlanetLeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry, @NotNull PlanetSkillType skillType) {
+    public static PlanetLeaderboardEntry forPlanetPoints(RemotePlanetData entry, PlanetSkillType skillType) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
