@@ -108,8 +108,10 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
         final List<String> members = planetEntry.getMembers()
                 .stream()
-                .map(this.playerManager::getPlayerNameByIdSafe)
-                .map(name -> this.leaderboardConfig.getMemberEntry().replace("<name>", name))
+                .map(memberId -> this.leaderboardConfig.getMemberEntry()
+                        .replace("<name>", this.playerManager.getPlayerNameByIdSafe(memberId))
+                        .replace("<points>", String.valueOf(planetEntry.getContributions().getOrDefault(memberId, 0.0f).intValue()))
+                )
                 .collect(Collectors.toList());
         if (members.isEmpty())
             members.add("");

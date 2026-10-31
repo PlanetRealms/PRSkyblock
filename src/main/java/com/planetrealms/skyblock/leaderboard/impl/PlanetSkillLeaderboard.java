@@ -4,7 +4,6 @@ import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardLoadContext;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
-import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
@@ -13,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -28,11 +28,10 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public void loadAction(LeaderboardLoadContext context) {
-        for (PlanetData planetData : context.planets()) {
-            final PlanetLeaderboardEntry entry = PlanetLeaderboardEntry.forPlanetPoints(planetData, this.skillType);
-            this.addEntry(entry);
-        }
+    protected List<PlanetLeaderboardEntry> loadAction(LeaderboardLoadContext context) {
+        return context.planets().stream()
+                .map(planet -> PlanetLeaderboardEntry.forPlanetPoints(planet, this.skillType))
+                .toList();
     }
 
     @Override

@@ -12,6 +12,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
@@ -25,11 +27,10 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public void loadAction(LeaderboardLoadContext context) {
-        for (PRPlayer player : this.playerManager.getPlayerLeaderboardSync()) {
-            final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(player, this.economyType);
-            this.addEntry(entry);
-        }
+    protected List<LeaderboardEntry> loadAction(LeaderboardLoadContext context) {
+        return context.players().stream()
+                .map(player -> LeaderboardEntry.forPlayerEconomy(player, this.economyType))
+                .toList();
     }
 
     @Override

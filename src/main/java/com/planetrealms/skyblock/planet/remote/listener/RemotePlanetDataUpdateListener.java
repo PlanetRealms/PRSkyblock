@@ -36,7 +36,7 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
             if (newPoints != previousPoints) {
                 final AbstractLeaderboard totalPoints = this.leaderboardManager.get(LeaderboardType.PLANET_TOTAL_POINTS.name());
                 totalPoints.modifyEntry(
-                        PlanetLeaderboardEntry.forPlanetPoints(current),
+                        PlanetLeaderboardEntry.forPlanetPoints(data),
                         newPoints
                 );
 
@@ -50,7 +50,7 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
 
                     final AbstractLeaderboard leaderboard = this.leaderboardManager.get(leaderboardType.name());
                     leaderboard.modifyEntry(
-                            PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
+                            PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
                             newSkillPoints
                     );
                 }
