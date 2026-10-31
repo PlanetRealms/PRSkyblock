@@ -18,8 +18,8 @@ public record LeaderboardHologramConfig(
         String noEntry,
         String personalEntry,
         String personalUnranked,
-        double lineSpacing,
-        double clickWidth
+        float lineSpacing,
+        float clickWidth
 ) {
     private static final Pattern RANK_PLACEHOLDER = Pattern.compile("<(?:top|name|value)_([1-9][0-9]{0,2})>");
 

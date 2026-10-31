@@ -49,9 +49,9 @@ public class LeaderboardHologram extends Hologram {
     public void nextPage(Player player) {
         if (this.config.pages().size() <= 1 || !this.isShownFor(player)) return;
 
-        final long now = System.nanoTime();
+        final long now = System.currentTimeMillis();
         final Long previous = this.lastPageClicks.get(player.getUniqueId());
-        if (previous != null && now - previous < 200_000_000L) return;
+        if (previous != null && now - previous < 250) return; // Prevent rapid page flipping
         this.lastPageClicks.put(player.getUniqueId(), now);
 
         this.playerPages.compute(player.getUniqueId(), (_, page) ->
@@ -78,10 +78,12 @@ public class LeaderboardHologram extends Hologram {
 
         if (this.config.pages().size() > 1) {
             final int count = this.config.lines().size();
-            final double height = count * this.config.lineSpacing() + 0.5;
-            final double center = -((count - 1) * this.config.lineSpacing()) / 2.0;
-            this.interactionLine().yOffset(center)
-                    .width((float) this.config.clickWidth()).height((float) height);
+            final float height = (float) (count * this.config.lineSpacing() + 0.5);
+            final float center = (float) (-((count - 1) * this.config.lineSpacing()) / 2.0);
+            this.interactionLine()
+                    .yOffset(center)
+                    .width(this.config.clickWidth())
+                    .height(height);
         }
     }
 
