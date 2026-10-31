@@ -79,7 +79,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                     return holoConfig == null ? null : new LeaderboardHologram(data, holoConfig);
                 })
                 .filter(Objects::nonNull)
-                .map(hologram -> Map.entry(hologram.getHologramData().configId(), hologram))
+                .map(hologram -> Map.entry(hologram.getHologramData().id().toLowerCase(Locale.ROOT), hologram))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))
         );
     }
