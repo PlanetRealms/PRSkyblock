@@ -70,6 +70,14 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
     }
 
     @Override
+    public void reload(boolean createDefault) {
+        if (!this.getFile().exists() && !createDefault)
+            this.loadSetAction(new LeaderboardHologramData[0]);
+        else
+            this.loadAction(createDefault);
+    }
+
+    @Override
     public void loadSetAction(Object object) {
         final LeaderboardHologramData[] locations = (LeaderboardHologramData[]) object;
         if (Bukkit.isPrimaryThread())
