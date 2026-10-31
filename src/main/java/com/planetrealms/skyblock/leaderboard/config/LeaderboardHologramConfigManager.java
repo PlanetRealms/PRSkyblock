@@ -37,14 +37,18 @@ public class LeaderboardHologramConfigManager extends SavingDataMapManager<Strin
     public void loadSetAction(Object object) {
         this.clear();
         Arrays.stream((LeaderboardHologramConfig[]) object).forEach(config -> {
-            if (config.id() == null || config.id().isBlank() || config.pages() == null || config.pages().isEmpty()
-                    || config.lines() == null || config.entry() == null || config.noEntry() == null
+            if (config == null || config.id() == null || !config.id().matches("[a-zA-Z0-9_-]{1,48}")
+                    || config.pages() == null || config.pages().isEmpty() || config.pages().stream().anyMatch(page -> page == null || page.isBlank())
+                    || config.lines() == null || config.lines().contains(null) || config.entry() == null || config.noEntry() == null
                     || config.personalEntry() == null || config.personalUnranked() == null
                     || config.lineSpacing() <= 0 || (config.pages().size() > 1 && config.clickWidth() <= 0))
                 throw new IllegalArgumentException("Invalid leaderboard hologram config: " + config);
 
-            if (!this.add(config.id().toLowerCase(Locale.ROOT), config))
+            final String id = config.id().toLowerCase(Locale.ROOT);
+            if (this.has(id))
                 throw new IllegalArgumentException("Duplicate leaderboard hologram config ID: " + config.id());
+
+            this.add(id, config);
         });
     }
 }
