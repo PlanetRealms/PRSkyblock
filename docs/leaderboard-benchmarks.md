@@ -41,7 +41,7 @@ The synthetic fixture **starts with fully materialized `LeaderboardEntry` object
 
 ## 2. MongoDB read throughput and volume
 
-Use a representative **staging database or read replica**. The probe is read-only but scans every document twice for warmup and once per measurement round, potentially causing substantial network and database load. **Do not point it at production without a deliberate load-test window.** No credentials are logged.
+Use a representative **staging database or read replica**. The probe is read-only but scans every document once for warmup and once per measurement round, potentially causing substantial network and database load. **Do not point it at production without a deliberate load-test window.** No credentials are logged.
 
 ```bash
 export PR_BENCH_MONGO_URI='mongodb://localhost:27017'
