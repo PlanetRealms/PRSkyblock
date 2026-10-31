@@ -60,7 +60,7 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
                 planetId,
                 members,
                 value,
-                points.getPlayerContributions(skillType)
+                points.getPlayerContributions(members, skillType)
         );
     }
 }
