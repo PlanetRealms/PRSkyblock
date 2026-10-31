@@ -6,8 +6,6 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
-import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
