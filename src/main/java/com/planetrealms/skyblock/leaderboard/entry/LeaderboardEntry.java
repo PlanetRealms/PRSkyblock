@@ -2,10 +2,8 @@ package com.planetrealms.skyblock.leaderboard.entry;
 
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.With;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
@@ -16,7 +14,6 @@ import java.util.UUID;
 @NotNullByDefault
 public class LeaderboardEntry {
     private final UUID uniqueId;
-    @With
     private final double value;
 
     public static LeaderboardEntry forPlayerEconomy(PRPlayer player, PREconomyType economyType) {
@@ -26,18 +23,7 @@ public class LeaderboardEntry {
         );
     }
 
-    public static LeaderboardEntry forPlayerEconomy(RemotePlayerData playerData, PREconomyType economyType) {
-        return new LeaderboardEntry(
-                playerData.getPlayerId(),
-                playerData.getBalance(economyType)
-        );
-    }
-
     public static LeaderboardEntry forPlayerPlaytime(PRPlayer player) {
-        return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
-    }
-
-    public static LeaderboardEntry forPlayerPlaytime(RemotePlayerData player) {
         return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
     }
 }
