@@ -12,12 +12,19 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
         for (LeaderboardType type : LeaderboardType.values())
             this.add(type.name(), type.getLeaderboard());
 
-        this.getValues().forEach(AbstractLeaderboard::reload);
+        this.reloadRankings();
     }
 
     public void reload() {
-        this.getValues().forEach(AbstractLeaderboard::reload);
+        this.reloadRankings();
         INSTANCE.getLeaderboardHologramManager().reload();
+    }
+
+    private void reloadRankings() {
+        final LeaderboardLoadContext context = new LeaderboardLoadContext(
+                INSTANCE.getPlanetDataManager().getPlanetLeaderboardSync()
+        );
+        this.getValues().forEach(leaderboard -> leaderboard.reload(context));
     }
 
     public @Nullable AbstractLeaderboard getLeaderboard(@NotNull String leaderboardType) {
