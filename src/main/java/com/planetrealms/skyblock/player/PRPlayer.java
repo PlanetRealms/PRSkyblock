@@ -98,7 +98,6 @@ public class PRPlayer {
     // is saved on player quit
     @Setter
     private long lastSeenTimestamp;
-    // Updated every second locally; synchronized to other servers on player actions.
     @Setter
     private long totalPlayTimeMillis;
     private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();

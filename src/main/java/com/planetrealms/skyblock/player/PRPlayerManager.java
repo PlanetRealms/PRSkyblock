@@ -24,7 +24,7 @@ import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -38,6 +38,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for PRPlayer entities using Morphia.
  */
+@NotNullByDefault
 public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
@@ -48,8 +49,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     private final ExpiringMap<UUID, CompletableFuture<Player>> waitingForPlayer = new ExpiringMap<>(10000); // Used when the player isn't yet available, forwarding for example
 
     public PRPlayerManager(
-            @NotNull PRSkyblock plugin,
-            @NotNull Datastore datastore
+            PRSkyblock ignoredPlugin,
+            Datastore datastore
     ) {
         super(
                 CacheBuilder.newBuilder().build(),
@@ -60,28 +61,28 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     }
 
     @Override
-    protected @NotNull UUID extractKeyFromValue(@NotNull PRPlayer value) {
+    protected UUID extractKeyFromValue(PRPlayer value) {
         return value.getPlayerId();
     }
 
     @Override
-    public void scheduleSaving(@NotNull Runnable saveAction) {
+    public void scheduleSaving(Runnable saveAction) {
         INSTANCE.getTaskScheduler().schedule(
-                Tasks.timerAsync(INSTANCE, 600, 600, ctx ->
+                Tasks.timerAsync(INSTANCE, 600, 600, _ ->
                         this.getValues().forEach(this::saveValue)
                 )
         );
     }
 
     @Override
-    public boolean add(@NotNull UUID key, @NotNull PRPlayer value) {
+    public boolean add(UUID key, PRPlayer value) {
         if (value.getPlayerName() != null)
             allDatabasePlayers.forcePut(key, value.getPlayerName());
         return super.add(key, value);
     }
 
     @Override
-    public boolean remove(@NotNull UUID key) {
+    public boolean remove(UUID key) {
         // Remove from BiMap first to keep it in sync
         allDatabasePlayers.remove(key);
         playerToPlanetId.remove(key);
@@ -94,8 +95,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      *
      * @param value the new value, or null to remove it
      */
-    public @NotNull CompletableFuture<Boolean> modifyPlayerVariable(
-            @NotNull UUID playerId, @NotNull String key, @Nullable String value
+    public CompletableFuture<Boolean> modifyPlayerVariable(
+            UUID playerId, String key, @Nullable String value
     ) {
         if (!PlayerVariablesConfig.isDefined(key))
             return CompletableFuture.completedFuture(false);
@@ -155,7 +156,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         });
     }
 
-    public PRPlayer get(@NotNull Player player) {
+    public PRPlayer get(Player player) {
         return this.getFromCache(player.getUniqueId());
     }
 
@@ -168,7 +169,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * as it provides a safe fallback of "N/A" when the player name is not found.
      * This method should be used when you want to explicitly check for the presence of a player name and handle the null case separately.
      */
-    public @Nullable String getPlayerNameById(@NotNull UUID playerId) {
+    public @Nullable String getPlayerNameById(UUID playerId) {
         // Check if the ID exists in the BiMap
         return this.allDatabasePlayers.get(playerId);
     }
@@ -180,7 +181,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerId The UUID of the player.
      * @return The player's name if found, or "N/A" if not found.
      */
-    public @NotNull String getPlayerNameByIdSafe(@Nullable UUID playerId) {
+    public String getPlayerNameByIdSafe(@Nullable UUID playerId) {
         if (playerId == null)
             return "N/A";
         final String name = this.getPlayerNameById(playerId);
@@ -195,7 +196,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerName The name of the player.
      * @return The player's UUID if found, or null if not found.
      */
-    public @Nullable UUID getPlayerIdByName(@NotNull String playerName) {
+    public @Nullable UUID getPlayerIdByName(String playerName) {
         // Check if the name exists in the BiMap
         return this.allDatabasePlayers.inverse().get(playerName);
     }
@@ -207,7 +208,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerName The name of the player.
      * @return The PRPlayer object if found, or null if not found.
      */
-    public @Nullable PRPlayer getPlayerByName(@NotNull String playerName) {
+    public @Nullable PRPlayer getPlayerByName(String playerName) {
         // Get the UUID from the BiMap
         final UUID playerId = this.allDatabasePlayers.inverse().get(playerName);
         if (playerId == null) return null; // Player not found
@@ -232,7 +233,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param player  the player whose name should be updated
      * @param newName the new name to associate with the player
      */
-    public void setPlayerName(@NotNull PRPlayer player, @NotNull String newName) {
+    public void setPlayerName(PRPlayer player, String newName) {
         final @Nullable String oldName = player.getPlayerName();
 
         if (Objects.equals(oldName, newName)) return;
@@ -274,7 +275,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerId The UUID of the player.
      * @param planetId The UUID of the planet to associate with the player.
      */
-    public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
+    public void setPlayerPlanetId(UUID playerId, UUID planetId) {
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
             INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
@@ -291,7 +292,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param prPlayer The PRPlayer object to purge.
      * @implNote This method should not be called on the main thread, as it may cause server lag. It is recommended to call this method asynchronously.
      */
-    public boolean purgePlayerSync(@NotNull PRPlayer prPlayer) {
+    public boolean purgePlayerSync(PRPlayer prPlayer) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_DATA,
@@ -317,7 +318,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param newName The new name to set for the player.
      * @param oldName The old name of the player, can be null if not known.
      */
-    public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @Nullable String newName, @Nullable String oldName) {
+    public void updateCachedDatabasePlayerName(UUID uuid, @Nullable String newName, @Nullable String oldName) {
         // Update BiMap
         if (oldName != null)
             this.allDatabasePlayers.inverse().remove(oldName);
@@ -335,9 +336,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param serverName The name of the server where the player is online.
      * @param data       Remote player data.
      */
-    public void addOnlinePlayer(@NotNull String serverName, @NotNull RemotePlayerData data) {
+    public void addOnlinePlayer(String serverName, RemotePlayerData data) {
         // Ensure the server name exists in the map
-        this.onlinePlayers.computeIfAbsent(serverName, k -> HashBiMap.create())
+        this.onlinePlayers.computeIfAbsent(serverName, _ -> HashBiMap.create())
                 .forcePut(data.getPlayerId(), data);
     }
 
@@ -348,7 +349,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param serverName The name of the server where the player was online.
      * @param playerId   The UUID of the player to remove.
      */
-    public void removeOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId) {
+    public void removeOnlinePlayer(String serverName, UUID playerId) {
         final BiMap<UUID, RemotePlayerData> serverPlayers = this.onlinePlayers.get(serverName);
         if (serverPlayers == null) return;
 
@@ -357,7 +358,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
             this.onlinePlayers.remove(serverName);
     }
 
-    public void removeFromNetwork(@NotNull UUID playerId) {
+    public void removeFromNetwork(UUID playerId) {
         this.onlinePlayers.values().removeIf(map -> map.containsKey(playerId));
     }
 
@@ -367,7 +368,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerId The UUID of the player to check.
      * @return true if the player is online, false otherwise.
      */
-    public boolean isOnline(@NotNull UUID playerId) {
+    public boolean isOnline(UUID playerId) {
         if (Bukkit.getPlayer(playerId) != null)
             return true; // Player is online on this server
 
@@ -383,7 +384,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @return The server name if the player is online, or null if not found.
      * The current server can be returned as well
      */
-    public @Nullable String getServerByPlayerId(@NotNull UUID playerId) {
+    public @Nullable String getServerByPlayerId(UUID playerId) {
         if (Bukkit.getPlayer(playerId) != null)
             return INSTANCE.getServerId();
 
@@ -402,7 +403,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerId The UUID of the player.
      * @return The UUID of the player's planet or the player's own UUID if no planet is associated.
      */
-    public @NotNull UUID getPlanetIdForPlayer(@NotNull UUID playerId) {
+    public UUID getPlanetIdForPlayer(UUID playerId) {
         return playerToPlanetId.getOrDefault(playerId, playerId);
     }
 
@@ -413,7 +414,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @return Remote player data, if found
      * @see #getRemotePlayerData(UUID, boolean)
      */
-    public @Nullable RemotePlayerData getRemotePlayerData(@NotNull UUID playerId) {
+    public @Nullable RemotePlayerData getRemotePlayerData(UUID playerId) {
         return this.getRemotePlayerData(playerId, false);
     }
 
@@ -425,7 +426,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param loadFromDB Whether to load from the database if not found in cache
      * @return Remote player data, if found
      */
-    public @Nullable RemotePlayerData getRemotePlayerData(@NotNull UUID playerId, boolean loadFromDB) {
+    public @Nullable RemotePlayerData getRemotePlayerData(UUID playerId, boolean loadFromDB) {
         final RemotePlayerData remotePlayerData = this.onlinePlayers.values().stream()
                 .filter(map -> map.containsKey(playerId))
                 .map(map -> map.get(playerId))
@@ -453,7 +454,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @return A map of server names to BiMaps of player UUIDs and names.
      */
     @Unmodifiable
-    public @NotNull Map<@NotNull String, @NotNull BiMap<@NotNull UUID, @NotNull RemotePlayerData>> getOnlinePlayers(boolean includeLocal) {
+    public Map<String, BiMap<UUID, RemotePlayerData>> getOnlinePlayers(boolean includeLocal) {
         final String serverId = INSTANCE.getServerId();
 
         Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>(this.onlinePlayers);
@@ -463,7 +464,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                     .collect(Collectors.toMap(
                             Map.Entry::getKey,
                             Map.Entry::getValue,
-                            (v1, v2) -> v2,  // In case of duplicate keys (shouldn't happen here)
+                            (_, v2) -> v2,  // In case of duplicate keys (shouldn't happen here)
                             HashMap::new
                     ));
         } else {
@@ -488,11 +489,11 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      *
      * @throws IllegalArgumentException if duplicate player names are found
      */
-    public @NotNull List<PRPlayer> getPlayerNamesProjectionSync() {
+    public List<PRPlayer> getPlayerNamesProjectionSync() {
         return this.getProjectionPlayersSync("playerName");
     }
 
-    public void loadAllBasicPlayerData(@NotNull List<PRPlayer> players) {
+    public void loadAllBasicPlayerData(List<PRPlayer> players) {
         if (players.isEmpty()) {
             DEBUG_LOGGER.warn(DebugSourceImpl.PLAYER_DATA, "No players found in the database.");
             return;
@@ -550,7 +551,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
     public void loadPlayerToPlanetMap() {
         // Extract player IDs and their member planets from DB
-        final Map<UUID, UUID> playerMemberPlanets = this.extractValueFromDB("memberPlanet", UUID.class);
+        final Map<UUID, @Nullable UUID> playerMemberPlanets = this.extractValueFromDB("memberPlanet", UUID.class);
 
         playerToPlanetId.clear();
 
@@ -570,7 +571,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         );
     }
 
-    public @NotNull List<PRPlayer> getLeaderboardPlayersSync() {
+    public List<PRPlayer> getLeaderboardPlayersSync() {
         return this.getProjectionPlayersSync("currencies", "totalPlayTimeMillis", "playerName");
     }
 
@@ -581,7 +582,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param sound      The PRSound to be played.
      * @return true if at least one sound was played, false otherwise.
      */
-    public boolean sendSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull PRSound sound) {
+    public boolean sendSoundToProxyPlayers(Collection<UUID> playersIds, PRSound sound) {
         final List<Player> localPlayers = playersIds.stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
@@ -608,7 +609,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param message    The Component message to be sent.
      * @return true if at least one message was sent, false otherwise.
      */
-    public boolean sendMessageToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull Component message) {
+    public boolean sendMessageToProxyPlayers(Collection<UUID> playersIds, Component message) {
         final List<Player> localPlayers = playersIds.stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
@@ -633,12 +634,12 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      *
      * @param message The Component message to be sent.
      */
-    public void broadcastProxyMessage(@NotNull Component message) {
+    public void broadcastProxyMessage(Component message) {
         INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(message));
     }
 
     @Override
-    public @Nullable PRPlayer createNew(@NotNull UUID key) {
+    public @Nullable PRPlayer createNew(UUID key) {
         return new PRPlayer(key);
     }
 

@@ -16,7 +16,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -30,8 +30,9 @@ import java.util.UUID;
 @Entity
 @AllArgsConstructor
 @ToString
+@NotNullByDefault
 public class PlanetPoints {
-    private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
+    private HashMap<PlanetPointsSourceType, PlanetPointsSource<?>> sources;
     @Indexed(value = IndexDirection.DESC)
     @Getter
     private float totalPoints;
@@ -48,11 +49,11 @@ public class PlanetPoints {
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetData data, @NotNull PlanetPointsSourceType sourceType, @NotNull T context) {
+    public <T extends PlanetPointsContext> void addPoints(PlanetData data, PlanetPointsSourceType sourceType, T context) {
         // Get or create the source instance
         final PlanetPointsSource<T> sourceInstance = (PlanetPointsSource<T>) sources.computeIfAbsent(
                 sourceType,
-                k -> sourceType.getNewSourceSupplier().get()
+                _ -> sourceType.getNewSourceSupplier().get()
         );
 
         final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
@@ -63,8 +64,8 @@ public class PlanetPoints {
         this.amplifiedPointsTimestamp = TimeUtils.getNextDayStartTimestamp();
     }
 
-    public @NotNull Map<@NotNull UUID, @NotNull Float> getPlayerContributions(@NotNull Set<@NotNull UUID> members,
-                                                                               @Nullable PlanetSkillType skillType) {
+    public Map<UUID, Float> getPlayerContributions(Set<UUID> members,
+                                                   @Nullable PlanetSkillType skillType) {
         final Map<UUID, Float> contributions = new HashMap<>();
         final Collection<PlanetPointsSource<?>> sources = skillType == null
                 ? this.sources.values()
@@ -95,10 +96,10 @@ public class PlanetPoints {
         this.totalPoints += points;
     }
 
-    public @NotNull PlanetPointsSource<?> getSource(@NotNull PlanetPointsSourceType source) {
+    public PlanetPointsSource<?> getSource(PlanetPointsSourceType source) {
         return sources.computeIfAbsent(
                 source,
-                k -> source.getNewSourceSupplier().get()
+                _ -> source.getNewSourceSupplier().get()
         );
     }
 
