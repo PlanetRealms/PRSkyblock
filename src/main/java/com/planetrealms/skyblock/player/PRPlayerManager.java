@@ -570,12 +570,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         );
     }
 
-    public @NotNull List<PRPlayer> getPlayerLeaderboardSync() {
-        return this.getProjectionPlayersSync("currencies", "playerName");
-    }
-
-    public @NotNull List<PRPlayer> getPlayerPlaytimeLeaderboardSync() {
-        return this.getProjectionPlayersSync("totalPlayTimeMillis", "playerName");
+    public @NotNull List<PRPlayer> getLeaderboardPlayersSync() {
+        return this.getProjectionPlayersSync("currencies", "totalPlayTimeMillis", "playerName");
     }
 
     /**
