@@ -4,11 +4,11 @@ import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
-import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Comparator;
 import java.util.Locale;
 
@@ -27,7 +27,7 @@ public class LeaderboardHologramConfigManager extends SavingDataMapManager<Strin
     }
 
     @Override
-    public @NotNull Object getSaveObject() {
+    public Object getSaveObject() {
         return this.getValues().stream()
                 .sorted(Comparator.comparing(LeaderboardHologramConfig::id, String.CASE_INSENSITIVE_ORDER))
                 .toArray(LeaderboardHologramConfig[]::new);
@@ -35,8 +35,8 @@ public class LeaderboardHologramConfigManager extends SavingDataMapManager<Strin
 
     @Override
     public void loadSetAction(Object object) {
-        this.clear();
-        Arrays.stream((LeaderboardHologramConfig[]) object).forEach(config -> {
+        final Map<String, LeaderboardHologramConfig> configs = new LinkedHashMap<>();
+        for (LeaderboardHologramConfig config : (LeaderboardHologramConfig[]) object) {
             if (config == null || config.id() == null || !config.id().matches("[a-zA-Z0-9_-]{1,48}")
                     || config.pages() == null || config.pages().isEmpty() || config.pages().stream().anyMatch(page -> page == null || page.isBlank())
                     || config.lines() == null || config.lines().contains(null) || config.entry() == null || config.noEntry() == null
@@ -44,11 +44,11 @@ public class LeaderboardHologramConfigManager extends SavingDataMapManager<Strin
                     || config.lineSpacing() <= 0 || (config.pages().size() > 1 && config.clickWidth() <= 0))
                 throw new IllegalArgumentException("Invalid leaderboard hologram config: " + config);
 
-            final String id = config.id().toLowerCase(Locale.ROOT);
-            if (this.has(id))
+            if (configs.putIfAbsent(config.id().toLowerCase(Locale.ROOT), config) != null)
                 throw new IllegalArgumentException("Duplicate leaderboard hologram config ID: " + config.id());
+        }
 
-            this.add(id, config);
-        });
+        this.clear();
+        configs.forEach(this::add);
     }
 }
