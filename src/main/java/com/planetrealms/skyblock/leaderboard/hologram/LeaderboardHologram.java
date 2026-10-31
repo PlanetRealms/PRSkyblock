@@ -100,7 +100,7 @@ public class LeaderboardHologram extends Hologram {
             final String replacement = switch (matcher.group(1)) {
                 case "top" -> entry == null
                         ? this.config.noEntry().replace("<place>", String.valueOf(place))
-                        : formatEntry(this.config.entry(), place, entry.name(), entry.value());
+                        : formatEntry(this.config.entry(), entry.rank(), entry.name(), entry.value());
                 case "name" -> entry == null ? "" : entry.name();
                 case "value" -> entry == null ? "" : entry.value();
                 default -> "";
@@ -131,7 +131,7 @@ public class LeaderboardHologram extends Hologram {
         final LeaderboardEntry entry = leaderboard.getEntry(player);
         if (entry == null) return this.config.personalUnranked();
 
-        final int place = leaderboard.getIndex(entry) + 1;
+        final int place = leaderboard.getRank(entry);
         if (place <= 0) return this.config.personalUnranked();
 
         return formatEntry(

@@ -62,14 +62,9 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboard.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
-        for (LeaderboardEntry entry : entries) {
-            if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
-
-            this.outlinePane.addItem(this.getEntry(entry, place));
-            place++;
-        }
+        final List<AbstractLeaderboard.RankedEntry> entries = this.leaderboard.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
+        for (AbstractLeaderboard.RankedEntry rankedEntry : entries)
+            this.outlinePane.addItem(this.getEntry(rankedEntry.entry(), rankedEntry.rank()));
 
         final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
         if (this.data != null) {
@@ -77,7 +72,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                     PlanetLeaderboardEntry.forPlanetPoints(this.data) :
                     PlanetLeaderboardEntry.forPlanetPoints(this.data, PlanetSkillType.fromLeaderboardType(this.leaderboardType));
 
-            place = this.leaderboard.getIndex(entry) + 1;
+            final int place = this.leaderboard.getRank(entry);
 
             this.staticPane.addItem(this.getEntry(entry, place), slot);
         } else

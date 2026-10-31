@@ -33,27 +33,42 @@ public abstract class AbstractLeaderboard {
     }
 
     @Unmodifiable
-    public List<LeaderboardEntry> getTopEntries(int limit) {
-        final List<LeaderboardEntry> entries = this.snapshot.entries();
-        return entries.subList(0, Math.clamp(limit, 0, entries.size()));
+    public List<RankedEntry> getTopEntries(int limit) {
+        final Snapshot snapshot = this.snapshot;
+        return snapshot.entries().subList(0, Math.clamp(limit, 0, snapshot.entries().size()))
+                .stream()
+                .map(entry -> new RankedEntry(entry, snapshot.ranks().get(entry.getUniqueId())))
+                .toList();
     }
 
-    public int getIndex(LeaderboardEntry entry) {
-        return this.snapshot.positions().getOrDefault(entry.getUniqueId(), -1);
+    public int getRank(LeaderboardEntry entry) {
+        return this.snapshot.ranks().getOrDefault(entry.getUniqueId(), 0);
     }
 
     public void reload(LeaderboardLoadContext context) {
         final List<LeaderboardEntry> entries = new ArrayList<>(this.loadAction(context));
-        entries.sort(Comparator.comparingDouble(LeaderboardEntry::getValue).reversed());
+        entries.sort(Comparator.comparingDouble(LeaderboardEntry::getValue).reversed()
+                .thenComparing(LeaderboardEntry::getUniqueId));
 
-        final Map<UUID, Integer> positions = new HashMap<>();
-        for (int index = 0; index < entries.size(); index++)
-            positions.put(entries.get(index).getUniqueId(), index);
+        final Map<UUID, Integer> ranks = new HashMap<>();
+        int rank = 0;
+        double previousValue = 0;
+        for (int index = 0; index < entries.size(); index++) {
+            final LeaderboardEntry entry = entries.get(index);
+            if (index == 0 || Double.compare(entry.getValue(), previousValue) != 0)
+                rank = index + 1;
 
-        this.snapshot = new Snapshot(List.copyOf(entries), Map.copyOf(positions));
+            ranks.put(entry.getUniqueId(), rank);
+            previousValue = entry.getValue();
+        }
+
+        this.snapshot = new Snapshot(List.copyOf(entries), Map.copyOf(ranks));
+    }
+
+    public record RankedEntry(LeaderboardEntry entry, int rank) {
     }
 
     private record Snapshot(@Unmodifiable List<LeaderboardEntry> entries,
-                            @Unmodifiable Map<UUID, Integer> positions) {
+                            @Unmodifiable Map<UUID, Integer> ranks) {
     }
 }

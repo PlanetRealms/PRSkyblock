@@ -133,9 +133,10 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
             if (leaderboard == null) continue;
 
             updated.put(rank.getKey(), leaderboard.getTopEntries(rank.getValue()).stream()
-                    .map(entry -> new TopEntry(
-                            INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
-                            leaderboard.formatValue(entry.getValue())
+                    .map(rankedEntry -> new TopEntry(
+                            INSTANCE.getPlayerManager().getPlayerNameByIdSafe(rankedEntry.entry().getUniqueId()),
+                            leaderboard.formatValue(rankedEntry.entry().getValue()),
+                            rankedEntry.rank()
                     ))
                     .toList());
         }
@@ -143,6 +144,6 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
         this.entries = Map.copyOf(updated);
     }
 
-    public record TopEntry(String name, String value) {
+    public record TopEntry(String name, String value, int rank) {
     }
 }
