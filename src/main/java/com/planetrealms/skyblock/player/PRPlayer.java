@@ -16,8 +16,6 @@ import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.BoosterType;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
-import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.attribute.PlayerAttributes;
 import com.planetrealms.skyblock.player.death.PlayerDeath;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
@@ -281,13 +279,11 @@ public class PRPlayer {
         });
 
         long newValue = this.currencies.getOrDefault(economyType, 0L);
-        this.updateLeaderboardCurrencyValue(economyType, newValue);
         this.postRemoteChange();
         return newValue;
     }
 
     public void setCurrency(@NotNull PREconomyType economyType, long value) {
-        this.updateLeaderboardCurrencyValue(economyType, value);
         this.currencies.put(economyType, value);
         this.postRemoteChange();
     }
@@ -308,24 +304,12 @@ public class PRPlayer {
         this.postRemoteChange();
     }
 
-    private void updateLeaderboardCurrencyValue(@NotNull PREconomyType economyType, long newValue) {
-        INSTANCE.getLeaderboardManager().get("PLAYER_" + economyType.name())
-                .modifyEntry(
-                        LeaderboardEntry.forPlayerEconomy(this, economyType),
-                        newValue
-                );
-    }
-
     public void postRemoteChange() {
         /*
          Don't post remote changes if player is not online
          This can happen when we do a modification on an offline player and we don't need to notify other servers about it
         */
         if (Bukkit.getPlayer(this.playerId) == null) return;
-
-        final var playtimeLeaderboard = INSTANCE.getLeaderboardManager().get(LeaderboardType.PLAYER_PLAYTIME.name());
-        if (playtimeLeaderboard != null)
-            playtimeLeaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(this), this.totalPlayTimeMillis);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
