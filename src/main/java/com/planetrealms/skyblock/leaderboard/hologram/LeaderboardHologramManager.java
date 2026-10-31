@@ -16,7 +16,6 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -80,11 +79,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
         super.remove(id);
         this.saveAction();
 
-        if (this.getKeys().isEmpty() && this.refreshTask != null) {
-            this.refreshTask.cancel();
-            this.refreshTask = null;
-            this.entries = Map.of();
-        }
+        if (this.getKeys().isEmpty())
+            this.stopRefreshing();
         return true;
     }
 
@@ -102,12 +98,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
-            if (this.refreshTask != null) {
-                this.refreshTask.cancel();
-                this.refreshTask = null;
-            }
+            this.stopRefreshing();
             this.clear();
-            this.entries = Map.of();
 
             for (LeaderboardHologramData data : locations) {
                 final LeaderboardHologramConfig config = data.configId() == null ? null
@@ -134,6 +126,14 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                 : String.valueOf((int) entry.getValue());
     }
 
+    private void stopRefreshing() {
+        if (this.refreshTask != null) {
+            this.refreshTask.cancel();
+            this.refreshTask = null;
+        }
+        this.entries = Map.of();
+    }
+
     private void refresh() {
         this.refreshEntries();
         for (LeaderboardHologram hologram : this.getValues()) {
@@ -145,8 +145,9 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
     private void refreshEntries() {
         final Map<String, Integer> ranks = new HashMap<>();
         for (LeaderboardHologram hologram : this.getValues()) {
+            final int maxRank = hologram.getConfig().getMaxRank();
             for (String page : hologram.getConfig().pages())
-                ranks.merge(page, hologram.getConfig().getMaxRank(), Math::max);
+                ranks.merge(page, maxRank, Math::max);
         }
 
         final Map<String, List<TopEntry>> updated = new HashMap<>();
