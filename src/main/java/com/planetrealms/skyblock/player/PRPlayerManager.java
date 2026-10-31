@@ -488,8 +488,11 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      *
      * @throws IllegalArgumentException if duplicate player names are found
      */
-    public void loadAllBasicPlayerDataSync() {
-        final List<PRPlayer> players = this.getProjectionPlayersSync("playerName");
+    public @NotNull List<PRPlayer> getPlayerNamesProjectionSync() {
+        return this.getProjectionPlayersSync("playerName");
+    }
+
+    public void loadAllBasicPlayerData(@NotNull List<PRPlayer> players) {
         if (players.isEmpty()) {
             DEBUG_LOGGER.warn(DebugSourceImpl.PLAYER_DATA, "No players found in the database.");
             return;
