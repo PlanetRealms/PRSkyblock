@@ -51,7 +51,10 @@
         "material": "ANVIL",
         "display": "<yellow><bold>Filters",
         "lore": [
-          "<gray>Current Filter: <search_term>"
+          "<gray>Current search: <white><current_search>",
+          "",
+          "<blue>[▶] <gray>Left click to search.",
+          "<blue>[▶] <gray>Right click to clear search."
         ]
       }
     },
