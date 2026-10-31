@@ -48,7 +48,6 @@ import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfigManager;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import com.planetrealms.skyblock.loot.custom.CustomLootActionManager;
@@ -220,7 +219,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private CustomLootActionManager customLootActionManager;
     private PlanetAdvertisementManager planetAdvertisementManager;
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
-    private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
     private ItemTracker itemTracker;
@@ -434,7 +432,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customLootActionManager = new CustomLootActionManager(this, dataSavingManager, gson);
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
-        this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.fishHookInstanceManager = new FishHookInstanceManager();
         this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
@@ -555,7 +552,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-            this.customLeaderboardTypeManager.loadAction(true);
             this.leaderboardHologramConfigManager.loadAction(true);
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
