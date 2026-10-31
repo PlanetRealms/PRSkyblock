@@ -29,12 +29,16 @@ public enum AuctionOrder {
         final Map<UUID, String> sellers = new HashMap<>();
         return switch (this) {
             case NAME -> Comparator.comparing(
+                    // FIXMe the displayName is sus t me. Can't it be an empty component with just styling? Shouldn't we use the toolkit approach instead?
+                    //  test this out. It is used multiple times as well
                     item -> ColorUtils.stripColor(item.getItemStack().displayName()),
-                    String.CASE_INSENSITIVE_ORDER);
+                    String.CASE_INSENSITIVE_ORDER
+            );
             case MATERIAL -> Comparator.comparing(item -> item.getItemStack().getType().name());
             case SELLER -> Comparator.comparing(
                     item -> sellers.computeIfAbsent(item.getSellerId(), _ -> item.getSellerName()),
-                    String.CASE_INSENSITIVE_ORDER);
+                    String.CASE_INSENSITIVE_ORDER
+            );
             case NEWEST -> Comparator.comparingLong(AuctionHouseItem::getExpireTimestamp).reversed();
             case OLDEST -> Comparator.comparingLong(AuctionHouseItem::getExpireTimestamp);
             case MOST_EXPENSIVE -> Comparator.comparingLong(AuctionHouseItem::getPrice).reversed();

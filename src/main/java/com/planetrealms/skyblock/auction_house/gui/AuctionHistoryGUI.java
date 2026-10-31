@@ -23,7 +23,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.commons.lang3.Strings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -33,6 +33,7 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class AuctionHistoryGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final AuctionHistoryManager historyManager = INSTANCE.getAuctionHistoryManager();
@@ -41,10 +42,10 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
 
-    private final @NotNull PRPlayer player;
+    private final PRPlayer player;
     private @Nullable String searchTerm;
 
-    public AuctionHistoryGUI(@NotNull PRPlayer player, @Nullable String searchTerm) {
+    public AuctionHistoryGUI(PRPlayer player, @Nullable String searchTerm) {
         super("auction_history");
         this.player = player;
         this.searchTerm = searchTerm;
@@ -104,10 +105,12 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                     if (event.isRightClick()) {
                         this.searchTerm = null;
                         if (this.itemsPane.getPages() > 0)
-            this.itemsPane.setPage(0);
+                            this.itemsPane.setPage(0);
                         this.clearResolvers();
-                        this.addResolver(Placeholder.parsed("search_term",
-                                AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()));
+                        this.addResolver(Placeholder.parsed(
+                                "search_term",
+                                AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()
+                        ));
                         this.updateTitle();
                         this.updateDefaults();
                         return;
@@ -144,7 +147,8 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                _ -> {}
+                _ -> {
+                }
         );
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);
