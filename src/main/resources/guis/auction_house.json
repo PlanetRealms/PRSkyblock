@@ -61,7 +61,11 @@
         "material": "ANVIL",
         "display": "<yellow><bold>Filters",
         "lore": [
-          "<gray>Current Filter: <search_term>"
+          "<gray>Current search: <white><current_search>",
+          "",
+          "<blue>[▶] <gray>Left click to search.",
+          "<blue>[▶] <gray>Right click to clear search.",
+          "<blue>[▶] <gray>Shift-right click to reset all filters."
         ]
       }
     },
@@ -72,16 +76,6 @@
         "display": "<yellow><bold>Auction History",
         "lore": [
           "<gray>Click here to view all recently sold auctions!"
-        ]
-      }
-    },
-    "info": {
-      "slot": 53,
-      "itemBuilder": {
-        "material": "BOOK",
-        "display": "<yellow><bold>Auction Info",
-        "lore": [
-          "<gray>Sell items with /ah sell <Price>!"
         ]
       }
     },
@@ -97,6 +91,34 @@
       "itemBuilder": {
         "material": "ARROW",
         "display": "<green>Next Page"
+      }
+    },
+    "category": {
+      "slot": 47,
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<yellow><bold>Category",
+        "lore": [
+          "<gray>Selected: <white><selected_category>",
+          "",
+          "<blue>[▶] <gray>Left click for next category.",
+          "<blue>[▶] <gray>Right click for previous category.",
+          "<blue>[▶] <gray>Shift-right click to reset."
+        ]
+      }
+    },
+    "sort": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "HOPPER",
+        "display": "<yellow><bold>Items Order",
+        "lore": [
+          "<gray>Selected: <white><selected_order>",
+          "",
+          "<blue>[▶] <gray>Left click for next order.",
+          "<blue>[▶] <gray>Right click for previous order.",
+          "<blue>[▶] <gray>Shift-right click to reset."
+        ]
       }
     }
   }
