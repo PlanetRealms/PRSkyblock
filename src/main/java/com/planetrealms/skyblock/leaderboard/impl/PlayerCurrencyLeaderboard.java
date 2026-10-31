@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.leaderboard.impl;
 
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
+import com.planetrealms.skyblock.leaderboard.LeaderboardLoadContext;
 import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -24,8 +25,8 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public void loadAction() {
-        for (PRPlayer player : this.playerManager.getPlayerLeaderboard()) {
+    public void loadAction(LeaderboardLoadContext context) {
+        for (PRPlayer player : this.playerManager.getPlayerLeaderboardSync()) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(player, this.economyType);
             this.addEntry(entry);
         }
