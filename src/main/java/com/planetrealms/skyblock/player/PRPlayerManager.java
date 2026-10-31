@@ -488,8 +488,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      *
      * @throws IllegalArgumentException if duplicate player names are found
      */
-    public void loadAllBasicPlayerData() {
-        final List<PRPlayer> players = this.getProjectionPlayers("playerName");
+    public void loadAllBasicPlayerDataSync() {
+        final List<PRPlayer> players = this.getProjectionPlayersSync("playerName");
         if (players.isEmpty()) {
             DEBUG_LOGGER.warn(DebugSourceImpl.PLAYER_DATA, "No players found in the database.");
             return;
@@ -531,7 +531,10 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         );
     }
 
-    private List<PRPlayer> getProjectionPlayers(String... fields) {
+    private List<PRPlayer> getProjectionPlayersSync(String... fields) {
+        if (Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Player projections must run off the main thread");
+
         try (MorphiaCursor<PRPlayer> iterator = this.getDatastore().find(
                         PRPlayer.class,
                         new FindOptions()
@@ -564,12 +567,12 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         );
     }
 
-    public @NotNull List<PRPlayer> getPlayerLeaderboard() {
-        return this.getProjectionPlayers("currencies", "playerName");
+    public @NotNull List<PRPlayer> getPlayerLeaderboardSync() {
+        return this.getProjectionPlayersSync("currencies", "playerName");
     }
 
-    public @NotNull List<PRPlayer> getPlayerPlaytimeLeaderboard() {
-        return this.getProjectionPlayers("totalPlayTimeMillis", "playerName");
+    public @NotNull List<PRPlayer> getPlayerPlaytimeLeaderboardSync() {
+        return this.getProjectionPlayersSync("totalPlayTimeMillis", "playerName");
     }
 
     /**
