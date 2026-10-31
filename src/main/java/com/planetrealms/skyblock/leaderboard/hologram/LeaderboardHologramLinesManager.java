@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
@@ -24,10 +23,9 @@ public class LeaderboardHologramLinesManager {
 
     public void refresh() {
         final Map<String, Integer> ranks = new HashMap<>();
-        for (LeaderboardHologramType type : LeaderboardHologramType.values()) {
-            final var config = LeaderboardConfig.getHologram(type);
-            for (String page : config.pages())
-                ranks.merge(page, config.getMaxRank(), Math::max);
+        for (LeaderboardHologram hologram : INSTANCE.getLeaderboardHologramManager().getValues()) {
+            for (String page : hologram.getPages())
+                ranks.merge(page, hologram.getConfig().getMaxRank(), Math::max);
         }
 
         final Map<String, List<TopEntry>> updated = new HashMap<>();
