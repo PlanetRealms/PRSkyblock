@@ -46,14 +46,6 @@ public class LeaderboardHologram extends Hologram {
         this.lastPageClicks.remove(playerId);
     }
 
-    private int getPageIndex(Player player) {
-        return this.playerPages.getOrDefault(player.getUniqueId(), 0);
-    }
-
-    private String getCurrentLeaderboardName(Player player) {
-        return this.config.pages().get(this.getPageIndex(player));
-    }
-
     public void nextPage(Player player) {
         if (this.config.pages().size() <= 1 || !this.isShownFor(player)) return;
 
@@ -94,7 +86,8 @@ public class LeaderboardHologram extends Hologram {
     }
 
     private String formatLine(String text, Player player) {
-        final String leaderboardName = this.getCurrentLeaderboardName(player);
+        final int pageIndex = this.playerPages.getOrDefault(player.getUniqueId(), 0);
+        final String leaderboardName = this.config.pages().get(pageIndex);
 
         final Matcher matcher = RANK_PLACEHOLDER.matcher(text);
         final StringBuilder result = new StringBuilder();
@@ -114,10 +107,9 @@ public class LeaderboardHologram extends Hologram {
         }
         matcher.appendTail(result);
 
-        final int pageIndex = this.getPageIndex(player);
         String formatted = result.toString();
         if (formatted.contains("<personal>"))
-            formatted = formatted.replace("<personal>", this.getPersonalLine(player));
+            formatted = formatted.replace("<personal>", this.getPersonalLine(player, leaderboardName));
 
         formatted = formatted
                 .replace("<hologram_id>", this.hologramData.id())
@@ -130,8 +122,7 @@ public class LeaderboardHologram extends Hologram {
         return ColorUtils.toColoredLegacy(formatted);
     }
 
-    private String getPersonalLine(Player player) {
-        final String leaderboardName = this.getCurrentLeaderboardName(player);
+    private String getPersonalLine(Player player, String leaderboardName) {
         final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardName);
         if (leaderboard == null) return this.config.personalUnranked();
 
