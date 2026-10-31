@@ -125,7 +125,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 "filter",
-                new TagResolver[]{Placeholder.parsed("current_search", this.getSearchDisplay())},
+                new TagResolver[]{Placeholder.parsed("current_search", this.searchTerm == null ? "None" : this.searchTerm)},
                 event -> {
                     final Player clicker = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(clicker);
@@ -210,15 +210,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                         }))
         );
 
-        this.setButton(
-                this.optionsPane,
-                "info",
-                new TagResolver[0],
-                event -> {}
-        );
-
         this.addPane(Slot.fromIndex(0), this.optionsPane);
-
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);
     }
