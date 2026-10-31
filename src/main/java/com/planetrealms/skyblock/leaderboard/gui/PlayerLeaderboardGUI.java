@@ -60,18 +60,15 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboard.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
+        final List<AbstractLeaderboard.RankedEntry> entries = this.leaderboard.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
 
-        for (LeaderboardEntry entry : entries) {
-            if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
-            this.outlinePane.addItem(this.getEntry(entry, place++));
-        }
+        for (AbstractLeaderboard.RankedEntry rankedEntry : entries)
+            this.outlinePane.addItem(this.getEntry(rankedEntry.entry(), rankedEntry.rank()));
 
         final LeaderboardEntry ownEntry = this.type == LeaderboardType.PLAYER_MONEY
                 ? LeaderboardEntry.forPlayerEconomy(this.player, PREconomyType.MONEY)
                 : LeaderboardEntry.forPlayerPlaytime(this.player);
-        place = this.leaderboard.getIndex(ownEntry) + 1;
+        final int place = this.leaderboard.getRank(ownEntry);
 
         this.staticPane.addItem(
                 this.getEntry(ownEntry, place), 
