@@ -14,16 +14,17 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 public enum LeaderboardType {
     // Player Leaderboards
-    PLAYER_MONEY(new PlayerCurrencyLeaderboard(PREconomyType.MONEY)),
-    PLAYER_PLAYTIME(new PlayerPlaytimeLeaderboard()),
+    PLAYER_MONEY("Money", new PlayerCurrencyLeaderboard(PREconomyType.MONEY)),
+    PLAYER_PLAYTIME("Playtime", new PlayerPlaytimeLeaderboard()),
 
     // Planet Leaderboards
-    PLANET_TOTAL_POINTS(new PlanetTotalPointsLeaderboard()),
-    PLANET_MINING(new PlanetSkillLeaderboard(PlanetSkillType.MINING)),
-    PLANET_FARMING(new PlanetSkillLeaderboard(PlanetSkillType.FARMING)),
-    PLANET_SLAYING(new PlanetSkillLeaderboard(PlanetSkillType.SLAYING)),
-    PLANET_FISHING(new PlanetSkillLeaderboard(PlanetSkillType.FISHING));
+    PLANET_TOTAL_POINTS("Total Points", new PlanetTotalPointsLeaderboard()),
+    PLANET_MINING("Mining", new PlanetSkillLeaderboard(PlanetSkillType.MINING)),
+    PLANET_FARMING("Farming", new PlanetSkillLeaderboard(PlanetSkillType.FARMING)),
+    PLANET_SLAYING("Slaying", new PlanetSkillLeaderboard(PlanetSkillType.SLAYING)),
+    PLANET_FISHING("Fishing", new PlanetSkillLeaderboard(PlanetSkillType.FISHING));
 
+    private final @NotNull String displayName;
     private final @NotNull AbstractLeaderboard leaderboard;
 
     // Planet holograms and the leaderboard GUI use this page order.
