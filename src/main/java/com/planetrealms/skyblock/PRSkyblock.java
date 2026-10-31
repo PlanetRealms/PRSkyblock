@@ -269,9 +269,9 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         PaperUsageCommandTree.INCORRECT_USAGE_MSG = PRMessages.COMMAND_INCORRECT_USAGE.get();
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
-        // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
-        this.initializeMessageQueue().thenAccept(_ ->
-                taskScheduler.schedule(Tasks.sync(this, _ -> {
+        this.initializeMessageQueue().thenAccept(_ -> {
+            this.playerManager.loadAllBasicPlayerDataSync();
+            taskScheduler.schedule(Tasks.sync(this, _ -> {
                     CommandAPI.unregister("gamemode");
 
                     this.commands.addAll(PRAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
@@ -289,8 +289,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
                     this.serverStartupManager.informServerStartup();
-                }))
-        ).exceptionally(throwable -> {
+                }));
+        }).exceptionally(throwable -> {
             DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
@@ -565,7 +565,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     }
 
     private void loadDataAfterMessageQueueIsInitiated() {
-        this.playerManager.loadAllBasicPlayerData();
         this.playerManager.loadPlayerToPlanetMap();
         // because if other server just now changes the planet tag or something, 
         // we want to be able to receive the change msg on the queue or have db updated before we load this map in.
