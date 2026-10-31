@@ -146,5 +146,4 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
             ));
         }
     }
-
 }
