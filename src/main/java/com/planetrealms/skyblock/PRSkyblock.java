@@ -49,6 +49,7 @@ import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
 import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfigManager;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import com.planetrealms.skyblock.loot.custom.CustomLootActionManager;
 import com.planetrealms.skyblock.loot.table.LootTableManager;
@@ -193,6 +194,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetSkillManager planetSkillManager;
     private LeaderboardManager leaderboardManager;
     private LeaderboardHologramManager leaderboardHologramManager;
+    private LeaderboardHologramConfigManager leaderboardHologramConfigManager;
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
@@ -406,6 +408,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.GUIConfigManager = new GUIConfigManager(this, dataSavingManager, gson);
         this.planetSkillManager = new PlanetSkillManager(this, dataSavingManager, gson);
         this.leaderboardManager = new LeaderboardManager();
+        this.leaderboardHologramConfigManager = new LeaderboardHologramConfigManager(this, dataSavingManager, gson);
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
         this.seasonInfoManager = new SeasonInfoManager(this, dataSavingManager, gson);
@@ -553,6 +556,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.customLeaderboardTypeManager.loadAction(true);
+            this.leaderboardHologramConfigManager.loadAction(true);
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
             this.petSkinShardConfigManager.loadFilesAction();
