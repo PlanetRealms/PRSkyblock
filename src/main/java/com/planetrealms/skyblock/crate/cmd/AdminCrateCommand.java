@@ -42,38 +42,47 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("setreward"),
                         new CrateArgument(),
-                        new StringArgument("reward").executesPlayer(this::setReward)
+                        new StringArgument("reward")
+                                .executesPlayer(this::setReward)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("editreward"),
                         new CrateArgument(),
-                        new StringArgument("reward").executesPlayer(this::editReward)
+                        new StringArgument("reward")
+                                .executesPlayer(this::editReward)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("give"),
                         new CrateArgument(),
-                        new StringArgument("reward").executesPlayer(this::giveReward)
+                        new StringArgument("reward")
+                                .executesPlayer(this::giveReward)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("givekey"),
                         new CrateArgument(),
                         new EntitySelectorArgument.OnePlayer("target"),
-                        new IntegerArgument("amount", 1, 4096).executes(this::giveKey)
+                        new IntegerArgument("amount", 1, 4096)
+                                .executes(this::giveKey)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("place"),
-                        new CrateArgument().executesPlayer(this::place)
+                        new CrateArgument()
+                                .executesPlayer(this::place)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("remove"),
-                        new CrateArgument().executesPlayer(this::remove)
+                        new CrateArgument()
+                                .executesPlayer(this::remove)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("setshards"),
                         new CrateArgument(),
-                        new IntegerArgument("amount", 0).executesPlayer(this::setShards)
+                        new IntegerArgument("amount", 0)
+                                .executesPlayer(this::setShards)
                 )
-                .then(new LiteralArgument("reload").executes(this::reload));
+                .then(new LiteralArgument("reload")
+                        .executes(this::reload)
+                );
     }
 
     private @Nullable CrateReward getReward(Player player, CommandArguments args) {
@@ -98,8 +107,9 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
         try {
             this.crateConfigManager.setRewardItems(crate, reward, contents);
-            sender.sendMessage(ColorUtils.color("<green>Saved " + contents.length
-                    + " item stacks for " + crate.id() + "/" + reward.getId() + "."));
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Saved " + contents.length + " item stacks for " + crate.id() + "/" + reward.getId() + "."
+            ));
         } catch (IOException exception) {
             sender.sendMessage(ColorUtils.color("<red>Failed to save reward: " + exception.getMessage()));
         }
@@ -109,27 +119,26 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final CrateReward reward = this.getReward(sender, args);
         if (reward == null) return;
 
-        final ItemStack[] contents = reward.getItems();
+        final @Nullable ItemStack[] contents = reward.getItems();
         final ItemStack[] storage = new ItemStack[sender.getInventory().getStorageContents().length];
-        if (contents != null && contents.length > storage.length) {
+        if (contents.length > storage.length) {
             sender.sendMessage(ColorUtils.color("<red>Reward exceeds inventory storage capacity."));
             return;
         }
 
-        if (contents != null)
-            for (int i = 0; i < contents.length; i++)
-                storage[i] = contents[i] == null ? null : contents[i].clone();
+        for (int i = 0; i < contents.length; i++)
+            storage[i] = contents[i] == null ? null : contents[i].clone();
 
         sender.getInventory().setStorageContents(storage);
-        sender.sendMessage(ColorUtils.color("<yellow>Loaded reward into inventory. Previous storage contents were replaced."));
+        sender.sendMessage(ColorUtils.color("<yellow>Loaded rewards into inventory. Previous inventory contents were replaced."));
     }
 
     private void giveReward(Player sender, CommandArguments args) {
         final CrateReward reward = this.getReward(sender, args);
         if (reward == null) return;
 
-        final ItemStack[] items = reward.getItems();
-        if (items == null || items.length == 0) {
+        final @Nullable ItemStack[] items = reward.getItems();
+        if (items.length == 0) {
             sender.sendMessage(ColorUtils.color("<red>This reward has no saved items."));
             return;
         }
@@ -141,15 +150,20 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         }
 
         final CrateConfig crate = args.getUnchecked(0);
+        assert crate != null;
+
         PlayerItemDelivery.deliver(prPlayer, Arrays.asList(items));
-        sender.sendMessage(ColorUtils.color("<green>Gave the saved items for " + crate.id() + "/"
-                + reward.getId() + ". Any overflow is available via /lostitems."));
+        sender.sendMessage(ColorUtils.color(
+                "<green>Gave the saved items for " + crate.id() + "/"
+                        + reward.getId() + ". Any overflow is available via /lostitems."
+        ));
     }
 
     private void giveKey(CommandSender sender, CommandArguments args) {
         final CrateConfig crate = args.getUnchecked(0);
         final Player target = args.getUnchecked(1);
         final int amount = args.getUnchecked(2);
+        assert crate != null && target != null;
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
         if (prPlayer == null) {
@@ -163,15 +177,20 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
             keys.add(CrateKey.create(crate, Math.min(remaining, stackSize)));
 
         PlayerItemDelivery.deliver(prPlayer, keys);
-        sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + crate.displayName()
-                + " <green>keys to " + target.getName() + "."));
+        sender.sendMessage(ColorUtils.color(
+                "<green>Gave " + amount + " " + crate.displayName() + " <green>keys to " + target.getName() + "."
+        ));
         if (!sender.equals(target))
-            target.sendMessage(ColorUtils.color("<green>Received " + amount + " " + crate.displayName()
-                    + " <green>keys. Any overflow is available in /lostitems."));
+            target.sendMessage(ColorUtils.color(
+                    "<green>Received " + amount + " " + crate.displayName()
+                            + " <green>keys. Any overflow is available in /lostitems."
+            ));
     }
 
     private void place(Player sender, CommandArguments args) {
         final CrateConfig crate = args.getUnchecked(0);
+        assert crate != null;
+
         final var location = sender.getLocation();
         final LocationData data = new LocationData(
                 location.getWorld().getName(),
@@ -195,13 +214,15 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
     private void remove(Player sender, CommandArguments args) {
         final CrateConfig crate = args.getUnchecked(0);
+        assert crate != null;
+
         final var here = sender.getLocation();
         final LocationData nearest = crate.locations().stream()
                 .filter(loc -> here.getWorld().getName().equals(loc.worldName()))
                 .min(Comparator.comparingDouble(loc ->
                         Math.pow(loc.x() - here.getX(), 2)
-                        + Math.pow(loc.y() - here.getY(), 2)
-                        + Math.pow(loc.z() - here.getZ(), 2)))
+                                + Math.pow(loc.y() - here.getY(), 2)
+                                + Math.pow(loc.z() - here.getZ(), 2)))
                 .orElse(null);
 
         if (nearest == null || Math.pow(nearest.x() - here.getX(), 2)
@@ -213,6 +234,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
         final List<LocationData> locations = new ArrayList<>(crate.locations());
         locations.remove(nearest);
+
         try {
             this.crateConfigManager.saveLocations(crate, locations);
             INSTANCE.getCrateModelManager().reload();
@@ -225,6 +247,8 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
     private void setShards(Player sender, CommandArguments args) {
         final CrateConfig crate = args.getUnchecked(0);
         final int amount = args.getUnchecked(1);
+        assert crate != null;
+
         final PRPlayer player = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
         if (player == null) return;
 
@@ -237,6 +261,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         INSTANCE.getCrateModelManager().reload();
         sender.sendMessage(ColorUtils.color(loaded
                 ? "<green>Crate configs reloaded."
-                : "<red>Some crate configs failed to load. Check the console."));
+                : "<red>Some crate configs failed to load. Check the console."
+        ));
     }
 }
