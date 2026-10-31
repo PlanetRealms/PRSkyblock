@@ -21,9 +21,7 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
 
         final RemotePlayerData data = event.getData();
 
-        if (!event.isUnloading()) {
-            this.playerManager.addOnlinePlayer(event.getOriginServerId(), data);
-            this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());
-        }
+        this.playerManager.addOnlinePlayer(event.getOriginServerId(), data);
+        this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());
     }
 }
