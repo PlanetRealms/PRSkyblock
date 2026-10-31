@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.leaderboard.impl;
 
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
+import com.planetrealms.skyblock.leaderboard.LeaderboardLoadContext;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -27,8 +28,8 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public void loadAction() {
-        for (PlanetData planetData : INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
+    public void loadAction(LeaderboardLoadContext context) {
+        for (PlanetData planetData : context.planets()) {
             final PlanetLeaderboardEntry entry = PlanetLeaderboardEntry.forPlanetPoints(planetData, this.skillType);
             this.addEntry(entry);
         }
