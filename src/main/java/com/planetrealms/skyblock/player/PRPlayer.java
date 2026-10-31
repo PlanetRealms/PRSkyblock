@@ -141,7 +141,6 @@ public class PRPlayer {
     @Setter
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
-    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     @Getter(AccessLevel.NONE)
     private volatile @NotNull ConcurrentHashMap<@NotNull String, @NotNull String> playerVariables = new ConcurrentHashMap<>();
     @Setter
@@ -231,25 +230,6 @@ public class PRPlayer {
 
         if (this.playerVariables.remove(key) != null)
             this.postRemoteChange();
-    }
-
-    public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
-        return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
-    }
-
-    public void setCustomLeaderboardValue(@NotNull String customLeaderboard, double value) {
-        INSTANCE.getLeaderboardManager().getLeaderboard(customLeaderboard).modifyEntry(
-                LeaderboardEntry.forCustomLeaderboard(this, customLeaderboard),
-                value
-        );
-
-        this.customLeaderboardValues.put(customLeaderboard, value);
-        this.postRemoteChange();
-    }
-
-    @UnmodifiableView
-    public @NotNull Map<@NotNull String, @NotNull Double> getCustomLeaderboardValues() {
-        return Collections.unmodifiableMap(this.customLeaderboardValues);
     }
 
     @UnmodifiableView
