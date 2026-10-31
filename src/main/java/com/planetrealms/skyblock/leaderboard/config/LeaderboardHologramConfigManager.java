@@ -7,10 +7,10 @@ import com.planetrealms.skyblock.PRSkyblock;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @NotNullByDefault
 public class LeaderboardHologramConfigManager extends SavingDataMapManager<String, LeaderboardHologramConfig> {
@@ -35,20 +35,10 @@ public class LeaderboardHologramConfigManager extends SavingDataMapManager<Strin
 
     @Override
     public void loadSetAction(Object object) {
-        final Map<String, LeaderboardHologramConfig> configs = new LinkedHashMap<>();
-        for (LeaderboardHologramConfig config : (LeaderboardHologramConfig[]) object) {
-            if (config == null || config.id() == null || !config.id().matches("[a-zA-Z0-9_-]{1,48}")
-                    || config.pages() == null || config.pages().isEmpty() || config.pages().stream().anyMatch(page -> page == null || page.isBlank())
-                    || config.lines() == null || config.lines().contains(null) || config.entry() == null || config.noEntry() == null
-                    || config.personalEntry() == null || config.personalUnranked() == null
-                    || config.lineSpacing() <= 0 || (config.pages().size() > 1 && config.clickWidth() <= 0))
-                throw new IllegalArgumentException("Invalid leaderboard hologram config: " + config);
-
-            if (configs.putIfAbsent(config.id().toLowerCase(Locale.ROOT), config) != null)
-                throw new IllegalArgumentException("Duplicate leaderboard hologram config ID: " + config.id());
-        }
-
-        this.clear();
-        configs.forEach(this::add);
+        final LeaderboardHologramConfig[] configs = (LeaderboardHologramConfig[]) object;
+        this.set(Arrays.stream(configs)
+                .map(config -> Map.entry(config.id().toLowerCase(), config))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))
+        );
     }
 }
