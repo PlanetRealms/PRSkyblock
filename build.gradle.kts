@@ -119,3 +119,47 @@ publishing {
 tasks.test {
     useJUnitPlatform()
 }
+
+
+// Leaderboard benchmarks are kept outside the production jar and regular test task.
+val jmhSourceSet = sourceSets.create("jmh") {
+    java.srcDir("src/jmh/java")
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+    runtimeClasspath += output + compileClasspath + sourceSets.main.get().runtimeClasspath
+}
+
+dependencies {
+    add(jmhSourceSet.implementationConfigurationName, "org.openjdk.jmh:jmh-core:1.37")
+    add(jmhSourceSet.annotationProcessorConfigurationName, "org.openjdk.jmh:jmh-generator-annprocess:1.37")
+    add(jmhSourceSet.implementationConfigurationName, "org.mongodb:mongodb-driver-sync:5.5.1")
+}
+
+tasks.register<JavaExec>("benchmarkLeaderboards") {
+    group = "verification"
+    description = "Benchmark leaderboard sorting and snapshot construction with JMH"
+    dependsOn(jmhSourceSet.classesTaskName)
+    classpath = jmhSourceSet.runtimeClasspath
+    mainClass.set("org.openjdk.jmh.Main")
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(javaVersion))
+    })
+
+    val options = providers.gradleProperty("benchmarkArgs").orNull
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?.split(Regex("\\s+"))
+        ?: listOf("-wi", "2", "-i", "4", "-w", "2s", "-r", "3s", "-f", "1", "-prof", "gc")
+
+    args("com.planetrealms.skyblock.benchmark.LeaderboardRankingBenchmark", *options.toTypedArray())
+}
+
+tasks.register<JavaExec>("probeLeaderboardMongo") {
+    group = "verification"
+    description = "Read-only MongoDB projection latency probe (requires PR_BENCH_MONGO_URI and PR_BENCH_MONGO_DATABASE)"
+    dependsOn(jmhSourceSet.classesTaskName)
+    classpath = jmhSourceSet.runtimeClasspath
+    mainClass.set("com.planetrealms.skyblock.benchmark.LeaderboardMongoProbe")
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(javaVersion))
+    })
+}
