@@ -5,11 +5,15 @@ import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.event.ProtocolRPCEventSubscriber;
 import com.planetrealms.protocol.event.player.connection.DownstreamPlayerUnloadRequestEvent;
 import com.planetrealms.protocol.event.player.connection.UpstreamPlayerUnloadedEvent;
+import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
+import com.planetrealms.skyblock.leaderboard.LeaderboardType;
+import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
+import com.planetrealms.skyblock.player.remote.event.RemotePlayerPlaytimeUpdateEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -41,6 +45,12 @@ public class DownstreamPlayerUnloadRequestListener implements ProtocolRPCEventSu
 
         new PRPlayerQuitEvent(prPlayer, event.isSwitchingServers()).callEvent();
 
+        final long playtime = prPlayer.getTotalPlayTimeMillis();
+        final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+        if (leaderboard != null)
+            leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(prPlayer), playtime);
+
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerPlaytimeUpdateEvent(playerId, playtime));
         this.playerManager.saveValue(prPlayer);
 
         return CompletableFuture.completedFuture(
