@@ -43,12 +43,6 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                 }
             }
 
-            if (current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
-                final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
-                if (leaderboard != null)
-                    leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(current), data.getTotalPlayTimeMillis());
-            }
-
             for (CustomLeaderboardType leaderboardType : INSTANCE.getCustomLeaderboardTypeManager().getValues()) {
                 final String leaderboardName = leaderboardType.getLeaderboardType();
 
@@ -65,7 +59,15 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
             }
         }
 
-        this.playerManager.addOnlinePlayer(event.getOriginServerId(), data);
-        this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());
+        if (current == null || current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+            if (leaderboard != null)
+                leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(data), data.getTotalPlayTimeMillis());
+        }
+
+        if (!event.isUnloading()) {
+            this.playerManager.addOnlinePlayer(event.getOriginServerId(), data);
+            this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());
+        }
     }
 }
