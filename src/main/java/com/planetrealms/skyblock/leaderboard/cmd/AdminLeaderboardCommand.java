@@ -115,17 +115,12 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
 
         for (LeaderboardHologram hologram : holograms) {
             final LeaderboardHologramData data = hologram.getHologramData();
-            final Location location = LocationDataParser.toBukkitLocation(data.locationData());
-            final String world = location.getWorld() == null ? "unknown" : location.getWorld().getName();
-            final String coords = location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
 
             sender.sendMessage(ColorUtils.color(
-                    "<yellow><id> <gray>(<type>) <dark_gray>- <white><world> <gray>(<coords>) "
+                    "<yellow><id> <gray>(<type>) "
                             + "<remove><red>[Remove]</red></remove> <teleport><aqua>[TP]</aqua></teleport>",
                     Placeholder.unparsed("id", data.id()),
                     Placeholder.unparsed("type", data.configId()),
-                    Placeholder.unparsed("world", world),
-                    Placeholder.unparsed("coords", coords),
                     Placeholder.styling(
                             "remove",
                             ClickEvent.suggestCommand("/adminleaderboard hologram remove " + data.id()),
@@ -138,9 +133,8 @@ public class AdminLeaderboardCommand extends PaperUsageCommandTree {
                             "teleport",
                             ClickEvent.suggestCommand("/adminleaderboard hologram tp " + data.id()),
                             HoverEvent.showText(ColorUtils.color(
-                                    "<gray>Suggest teleport to <world> at <coords>",
-                                    Placeholder.unparsed("world", world),
-                                    Placeholder.unparsed("coords", coords)
+                                    "<gray>Suggest teleport to <id>",
+                                    Placeholder.unparsed("id", data.id())
                             ))
                     )
             ));
