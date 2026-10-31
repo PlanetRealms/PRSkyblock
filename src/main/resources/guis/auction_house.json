@@ -24,7 +24,9 @@
         "display": "<yellow><bold>Your Auctions",
         "lore": [
           "<gray>Click here to view all of the items you",
-          "<gray>are currently selling on the auction."
+          "<gray>are currently selling on the auction.",
+          "",
+          "<gray>List an item with <yellow>/ah sell [price]"
         ]
       }
     },
