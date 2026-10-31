@@ -22,6 +22,7 @@ public enum PlanetSkillType {
             case PLANET_MINING -> MINING;
             case PLANET_FARMING -> FARMING;
             case PLANET_SLAYING -> SLAYING;
+            case PLANET_FISHING -> FISHING;
             default -> null;
         };
     }

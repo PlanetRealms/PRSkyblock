@@ -48,8 +48,7 @@ public class CustomActionManager
                 Map.entry("PLANET_BANK_MODIFY", new PlanetBankModifyAction()),
                 Map.entry("CLOSE_INVENTORY", new CloseInventoryAction()),
                 Map.entry("OPEN_GUI", new OpenGUIAction()),
-                Map.entry("PLAYER_COMMAND", new PlayerCommandAction()),
-                Map.entry("OPEN_LEADERBOARD", new OpenLeaderboardAction())
+                Map.entry("PLAYER_COMMAND", new PlayerCommandAction())
         )));
     }
 

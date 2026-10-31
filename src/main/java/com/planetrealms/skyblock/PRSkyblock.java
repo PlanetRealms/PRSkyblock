@@ -48,7 +48,7 @@ import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
 import com.planetrealms.skyblock.kit.config.KitConfigManager;
 import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfigManager;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import com.planetrealms.skyblock.loot.custom.CustomLootActionManager;
 import com.planetrealms.skyblock.loot.table.LootTableManager;
@@ -193,6 +193,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetSkillManager planetSkillManager;
     private LeaderboardManager leaderboardManager;
     private LeaderboardHologramManager leaderboardHologramManager;
+    private LeaderboardHologramConfigManager leaderboardHologramConfigManager;
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
@@ -218,7 +219,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private CustomLootActionManager customLootActionManager;
     private PlanetAdvertisementManager planetAdvertisementManager;
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
-    private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
     private ItemTracker itemTracker;
@@ -266,9 +266,10 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         PaperUsageCommandTree.INCORRECT_USAGE_MSG = PRMessages.COMMAND_INCORRECT_USAGE.get();
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
-        // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
-        this.initializeMessageQueue().thenAccept(_ ->
-                taskScheduler.schedule(Tasks.sync(this, _ -> {
+        this.initializeMessageQueue().thenAcceptAsync(_ -> {
+            final var playerNames = this.playerManager.getPlayerNamesProjectionSync();
+            taskScheduler.schedule(Tasks.sync(this, _ -> {
+                    this.playerManager.loadAllBasicPlayerData(playerNames);
                     CommandAPI.unregister("gamemode");
 
                     this.commands.addAll(PRAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
@@ -284,8 +285,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
                     this.serverStartupManager.informServerStartup();
-                }))
-        ).exceptionally(throwable -> {
+                }));
+        }).exceptionally(throwable -> {
             DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
@@ -401,6 +402,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.GUIConfigManager = new GUIConfigManager(this, dataSavingManager, gson);
         this.planetSkillManager = new PlanetSkillManager(this, dataSavingManager, gson);
         this.leaderboardManager = new LeaderboardManager();
+        this.leaderboardHologramConfigManager = new LeaderboardHologramConfigManager(this, dataSavingManager, gson);
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
         this.seasonInfoManager = new SeasonInfoManager(this, dataSavingManager, gson);
@@ -426,7 +428,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customLootActionManager = new CustomLootActionManager(this, dataSavingManager, gson);
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
-        this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.fishHookInstanceManager = new FishHookInstanceManager();
         this.itemTracker = new ItemTracker(mongoDatastore);
         this.serverStartupManager = new ServerStartupManager();
@@ -548,7 +549,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-            this.customLeaderboardTypeManager.loadAction(true);
+            this.leaderboardHologramConfigManager.loadAction(true);
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
             this.petSkinShardConfigManager.loadFilesAction();
@@ -561,7 +562,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     }
 
     private void loadDataAfterMessageQueueIsInitiated() {
-        this.playerManager.loadAllBasicPlayerData();
         this.playerManager.loadPlayerToPlanetMap();
         // because if other server just now changes the planet tag or something, 
         // we want to be able to receive the change msg on the queue or have db updated before we load this map in.

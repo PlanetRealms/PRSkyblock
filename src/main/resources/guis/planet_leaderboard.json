@@ -10,7 +10,7 @@
   ],
   "ownEntrySlot": 39,
   "maxLeaderboardEntries": 10,
-  "memberEntry": "<aqua>* <white><name>",
+  "memberEntry": "<aqua>* <white><name> <gray>- <gold><points>",
   "entryColors": {
     "1": "<#F54927>",
     "2": "<#32D627>",

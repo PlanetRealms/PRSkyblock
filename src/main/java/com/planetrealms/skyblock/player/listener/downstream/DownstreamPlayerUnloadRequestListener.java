@@ -11,7 +11,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,13 +30,9 @@ public class DownstreamPlayerUnloadRequestListener implements ProtocolRPCEventSu
 
         final PRPlayer prPlayer = this.playerManager.getAndRemove(playerId);
 
-        final Player player = Bukkit.getPlayer(event.getPlayerId());
-        final World world = player.getWorld();
-
-        final PlanetInstance instance = this.planetManager.getInstanceFromWorld(world.getName());
-        UUID lastPlanet = null;
-        if (instance != null)
-            lastPlanet = instance.getPlanetId();
+        final Player player = Bukkit.getPlayer(playerId);
+        final PlanetInstance instance = player == null ? null : this.planetManager.getInstanceFromWorld(player.getWorld().getName());
+        final UUID lastPlanet = instance == null ? null : instance.getPlanetId();
 
         new PRPlayerQuitEvent(prPlayer, event.isSwitchingServers()).callEvent();
 

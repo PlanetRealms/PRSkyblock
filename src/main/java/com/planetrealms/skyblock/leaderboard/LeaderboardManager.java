@@ -1,56 +1,46 @@
 package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.commons.data.DataMapManager;
-import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.leaderboard.custom.CustomLeaderboardType;
-import com.planetrealms.skyblock.leaderboard.impl.CustomLeaderboard;
 import com.planetrealms.toolkit.task.Tasks;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.bukkit.Bukkit;
 
-import java.util.Collection;
-
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboard> {
+
+    private static final long REFRESH_INTERVAL_TICKS = 20L * 30L;
 
     public void loadAction() {
         for (LeaderboardType type : LeaderboardType.values())
             this.add(type.name(), type.getLeaderboard());
 
-        for (CustomLeaderboardType leaderboardType : INSTANCE.getCustomLeaderboardTypeManager().getValues()) {
-            final AbstractLeaderboard leaderboard = new CustomLeaderboard(leaderboardType);
-            this.add(leaderboardType.getLeaderboardType(), leaderboard);
-        }
-
-        this.getValues().forEach(AbstractLeaderboard::reload);
+        this.reloadRankings();
+        INSTANCE.getTaskScheduler().schedule(
+                Tasks.timerAsync(INSTANCE, REFRESH_INTERVAL_TICKS, REFRESH_INTERVAL_TICKS, _ -> this.refresh())
+        );
     }
 
     public void reload() {
-        this.getValues().forEach(AbstractLeaderboard::reload);
-        INSTANCE.getLeaderboardHologramManager().reload();
+        this.reloadRankings();
+        INSTANCE.getLeaderboardHologramConfigManager().reload(false);
+        INSTANCE.getLeaderboardHologramManager().reload(false);
     }
 
-    public @Nullable AbstractLeaderboard getLeaderboard(@NotNull String leaderboardType) {
-        return this.get(leaderboardType);
+    private void refresh() {
+        this.reloadRankings();
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                INSTANCE.getLeaderboardHologramManager().refresh()
+        ));
     }
 
-    public @NotNull Collection<@NotNull String> getLeaderboardNames() {
-        return this.getKeys();
-    }
+    private synchronized void reloadRankings() {
+        if (Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Leaderboard database refresh must run off the main thread");
 
-    public @NotNull Collection<@NotNull AbstractLeaderboard> getLeaderboards() {
-        return this.getValues();
-    }
-
-    public void updateHolograms() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.LEADERBOARDS,
-                    "Updating leaderboard holograms"
-            );
-            INSTANCE.getLeaderboardHologramManager().updateHolograms();
-        }));
+        final LeaderboardLoadContext context = new LeaderboardLoadContext(
+                INSTANCE.getPlanetDataManager().getPlanetLeaderboardSync(),
+                INSTANCE.getPlayerManager().getLeaderboardPlayersSync()
+        );
+        this.getValues().forEach(leaderboard -> leaderboard.reload(context));
     }
 }

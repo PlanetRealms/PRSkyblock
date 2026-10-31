@@ -12,7 +12,6 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -39,17 +38,13 @@ public final class RemotePlayerData {
 
     // is saved on player quit
     private final long lastSeenTimestamp;
+    private final long totalPlayTimeMillis;
 
-    private final Map<String, Double> customLeaderboardValues;
     private final Map<String, String> playerVariables;
     private final Set<Booster> boosters;
 
     public long getBalance(PREconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);
-    }
-
-    public double getCustomLeaderboardValue(String customLeaderboard) {
-        return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
     }
 
     public @Nullable String getPlayerVariable(String key) {
@@ -77,7 +72,7 @@ public final class RemotePlayerData {
                 player.isPaymentsEnabled(),
                 player.isTpaEnabled(),
                 player.getLastSeenTimestamp(),
-                player.getCustomLeaderboardValues(),
+                player.getTotalPlayTimeMillis(),
                 player.getPlayerVariables(),
                 player.getBoosters()
         );

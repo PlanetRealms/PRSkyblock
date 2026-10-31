@@ -20,7 +20,6 @@ import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,18 +48,14 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
 
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-        this.leaderboard = leaderboardManager.getLeaderboard(this.leaderboardType.name());
+        this.leaderboard = leaderboardManager.get(this.leaderboardType.name());
 
         this.leaderboardConfig = (PlanetLeaderboardGUIConfig) super.config;
         this.outlinePane = new OutlinePane(9, this.getRows());
         this.staticPane = new StaticPane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
-        this.addResolver(Placeholder.parsed("leaderboard",
-                WordUtils.capitalizeFully(this.leaderboard.getLeaderboardName()
-                        .replace("PLANET_", "")
-                        .replace("_", " "))
-        ));
+        this.addResolver(Placeholder.parsed("leaderboard", this.leaderboardType.getDisplayName()));
 
         this.initialize();
     }
@@ -68,7 +63,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboard.getEntries();
+        final List<LeaderboardEntry> entries = this.leaderboard.getTopEntries(this.leaderboardConfig.getMaxLeaderboardEntries());
         for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
 
@@ -108,8 +103,10 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
         final List<String> members = planetEntry.getMembers()
                 .stream()
-                .map(this.playerManager::getPlayerNameByIdSafe)
-                .map(name -> this.leaderboardConfig.getMemberEntry().replace("<name>", name))
+                .map(memberId -> this.leaderboardConfig.getMemberEntry()
+                        .replace("<name>", this.playerManager.getPlayerNameByIdSafe(memberId))
+                        .replace("<points>", this.leaderboard.formatValue(planetEntry.getContributions().getOrDefault(memberId, 0.0f)))
+                )
                 .collect(Collectors.toList());
         if (members.isEmpty())
             members.add("");
@@ -120,7 +117,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 .setTagResolvers(
                         Placeholder.parsed("color", this.leaderboardConfig.getEntryColors().getOrDefault(place, "")),
                         Placeholder.parsed("owner", this.playerManager.getPlayerNameByIdSafe(uuid)),
-                        Placeholder.parsed("points", (int) entry.getValue() + ""),
+                        Placeholder.parsed("points", this.leaderboard.formatValue(entry.getValue())),
                         Placeholder.parsed("place", place + "")
                 )
                 .addListReplacement(

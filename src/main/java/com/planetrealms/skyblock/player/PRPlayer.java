@@ -16,7 +16,6 @@ import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.BoosterType;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
-import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.attribute.PlayerAttributes;
 import com.planetrealms.skyblock.player.death.PlayerDeath;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
@@ -99,11 +98,6 @@ public class PRPlayer {
     // is saved on player quit
     @Setter
     private long lastSeenTimestamp;
-    /*
-     if we ever need to display the playtime for anyone else than the player themselves we will need to
-     postRemote changes when this value is changed, which will also mean changing the task so it's not
-     ran every second for every player online
-    */
     @Setter
     private long totalPlayTimeMillis;
     private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();
@@ -144,7 +138,6 @@ public class PRPlayer {
     @Setter
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
-    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     @Getter(AccessLevel.NONE)
     private volatile @NotNull ConcurrentHashMap<@NotNull String, @NotNull String> playerVariables = new ConcurrentHashMap<>();
     @Setter
@@ -236,25 +229,6 @@ public class PRPlayer {
             this.postRemoteChange();
     }
 
-    public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
-        return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
-    }
-
-    public void setCustomLeaderboardValue(@NotNull String customLeaderboard, double value) {
-        INSTANCE.getLeaderboardManager().getLeaderboard(customLeaderboard).modifyEntry(
-                LeaderboardEntry.forCustomLeaderboard(this, customLeaderboard),
-                value
-        );
-
-        this.customLeaderboardValues.put(customLeaderboard, value);
-        this.postRemoteChange();
-    }
-
-    @UnmodifiableView
-    public @NotNull Map<@NotNull String, @NotNull Double> getCustomLeaderboardValues() {
-        return Collections.unmodifiableMap(this.customLeaderboardValues);
-    }
-
     @UnmodifiableView
     public @NotNull Set<@NotNull UUID> getBlockedPlayers() {
         return Collections.unmodifiableSet(this.blockedPlayers);
@@ -304,13 +278,11 @@ public class PRPlayer {
         });
 
         long newValue = this.currencies.getOrDefault(economyType, 0L);
-        this.updateLeaderboardCurrencyValue(economyType, newValue);
         this.postRemoteChange();
         return newValue;
     }
 
     public void setCurrency(@NotNull PREconomyType economyType, long value) {
-        this.updateLeaderboardCurrencyValue(economyType, value);
         this.currencies.put(economyType, value);
         this.postRemoteChange();
     }
@@ -331,19 +303,13 @@ public class PRPlayer {
         this.postRemoteChange();
     }
 
-    private void updateLeaderboardCurrencyValue(@NotNull PREconomyType economyType, long newValue) {
-        INSTANCE.getLeaderboardManager().getLeaderboard("PLAYER_" + economyType.name()).modifyEntry(
-                LeaderboardEntry.forPlayerEconomy(this, economyType),
-                newValue
-        );
-    }
-
     public void postRemoteChange() {
         /*
          Don't post remote changes if player is not online
          This can happen when we do a modification on an offline player and we don't need to notify other servers about it
         */
         if (Bukkit.getPlayer(this.playerId) == null) return;
+
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }

@@ -1,61 +1,159 @@
 package com.planetrealms.skyblock.leaderboard.hologram;
 
+import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
+import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager.TopEntry;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.holoeasy.hologram.Hologram;
+import org.holoeasy.line.InteractionLine;
 import org.holoeasy.line.Line;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.List;
-import java.util.function.Function;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class LeaderboardHologram extends Hologram {
+    private static final Pattern RANK_PLACEHOLDER = Pattern.compile("<(top|name|value)_([1-9][0-9]{0,2})>");
+
     @Getter
-    private final @NotNull LeaderboardHologramData hologramData;
-    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-    private final LeaderboardHologramManager leaderboardHologramManager = INSTANCE.getLeaderboardHologramManager();
+    private final LeaderboardHologramData hologramData;
+    @Getter
+    private final LeaderboardHologramConfig config;
 
-    private double offset = 0.0;
+    private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastPageClicks = new ConcurrentHashMap<>();
 
-    public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
+    public LeaderboardHologram(LeaderboardHologramData data, LeaderboardHologramConfig config) {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
+        this.config = config;
+
+        this.getPvt().setHideEvent(player -> this.clearPlayer(player.getUniqueId()));
     }
 
-    public void update() {
-        this.getLines().forEach(Line::updateAll);
+    public void clearPlayer(UUID playerId) {
+        this.playerPages.remove(playerId);
+        this.lastPageClicks.remove(playerId);
+    }
+
+    public void nextPage(Player player) {
+        if (this.config.pages().size() <= 1 || !this.isShownFor(player)) return;
+
+        final long now = System.currentTimeMillis();
+        final Long previous = this.lastPageClicks.get(player.getUniqueId());
+        if (previous != null && now - previous < 250) return; // Prevent rapid page flipping
+        this.lastPageClicks.put(player.getUniqueId(), now);
+
+        this.playerPages.compute(player.getUniqueId(), (_, page) ->
+                (page == null ? 1 : page + 1) % this.config.pages().size()
+        );
+        this.update(player);
+    }
+
+    public void update(Player player) {
+        if (!this.isShownFor(player)) return;
+
+        for (Line<?> line : this.getLines()) {
+            if (!(line instanceof InteractionLine))
+                line.update(player);
+        }
     }
 
     public void displayLines() {
-        final @NotNull String leaderboardType = this.hologramData.leaderboardType();
-        final LeaderboardHologramLinesManager linesManager = this.leaderboardHologramManager.getLinesManager();
-        
-        final List<String> lines = linesManager.getLines(leaderboardType);
-        for (int i = 0; i < lines.size(); i++) {
-            int finalI = i;
-            this.createLine(player -> lines.get(finalI));
+        double offset = 0.0;
+        for (String text : this.config.lines()) {
+            this.displayTextLine(player -> this.formatLine(text, player)).yOffset(offset);
+            offset -= this.config.lineSpacing();
         }
 
-        final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType);
-        if (leaderboard == null) return;
-
-        this.createLine(player -> {
-            final LeaderboardEntry leaderboardEntry = leaderboard.getEntry(player);
-            if (leaderboardEntry == null) return "";
-
-            int ownPlace = leaderboard.getIndex(leaderboardEntry) + 1;
-            return leaderboard.getHologramEntry(leaderboardEntry, ownPlace);
-        });
+        if (this.config.pages().size() > 1) {
+            final int count = this.config.lines().size();
+            final float height = (float) (count * this.config.lineSpacing() + 0.5);
+            final float center = (float) (-((count - 1) * this.config.lineSpacing()) / 2.0);
+            this.interactionLine()
+                    .yOffset(center)
+                    .width(this.config.clickWidth())
+                    .height(height);
+        }
     }
 
-    private void createLine(@NotNull Function<Player, String> text)  {
-        this.displayTextLine(text).yOffset(this.offset);
-        this.offset -= 0.25;
+    private String formatLine(String text, Player player) {
+        final int pageIndex = this.playerPages.getOrDefault(player.getUniqueId(), 0);
+        final String leaderboardName = this.config.pages().get(pageIndex);
+
+        final Matcher matcher = RANK_PLACEHOLDER.matcher(text);
+        final StringBuilder result = new StringBuilder();
+        while (matcher.find()) {
+            final int place = Integer.parseInt(matcher.group(2));
+            final TopEntry entry = INSTANCE.getLeaderboardHologramManager().getEntry(leaderboardName, place);
+
+            final String replacement = switch (matcher.group(1)) {
+                case "top" -> entry == null
+                        ? this.config.noEntry().replace("<place>", String.valueOf(place))
+                        : formatEntry(this.config.entry(), place, entry.name(), entry.value());
+                case "name" -> entry == null ? "" : entry.name();
+                case "value" -> entry == null ? "" : entry.value();
+                default -> "";
+            };
+            matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(result);
+
+        String formatted = result.toString();
+        if (formatted.contains("<personal>"))
+            formatted = formatted.replace("<personal>", this.getPersonalLine(player, leaderboardName));
+
+        formatted = formatted
+                .replace("<hologram_id>", this.hologramData.id())
+                .replace("<leaderboard_type>", leaderboardName)
+                .replace("<page_number>", String.valueOf(pageIndex + 1))
+                .replace("<total_pages>", String.valueOf(this.config.pages().size()))
+                .replace("<next_page>", this.getPageName((pageIndex + 1) % this.config.pages().size()))
+                .replace("<page>", this.getPageName(pageIndex));
+
+        return ColorUtils.toColoredLegacy(formatted);
+    }
+
+    private String getPersonalLine(Player player, String leaderboardName) {
+        final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().get(leaderboardName);
+        if (leaderboard == null) return this.config.personalUnranked();
+
+        final LeaderboardEntry entry = leaderboard.getEntry(player);
+        if (entry == null) return this.config.personalUnranked();
+
+        final int place = leaderboard.getIndex(entry) + 1;
+        if (place <= 0) return this.config.personalUnranked();
+
+        return formatEntry(
+                this.config.personalEntry(),
+                place,
+                INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
+                leaderboard.formatValue(entry.getValue())
+        );
+    }
+
+    private String getPageName(int pageIndex) {
+        final String leaderboard = this.config.pages().get(pageIndex);
+        final String name = this.config.pageNames() == null ? null : this.config.pageNames().get(leaderboard);
+        return name != null ? name : leaderboard.substring(leaderboard.indexOf('_') + 1).replace('_', ' ');
+    }
+
+    private static String formatEntry(String template, int place, String name, String value) {
+        return template
+                .replace("<place>", String.valueOf(place))
+                .replace("<entry>", name)
+                .replace("<points>", value)
+                .replace("<playtime>", value)
+                .replace("<value>", value);
     }
 }

@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 public class RemotePlayerDataModifyEvent extends RemotePlayerEvent {
     private final @NotNull RemotePlayerData data;
+
     public RemotePlayerDataModifyEvent(@NotNull RemotePlayerData data) {
         super(data.getPlayerId());
         this.data = data;
