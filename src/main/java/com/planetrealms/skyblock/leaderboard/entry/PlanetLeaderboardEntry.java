@@ -30,11 +30,6 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
         this.contributions = contributions;
     }
 
-    @Override
-    public PlanetLeaderboardEntry withValue(double value) {
-        return new PlanetLeaderboardEntry(this.getUniqueId(), this.members, value, this.contributions);
-    }
-
     public static PlanetLeaderboardEntry forPlanetPoints(PlanetData entry) {
         return create(entry.getPlanetId(), entry.getMembersUUIDs(true), entry.getPoints(), null);
     }
