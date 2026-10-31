@@ -1,44 +1,46 @@
 package com.planetrealms.skyblock.leaderboard.hologram;
 
-import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
+import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
+import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
+import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.Tasks;
-import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 import org.holoeasy.pool.IHologramPool;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class LeaderboardHologramManager extends SavingDataMapManager<String, LeaderboardHologram> {
     private static final long REFRESH_INTERVAL_TICKS = 20L * 30L;
 
-    @Getter
-    private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
-    private final IHologramPool<LeaderboardHologram> pool = PRSkyblock.INSTANCE.getHoloEasy().startPool(128, true, false);
+    private final IHologramPool<LeaderboardHologram> pool = INSTANCE.getHoloEasy().startPool(128, true, false);
+    private volatile Map<String, List<TopEntry>> entries = Map.of();
+    private @Nullable TaskContext refreshTask;
 
-    private BukkitTask refreshTask;
-
-    public LeaderboardHologramManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public LeaderboardHologramManager(PRSkyblock plugin, DataSavingManager dataSavingManager, Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
                 gson.newBuilder().setPrettyPrinting().create(),
                 new File(plugin.getDataFolder(), "leaderboards/hologram_locations.json"),
-                new TypeToken<List<LeaderboardHologramData>>() {
-                }.getType(),
+                LeaderboardHologramData[].class,
                 false
         );
     }
@@ -49,31 +51,28 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
     }
 
     @Override
-    public boolean add(@NotNull String id, @NotNull LeaderboardHologram hologram) {
-        if (this.has(id))
+    public boolean add(String id, LeaderboardHologram hologram) {
+        if (this.has(id) || hologram.getConfig().pages().stream()
+                .anyMatch(page -> INSTANCE.getLeaderboardManager().getLeaderboard(page) == null))
             return false;
-
-        for (String name : hologram.getPages()) {
-            if (INSTANCE.getLeaderboardManager().getLeaderboard(name) == null)
-                return false;
-        }
 
         if (!super.add(id, hologram))
             return false;
 
-        this.linesManager.refresh();
+        this.refreshEntries();
         hologram.displayLines();
         hologram.show(this.pool);
 
-        if (this.refreshTask == null || this.refreshTask.isCancelled()) {
-            // FIXME nuhuh
-            this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::refresh, REFRESH_INTERVAL_TICKS, REFRESH_INTERVAL_TICKS);
-        }
+        if (this.refreshTask == null)
+            this.refreshTask = INSTANCE.getTaskScheduler().schedule(
+                    Tasks.timer(INSTANCE, REFRESH_INTERVAL_TICKS, REFRESH_INTERVAL_TICKS, _ -> this.refresh())
+            );
+
         return true;
     }
 
     @Override
-    public boolean remove(@NotNull String id) {
+    public boolean remove(String id) {
         final LeaderboardHologram hologram = this.get(id);
         if (hologram == null) return false;
 
@@ -84,29 +83,31 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
         if (this.getKeys().isEmpty() && this.refreshTask != null) {
             this.refreshTask.cancel();
             this.refreshTask = null;
+            this.entries = Map.of();
         }
         return true;
     }
 
     @Override
-    public @NotNull Object getSaveObject() {
+    public Object getSaveObject() {
         return this.getValues().stream()
                 .map(LeaderboardHologram::getHologramData)
                 .sorted(Comparator.comparing(LeaderboardHologramData::id, String.CASE_INSENSITIVE_ORDER))
-                .toList();
+                .toArray(LeaderboardHologramData[]::new);
     }
 
     @Override
-    public void loadSetAction(@NotNull Object object) {
-        final List<LeaderboardHologramData> locations = (List<LeaderboardHologramData>) object;
+    public void loadSetAction(Object object) {
+        final LeaderboardHologramData[] locations = (LeaderboardHologramData[]) object;
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
             if (this.refreshTask != null) {
                 this.refreshTask.cancel();
                 this.refreshTask = null;
             }
             this.clear();
+            this.entries = Map.of();
 
             for (LeaderboardHologramData data : locations) {
                 final LeaderboardHologramConfig config = data.configId() == null ? null
@@ -122,11 +123,48 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
         }));
     }
 
+    public @Nullable TopEntry getEntry(String leaderboardType, int place) {
+        final List<TopEntry> top = this.entries.get(leaderboardType);
+        return top == null || place < 1 || place > top.size() ? null : top.get(place - 1);
+    }
+
+    public static String getValue(String leaderboardName, LeaderboardEntry entry) {
+        return leaderboardName.equals("PLAYER_PLAYTIME")
+                ? TimeUtils.formatTime((long) entry.getValue() / 1000L)
+                : String.valueOf((int) entry.getValue());
+    }
+
     private void refresh() {
-        this.linesManager.refresh();
+        this.refreshEntries();
         for (LeaderboardHologram hologram : this.getValues()) {
             for (Player player : hologram.getPvt().getSeeingPlayers())
                 hologram.update(player);
         }
+    }
+
+    private void refreshEntries() {
+        final Map<String, Integer> ranks = new HashMap<>();
+        for (LeaderboardHologram hologram : this.getValues()) {
+            for (String page : hologram.getConfig().pages())
+                ranks.merge(page, hologram.getConfig().getMaxRank(), Math::max);
+        }
+
+        final Map<String, List<TopEntry>> updated = new HashMap<>();
+        for (Map.Entry<String, Integer> rank : ranks.entrySet()) {
+            final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(rank.getKey());
+            if (leaderboard == null) continue;
+
+            updated.put(rank.getKey(), leaderboard.getTopEntries(rank.getValue()).stream()
+                    .map(entry -> new TopEntry(
+                            INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
+                            getValue(rank.getKey(), entry)
+                    ))
+                    .toList());
+        }
+
+        this.entries = Map.copyOf(updated);
+    }
+
+    public record TopEntry(String name, String value) {
     }
 }
