@@ -4,7 +4,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramLinesManager.TopEntry;
+import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager.TopEntry;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import org.bukkit.entity.Player;
@@ -13,7 +13,6 @@ import org.holoeasy.line.InteractionLine;
 import org.holoeasy.line.Line;
 import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,8 +28,6 @@ public class LeaderboardHologram extends Hologram {
     @Getter
     private final LeaderboardHologramData hologramData;
     @Getter
-    private final List<String> pages;
-    @Getter
     private final LeaderboardHologramConfig config;
 
     private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
@@ -40,7 +37,6 @@ public class LeaderboardHologram extends Hologram {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
         this.config = config;
-        this.pages = List.copyOf(config.pages());
 
         this.getPvt().setHideEvent(player -> this.clearPlayer(player.getUniqueId()));
     }
@@ -50,23 +46,24 @@ public class LeaderboardHologram extends Hologram {
         this.lastPageClicks.remove(playerId);
     }
 
-    public int getPageIndex(Player player) {
+    private int getPageIndex(Player player) {
         return this.playerPages.getOrDefault(player.getUniqueId(), 0);
     }
 
-    public String getCurrentLeaderboardName(Player player) {
-        return this.pages.get(this.getPageIndex(player));
+    private String getCurrentLeaderboardName(Player player) {
+        return this.config.pages().get(this.getPageIndex(player));
     }
 
     public void nextPage(Player player) {
-        if (this.pages.size() <= 1 || !this.isShownFor(player)) return;
+        if (this.config.pages().size() <= 1 || !this.isShownFor(player)) return;
 
         final long now = System.nanoTime();
-        final Long previous = this.lastPageClicks.put(player.getUniqueId(), now);
+        final Long previous = this.lastPageClicks.get(player.getUniqueId());
         if (previous != null && now - previous < 200_000_000L) return;
+        this.lastPageClicks.put(player.getUniqueId(), now);
 
         this.playerPages.compute(player.getUniqueId(), (_, page) ->
-                (page == null ? 1 : page + 1) % this.pages.size()
+                (page == null ? 1 : page + 1) % this.config.pages().size()
         );
         this.update(player);
     }
@@ -87,7 +84,7 @@ public class LeaderboardHologram extends Hologram {
             offset -= this.config.lineSpacing();
         }
 
-        if (this.pages.size() > 1) {
+        if (this.config.pages().size() > 1) {
             final int count = this.config.lines().size();
             final double height = count * this.config.lineSpacing() + 0.5;
             final double center = -((count - 1) * this.config.lineSpacing()) / 2.0;
@@ -98,13 +95,12 @@ public class LeaderboardHologram extends Hologram {
 
     private String formatLine(String text, Player player) {
         final String leaderboardName = this.getCurrentLeaderboardName(player);
-        final LeaderboardHologramLinesManager linesManager = INSTANCE.getLeaderboardHologramManager().getLinesManager();
 
         final Matcher matcher = RANK_PLACEHOLDER.matcher(text);
         final StringBuilder result = new StringBuilder();
         while (matcher.find()) {
             final int place = Integer.parseInt(matcher.group(2));
-            final TopEntry entry = linesManager.getEntry(leaderboardName, place);
+            final TopEntry entry = INSTANCE.getLeaderboardHologramManager().getEntry(leaderboardName, place);
 
             final String replacement = switch (matcher.group(1)) {
                 case "top" -> entry == null
@@ -127,8 +123,8 @@ public class LeaderboardHologram extends Hologram {
                 .replace("<hologram_id>", this.hologramData.id())
                 .replace("<leaderboard_type>", leaderboardName)
                 .replace("<page_number>", String.valueOf(pageIndex + 1))
-                .replace("<total_pages>", String.valueOf(this.pages.size()))
-                .replace("<next_page>", this.getPageName((pageIndex + 1) % this.pages.size()))
+                .replace("<total_pages>", String.valueOf(this.config.pages().size()))
+                .replace("<next_page>", this.getPageName((pageIndex + 1) % this.config.pages().size()))
                 .replace("<page>", this.getPageName(pageIndex));
 
         return ColorUtils.toColoredLegacy(formatted);
@@ -149,12 +145,12 @@ public class LeaderboardHologram extends Hologram {
                 this.config.personalEntry(),
                 place,
                 INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
-                LeaderboardHologramLinesManager.getValue(leaderboardName, entry)
+                LeaderboardHologramManager.getValue(leaderboardName, entry)
         );
     }
 
     private String getPageName(int pageIndex) {
-        final String leaderboard = this.pages.get(pageIndex);
+        final String leaderboard = this.config.pages().get(pageIndex);
         final String name = this.config.pageNames() == null ? null : this.config.pageNames().get(leaderboard);
         return name != null ? name : leaderboard.substring(leaderboard.indexOf('_') + 1).replace('_', ' ');
     }
