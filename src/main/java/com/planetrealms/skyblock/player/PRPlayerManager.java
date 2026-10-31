@@ -565,7 +565,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     }
 
     public @NotNull List<PRPlayer> getPlayerLeaderboard() {
-        return this.getProjectionPlayers("currencies", "customLeaderboardValues", "playerName");
+        return this.getProjectionPlayers("currencies", "playerName");
     }
 
     public @NotNull List<PRPlayer> getPlayerPlaytimeLeaderboard() {
