@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 
 @NotNullByDefault
 public record LeaderboardHologramConfig(
+        String id,
         List<String> pages,
         Map<String, String> pageNames,
         List<String> lines,
