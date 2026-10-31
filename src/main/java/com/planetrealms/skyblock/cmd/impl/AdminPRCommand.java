@@ -27,7 +27,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
         this.withPermission("pr.admin.command.adminpr")
                 .then(new LiteralArgument("reload")
-                        .executes((sender, args) -> {
+                        .executes((sender, _) -> {
                             DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
 
                             // yaml files
@@ -57,12 +57,15 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
                             FakeItemStackHandler.reload();
 
-                            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> INSTANCE.getLeaderboardManager().reload()));
-                            sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded."));
+                            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+                                INSTANCE.getLeaderboardManager().reload();
+
+                                sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded."));
+                            }));
                         })
                 )
                 .then(new LiteralArgument("info")
-                        .executes((sender, args) -> {
+                        .executes((sender, _) -> {
                             sender.sendMessage(ColorUtils.color(
                                     "<yellow>Planets: " + INSTANCE.getPlanetManager().getKeys().size() + "<newline>" +
                                             "<yellow>Worlds loaded: " + Bukkit.getWorlds().size()
@@ -110,7 +113,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                                 )
                 )
                 .then(new LiteralArgument("reconnect")
-                        .executes((sender, args) -> {
+                        .executes((sender, _) -> {
                                     sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
                                     INSTANCE.getServerStartupManager().informServerStartup();
                                 }

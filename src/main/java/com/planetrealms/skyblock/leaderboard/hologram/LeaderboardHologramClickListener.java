@@ -25,7 +25,6 @@ public class LeaderboardHologramClickListener implements Listener {
         if (!(event.getLine() instanceof InteractionLine)) return;
         if (!(event.getLine().getHologram() instanceof LeaderboardHologram hologram)) return;
 
-        // PacketEvents fires the interaction event off-thread. Refresh hologram packets on the main thread.
         final Player player = event.getPlayer();
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             if (player.isOnline())

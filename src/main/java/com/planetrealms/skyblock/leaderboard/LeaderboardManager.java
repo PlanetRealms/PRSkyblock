@@ -17,7 +17,8 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
 
     public void reload() {
         this.reloadRankings();
-        INSTANCE.getLeaderboardHologramManager().reload();
+        INSTANCE.getLeaderboardHologramConfigManager().reload(false);
+        INSTANCE.getLeaderboardHologramManager().reload(false);
     }
 
     private void reloadRankings() {
