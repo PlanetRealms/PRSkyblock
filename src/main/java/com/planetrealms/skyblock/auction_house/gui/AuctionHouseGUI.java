@@ -23,7 +23,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.commons.lang3.Strings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,6 +32,7 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class AuctionHouseGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -41,17 +42,17 @@ public class AuctionHouseGUI extends ConfigChestGUI {
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
 
-    private final @NotNull PRPlayer player;
+    private final PRPlayer player;
     private @Nullable String searchTerm;
-    private @NotNull AuctionCategory category;
-    private @NotNull AuctionOrder order;
+    private AuctionCategory category;
+    private AuctionOrder order;
 
-    public AuctionHouseGUI(@NotNull PRPlayer player, @Nullable String searchTerm) {
+    public AuctionHouseGUI(PRPlayer player, @Nullable String searchTerm) {
         this(player, searchTerm, AuctionCategory.ALL, AuctionOrder.NEWEST);
     }
 
-    private AuctionHouseGUI(@NotNull PRPlayer player, @Nullable String searchTerm,
-                            @NotNull AuctionCategory category, @NotNull AuctionOrder order) {
+    private AuctionHouseGUI(PRPlayer player, @Nullable String searchTerm,
+                            AuctionCategory category, AuctionOrder order) {
         super("auction_house");
         this.player = player;
         this.searchTerm = searchTerm;
@@ -88,7 +89,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "my_auctions",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(player);
                     new MyAuctionItemsGUI(this.player).show(player);
@@ -100,7 +101,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 "collection_bin",
                 new TagResolver[0],
                 event ->
-                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                             final Player player = (Player) event.getWhoClicked();
                             this.sounds.get("auction-house-click").play(player);
                             new AuctionCollectionBinGUI(this.player).show(player);
@@ -203,7 +204,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 "history",
                 new TagResolver[0],
                 event ->
-                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                             final Player player = (Player) event.getWhoClicked();
                             this.sounds.get("auction-house-click").play(player);
                             new AuctionHistoryGUI(this.player, null).show(event.getWhoClicked());
@@ -215,7 +216,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
         this.drawPageButtons(this.itemsPane, this.optionsPane);
     }
 
-    private @NotNull String getSearchDisplay() {
+    private String getSearchDisplay() {
         return this.searchTerm == null
                 ? AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()
                 : this.searchTerm;
@@ -258,7 +259,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             new AuctionConfirmPurchaseGUI(item).show(player)
                     ));
                 });

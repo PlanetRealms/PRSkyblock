@@ -1,5 +1,5 @@
 {
-  "title": "Auction House | <search_term>",
+  "title": "<white>",
   "pattern": [
     "000000000",
     "000000000",
@@ -14,120 +14,156 @@
       "slot": -1,
       "itemBuilder": {
         "material": "RED_STAINED_GLASS_PANE",
-        "display": "<red>Cannot buy your own listing"
+        "display": "<#FF5D6C><bold>Your Listing",
+        "lore": [
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#FF5D6C>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#C9434F> | <#DDE8EC>You can't buy your own listing."
+        ]
       }
     },
     "my_auctions": {
       "slot": 45,
       "itemBuilder": {
-        "material": "DIAMOND",
-        "display": "<yellow><bold>Your Auctions",
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#42C2FF><bold>Your Auctions",
         "lore": [
-          "<gray>Click here to view all of the items you",
-          "<gray>are currently selling on the auction.",
-          "",
-          "<gray>List an item with <yellow>/ah sell [price]"
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#42C2FF>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#86DBFF> | <#DDE8EC>Items you are selling",
+          "<#86DBFF> | <#DDE8EC>on the auction.",
+          "<gray>",
+          "<#42C2FF>ᴄʟɪᴄᴋ ᴛᴏ ᴠɪᴇᴡ"
         ]
       }
     },
     "collection_bin": {
       "slot": 46,
       "itemBuilder": {
-        "material": "ENDER_CHEST",
-        "display": "<yellow><bold>Collection Bin",
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#9AA6B8><bold>Collection Bin",
         "lore": [
-          "<gray>Click here to view and collect all of",
-          "<gray>the items that have expired.",
-          "",
-          "<gray>Items: <items>"
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#9AA6B8>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#6E7A8C> | <#DDE8EC>Expired items to collect.",
+          "<#6E7A8C> | <#DDE8EC>Items: <#9AA6B8><items>",
+          "<gray>",
+          "<#9AA6B8>ᴄʟɪᴄᴋ ᴛᴏ ᴏᴘᴇɴ"
         ]
       }
     },
     "refresh": {
       "slot": 49,
       "itemBuilder": {
-        "material": "CHEST",
-        "display": "<yellow><bold>Refresh Auction House"
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#7ED957><bold>Refresh",
+        "lore": [
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#7ED957>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#5FB83F> | <#DDE8EC>Reload the listings.",
+          "<gray>",
+          "<#7ED957>ᴄʟɪᴄᴋ ᴛᴏ ʀᴇꜰʀᴇꜱʜ"
+        ]
       }
     },
     "refreshed": {
       "slot": -1,
       "itemBuilder": {
-        "material": "LIME_STAINED_GLASS_PANE",
-        "display": "<green>Auction House Refreshed"
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#7ED957><bold>Refreshed!",
+        "lore": [
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#7ED957>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#5FB83F> | <#DDE8EC>Listings are up to date."
+        ]
       }
     },
     "filter": {
       "slot": 52,
       "itemBuilder": {
-        "material": "ANVIL",
-        "display": "<yellow><bold>Filters",
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#9AA6B8><bold>Filters",
         "lore": [
-          "<gray>Current search: <white><current_search>",
-          "",
-          "<blue>[▶] <gray>Left click to search.",
-          "<blue>[▶] <gray>Right click to clear search.",
-          "<blue>[▶] <gray>Shift-right click to reset all filters."
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#9AA6B8>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#6E7A8C> | <#DDE8EC>Current filter: <search_term>",
+          "<gray>",
+          "<#9AA6B8>ʟᴇғᴛ ᴄʟɪᴄᴋ ᴛᴏ ꜱᴇᴀʀᴄʜ",
+          "<#9AA6B8>ʀɪɢʜᴛ ᴄʟɪᴄᴋ ᴛᴏ ᴄʟᴇᴀʀ ꜱᴇᴀʀᴄʜ",
+          "<#9AA6B8>ꜱʜɪғᴛ ʀɪɢʜᴛ ᴄʟɪᴄᴋ ᴛᴏ ᴄʟᴇᴀʀ ᴀʟʟ ғɪʟᴛᴇʀꜱ"
         ]
       }
     },
     "history": {
       "slot": 51,
       "itemBuilder": {
-        "material": "WRITABLE_BOOK",
-        "display": "<yellow><bold>Auction History",
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#9AA6B8><bold>Auction History",
         "lore": [
-          "<gray>Click here to view all recently sold auctions!"
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#9AA6B8>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#6E7A8C> | <#DDE8EC>Recently sold auctions.",
+          "<gray>",
+          "<#9AA6B8>ᴄʟɪᴄᴋ ᴛᴏ ᴠɪᴇᴡ"
+        ]
+      }
+    },
+    "info": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "PAPER",
+        "itemModel": "minecraft:air",
+        "display": "<#FACC15><bold>Auction Info",
+        "lore": [
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#FACC15>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#CA8A04> | <#DDE8EC>Sell items with /ah sell <Price>!"
         ]
       }
     },
     "previous_page": {
       "slot": 48,
       "itemBuilder": {
-        "material": "ARROW",
-        "display": "<green>Previous Page"
+        "material": "PAPER",
+        "itemModel": "pr:buttons/small/prev",
+        "display": "<#DDE8EC><bold>← Previous Page",
+        "lore": [
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#9AA6B8>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#6E7A8C> | <#DDE8EC>Go to the previous page.",
+          "<gray>",
+          "<#9AA6B8>ᴄʟɪᴄᴋ ᴛᴏ ɢᴏ ʙᴀᴄᴋ"
+        ]
       }
     },
     "next_page": {
       "slot": 50,
       "itemBuilder": {
-        "material": "ARROW",
-        "display": "<green>Next Page"
-      }
-    },
-    "category": {
-      "slot": 47,
-      "itemBuilder": {
-        "material": "COMPASS",
-        "display": "<yellow><bold>Category",
+        "material": "PAPER",
+        "itemModel": "pr:buttons/small/next",
+        "display": "<#DDE8EC><bold>Next Page →",
         "lore": [
-          "<gray>Selected: <white><selected_category>",
-          "",
-          "<dark_gray>All | Brewing | Building Blocks",
-          "<dark_gray>Combat | Decorations | Tools",
-          "<dark_gray>Food | Redstone | Transportation | Misc",
-          "",
-          "<blue>[▶] <gray>Left click: next category.",
-          "<blue>[▶] <gray>Right click: previous category.",
-          "<blue>[▶] <gray>Shift-right click: reset."
-        ]
-      }
-    },
-    "sort": {
-      "slot": 53,
-      "itemBuilder": {
-        "material": "HOPPER",
-        "display": "<yellow><bold>Items Order",
-        "lore": [
-          "<gray>Selected: <white><selected_order>",
-          "",
-          "<dark_gray>Name | Material | Seller",
-          "<dark_gray>Newest | Oldest",
-          "<dark_gray>Most Expensive | Least Expensive",
-          "",
-          "<blue>[▶] <gray>Left click: next order.",
-          "<blue>[▶] <gray>Right click: previous order.",
-          "<blue>[▶] <gray>Shift-right click: reset."
+          "<dark_gray>Auction House",
+          "<gray>",
+          "<#9AA6B8>ᴅᴇꜱᴄʀɪᴘᴛɪᴏɴ:",
+          "<#6E7A8C> | <#DDE8EC>Go to the next page.",
+          "<gray>",
+          "<#9AA6B8>ᴄʟɪᴄᴋ ᴛᴏ ɢᴏ ꜰᴏʀᴡᴀʀᴅ"
         ]
       }
     }
