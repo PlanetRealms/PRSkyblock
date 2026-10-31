@@ -11,7 +11,6 @@ import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerJoinEvent;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -83,15 +82,11 @@ public class PlayerConnectionListener implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    @EventHandler(ignoreCancelled = true)
     public void onPRQuit(PRPlayerQuitEvent event) {
-        final PRPlayer prPlayer = event.getPlayer();
-
-        INSTANCE.getRemoteEventBus().post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(prPlayer), true));
-
         if (event.isSwitchingServers()) return;
 
-        final Player player = prPlayer.getOnlinePlayer();
+        final Player player = event.getPlayer().getOnlinePlayer();
         if (player == null) return;
 
         PlayerConfig.getConnectionConfigData(player)
