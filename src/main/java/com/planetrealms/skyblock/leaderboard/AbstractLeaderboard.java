@@ -21,7 +21,7 @@ public abstract class AbstractLeaderboard {
 
     public abstract String getLeaderboardName();
 
-    public abstract void loadAction();
+    public abstract void loadAction(LeaderboardLoadContext context);
 
     public abstract @Nullable LeaderboardEntry getEntry(Player player);
 
@@ -64,12 +64,12 @@ public abstract class AbstractLeaderboard {
         this.reindex(0, this.entries.size() - 1);
     }
 
-    public synchronized void reload() {
+    public synchronized void reload(LeaderboardLoadContext context) {
         this.entries.clear();
         this.positions.clear();
         this.loading = true;
         try {
-            this.loadAction();
+            this.loadAction(context);
         } finally {
             this.loading = false;
         }
