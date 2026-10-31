@@ -41,8 +41,6 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                     );
                 }
             }
-
-
         }
 
         if (current == null || current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
