@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -28,9 +27,7 @@ public class LeaderboardHologramConfigManager extends SavingDataMapManager<Strin
 
     @Override
     public Object getSaveObject() {
-        return this.getValues().stream()
-                .sorted(Comparator.comparing(LeaderboardHologramConfig::id, String.CASE_INSENSITIVE_ORDER))
-                .toArray(LeaderboardHologramConfig[]::new);
+        return this.getValues().toArray(new LeaderboardHologramConfig[0]);
     }
 
     @Override
