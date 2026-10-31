@@ -27,6 +27,9 @@ public class LeaderboardRankingBenchmark {
     @Param({"10000", "100000", "250000"})
     public int playerCount;
 
+    @Param({"1"})
+    public int playersPerPlanet;
+
     private AbstractLeaderboard playerLeaderboard;
     private List<AbstractLeaderboard> allLeaderboards;
     private LeaderboardEntry lookupEntry;
@@ -35,7 +38,7 @@ public class LeaderboardRankingBenchmark {
     @Setup
     public void setup() {
         final List<LeaderboardEntry> players = generateEntries(this.playerCount, 1);
-        final List<LeaderboardEntry> planets = generateEntries(this.playerCount / 5, 2);
+        final List<LeaderboardEntry> planets = generateEntries(this.playerCount / this.playersPerPlanet, 2);
 
         this.playerLeaderboard = createLeaderboard(players);
         this.allLeaderboards = new ArrayList<>(7);
