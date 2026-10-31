@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
 import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramLinesManager.TopEntry;
@@ -30,22 +29,18 @@ public class LeaderboardHologram extends Hologram {
     @Getter
     private final LeaderboardHologramData hologramData;
     @Getter
-    private final LeaderboardHologramType type;
-    @Getter
     private final List<String> pages;
+    @Getter
     private final LeaderboardHologramConfig config;
 
     private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastPageClicks = new ConcurrentHashMap<>();
 
-    public LeaderboardHologram(LeaderboardHologramData data) {
+    public LeaderboardHologram(LeaderboardHologramData data, LeaderboardHologramConfig config) {
         super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
-        this.type = data.leaderboardType();
-        this.config = LeaderboardConfig.getHologram(this.type);
-        this.pages = List.copyOf(this.config.pages());
-        if (this.pages.isEmpty())
-            throw new IllegalStateException("No pages configured for hologram type: " + this.type);
+        this.config = config;
+        this.pages = List.copyOf(config.pages());
 
         this.getPvt().setHideEvent(player -> this.clearPlayer(player.getUniqueId()));
     }
@@ -160,10 +155,8 @@ public class LeaderboardHologram extends Hologram {
 
     private String getPageName(int pageIndex) {
         final String leaderboard = this.pages.get(pageIndex);
-        return this.config.pageNames().getOrDefault(
-                leaderboard,
-                leaderboard.substring(leaderboard.indexOf('_') + 1).replace('_', ' ')
-        );
+        final String name = this.config.pageNames() == null ? null : this.config.pageNames().get(leaderboard);
+        return name != null ? name : leaderboard.substring(leaderboard.indexOf('_') + 1).replace('_', ' ');
     }
 
     private static String formatEntry(String template, int place, String name, String value) {
