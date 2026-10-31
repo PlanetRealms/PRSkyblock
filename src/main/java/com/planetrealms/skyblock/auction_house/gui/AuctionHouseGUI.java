@@ -222,7 +222,8 @@ public class AuctionHouseGUI extends ConfigChestGUI {
     }
 
     private void refreshFilters() {
-        this.itemsPane.setPage(0);
+        if (this.itemsPane.getPages() > 0)
+            this.itemsPane.setPage(0);
         this.clearResolvers();
         this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
         this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
