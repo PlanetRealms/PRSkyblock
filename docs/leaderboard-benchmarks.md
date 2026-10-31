@@ -10,7 +10,7 @@ Requires the project's Java 25 toolchain and normal build dependencies.
 ./gradlew benchmarkLeaderboards
 ```
 
-The default JMH run measures three dataset sizes (10k, 100k, 250k players, with one planet per five players), using two player rankings and five planet rankings. Synthetic UUIDs and randomized scores are deterministic. It benchmarks the **real `AbstractLeaderboard.reload()` implementation**, not a reimplementation:
+The default JMH run measures three dataset sizes (10k, 100k, 250k players), using two player rankings and five planet rankings. By default there is **one planet per player**, a deliberately heavy scenario. Set `-p playersPerPlanet=5` to test a smaller planet population. Synthetic UUIDs and randomized scores are deterministic. It benchmarks the **real `AbstractLeaderboard.reload()` implementation**, not a reimplementation:
 
 | Benchmark | Measures |
 | --- | --- |
@@ -27,7 +27,7 @@ To focus on 100k players or adjust measurement time, override JMH arguments:
 ./gradlew benchmarkLeaderboards -PbenchmarkArgs="-p playerCount=100000 -wi 3 -i 5 -w 3s -r 5s -f 1 -prof gc"
 ```
 
-The synthetic fixture **starts with fully materialized `LeaderboardEntry` objects**. It measures ranking and snapshot construction, **not** database I/O, Morphia object decoding, planet member-contribution aggregation, or hologram rendering. The 1:5 planet/player ratio is an illustrative load profile, not a claim about production data.
+The synthetic fixture **starts with fully materialized `LeaderboardEntry` objects**. It measures ranking and snapshot construction, **not** database I/O, Morphia object decoding, planet member-contribution aggregation, or hologram rendering. The default 1:1 planet/player ratio is a deliberately heavy test case, not a claim about production data.
 
 ## 2. MongoDB read throughput and volume
 
