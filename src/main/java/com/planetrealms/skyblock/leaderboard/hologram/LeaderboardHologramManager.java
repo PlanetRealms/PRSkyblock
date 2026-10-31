@@ -5,7 +5,7 @@ import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.leaderboard.config.LeaderboardConfig;
+import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfig;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -23,6 +23,8 @@ import java.util.Set;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class LeaderboardHologramManager extends SavingDataMapManager<String, LeaderboardHologram> {
+    private static final long REFRESH_INTERVAL_TICKS = 20L * 30L;
+
     @Getter
     private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
     private final IHologramPool<LeaderboardHologram> pool = PRSkyblock.INSTANCE.getHoloEasy().startPool(128, true, false);
@@ -42,6 +44,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
     }
 
     public void reload() {
+        INSTANCE.getLeaderboardHologramConfigManager().loadAction(false);
         this.loadAction(false);
     }
 
@@ -55,18 +58,16 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
                 return false;
         }
 
-        if (this.getKeys().isEmpty())
-            this.linesManager.refresh();
         if (!super.add(id, hologram))
             return false;
 
+        this.linesManager.refresh();
         hologram.displayLines();
         hologram.show(this.pool);
 
         if (this.refreshTask == null || this.refreshTask.isCancelled()) {
-            final long interval = Math.max(1, LeaderboardConfig.REFRESH_INTERVAL_SECONDS.get()) * 20L;
             // FIXME nuhuh
-            this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::refresh, interval, interval);
+            this.refreshTask = Bukkit.getScheduler().runTaskTimer(INSTANCE, this::refresh, REFRESH_INTERVAL_TICKS, REFRESH_INTERVAL_TICKS);
         }
         return true;
     }
@@ -107,8 +108,17 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
             }
             this.clear();
 
-            for (LeaderboardHologramData data : locations)
-                this.add(data.id().toLowerCase(Locale.ROOT), new LeaderboardHologram(data));
+            for (LeaderboardHologramData data : locations) {
+                final LeaderboardHologramConfig config = data.configId() == null ? null
+                        : INSTANCE.getLeaderboardHologramConfigManager().get(data.configId().toLowerCase(Locale.ROOT));
+                if (config == null) {
+                    INSTANCE.getLogger().warning("Unknown hologram config for placed hologram " + data.id() + ": " + data.configId());
+                    continue;
+                }
+
+                if (!this.add(data.id().toLowerCase(Locale.ROOT), new LeaderboardHologram(data, config)))
+                    INSTANCE.getLogger().warning("Unable to load leaderboard hologram " + data.id() + ": one of its leaderboards is missing");
+            }
         }));
     }
 
