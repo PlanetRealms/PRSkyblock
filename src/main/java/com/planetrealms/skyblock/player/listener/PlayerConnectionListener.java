@@ -6,11 +6,14 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.leaderboard.LeaderboardType;
+import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -84,8 +87,17 @@ public class PlayerConnectionListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPRQuit(PRPlayerQuitEvent event) {
-        final Player player = event.getPlayer().getOnlinePlayer();
+        final PRPlayer prPlayer = event.getPlayer();
+        final var leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+        if (leaderboard != null)
+            leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(prPlayer), prPlayer.getTotalPlayTimeMillis());
+
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(prPlayer), true));
+
         if (event.isSwitchingServers()) return;
+
+        final Player player = prPlayer.getOnlinePlayer();
+        if (player == null) return;
 
         PlayerConfig.getConnectionConfigData(player)
                 .ifPresent(data ->
