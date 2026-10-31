@@ -27,8 +27,4 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
         );
         this.getValues().forEach(leaderboard -> leaderboard.reload(context));
     }
-
-    public @Nullable AbstractLeaderboard getLeaderboard(@NotNull String leaderboardType) {
-        return this.get(leaderboardType);
-    }
 }

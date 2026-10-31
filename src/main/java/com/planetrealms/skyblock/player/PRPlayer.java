@@ -309,10 +309,11 @@ public class PRPlayer {
     }
 
     private void updateLeaderboardCurrencyValue(@NotNull PREconomyType economyType, long newValue) {
-        INSTANCE.getLeaderboardManager().getLeaderboard("PLAYER_" + economyType.name()).modifyEntry(
-                LeaderboardEntry.forPlayerEconomy(this, economyType),
-                newValue
-        );
+        INSTANCE.getLeaderboardManager().get("PLAYER_" + economyType.name())
+                .modifyEntry(
+                        LeaderboardEntry.forPlayerEconomy(this, economyType),
+                        newValue
+                );
     }
 
     public void postRemoteChange() {
@@ -322,7 +323,7 @@ public class PRPlayer {
         */
         if (Bukkit.getPlayer(this.playerId) == null) return;
 
-        final var playtimeLeaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+        final var playtimeLeaderboard = INSTANCE.getLeaderboardManager().get(LeaderboardType.PLAYER_PLAYTIME.name());
         if (playtimeLeaderboard != null)
             playtimeLeaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(this), this.totalPlayTimeMillis);
 

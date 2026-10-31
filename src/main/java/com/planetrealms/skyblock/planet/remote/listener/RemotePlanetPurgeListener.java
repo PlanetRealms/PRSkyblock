@@ -23,7 +23,7 @@ public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePl
         this.planetDataManager.setCachedPlanetTag(planetId, null);
 
         for (LeaderboardType type : LeaderboardType.getPlanetTypes()) {
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(type.name());
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.get(type.name());
             if (leaderboard != null)
                 leaderboard.removeEntry(planetId);
         }

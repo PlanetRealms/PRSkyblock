@@ -4,7 +4,7 @@ import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.leaderboard.impl.PlanetSkillLeaderboard;
 import com.planetrealms.skyblock.leaderboard.impl.PlanetTotalPointsLeaderboard;
 import com.planetrealms.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
-import com.planetrealms.skyblock.leaderboard.impl.PlayerPlaytimeLeaderboard;
+import com.planetrealms.skyblock.leaderboard.impl.playtime.PlayerPlaytimeLeaderboard;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

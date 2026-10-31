@@ -1,4 +1,4 @@
-package com.planetrealms.skyblock.leaderboard.impl;
+package com.planetrealms.skyblock.leaderboard.impl.playtime;
 
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
 import com.planetrealms.skyblock.leaderboard.LeaderboardLoadContext;

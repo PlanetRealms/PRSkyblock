@@ -49,7 +49,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
 
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-        this.leaderboard = leaderboardManager.getLeaderboard(this.leaderboardType.name());
+        this.leaderboard = leaderboardManager.get(this.leaderboardType.name());
 
         this.leaderboardConfig = (PlanetLeaderboardGUIConfig) super.config;
         this.outlinePane = new OutlinePane(9, this.getRows());

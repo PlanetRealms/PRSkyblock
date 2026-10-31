@@ -32,14 +32,14 @@ public class RemotePlanetEventConvertor implements Listener {
     private void onPlanetCreate(PlanetCreateEvent event) {
         final RemotePlanetData data = RemotePlanetData.of(event.getPlanetInstance());
 
-        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
+        final AbstractLeaderboard totalPoints = this.leaderboardManager.get(LeaderboardType.PLANET_TOTAL_POINTS.name());
         totalPoints.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data));
 
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
             final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.get(leaderboardType.name());
             leaderboard.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
         }
 

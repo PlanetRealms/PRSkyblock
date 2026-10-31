@@ -57,7 +57,7 @@ public class PlanetPoints {
         final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
         final float points = this.calculateTotalPoints() + pointsToAdd;
 
-        final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
+        final AbstractLeaderboard leaderboard = leaderboardManager.get(LeaderboardType.PLANET_TOTAL_POINTS.name());
         leaderboard.modifyEntry(
                 PlanetLeaderboardEntry.forPlanetPoints(data),
                 points
@@ -69,7 +69,7 @@ public class PlanetPoints {
         final double previousSkillPoints = sourceInstance.getTotalPoints();
         final double newSkillPoints = previousSkillPoints + context.getPoints();
 
-        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.getLeaderboard(leaderboardType.name());
+        final AbstractLeaderboard pointsLeaderboard = leaderboardManager.get(leaderboardType.name());
         pointsLeaderboard.modifyEntry(
                 PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
                 newSkillPoints

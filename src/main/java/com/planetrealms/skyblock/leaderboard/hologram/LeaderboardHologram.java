@@ -125,7 +125,7 @@ public class LeaderboardHologram extends Hologram {
     }
 
     private String getPersonalLine(Player player, String leaderboardName) {
-        final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(leaderboardName);
+        final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().get(leaderboardName);
         if (leaderboard == null) return this.config.personalUnranked();
 
         final LeaderboardEntry entry = leaderboard.getEntry(player);

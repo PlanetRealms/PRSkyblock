@@ -49,7 +49,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.player = player;
         this.type = type;
         this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
-        this.leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(type.name());
+        this.leaderboard = INSTANCE.getLeaderboardManager().get(type.name());
 
         this.outlinePane = new OutlinePane(9, this.getRows());
         this.staticPane = new StaticPane(9, this.getRows());

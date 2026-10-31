@@ -44,7 +44,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
     @Override
     public boolean add(String id, LeaderboardHologram hologram) {
         if (this.has(id) || hologram.getConfig().pages().stream()
-                .anyMatch(page -> INSTANCE.getLeaderboardManager().getLeaderboard(page) == null)
+                .anyMatch(page -> INSTANCE.getLeaderboardManager().get(page) == null)
         ) return false;
 
         if (!super.add(id, hologram))
@@ -121,7 +121,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<String, Lea
 
         final Map<String, List<TopEntry>> updated = new HashMap<>();
         for (Map.Entry<String, Integer> rank : ranks.entrySet()) {
-            final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(rank.getKey());
+            final AbstractLeaderboard leaderboard = INSTANCE.getLeaderboardManager().get(rank.getKey());
             if (leaderboard == null) continue;
 
             updated.put(rank.getKey(), leaderboard.getTopEntries(rank.getValue()).stream()

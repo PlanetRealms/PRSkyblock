@@ -85,12 +85,9 @@ public class PlayerConnectionListener implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void onPRQuit(PRPlayerQuitEvent event) {
         final PRPlayer prPlayer = event.getPlayer();
-        final var leaderboard = INSTANCE.getLeaderboardManager().getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
-        if (leaderboard != null)
-            leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(prPlayer), prPlayer.getTotalPlayTimeMillis());
 
         INSTANCE.getRemoteEventBus().post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(prPlayer), true));
 

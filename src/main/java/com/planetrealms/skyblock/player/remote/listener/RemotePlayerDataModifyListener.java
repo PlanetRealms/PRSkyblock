@@ -34,7 +34,8 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
                 final long previousBalance = current.getBalance(economyType);
                 final long newBalance = data.getBalance(economyType);
                 if (previousBalance != newBalance) {
-                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType).name());
+                    final AbstractLeaderboard leaderboard = this.leaderboardManager
+                            .get(PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType).name());
                     leaderboard.modifyEntry(
                             LeaderboardEntry.forPlayerEconomy(current, economyType),
                             newBalance
@@ -44,7 +45,7 @@ public class RemotePlayerDataModifyListener implements SkyblockRemoteEventSubscr
         }
 
         if (current == null || current.getTotalPlayTimeMillis() != data.getTotalPlayTimeMillis()) {
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(LeaderboardType.PLAYER_PLAYTIME.name());
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.get(LeaderboardType.PLAYER_PLAYTIME.name());
             if (leaderboard != null)
                 leaderboard.modifyEntry(LeaderboardEntry.forPlayerPlaytime(data), data.getTotalPlayTimeMillis());
         }
