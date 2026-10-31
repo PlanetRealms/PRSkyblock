@@ -58,7 +58,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             FakeItemStackHandler.reload();
 
                             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> INSTANCE.getLeaderboardManager().reload()));
-                            sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded. <yellow>Leaderboards are refreshing asynchronously."));
+                            sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded."));
                         })
                 )
                 .then(new LiteralArgument("info")

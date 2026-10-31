@@ -13,16 +13,15 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class LeaderboardHologramConfigArgument extends CustomArgument<LeaderboardHologramConfig, String> {
 
     public LeaderboardHologramConfigArgument() {
-        super(new StringArgument("config"), info -> {
-            final LeaderboardHologramConfig config = INSTANCE.getLeaderboardHologramConfigManager()
-                    .get(info.input().toLowerCase(Locale.ROOT));
-            if (config == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        "<red>Unknown leaderboard hologram config: " + info.input()
-                ));
-
-            return config;
-        });
+        super(new StringArgument("config"), info ->
+                INSTANCE.getLeaderboardHologramConfigManager()
+                        .getOrThrow(
+                                info.input().toLowerCase(Locale.ROOT),
+                                () -> CustomArgumentException.fromAdventureComponent(ColorUtils.color(
+                                        "<red>Unknown leaderboard hologram config: " + info.input()
+                                ))
+                        )
+        );
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
                 INSTANCE.getLeaderboardHologramConfigManager().getKeys()
