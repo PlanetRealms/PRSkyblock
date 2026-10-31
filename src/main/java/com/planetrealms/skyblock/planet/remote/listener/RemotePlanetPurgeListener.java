@@ -1,9 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRemoteListener;
-import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
-import com.planetrealms.skyblock.leaderboard.LeaderboardType;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetPurgeEvent;
@@ -14,7 +11,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @PRRemoteListener(RemotePlanetPurgeEvent.class)
 public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePlanetPurgeEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetPurgeEvent event) {
@@ -22,10 +18,5 @@ public class RemotePlanetPurgeListener implements PlanetEventSubscriber<RemotePl
         this.planetDataManager.removeFromCache(planetId);
         this.planetDataManager.setCachedPlanetTag(planetId, null);
 
-        for (LeaderboardType type : LeaderboardType.getPlanetTypes()) {
-            final AbstractLeaderboard leaderboard = this.leaderboardManager.get(type.name());
-            if (leaderboard != null)
-                leaderboard.removeEntry(planetId);
-        }
     }
 }
