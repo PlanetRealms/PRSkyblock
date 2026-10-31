@@ -153,6 +153,20 @@ tasks.register<JavaExec>("benchmarkLeaderboards") {
     args("com.planetrealms.skyblock.benchmark.LeaderboardRankingBenchmark", *options.toTypedArray())
 }
 
+tasks.register<JavaExec>("benchmarkPlanetContributions") {
+    group = "verification"
+    description = "Benchmark per-planet member-contribution aggregation with JMH"
+    dependsOn(jmhSourceSet.classesTaskName)
+    classpath = jmhSourceSet.runtimeClasspath
+    mainClass.set("org.openjdk.jmh.Main")
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(javaVersion))
+    })
+
+    args("com.planetrealms.skyblock.benchmark.PlanetContributionBenchmark",
+        "-wi", "2", "-i", "4", "-w", "2s", "-r", "3s", "-f", "1", "-prof", "gc")
+}
+
 tasks.register<JavaExec>("probeLeaderboardMongo") {
     group = "verification"
     description = "Read-only MongoDB projection latency probe (requires PR_BENCH_MONGO_URI and PR_BENCH_MONGO_DATABASE)"
