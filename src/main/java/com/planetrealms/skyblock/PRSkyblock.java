@@ -269,7 +269,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         PaperUsageCommandTree.INCORRECT_USAGE_MSG = PRMessages.COMMAND_INCORRECT_USAGE.get();
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
-        this.initializeMessageQueue().thenAccept(_ -> {
+        this.initializeMessageQueue().thenAcceptAsync(_ -> {
             this.playerManager.loadAllBasicPlayerDataSync();
             taskScheduler.schedule(Tasks.sync(this, _ -> {
                     CommandAPI.unregister("gamemode");
