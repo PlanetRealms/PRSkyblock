@@ -49,7 +49,6 @@ public class CustomActionManager
                 Map.entry("CLOSE_INVENTORY", new CloseInventoryAction()),
                 Map.entry("OPEN_GUI", new OpenGUIAction()),
                 Map.entry("PLAYER_COMMAND", new PlayerCommandAction())
-
         )));
     }
 
