@@ -40,19 +40,4 @@ public class LeaderboardEntry {
     public static LeaderboardEntry forPlayerPlaytime(RemotePlayerData player) {
         return new LeaderboardEntry(player.getPlayerId(), player.getTotalPlayTimeMillis());
     }
-
-    public static LeaderboardEntry forCustomLeaderboard(PRPlayer player, String leaderboardType) {
-        return new LeaderboardEntry(
-                player.getPlayerId(),
-                player.getCustomLeaderboardValue(leaderboardType)
-        );
-    }
-
-    public static LeaderboardEntry forCustomLeaderboard(RemotePlayerData playerData, String leaderboardType) {
-        return new LeaderboardEntry(
-                playerData.getPlayerId(),
-                playerData.getCustomLeaderboardValue(leaderboardType)
-        );
-    }
-
 }
