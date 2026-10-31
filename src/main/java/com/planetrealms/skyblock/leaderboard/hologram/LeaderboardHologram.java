@@ -138,7 +138,7 @@ public class LeaderboardHologram extends Hologram {
                 this.config.personalEntry(),
                 place,
                 INSTANCE.getPlayerManager().getPlayerNameByIdSafe(entry.getUniqueId()),
-                LeaderboardHologramManager.getValue(leaderboardName, entry)
+                leaderboard.formatValue(entry.getValue())
         );
     }
 
