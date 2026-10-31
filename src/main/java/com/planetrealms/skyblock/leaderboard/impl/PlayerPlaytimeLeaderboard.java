@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.leaderboard.impl;
 
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
+import com.planetrealms.skyblock.leaderboard.LeaderboardLoadContext;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -19,8 +20,8 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public void loadAction() {
-        for (PRPlayer player : this.playerManager.getPlayerPlaytimeLeaderboard())
+    public void loadAction(LeaderboardLoadContext context) {
+        for (PRPlayer player : this.playerManager.getPlayerPlaytimeLeaderboardSync())
             this.addEntry(LeaderboardEntry.forPlayerPlaytime(player));
     }
 
