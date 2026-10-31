@@ -103,7 +103,8 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
 
                     if (event.isRightClick()) {
                         this.searchTerm = null;
-                        this.itemsPane.setPage(0);
+                        if (this.itemsPane.getPages() > 0)
+            this.itemsPane.setPage(0);
                         this.clearResolvers();
                         this.addResolver(Placeholder.parsed("search_term",
                                 AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()));
