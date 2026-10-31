@@ -156,7 +156,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         });
     }
 
-    public PRPlayer get(Player player) {
+    public @Nullable PRPlayer get(Player player) {
         return this.getFromCache(player.getUniqueId());
     }
 
