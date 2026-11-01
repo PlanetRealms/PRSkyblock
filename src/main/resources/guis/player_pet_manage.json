@@ -19,12 +19,7 @@
   },
   "items": {
     "equipment_slots": {
-      "slot": [
-        10,
-        19,
-        28,
-        37
-      ],
+      "slot": [10, 19, 28, 37],
       "itemBuilder": {
         "material": "AIR"
       }
