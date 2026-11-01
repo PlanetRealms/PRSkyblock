@@ -19,7 +19,6 @@ import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -57,8 +56,8 @@ public class PlayerPortalListener implements Listener {
             return;
         }
 
-        final World world = player.getWorld();
-        if (!WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(world)) return;
+        if (serverType == ProtocolServerType.NETHER &&
+                !WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(player.getWorld())) return;
 
         event.setCancelled(true);
 
