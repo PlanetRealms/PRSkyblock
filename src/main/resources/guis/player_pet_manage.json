@@ -1,22 +1,97 @@
 {
   "title": "Manage <pet_display>",
   "pattern": [
-    "111111111",
-    "101010101",
-    "111101111"
+    "100011111",
+    "100011111",
+    "100011111",
+    "100011111",
+    "100011111",
+    "111111111"
   ],
   "buttonMappings": {
     "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
-      "display": ""
+      "itemBuilder": {
+        "material": "GRAY_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "actions": []
     }
   },
   "items": {
+    "equipment_slots": {
+      "slot": [
+        16,
+        25,
+        34,
+        43
+      ],
+      "itemBuilder": {
+        "material": "AIR"
+      }
+    },
+    "preview": {
+      "slot": 20,
+      "itemBuilder": {
+        "material": "PAPER"
+      }
+    },
+    "preview_unavailable": {
+      "slot": 20,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Preview unavailable",
+        "lore": [
+          "<gray>No preview model configured for this pet."
+        ]
+      }
+    },
+    "rotate_left": {
+      "slot": 46,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Rotate left",
+        "lore": [
+          "<gray>Turn the pet 15 degrees.",
+          "<gray>Stops auto-spin."
+        ]
+      }
+    },
+    "rotate_right": {
+      "slot": 52,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Rotate right",
+        "lore": [
+          "<gray>Turn the pet 15 degrees.",
+          "<gray>Stops auto-spin."
+        ]
+      }
+    },
+    "spin_enabled": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<green>Auto-spin: ON",
+        "lore": [
+          "<gray>Click to pause."
+        ]
+      }
+    },
+    "spin_disabled": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<red>Auto-spin: OFF",
+        "lore": [
+          "<gray>Click to resume."
+        ]
+      }
+    },
     "back": {
-      "slot": 22,
+      "slot": 45,
       "itemBuilder": {
         "material": "RED_BED",
-        "display": "<red>Back"
+        "display": "<red>Back to pets"
       }
     },
     "skin_applied": {
@@ -34,9 +109,9 @@
       "slot": -1,
       "itemBuilder": {
         "material": "GREEN_WOOL",
-        "display": "<gray>No skin applied",
+        "display": "<gray><slot>: empty",
         "lore": [
-          "<gray>Click on skin in your inventory to apply it to your pet."
+          "<gray>Click a skin in your inventory to equip it."
         ]
       }
     }
