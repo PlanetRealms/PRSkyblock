@@ -57,12 +57,12 @@ public class PetPreviewItem {
         layers.add(String.valueOf(Math.floorMod(view, getViewCount())));
 
         final ItemStack item = new ItemStack(Material.PAPER);
-        final ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(itemModel);
-        final var data = meta.getCustomModelDataComponent();
-        data.setStrings(layers);
-        meta.setCustomModelDataComponent(data);
-        item.setItemMeta(meta);
+        item.editMeta(meta -> {
+            meta.setItemModel(itemModel);
+            final var data = meta.getCustomModelDataComponent();
+            data.setStrings(layers);
+            meta.setCustomModelDataComponent(data);
+        });
         return item;
     }
 

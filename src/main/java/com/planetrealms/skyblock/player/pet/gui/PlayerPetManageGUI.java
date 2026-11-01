@@ -176,10 +176,10 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private void drawControls() {
         this.controlsPane.clear();
-        this.setButton(this.controlsPane, "rotate_left", new TagResolver[0], event -> this.rotate(-1));
-        this.setButton(this.controlsPane, "rotate_right", new TagResolver[0], event -> this.rotate(1));
+        this.setButton(this.controlsPane, "rotate_left", new TagResolver[0], _ -> this.rotate(-1));
+        this.setButton(this.controlsPane, "rotate_right", new TagResolver[0], _ -> this.rotate(1));
         this.setButton(this.controlsPane, this.spinning ? "spin_enabled" : "spin_disabled",
-                new TagResolver[0], event -> {
+                new TagResolver[0], _ -> {
                     this.spinning = !this.spinning;
                     this.drawControls();
                     this.update();
@@ -219,7 +219,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private void handleInvalidSkinClick(HumanEntity clicker, ItemStack itemStack) {
         PetUtils.handleInvalidSkin(null, this.playerPet, this.player);
-        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                 clicker.getInventory().remove(itemStack)
         ));
     }
@@ -261,8 +261,11 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSkinEmptyButton(PetSkinSlot slot) {
-        return GuiButton.of(this.items.get("skin_empty").itemBuilder().clone()
+        return GuiButton.of(
+                this.items.get("skin_empty").itemBuilder().clone()
                         .setTagResolvers(Placeholder.parsed("slot", slot.getDisplayName()))
-                        .builder(), event -> event.setCancelled(true));
+                        .builder(),
+                event -> event.setCancelled(true)
+        );
     }
 }
