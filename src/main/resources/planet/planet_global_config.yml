@@ -3,3 +3,8 @@ planet-invite:
   max-invites-per-sender: 5
 
 planet-creation-menu: planet_creation
+
+lobby-end-portal:
+  enabled: true
+  auto-create: true # false opens the planet creation menu instead
+  template: template_world # template to use when creating a planet automatically
