@@ -6,11 +6,11 @@ The existing `PlayerPetManageGUI` now displays a 36-view rotating item preview i
 
 Install the separate **PRSkyblock pet preview** resource pack alongside your ItemsAdder pack. The item definition is `petpreview:alien_preview`; this is a distinct client-side item model, not a ModelEngine mob. Download the pack accompanying this PR and merge it into the deployed resource pack. Do not enable conflicting old demo packs.
 
-The provided pack contains the 12 alien colors extracted from the supplied Blockbench model and the four *basic Farmer* equipment parts from the supplied JSON/PNG files. Other skin sets and rarities need their corresponding exported geometry and textures; PRSkyblock deliberately renders those preview equipment layers empty until they are added to the resource pack. The regular equipment buttons, stored selection, and ModelEngine equipped skin remain functional.
+The generated pack contains all 12 alien colors and all 96 skin pieces: Farmer, Fisherman, Miner, and Slayer, each with Head, Torso, Legs, and Shoes in six rarities. Use the finalized v3 alignment-corrected pack (`PRPetPreview-Alignment-v3-1.21.11.zip`) or an equivalent pack regenerated from generator v3.
 
 ## Configuration
 
-`plugins/PRSkyblock/pet/preview.json` maps ModelEngine pet model IDs to preview color keys and `<skin-set>:<skin-item-id>` to preview layer keys. Add mappings as matching resource-pack models are generated. The defaults contain all 12 configured alien types and four basic Farmer pieces.
+`plugins/PRSkyblock/pet/preview.json` maps ModelEngine pet IDs to preview color keys and `<skin-set>:<skin-item-id>` to preview layer keys. The bundled default now covers all 12 configured aliens and all 96 available skin pieces. If this file already exists on disk from an earlier installation, replace it with the updated version; the file loader does not overwrite existing configs.
 
 The client item uses `minecraft:custom_model_data.strings` as six entries:
 
@@ -22,4 +22,4 @@ The 6-row GUI is configured in `guis/player_pet_manage.json`. Note: a previously
 
 ## Verification
 
-Run the server with the preview pack and right-click a pet item to open the manage GUI. Equip and unequip basic Farmer parts and verify each preview layer updates. Pause, manually rotate, resume, and close the GUI to ensure the tick task cancels. Verify other pet colors render correctly; equipment for unexported skins will continue to appear on the equipment buttons but not on the preview.
+Run the server with the preview pack and right-click a pet item to open the manage GUI. Equip and unequip pieces from all four skin sets and rarities and verify each preview layer updates. Pause, manually rotate, resume, and close the GUI to ensure the tick task cancels. Verify all 12 pet colors render correctly.
