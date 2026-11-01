@@ -1,0 +1,17 @@
+item-model: "petpreview:alien_preview"
+view-count: 24
+rotation-interval: 2
+auto-rotate: true
+pet-models:
+  pet_alien_white: "white"
+  pet_alien_red: "red"
+  pet_alien_purple: "purple"
+  pet_alien_orange: "orange"
+  pet_alien_magenta: "magenta"
+  pet_alien_lime: "lime"
+  pet_alien_green: "green"
+  pet_alien_gold: "gold"
+  pet_alien_brown: "brown"
+  pet_alien_blue: "blue"
+  pet_alien_black: "black"
+  pet_alien_cyan: "cyan"
