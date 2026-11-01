@@ -189,9 +189,11 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
     }
 
     private void rotate(int delta) {
+        this.spinning = false;
         this.view = Math.floorMod(this.view + delta, PetPreviewItem.getViewCount());
         this.ticks = 0;
         this.drawPreview();
+        this.drawControls();
         this.update();
     }
 
