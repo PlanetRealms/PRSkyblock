@@ -171,7 +171,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         }
 
         for (int slot : this.items.get("preview").slots())
-            this.previewPane.addItem(GuiButton.of(item, event -> event.setCancelled(true)), Slot.fromIndex(slot));
+            this.previewPane.addItem(new GuiItem(item, event -> event.setCancelled(true)), Slot.fromIndex(slot));
     }
 
     private void drawControls() {
