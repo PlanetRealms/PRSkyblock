@@ -30,11 +30,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.*;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class PlayerTradeGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
@@ -48,13 +50,13 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     private final StaticPane optionsPane;
     private final int maxItems;
 
-    private final @NotNull Player player;
-    private final @NotNull Trade trade;
-    private final @NotNull PlayerTrade localTradeInstance;
-    private final @NotNull PlayerTrade remoteTradeInstance;
+    private final Player player;
+    private final Trade trade;
+    private final PlayerTrade localTradeInstance;
+    private final PlayerTrade remoteTradeInstance;
     private boolean awaitingMoneyInput;
 
-    public PlayerTradeGUI(@NotNull Player player, @NotNull PlayerTrade localTradeInstance) {
+    public PlayerTradeGUI(Player player, PlayerTrade localTradeInstance) {
         super("player_trade");
 
         this.tradeConfig = (PlayerTradeConfigGUI) super.config;
@@ -81,11 +83,11 @@ public class PlayerTradeGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        this.setOnClose(event -> {
+        this.setOnClose(_ -> {
             if (Bukkit.isStopping() || this.trade.isCompleted() || this.awaitingMoneyInput) return;
 
             if (this.localTradeInstance.isAccepted()) {
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     if (this.isTradeActive()) this.show(player);
                 }));
                 return;
@@ -125,7 +127,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 this.optionsPane,
                 this.localTradeInstance.isAccepted() ? "local_accepted" : "local_waiting",
                 new TagResolver[0],
-                event -> {
+                _ -> {
                     this.localTradeInstance.toggleAccepted();
                     this.tradeManager.communicateTradeAccepted(this.localTradeInstance);
                     this.redraw();
@@ -135,7 +137,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 this.optionsPane,
                 this.remoteTradeInstance.isAccepted() ? "remote_accepted" : "remote_waiting",
                 new TagResolver[0],
-                event -> {
+                _ -> {
                 }
         );
 
@@ -151,14 +153,14 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 new TagResolver[]{
                         Placeholder.parsed("money", this.localTradeInstance.getMoneyOffer() + "")
                 },
-                event -> {
+                _ -> {
                     if (this.localTradeInstance.isAccepted()) return;
 
                     final long playerBalance = PREconomyType.MONEY.getBalance(this.player.getUniqueId());
 
                     this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_MONEY_OFFER_PROMPT.get()));
 
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         if (!this.isTradeActive()) return;
 
                         this.awaitingMoneyInput = true;
@@ -187,14 +189,14 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                             Placeholder.parsed("input", amountStr)
                                     ));
                                     INSTANCE.getSounds().get("not-valid-number").play(this.player);
-                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reopenAfterMoneyInput()));
+                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> this.reopenAfterMoneyInput()));
                                 })
                                 .onCancel(() -> {
                                     this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_MONEY_OFFER_CANCELLED.get()));
-                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reopenAfterMoneyInput()));
+                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> this.reopenAfterMoneyInput()));
                                 })
                                 .onSuccess(moneyAmount ->
-                                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                                             if (!this.isTradeActive() || this.localTradeInstance.isAccepted()) {
                                                 this.awaitingMoneyInput = false;
                                                 return;
@@ -228,7 +230,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 new TagResolver[]{
                         Placeholder.parsed("money", this.remoteTradeInstance.getMoneyOffer() + "")
                 },
-                event -> {
+                _ -> {
                 }
         );
 
@@ -250,7 +252,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     }
 
     private void cancelTrade() {
-        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
             if (this.trade.isCompleted()) return;
 
             this.player.sendMessage(ColorUtils.color(
@@ -286,8 +288,8 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.update();
     }
 
-    private @NotNull GuiItem getLocalItem(@NotNull RemoteItemStack itemStack) {
-        return new GuiItem(itemStack.itemStack(), event -> {
+    private GuiItem getLocalItem(RemoteItemStack itemStack) {
+        return new GuiItem(itemStack.itemStack(), _ -> {
             if (this.localTradeInstance.isAccepted()) return;
 
             this.tradeManager.removeLocalItem(this.trade, this.player.getUniqueId(), itemStack);
@@ -302,7 +304,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         });
     }
 
-    private @NotNull GuiItem getRemoteItem(@NotNull RemoteItemStack itemStack) {
+    private GuiItem getRemoteItem(RemoteItemStack itemStack) {
         return new GuiItem(itemStack.itemStack());
     }
 
