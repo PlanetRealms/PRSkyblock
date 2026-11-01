@@ -1,11 +1,11 @@
 {
   "title": "Manage <pet_display>",
   "pattern": [
-    "111111000",
-    "111111000",
-    "111111000",
-    "111111000",
-    "111111000",
+    "111110001",
+    "111110001",
+    "111110001",
+    "111110001",
+    "111110001",
     "111111111"
   ],
   "buttonMappings": {
@@ -30,13 +30,13 @@
       }
     },
     "preview": {
-      "slot": 25,
+      "slot": 24,
       "itemBuilder": {
         "material": "PAPER"
       }
     },
     "preview_unavailable": {
-      "slot": 25,
+      "slot": 24,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<red>Preview unavailable",
@@ -51,7 +51,8 @@
         "material": "ARROW",
         "display": "<yellow>Rotate left",
         "lore": [
-          "<gray>Turn the pet 15 degrees."
+          "<gray>Turn the pet 15 degrees.",
+          "<gray>Stops auto-spin."
         ]
       }
     },
@@ -61,7 +62,8 @@
         "material": "ARROW",
         "display": "<yellow>Rotate right",
         "lore": [
-          "<gray>Turn the pet 15 degrees."
+          "<gray>Turn the pet 15 degrees.",
+          "<gray>Stops auto-spin."
         ]
       }
     },
