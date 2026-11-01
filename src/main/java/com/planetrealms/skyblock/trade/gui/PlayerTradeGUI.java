@@ -52,6 +52,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     private final @NotNull Trade trade;
     private final @NotNull PlayerTrade localTradeInstance;
     private final @NotNull PlayerTrade remoteTradeInstance;
+    private boolean awaitingMoneyInput;
 
     public PlayerTradeGUI(@NotNull Player player, @NotNull PlayerTrade localTradeInstance) {
         super("player_trade");
@@ -81,23 +82,24 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         this.setOnClose(event -> {
-            if (Bukkit.isStopping() || this.trade.isCompleted()) return;
+            if (Bukkit.isStopping() || this.trade.isCompleted() || this.awaitingMoneyInput) return;
 
             if (this.localTradeInstance.isAccepted()) {
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.show(player)));
+                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    if (this.isTradeActive()) this.show(player);
+                }));
                 return;
             }
 
             this.cancelTrade();
         });
 
-        this.redraw();
-        this.resetCountdown();
-
-        this.addPane(Slot.fromIndex(0), this.patternPane);
         this.addPane(Slot.fromIndex(0), this.sourcePane);
         this.addPane(Slot.fromIndex(0), this.targetPane);
         this.addPane(Slot.fromIndex(0), this.optionsPane);
+
+        this.redraw();
+        this.resetCountdown();
 
         this.setOnBottomClick(event -> {
             final ItemStack itemStack = event.getCurrentItem();
@@ -157,6 +159,9 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                     this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_MONEY_OFFER_PROMPT.get()));
 
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        if (!this.isTradeActive()) return;
+
+                        this.awaitingMoneyInput = true;
                         this.player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                         new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, this.player)
@@ -168,9 +173,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                     }
 
                                     final long currentOffer = this.localTradeInstance.getMoneyOffer();
-                                    final long availableBalance = playerBalance + currentOffer;
-
-                                    if (moneyAmount > availableBalance) {
+                                    if (moneyAmount - currentOffer > playerBalance) {
                                         this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_NOT_ENOUGH_MONEY.get()));
                                         INSTANCE.getSounds().get("positive-number").play(this.player);
                                         return false;
@@ -184,29 +187,34 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                             Placeholder.parsed("input", amountStr)
                                     ));
                                     INSTANCE.getSounds().get("not-valid-number").play(this.player);
-                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                        this.redraw();
-                                        this.show(this.player);
-                                    }));
+                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reopenAfterMoneyInput()));
                                 })
                                 .onCancel(() -> {
                                     this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_MONEY_OFFER_CANCELLED.get()));
-                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                        this.redraw();
-                                        this.show(this.player);
-                                    }));
+                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reopenAfterMoneyInput()));
                                 })
                                 .onSuccess(moneyAmount ->
                                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                            if (!this.isTradeActive() || this.localTradeInstance.isAccepted()) {
+                                                this.awaitingMoneyInput = false;
+                                                return;
+                                            }
+
                                             final long local = this.localTradeInstance.getMoneyOffer();
+                                            if (moneyAmount - local > PREconomyType.MONEY.getBalance(this.player.getUniqueId())) {
+                                                this.player.sendMessage(ColorUtils.color(PRMessages.TRADE_NOT_ENOUGH_MONEY.get()));
+                                                INSTANCE.getSounds().get("positive-number").play(this.player);
+                                                this.reopenAfterMoneyInput();
+                                                return;
+                                            }
+
                                             if (local != 0)
                                                 PREconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), local);
 
                                             this.tradeManager.changeMoneyOffer(this.trade, this.player.getUniqueId(), moneyAmount);
                                             PREconomyType.MONEY.withdraw(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyAmount);
 
-                                            this.redraw();
-                                            this.show(this.player);
+                                            this.reopenAfterMoneyInput();
                                         }))
                                 )
                                 .display();
@@ -225,6 +233,20 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         );
 
         this.update();
+    }
+
+    private boolean isTradeActive() {
+        return this.player.isOnline()
+                && !this.trade.isCompleted()
+                && this.tradeManager.get(this.trade.getTradeId()) == this.trade;
+    }
+
+    private void reopenAfterMoneyInput() {
+        this.awaitingMoneyInput = false;
+        if (!this.isTradeActive()) return;
+
+        this.redraw();
+        this.show(this.player);
     }
 
     private void cancelTrade() {
