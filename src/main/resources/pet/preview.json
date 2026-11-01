@@ -1,7 +1,7 @@
 {
   "itemModel": "petpreview:alien_preview",
-  "viewCount": 36,
-  "rotationInterval": 1,
+  "viewCount": 24,
+  "rotationInterval": 2,
   "autoRotate": true,
   "petModels": {
     "pet_alien_white": "white",
