@@ -168,7 +168,8 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         final ItemStack item = PetPreviewItem.create(this.playerPet, this.view);
         if (item == null) {
             this.setButton(this.previewPane, "preview_unavailable", new TagResolver[0],
-                    event -> event.setCancelled(true));
+                    event -> event.setCancelled(true)
+            );
             return;
         }
 
@@ -187,7 +188,8 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     this.update();
                 });
         this.setButton(this.controlsPane, "back", new TagResolver[0], event ->
-                new PlayerPetSlotsGUI(this.player, event.getWhoClicked()).show(event.getWhoClicked()));
+                new PlayerPetSlotsGUI(this.player, event.getWhoClicked()).show(event.getWhoClicked())
+        );
     }
 
     private void rotate(int delta) {
