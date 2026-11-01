@@ -51,7 +51,7 @@
         "material": "ARROW",
         "display": "<yellow>Rotate left",
         "lore": [
-          "<gray>Turn the pet 10 degrees."
+          "<gray>Turn the pet 15 degrees."
         ]
       }
     },
@@ -61,7 +61,7 @@
         "material": "ARROW",
         "display": "<yellow>Rotate right",
         "lore": [
-          "<gray>Turn the pet 10 degrees."
+          "<gray>Turn the pet 15 degrees."
         ]
       }
     },
