@@ -10,6 +10,8 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.pet.PetUtils;
 import com.planetrealms.skyblock.player.pet.PlayerPet;
+import com.planetrealms.skyblock.player.pet.preview.PetPreviewConfig;
+import com.planetrealms.skyblock.player.pet.preview.PetPreviewItem;
 import com.planetrealms.skyblock.player.pet.skin.PetSkin;
 import com.planetrealms.skyblock.player.pet.skin.PetSkinManager;
 import com.planetrealms.skyblock.player.pet.skin.SelectedPetSkin;
@@ -46,7 +48,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
     private final int petItemSlot;
     private int view;
     private int ticks;
-    private boolean spinning = PetPreviewItem.isAutoRotate();
+    private boolean spinning = PetPreviewConfig.AUTO_ROTATE.get();
 
     public PlayerPetManageGUI(PRPlayer player, PlayerPet playerPet, int petItemSlot) {
         super("player_pet_manage");
@@ -190,7 +192,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private void rotate(int delta) {
         this.spinning = false;
-        this.view = Math.floorMod(this.view + delta, PetPreviewItem.getViewCount());
+        this.view = Math.floorMod(this.view + delta, PetPreviewConfig.getViewCount());
         this.ticks = 0;
         this.drawPreview();
         this.drawControls();
@@ -203,10 +205,10 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                 ctx.cancel();
                 return;
             }
-            if (!this.spinning || ++this.ticks < PetPreviewItem.getRotationInterval()) return;
+            if (!this.spinning || ++this.ticks < PetPreviewConfig.getRotationInterval()) return;
 
             this.ticks = 0;
-            this.view = (this.view + 1) % PetPreviewItem.getViewCount();
+            this.view = (this.view + 1) % PetPreviewConfig.getViewCount();
             this.drawPreview();
             this.update();
         }));
