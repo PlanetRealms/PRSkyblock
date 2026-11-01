@@ -6,12 +6,12 @@ import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.world.WorldManagerConfig;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import org.bukkit.Material;
+import org.bukkit.PortalType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -29,6 +29,7 @@ public class PlayerPortalListener implements Listener {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
     private final Cache<UUID, Boolean> portalEnterCache = CacheBuilder.newBuilder()
             .expireAfterWrite(3, TimeUnit.SECONDS)
@@ -38,33 +39,34 @@ public class PlayerPortalListener implements Listener {
     public void onPortalEnter(EntityPortalEnterEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
-        final ProtocolServerType serverType = INSTANCE.getServerType();
-        if (serverType == ProtocolServerType.LOBBY) {
-            if (event.getLocation().getBlock().getType() != Material.END_PORTAL) return;
-        } else if (serverType != ProtocolServerType.NETHER ||
-                !WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(player.getWorld())) {
-            return;
-        }
-
         final UUID playerId = player.getUniqueId();
         if (portalEnterCache.getIfPresent(playerId) != null) return;
 
+        portalEnterCache.put(player.getUniqueId(), true);
         event.setCancelled(true);
-        portalEnterCache.put(playerId, true);
 
-        if (serverType == ProtocolServerType.NETHER) {
-            teleportManager.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
-            return;
+        final var portalType = event.getPortalType();
+        if (portalType == PortalType.END_GATEWAY || portalType == PortalType.ENDER) {
+            final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+            if (planetId == null) {
+                player.performCommand("planet create default");
+                return;
+            }
+
+            taskScheduler.schedule(Tasks.async(INSTANCE, _ ->
+                    planetManager.runActionLocalOrRemoteSync(
+                            "portal_enter",
+                            player,
+                            planetId,
+                            planet -> planet.joinPlayer(player, null),
+                            (server, _) -> remotePlanetManager.joinRemotePlanet(player, server, planetId, null),
+                            () -> {},
+                            true
+                    )
+            ));
+        } else if (portalType ==  PortalType.NETHER) {
+            // FIXME handling of nether portal needed
         }
-
-        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final boolean hasPlanet = INSTANCE.getPlanetDataManager().get(planetId, false) != null;
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                if (player.isOnline())
-                    player.performCommand(hasPlanet ? "planet go" : "planet create default");
-            }));
-        }));
     }
 
     @EventHandler(ignoreCancelled = true)
