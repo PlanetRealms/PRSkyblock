@@ -11,7 +11,7 @@
       }
     },
     "NETHER": {
-      "allowed": false,
+      "allowed": true,
       "permission": "",
       "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
       "sound": {
@@ -21,7 +21,7 @@
       }
     },
     "PLANETS": {
-      "allowed": false,
+      "allowed": true,
       "permission": "",
       "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
       "sound": {
@@ -33,7 +33,7 @@
   },
   "nether": {
     "LOBBY": {
-      "allowed": false,
+      "allowed": true,
       "permission": "",
       "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
       "sound": {
@@ -53,7 +53,7 @@
       }
     },
     "PLANETS": {
-      "allowed": false,
+      "allowed": true,
       "permission": "",
       "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
       "sound": {
@@ -65,7 +65,7 @@
   },
   "planet-go": {
     "LOBBY": {
-      "allowed": false,
+      "allowed": true,
       "permission": "",
       "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
       "sound": {
