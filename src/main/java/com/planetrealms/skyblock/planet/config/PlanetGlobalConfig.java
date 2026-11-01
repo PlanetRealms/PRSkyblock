@@ -22,11 +22,5 @@ public class PlanetGlobalConfig extends ConfigPropertyClass {
         public static final ConfigProperty<Integer> MAX_INVITES_PER_SENDER = new ConfigProperty<>("planet-invite.max-invites-per-sender");
     }
 
-    public static class LobbyEndPortal {
-        public static final ConfigProperty<Boolean> ENABLED = new ConfigProperty<>("lobby-end-portal.enabled");
-        public static final ConfigProperty<Boolean> AUTO_CREATE = new ConfigProperty<>("lobby-end-portal.auto-create");
-        public static final ConfigProperty<String> TEMPLATE = new ConfigProperty<>("lobby-end-portal.template");
-    }
-
     public static final ConfigProperty<String> PLANET_CREATION_MENU = new ConfigProperty<>("planet-creation-menu");
 }
