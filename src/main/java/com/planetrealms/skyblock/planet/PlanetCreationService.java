@@ -31,8 +31,10 @@ public final class PlanetCreationService {
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
             try {
                 if (INSTANCE.getPlanetDataManager().get(playerId, false) != null) {
-                    player.sendMessage(ColorUtils.color(PRMessages.PLANET_ALREADY_EXISTS.get()));
-                    INSTANCE.getSounds().get("planet-already-exists").play(player);
+                    runForOnlinePlayer(player, () -> {
+                        player.sendMessage(ColorUtils.color(PRMessages.PLANET_ALREADY_EXISTS.get()));
+                        INSTANCE.getSounds().get("planet-already-exists").play(player);
+                    });
                     CREATING_PLAYERS.remove(playerId);
                     return;
                 }
@@ -61,11 +63,11 @@ public final class PlanetCreationService {
                                     return;
                                 }
 
-                                if (!player.isOnline()) return;
-
-                                final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
-                                if (prPlayer != null)
-                                    INSTANCE.getRemotePlanetManager().joinRemotePlanet(prPlayer, serverId, planetData.getPlanetId(), null);
+                                runForOnlinePlayer(player, () -> {
+                                    final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
+                                    if (prPlayer != null)
+                                        INSTANCE.getRemotePlanetManager().joinRemotePlanet(prPlayer, serverId, planetData.getPlanetId(), null);
+                                });
                             })
                             .whenComplete((ignored, error) -> {
                                 CREATING_PLAYERS.remove(playerId);
@@ -86,11 +88,11 @@ public final class PlanetCreationService {
                                 return;
                             }
 
-                            if (!player.isOnline()) return;
-
-                            player.sendMessage(ColorUtils.color(PRMessages.PLANET_CREATION_SUCCESS.get()));
-                            INSTANCE.getSounds().get("planet-creation-success").play(player);
-                            planet.joinPlayer(player, null);
+                            runForOnlinePlayer(player, () -> {
+                                player.sendMessage(ColorUtils.color(PRMessages.PLANET_CREATION_SUCCESS.get()));
+                                INSTANCE.getSounds().get("planet-creation-success").play(player);
+                                planet.joinPlayer(player, null);
+                            });
                         })
                         .whenComplete((ignored, error) -> {
                             CREATING_PLAYERS.remove(playerId);
@@ -101,6 +103,13 @@ public final class PlanetCreationService {
                 CREATING_PLAYERS.remove(playerId);
                 DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, player, "Failed to create planet", exception);
             }
+        }));
+    }
+
+    private static void runForOnlinePlayer(@NotNull Player player, @NotNull Runnable action) {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            if (player.isOnline())
+                action.run();
         }));
     }
 }
