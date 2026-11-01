@@ -23,13 +23,16 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.commons.lang3.Strings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class AuctionHouseGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -39,21 +42,26 @@ public class AuctionHouseGUI extends ConfigChestGUI {
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
 
-    private final @NotNull PRPlayer player;
-    private final @Nullable String searchTerm;
+    private final PRPlayer player;
+    private @Nullable String searchTerm;
+    private AuctionCategory category;
+    private AuctionOrder order;
 
-    public AuctionHouseGUI(@NotNull PRPlayer player, @Nullable String searchTerm) {
+    public AuctionHouseGUI(PRPlayer player, @Nullable String searchTerm) {
+        this(player, searchTerm, AuctionCategory.ALL, AuctionOrder.NEWEST);
+    }
+
+    private AuctionHouseGUI(PRPlayer player, @Nullable String searchTerm,
+                            AuctionCategory category, AuctionOrder order) {
         super("auction_house");
         this.player = player;
         this.searchTerm = searchTerm;
+        this.category = category;
+        this.order = order;
         this.itemsPane = new PaginatedMaskPane(9, this.getRows(), Pane.Priority.LOW);
         this.optionsPane = new StaticPane(9, this.getRows());
 
-        this.addResolver(Placeholder.parsed("search_term",
-                searchTerm == null ?
-                        AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get() :
-                        searchTerm
-        ));
+        this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
         this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
 
         this.initialize();
@@ -63,14 +71,15 @@ public class AuctionHouseGUI extends ConfigChestGUI {
     protected void fill() {
         final List<GuiItem> items = new ArrayList<>();
 
-        final List<AuctionHouseItem> auctionItems = this.auctionHouseManager.getValues();
-        auctionItems.sort(Collections.reverseOrder(Comparator.comparingLong(AuctionHouseItem::getExpireTimestamp)));
+        final List<AuctionHouseItem> auctionItems = this.auctionHouseManager.getValues().stream()
+                .filter(item -> this.category.matches(item.getItemStack().getType()))
+                .filter(item -> this.searchTerm == null || Strings.CI.contains(
+                        ColorUtils.stripColor(item.getItemStack().displayName()), this.searchTerm))
+                .sorted(this.order.comparator())
+                .toList();
 
-        for (AuctionHouseItem item : auctionItems) {
-            final String itemName = ColorUtils.stripColor(item.getItemStack().displayName());
-            if (this.searchTerm == null || Strings.CI.contains(itemName, this.searchTerm))
-                items.add(this.getItemButton(item));
-        }
+        for (AuctionHouseItem item : auctionItems)
+            items.add(this.getItemButton(item));
 
         this.itemsPane.clear();
         this.itemsPane.populateWithGuiItems(items, this.mask);
@@ -80,7 +89,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "my_auctions",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(player);
                     new MyAuctionItemsGUI(this.player).show(player);
@@ -92,7 +101,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 "collection_bin",
                 new TagResolver[0],
                 event ->
-                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                             final Player player = (Player) event.getWhoClicked();
                             this.sounds.get("auction-house-click").play(player);
                             new AuctionCollectionBinGUI(this.player).show(player);
@@ -117,49 +126,110 @@ public class AuctionHouseGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 "filter",
-                new TagResolver[0],
+                new TagResolver[]{Placeholder.parsed("current_search", this.searchTerm == null ? "None" : this.searchTerm)},
                 event -> {
                     final Player clicker = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(clicker);
+
+                    if (event.isShiftClick() && event.isRightClick()) {
+                        this.searchTerm = null;
+                        this.category = AuctionCategory.ALL;
+                        this.order = AuctionOrder.NEWEST;
+                        this.refreshFilters();
+                        return;
+                    }
+
+                    if (event.isRightClick()) {
+                        this.searchTerm = null;
+                        this.refreshFilters();
+                        return;
+                    }
+
                     clicker.sendMessage(ColorUtils.color(PRMessages.AUCTION_TYPE_FILTER.get()));
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
 
                     new ChatCallback<>(ChatCallback.Parser.STRING, clicker)
-                            .onCancel(() -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                    new AuctionHouseGUI(this.player, this.searchTerm).show(clicker)
+                            .onCancel(() -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
+                                    new AuctionHouseGUI(this.player, this.searchTerm, this.category, this.order).show(clicker)
                             )))
-                            .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                    new AuctionHouseGUI(this.player, text).show(clicker)
+                            .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
+                                    new AuctionHouseGUI(this.player,
+                                            text.isBlank() ? null : text.trim(),
+                                            this.category, this.order).show(clicker)
                             )))
                             .display();
                 }
         );
+
+        if (this.items.containsKey("category"))
+            this.setButton(
+                    this.optionsPane,
+                    "category",
+                    new TagResolver[]{Placeholder.parsed("selected_category", this.category.getDisplayName())},
+                    event -> {
+                        this.sounds.get("auction-house-click").play(event.getWhoClicked());
+                        if (event.isShiftClick() && event.isRightClick())
+                            this.category = AuctionCategory.ALL;
+                        else {
+                            final AuctionCategory[] values = AuctionCategory.values();
+                            final int direction = event.isRightClick() ? -1 : 1;
+                            this.category = values[Math.floorMod(this.category.ordinal() + direction, values.length)];
+                        }
+                        this.refreshFilters();
+                    }
+            );
+
+        if (this.items.containsKey("sort"))
+            this.setButton(
+                    this.optionsPane,
+                    "sort",
+                    new TagResolver[]{Placeholder.parsed("selected_order", this.order.getDisplayName())},
+                    event -> {
+                        this.sounds.get("auction-house-click").play(event.getWhoClicked());
+                        if (event.isShiftClick() && event.isRightClick())
+                            this.order = AuctionOrder.NEWEST;
+                        else {
+                            final AuctionOrder[] values = AuctionOrder.values();
+                            final int direction = event.isRightClick() ? -1 : 1;
+                            this.order = values[Math.floorMod(this.order.ordinal() + direction, values.length)];
+                        }
+                        this.refreshFilters();
+                    }
+            );
 
         this.setButton(
                 this.optionsPane,
                 "history",
                 new TagResolver[0],
                 event ->
-                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                             final Player player = (Player) event.getWhoClicked();
                             this.sounds.get("auction-house-click").play(player);
                             new AuctionHistoryGUI(this.player, null).show(event.getWhoClicked());
                         }))
         );
 
-        this.setButton(
-                this.optionsPane,
-                "info",
-                new TagResolver[0],
-                event -> {}
-        );
-
         this.addPane(Slot.fromIndex(0), this.optionsPane);
 
-
         this.drawPageButtons(this.itemsPane, this.optionsPane);
+    }
+
+    private String getSearchDisplay() {
+        return this.searchTerm == null
+                ? AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()
+                : this.searchTerm;
+    }
+
+    private void refreshFilters() {
+        if (this.itemsPane.getPages() > 0)
+            this.itemsPane.setPage(0);
+        this.clearResolvers();
+        this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
+        this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
+        this.updateTitle();
+        this.updateDefaults();
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
@@ -189,7 +259,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             new AuctionConfirmPurchaseGUI(item).show(player)
                     ));
                 });
