@@ -1,11 +1,11 @@
 {
   "title": "Manage <pet_display>",
   "pattern": [
-    "100011111",
-    "100011111",
-    "100011111",
-    "100011111",
-    "100011111",
+    "111110001",
+    "111110001",
+    "111110001",
+    "111110001",
+    "111110001",
     "111111111"
   ],
   "buttonMappings": {
@@ -19,24 +19,19 @@
   },
   "items": {
     "equipment_slots": {
-      "slot": [
-        16,
-        25,
-        34,
-        43
-      ],
+      "slot": [10, 19, 28, 37],
       "itemBuilder": {
         "material": "AIR"
       }
     },
     "preview": {
-      "slot": 20,
+      "slot": 24,
       "itemBuilder": {
         "material": "PAPER"
       }
     },
     "preview_unavailable": {
-      "slot": 20,
+      "slot": 24,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<red>Preview unavailable",
