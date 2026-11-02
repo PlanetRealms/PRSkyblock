@@ -1,7 +1,7 @@
 {
   "id": "farmer",
   "item": {
-    "customModel": 11010202,
+    "itemModel": "pr:ia_auto/pet_skin_farmer_torso_common",
     "material": "PAPER",
     "display": "<color:#ffee70>Farmer Skin Set</color>",
     "lore": [
@@ -16,16 +16,16 @@
   },
   "skinItems": [
     {
-      "id": "hat_basic",
+      "id": "hat_common",
       "slot": "HEAD",
-      "tier": "basic",
+      "tier": "common",
       "displayItem": {
-        "customModel": 11010101,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_common",
         "material": "PAPER",
         "display": "<bold><color:#FFFAD0>Wheat Weave Hat</color>",
         "lore": [
           "",
-          "<b><white>Rarity</white> <color:#FFFAD0>Basic</color></b>",
+          "<b><white>Rarity</white> <color:#FFFAD0>common</color></b>",
           "",
           "<b><color:#FFFAD0>Skin Bonus</color>",
           "<white>Chance to receive 2x crops",
@@ -38,7 +38,7 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11010101,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_head_common",
           "material": "PAPER"
         }
       },
@@ -238,7 +238,7 @@
       "slot": "HEAD",
       "tier": "uncommon",
       "displayItem": {
-        "customModel": 11010102,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_uncommon",
         "material": "PAPER",
         "display": "<bold><color:#72F7FF>Wheat Weave Hat</color>",
         "lore": [
@@ -256,7 +256,7 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11010102,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_head_uncommon",
           "material": "PAPER"
         }
       }
@@ -266,7 +266,7 @@
       "slot": "HEAD",
       "tier": "rare",
       "displayItem": {
-        "customModel": 11010103,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_rare",
         "material": "PAPER",
         "display": "<bold><color:#FFC144>Wheat Weave Hat</color>",
         "lore": [
@@ -284,7 +284,7 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11010103,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_head_rare",
           "material": "PAPER"
         }
       }
@@ -294,7 +294,7 @@
       "slot": "HEAD",
       "tier": "epic",
       "displayItem": {
-        "customModel": 11010104,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_epic",
         "material": "PAPER",
         "display": "<bold><color:#9100FF>Wheat Weave Hat</color>",
         "lore": [
@@ -311,7 +311,7 @@
         ]
       },
       "item": {
-        "customModel": 11010104,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_epic",
         "material": "PAPER"
       }
     },
@@ -320,7 +320,7 @@
       "slot": "HEAD",
       "tier": "exotic",
       "displayItem": {
-        "customModel": 11010105,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_exotic",
         "material": "PAPER",
         "display": "<bold><gradient:#81FFFA:#FF65EA>Wheat Weave Hat</gradient>",
         "lore": [
@@ -338,7 +338,7 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11010105,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_head_exotic",
           "material": "PAPER"
         }
       }
@@ -348,7 +348,7 @@
       "slot": "HEAD",
       "tier": "demon",
       "displayItem": {
-        "customModel": 11010106,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_head_demon",
         "material": "PAPER",
         "display": "<bold><gradient:#FF2C2C:#FFAC00>Wheat Weave Hat</gradient>",
         "lore": [
@@ -366,36 +366,36 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11010106,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_head_demon",
           "material": "PAPER"
         }
       }
     },
     {
-      "id": "shirt_basic",
+      "id": "shirt_common",
       "slot": "TORSO",
-      "tier": "basic",
+      "tier": "common",
       "displayItem": {
-        "customModel": 11010202,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_torso_common",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
-          "<gray>Rarity: <color:#878787>Basic</color>",
+          "<gray>Rarity: <color:#878787>common</color>",
           "",
           "<gray>Part of the Farmer Skin Set."
         ]
       },
       "items": {
         "skin_torso": {
-          "customModel": 11010201,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_torso_cut",
           "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11010203,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm1_common",
           "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11010204,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm2_common",
           "material": "PAPER"
         }
       }
@@ -405,7 +405,7 @@
       "slot": "TORSO",
       "tier": "uncommon",
       "displayItem": {
-        "customModel": 11010205,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_torso_uncommon",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
@@ -416,15 +416,15 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11010201,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_torso_cut",
           "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11010206,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm1_uncommon",
           "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11010207,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm2_uncommon",
           "material": "PAPER"
         }
       }
@@ -434,7 +434,7 @@
       "slot": "TORSO",
       "tier": "rare",
       "displayItem": {
-        "customModel": 11010208,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_torso_rare",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
@@ -445,15 +445,15 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11010201,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_torso_cut",
           "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11010209,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm1_rare",
           "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11010210,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm2_rare",
           "material": "PAPER"
         }
       }
@@ -463,7 +463,7 @@
       "slot": "TORSO",
       "tier": "epic",
       "displayItem": {
-        "customModel": 11010211,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_torso_epic",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
@@ -474,15 +474,15 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11010201,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_torso_cut",
           "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11010212,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm1_epic",
           "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11010213,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm2_epic",
           "material": "PAPER"
         }
       }
@@ -492,7 +492,7 @@
       "slot": "TORSO",
       "tier": "exotic",
       "displayItem": {
-        "customModel": 11010214,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_torso_exotic",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
@@ -503,15 +503,15 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11010201,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_torso_cut",
           "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11010215,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm1_exotic",
           "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11010216,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm2_exotic",
           "material": "PAPER"
         }
       }
@@ -521,7 +521,7 @@
       "slot": "TORSO",
       "tier": "demon",
       "displayItem": {
-        "customModel": 11010217,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_torso_demon",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
@@ -532,44 +532,44 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11010201,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_torso_cut",
           "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11010218,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm1_demon",
           "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11010219,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_arm2_demon",
           "material": "PAPER"
         }
       }
     },
     {
-      "id": "pants_basic",
+      "id": "pants_common",
       "slot": "LEGS",
-      "tier": "basic",
+      "tier": "common",
       "displayItem": {
-        "customModel": 11010302,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_legs_common",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
-          "<gray>Rarity: <color:#878787>Basic</color>",
+          "<gray>Rarity: <color:#878787>common</color>",
           "",
           "<gray>Part of the Farmer Skin Set."
         ]
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11010301,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_crotch",
           "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11010303,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg1_common",
           "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11010304,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg2_common",
           "material": "PAPER"
         }
       }
@@ -579,7 +579,7 @@
       "slot": "LEGS",
       "tier": "uncommon",
       "displayItem": {
-        "customModel": 11010305,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_legs_uncommon",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
@@ -590,15 +590,15 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11010301,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_crotch",
           "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11010306,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg1_uncommon",
           "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11010307,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg2_uncommon",
           "material": "PAPER"
         }
       }
@@ -608,7 +608,7 @@
       "slot": "LEGS",
       "tier": "rare",
       "displayItem": {
-        "customModel": 11010308,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_legs_rare",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
@@ -619,15 +619,15 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11010301,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_crotch",
           "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11010309,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg1_rare",
           "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11010310,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg2_rare",
           "material": "PAPER"
         }
       }
@@ -637,7 +637,7 @@
       "slot": "LEGS",
       "tier": "epic",
       "displayItem": {
-        "customModel": 11010311,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_legs_epic",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
@@ -648,15 +648,15 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11010301,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_crotch",
           "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11010312,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg1_epic",
           "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11010313,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg2_epic",
           "material": "PAPER"
         }
       }
@@ -666,7 +666,7 @@
       "slot": "LEGS",
       "tier": "exotic",
       "displayItem": {
-        "customModel": 11010314,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_legs_exotic",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
@@ -677,15 +677,15 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11010301,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_crotch",
           "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11010315,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg1_exotic",
           "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11010316,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg2_exotic",
           "material": "PAPER"
         }
       }
@@ -695,7 +695,7 @@
       "slot": "LEGS",
       "tier": "demon",
       "displayItem": {
-        "customModel": 11010317,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_legs_demon",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
@@ -706,40 +706,40 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11010301,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_crotch",
           "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11010318,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg1_demon",
           "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11010319,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_leg2_demon",
           "material": "PAPER"
         }
       }
     },
     {
-      "id": "boots_basic",
+      "id": "boots_common",
       "slot": "SHOES",
-      "tier": "basic",
+      "tier": "common",
       "displayItem": {
-        "customModel": 11010401,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_shoes_common",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
-          "<gray>Rarity: <color:#878787>Basic</color>",
+          "<gray>Rarity: <color:#878787>common</color>",
           "",
           "<gray>Part of the Farmer Skin Set."
         ]
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11010402,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe1_common",
           "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11010403,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_common",
           "material": "PAPER"
         }
       }
@@ -749,7 +749,7 @@
       "slot": "SHOES",
       "tier": "uncommon",
       "displayItem": {
-        "customModel": 11010404,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_shoes_uncommon",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
@@ -760,11 +760,11 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11010405,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe1_uncommon",
           "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11010406,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_uncommon",
           "material": "PAPER"
         }
       }
@@ -774,7 +774,7 @@
       "slot": "SHOES",
       "tier": "rare",
       "displayItem": {
-        "customModel": 11010407,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_shoes_rare",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
@@ -785,11 +785,11 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11010408,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe1_rare",
           "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11010409,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_rare",
           "material": "PAPER"
         }
       }
@@ -799,7 +799,7 @@
       "slot": "SHOES",
       "tier": "epic",
       "displayItem": {
-        "customModel": 11010410,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_shoes_epic",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
@@ -810,11 +810,11 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11010412,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_epic",
           "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11010412,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_epic",
           "material": "PAPER"
         }
       }
@@ -824,7 +824,7 @@
       "slot": "SHOES",
       "tier": "exotic",
       "displayItem": {
-        "customModel": 11010413,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_shoes_exotic",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
@@ -835,11 +835,11 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11010414,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe1_exotic",
           "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11010415,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_exotic",
           "material": "PAPER"
         }
       }
@@ -849,7 +849,7 @@
       "slot": "SHOES",
       "tier": "demon",
       "displayItem": {
-        "customModel": 11010416,
+        "itemModel": "pr:ia_auto/pet_skin_farmer_shoes_demon",
         "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
@@ -860,11 +860,11 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11010417,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe1_demon",
           "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11010418,
+          "itemModel": "pr:ia_auto/pet_skin_farmer_shoe2_demon",
           "material": "PAPER"
         }
       }

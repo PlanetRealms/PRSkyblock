@@ -1,0 +1,11 @@
+{
+  "id": "common",
+  "successChance": 50,
+  "itemBuilder": {
+    "material": "PRISMARINE_SHARD",
+    "displayName": "<yellow>Common Pet Skin Shard",
+    "lore": [
+      "<gray>Insert onto a any common pet socket to unlock a random common pet skin."
+    ]
+  }
+}
