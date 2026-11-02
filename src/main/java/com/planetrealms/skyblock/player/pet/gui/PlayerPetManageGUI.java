@@ -165,7 +165,9 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private void drawPreview() {
         this.previewPane.clear();
-        final ItemStack item = PetPreviewItem.create(this.playerPet, this.view);
+
+        final var previewItem = this.items.get("preview");
+        final ItemStack item = PetPreviewItem.create(this.playerPet, this.view, previewItem.itemBuilder());
         if (item == null) {
             this.setButton(this.previewPane, "preview_unavailable", new TagResolver[0],
                     event -> event.setCancelled(true)
@@ -173,7 +175,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
             return;
         }
 
-        for (int slot : this.items.get("preview").slots())
+        for (int slot : previewItem.slots())
             this.previewPane.addItem(new GuiItem(item, event -> event.setCancelled(true)), Slot.fromIndex(slot));
     }
 
@@ -187,6 +189,10 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     this.drawControls();
                     this.update();
                 });
+        
+        
+        // FIXME remove, make this a normal binding button and also finish the easter egg where the preview button shows you spin me round (Like a Record)
+        //  and when clicked it opens this link https://youtu.be/PGNiXGX2nLU?si=S856Bd1-aGkHPAKy&t=60
         this.setButton(this.controlsPane, "back", new TagResolver[0], event ->
                 new PlayerPetSlotsGUI(this.player, event.getWhoClicked()).show(event.getWhoClicked())
         );
