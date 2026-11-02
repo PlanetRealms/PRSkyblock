@@ -65,8 +65,8 @@ public final class PlanetBorderEffects implements Listener {
     private static final int IDLE_RETENTION_TICKS = 40;
     private static final int PENDING_RETENTION_TICKS = 40;
 
-    private static final int ENTER_RADIUS = 23;
-    private static final int EXIT_RADIUS = 28;
+    private static final int ENTER_RADIUS = 40;
+    private static final int EXIT_RADIUS = 50;
     private static final int MAX_RUNS_PER_PLAYER = 32;
     private static final int MAX_ACTIVE_PANELS = 192;
     private static final double RETAINED_RUN_PRIORITY = 20.0;

@@ -3,15 +3,9 @@ view-count: 24
 rotation-interval: 2
 auto-rotate: true
 pet-models:
-  pet_alien_white: "white"
-  pet_alien_red: "red"
-  pet_alien_purple: "purple"
-  pet_alien_orange: "orange"
-  pet_alien_magenta: "magenta"
-  pet_alien_lime: "lime"
-  pet_alien_green: "green"
-  pet_alien_gold: "gold"
-  pet_alien_brown: "brown"
-  pet_alien_blue: "blue"
-  pet_alien_black: "black"
-  pet_alien_cyan: "cyan"
+  pet_alien_common: "common"
+  pet_alien_uncommon: "uncommon"
+  pet_alien_rare: "rare"
+  pet_alien_epic: "epic" 
+  pet_alien_exotic: "exotic"
+  pet_alien_demon: "demon"
