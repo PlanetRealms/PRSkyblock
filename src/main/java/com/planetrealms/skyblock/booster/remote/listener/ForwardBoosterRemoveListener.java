@@ -47,9 +47,12 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
                         DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
                                 "Player not loaded for booster removal: " + event.getTargetId());
                         success = false;
-                    } else
+                    } else {
                         success = player.getBoosters().removeIf(booster ->
                                 booster.getUuid().equals(event.getBoosterId()));
+                        if (success)
+                            player.postRemoteChange();
+                    }
                 }
                 default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
             }
