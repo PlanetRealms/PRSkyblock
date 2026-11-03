@@ -616,7 +616,10 @@ public final class PlanetBorderEffects implements Listener {
             };
 
             final RegionText text = new RegionText(
-                    ColorUtils.color(region.memberBorderHologramText(), resolvers),
+                    ColorUtils.color(region.memberBorderHologramText().contains("<unlock_points>")
+                            ? region.memberBorderHologramText()
+                            : region.memberBorderHologramText() + "<newline><gray>Unlock points: <aqua><unlock_points>",
+                            resolvers),
                     ColorUtils.color(
                             region.visitorBorderHologramText(),
                             Placeholder.component("region", region.displayName())
