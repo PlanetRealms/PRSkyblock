@@ -100,18 +100,6 @@
         ]
       }
     },
-    "status_in_progress": {
-      "slot": 4,
-      "itemBuilder": {
-        "material": "NETHER_STAR",
-        "display": "<gold><bold><region>",
-        "lore": [
-          "<yellow>Adjacent locked border",
-          "<gray>Spend 1 point to unlock",
-          "<gray>Available: <aqua><unlock_points>"
-        ]
-      }
-    },
     "status_locked": {
       "slot": 4,
       "itemBuilder": {
@@ -172,6 +160,18 @@
           "<gray>Complete the requirements above",
           "<gray>to earn <aqua>1 region unlock point",
           "<gray>Progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "status_available": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "NETHER_STAR",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Adjacent locked border",
+          "<gray>Spend 1 point to unlock",
+          "<gray>Available: <aqua><unlock_points>"
         ]
       }
     }
