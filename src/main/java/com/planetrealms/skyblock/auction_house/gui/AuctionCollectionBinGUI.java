@@ -31,8 +31,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -154,9 +154,11 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
             }
 
             for (AuctionHouseItem item : proxyItems.values()) {
-                if (claimedIds.contains(item.getAuctionId()))
+                if (claimedIds.contains(item.getAuctionId())) {
+                    // An old player-data claim may reference the same auction after migration.
+                    this.player.removeExpiredItem(item);
                     claimedItems.add(item.getItemStack());
-                else
+                } else
                     failedIds.add(item.getAuctionId());
             }
 
