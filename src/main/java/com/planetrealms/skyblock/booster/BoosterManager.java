@@ -74,6 +74,11 @@ public class BoosterManager {
                 });
     }
 
+    /** Redeem a physical GLOBAL booster through the proxy-owned global booster store. */
+    public CompletableFuture<Boolean> addGlobalBooster(BoosterItem item) {
+        return this.addGlobalBooster(this.newBooster(item, System.currentTimeMillis()));
+    }
+
     public CompletableFuture<Boolean> removeGlobalBooster(UUID boosterId) {
         return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamGlobalBoosterRemoveEvent(boosterId))
                 .exceptionally(ex -> {
