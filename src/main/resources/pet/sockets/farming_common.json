@@ -1,16 +1,16 @@
 {
-  "id": "basic_farming",
+  "id": "farming_common",
   "skillType": "FARMING",
   "acceptedShardIds": [
-    "basic"
+    "common"
   ],
   "requiredShardAmount": 2,
   "itemBuilder": {
     "material": "BOOK",
-    "displayName": "<yellow>Basic Farming Socket",
+    "displayName": "<yellow>Common Farming Socket",
     "lore": [
-      "<gray>Insert 2 Basic Shards to unlock the socket.",
-      "<gray>Then open the socket to receive a random basic farming pet skin.",
+      "<gray>Insert 2 Common Shards to unlock the socket.",
+      "<gray>Then open the socket to receive a random common farming pet skin.",
       "",
       "<gray>Shards: <white><inserted_amount>/<required_amount>"
     ]
@@ -19,22 +19,22 @@
     {
       "chance": 40,
       "skinId": "farmer",
-      "itemId": "hat_basic"
+      "itemId": "hat_common"
     },
     {
       "chance": 30,
       "skinId": "farmer",
-      "itemId": "shirt_basic"
+      "itemId": "shirt_common"
     },
     {
       "chance": 20,
       "skinId": "farmer",
-      "itemId": "pants_basic"
+      "itemId": "pants_common"
     },
     {
       "chance": 10,
       "skinId": "farmer",
-      "itemId": "boots_basic"
+      "itemId": "boots_common"
     }
   ]
 }

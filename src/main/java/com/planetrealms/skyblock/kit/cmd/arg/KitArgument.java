@@ -20,6 +20,7 @@ public class KitArgument extends CustomArgument<KitConfig, String> {
 
             final String kitName = info.input();
 
+            // FIXME we have done this so many times that at this point we could make this an abstract class that extends CustomArgument and takes a ConfigManager as a parameter
             return kitConfigManager.getOrThrow(
                     kitName,
                     () -> {

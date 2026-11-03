@@ -53,9 +53,7 @@ public class PlanetVisitorArgument extends CustomArgument<UUID, String> {
                         PRMessages.PLANET_NOT_CREATED.get()
                 ));
             }
-            final Set<UUID> planetVisitors = planetData.getVisitorsUUIDs();
-
-            if (!planetVisitors.contains(planetVisitorId)) {
+            if (!planetData.isVisitor(planetVisitorId)) {
                 INSTANCE.getSounds().get("planet-player-not-visitor").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         PRMessages.PLANET_PLAYER_NOT_VISITOR.get(),

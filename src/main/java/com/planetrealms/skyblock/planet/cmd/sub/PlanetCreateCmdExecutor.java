@@ -12,8 +12,6 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -36,7 +34,6 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
     private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
     private static final ForwardPlanetManager FORWARD_MANAGER = INSTANCE.getForwardPlanetManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
-    private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -48,7 +45,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-create", 2500))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
             // technically might fetch it from the db, but it's needed to know if the player already has a planet
             final PlanetData currentPlanetData = PLANET_DATA_MANAGER.get(playerId, false);
             if (currentPlanetData != null) {
@@ -68,11 +65,10 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                     return;
                 }
 
-                final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(playerId);
                 final String serverId = server.get().serverId();
                 FORWARD_MANAGER.forwardPlanetCreate(playerId, serverId, template)
                         .thenAccept(remotePlanetData ->
-                                REMOTE_PLANET_MANAGER.joinRemotePlanet(prPlayer, serverId, remotePlanetData.getPlanetId(), null)
+                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null)
                         );
 
                 return;

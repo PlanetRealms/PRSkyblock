@@ -1,0 +1,98 @@
+{
+  "spawn": {
+    "LOBBY": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You do not have permission to use this command.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    },
+    "NETHER": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    },
+    "PLANETS": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    }
+  },
+  "nether": {
+    "LOBBY": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    },
+    "NETHER": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You do not have permission to use this command.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    },
+    "PLANETS": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    }
+  },
+  "planet-go": {
+    "LOBBY": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    },
+    "NETHER": {
+      "allowed": false,
+      "permission": "",
+      "message": "<red>(!) You can only use this command on servers <allowed_server_types>.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    },
+    "PLANETS": {
+      "allowed": true,
+      "permission": "",
+      "message": "<red>(!) You do not have permission to use this command.",
+      "sound": {
+        "sound": "minecraft:entity.villager.no",
+        "volume": 0.6,
+        "pitch": 1
+      }
+    }
+  }
+}

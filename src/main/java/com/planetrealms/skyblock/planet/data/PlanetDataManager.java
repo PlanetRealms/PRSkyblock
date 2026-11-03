@@ -142,7 +142,10 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         }
     }
 
-    public @NotNull List<@NotNull PlanetData> getPlanetLeaderboard() {
+    public @NotNull List<@NotNull PlanetData> getPlanetLeaderboardSync() {
+        if (Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Planet leaderboard projections must run off the main thread");
+
         try (MorphiaCursor<PlanetData> iterator = this.getDatastore().find(
                         PlanetData.class,
                         new FindOptions()

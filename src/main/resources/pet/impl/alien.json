@@ -1,439 +1,252 @@
-  {
-    "id": "alien",
-    "chance": 100,
-    "types": {
-      "white": {
-        "model": "pet_alien_white",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001001,
-          "material": "PAPER",
-          "display": "<#fbfbfb><bold>Crop Ghost Alien</bold></#fbfbfb>",
-          "lore": [
-            "",
-            "<white><bold>Ability",
-            "<white>Auto replenish crops while farming",
-            "",
-            "<white><Bold>Skin Slots",
-            "",
-            "<white><Bold>Hat",
-            "<dark_gray><skin_head>",
-            "",
-            "<white><Bold>Shirt",
-            "<dark_gray><skin_torso>",
-            "",
-            "<white><Bold>Pants",
-            "<dark_gray><skin_legs>",
-            "",
-            "<white><Bold>Shoes",
-            "<dark_gray><skin_shoes>",
-            "",
-            "<white>#<sequence> on the server"
-          ]
-        }
+{
+  "id": "alien",
+  "chance": 100,
+  "types": {
+    "common": {
+      "model": "pet_alien_common",
+      "nametagBone": "nametag",
+      "chance": 50,
+      "abilities": [],
+      "summonSound": {
+        "sound": "minecraft:entity.player.levelup",
+        "volume": 1.0,
+        "pitch": 1.2
       },
-      "red": {
-        "model": "pet_alien_red",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001002,
-          "material": "PAPER",
-          "display": "<#e24028><bold>Snacker Alien</bold></#e24028>",
-          "lore": [
-            "",
-            "<#FF4E2B><bold>Ability",
-            "<white>Auto replenish hunger",
-            "",
-            "<#FF4E2B><Bold>Skin Slots",
-            "",
-            "<#FF4E2B><Bold>Hat",
-            "<dark_gray><skin_head>",
-            "",
-            "<#FF4E2B><Bold>Shirt",
-            "<dark_gray><skin_torso>",
-            "",
-            "<#FF4E2B><Bold>Pants",
-            "<dark_gray><skin_legs>",
-            "",
-            "<#FF4E2B><Bold>Shoes",
-            "<dark_gray><skin_shoes>",
-            ""
-          ]
-        }
+      "despawnSound": {
+        "sound": "minecraft:entity.item.pickup",
+        "volume": 0.8,
+        "pitch": 1.0
       },
-      "purple": {
-        "model": "pet_alien_purple",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001003,
-          "material": "PAPER",
-          "display": "<#9a2ecc><bold>Witcher Alien</bold></#9a2ecc>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "item": {
+        "itemModel": "pr:ia_auto/pet_alien_common",
+        "material": "PAPER",
+        "display": "<#FFFFFF><bold>Common Alien</bold></#FFFFFF>",
+        "lore": [
+          "",
+          "<white>Rarity: <#FFFFFF>Common",
+          "",
+          "<white><bold>Skin Slots",
+          "",
+          "<white><bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          "",
+          "<white>#<sequence>/<total> on the server"
+        ]
+      }
+    },
+    "uncommon": {
+      "model": "pet_alien_uncommon",
+      "nametagBone": "nametag",
+      "chance": 30,
+      "abilities": [],
+      "summonSound": {
+        "sound": "minecraft:entity.player.levelup",
+        "volume": 1.0,
+        "pitch": 1.2
       },
-      "orange": {
-        "model": "pet_alien_orange",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001004,
-          "material": "PAPER",
-          "display": "<#f4a410><bold>Rootkeeper Alien</bold></#f4a410>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "despawnSound": {
+        "sound": "minecraft:entity.item.pickup",
+        "volume": 0.8,
+        "pitch": 1.0
       },
-      "magenta": {
-        "model": "pet_alien_magenta",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001005,
-          "material": "PAPER",
-          "display": "<#e15cc5><bold>Forge Alien</bold></#e15cc5>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "item": {
+        "itemModel": "pr:ia_auto/pet_alien_uncommon",
+        "material": "PAPER",
+        "display": "<#00FF00><bold>Uncommon Alien</bold></#00FF00>",
+        "lore": [
+          "",
+          "<white>Rarity: <#00FF00>Uncommon",
+          "",
+          "<white><bold>Skin Slots",
+          "",
+          "<white><bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          "",
+          "<white>#<sequence>/<total> on the server"
+        ]
+      }
+    },
+    "rare": {
+      "model": "pet_alien_rare",
+      "nametagBone": "nametag",
+      "chance": 15,
+      "abilities": [],
+      "summonSound": {
+        "sound": "minecraft:entity.player.levelup",
+        "volume": 1.0,
+        "pitch": 1.2
       },
-      "lime": {
-        "model": "pet_alien_lime",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001006,
-          "material": "PAPER",
-          "display": "<#85cf3c><bold>Vacuum Alien</bold></#85cf3c>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "despawnSound": {
+        "sound": "minecraft:entity.item.pickup",
+        "volume": 0.8,
+        "pitch": 1.0
       },
-      "green": {
-        "model": "pet_alien_green",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001007,
-          "material": "PAPER",
-          "display": "<#14a02e><bold>Smelter Alien</bold></#14a02e>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "item": {
+        "itemModel": "pr:ia_auto/pet_alien_rare",
+        "material": "PAPER",
+        "display": "<#0000FF><bold>Rare Alien</bold></#0000FF>",
+        "lore": [
+          "",
+          "<white>Rarity: <#0000FF>Rare",
+          "",
+          "<white><bold>Skin Slots",
+          "",
+          "<white><bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          "",
+          "<white>#<sequence>/<total> on the server"
+        ]
+      }
+    },
+    "epic": {
+      "model": "pet_alien_epic",
+      "nametagBone": "nametag",
+      "chance": 4,
+      "abilities": [],
+      "summonSound": {
+        "sound": "minecraft:entity.player.levelup",
+        "volume": 1.0,
+        "pitch": 1.2
       },
-      "gold": {
-        "model": "pet_alien_gold",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001008,
-          "material": "PAPER",
-          "display": "<#fbec71><bold>Treasure Tot Alien</bold></#fbec71>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "despawnSound": {
+        "sound": "minecraft:entity.item.pickup",
+        "volume": 0.8,
+        "pitch": 1.0
       },
-      "brown": {
-        "model": "pet_alien_brown",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001009,
-          "material": "PAPER",
-          "display": "<#d09054><bold>Harpooner Alien</bold></#d09054>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "item": {
+        "itemModel": "pr:ia_auto/pet_alien_epic",
+        "material": "PAPER",
+        "display": "<#800080><bold>Epic Alien</bold></#800080>",
+        "lore": [
+          "",
+          "<white>Rarity: <#800080>Epic",
+          "",
+          "<white><bold>Skin Slots",
+          "",
+          "<white><bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          "",
+          "<white>#<sequence>/<total> on the server"
+        ]
+      }
+    },
+    "exotic": {
+      "model": "pet_alien_exotic",
+      "nametagBone": "nametag",
+      "chance": 1,
+      "abilities": [],
+      "summonSound": {
+        "sound": "minecraft:entity.player.levelup",
+        "volume": 1.0,
+        "pitch": 1.2
       },
-      "blue": {
-        "model": "pet_alien_blue",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001010,
-          "material": "PAPER",
-          "display": "<#1e86d0><bold>Squishforge Alien</bold></#1e86d0>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "despawnSound": {
+        "sound": "minecraft:entity.item.pickup",
+        "volume": 0.8,
+        "pitch": 1.0
       },
-      "black": {
-        "model": "pet_alien_black",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001011,
-          "material": "PAPER",
-          "display": "<#8C8B8A><bold>Momentum Jet Alien</bold></#8C8B8A>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "item": {
+        "itemModel": "pr:ia_auto/pet_alien_exotic",
+        "material": "PAPER",
+        "display": "<#FFA500><bold>Exotic Alien</bold></#FFA500>",
+        "lore": [
+          "",
+          "<white>Rarity: <#FFA500>Exotic",
+          "",
+          "<white><bold>Skin Slots",
+          "",
+          "<white><bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          "",
+          "<white>#<sequence>/<total> on the server"
+        ]
+      }
+    },
+    "demon": {
+      "model": "pet_alien_demon",
+      "nametagBone": "nametag",
+      "chance": 0.1,
+      "abilities": [],
+      "summonSound": {
+        "sound": "minecraft:entity.player.levelup",
+        "volume": 1.0,
+        "pitch": 1.2
       },
-      "cyan": {
-        "model": "pet_alien_cyan",
-        "nametagBone": "nametag",
-        "chance": 8.33,
-        "abilities": [],
-        "summonSound": {
-          "sound": "minecraft:entity.player.levelup",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        "despawnSound": {
-          "sound": "minecraft:entity.item.pickup",
-          "volume": 0.8,
-          "pitch": 1.0
-        },
-        "item": {
-          "customModel": 10001012,
-          "material": "PAPER",
-          "display": "<#27ecb1><bold>Reel Squealer Alien</bold></#27ecb1>",
-          "lore": [
-            "<white>Head: <skin_head>",
-            "<white>Torso: <skin_torso>",
-            "<white>Legs: <skin_legs>",
-            "<white>Shoes: <skin_shoes>",
-            "",
-            "<gray>A friendly alien companion.",
-            "",
-            "<white>Rarity: <green>Uncommon",
-            "<white>Type: <green>Pet",
-            "",
-            "<white>Ability: <green>Alien Aura",
-            "<gray>Grants a chance to find extra resources when mining."
-          ]
-        }
+      "despawnSound": {
+        "sound": "minecraft:entity.item.pickup",
+        "volume": 0.8,
+        "pitch": 1.0
+      },
+      "item": {
+        "itemModel": "pr:ia_auto/pet_alien_demon",
+        "material": "PAPER",
+        "display": "<#FF0000><bold>Demon Alien</bold></#FF0000>",
+        "lore": [
+          "",
+          "<white>Rarity: <#FF0000>Demon",
+          "",
+          "<white><bold>Skin Slots",
+          "",
+          "<white><bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          "",
+          "<white>#<sequence>/<total> on the server"
+        ]
       }
     }
   }
+}

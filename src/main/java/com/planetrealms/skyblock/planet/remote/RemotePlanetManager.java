@@ -147,9 +147,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      *
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
-    public void joinRemotePlanet(@NotNull PRPlayer prPlayer, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
-        final Player player = prPlayer.getOnlinePlayer();
-
+    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
         final RemoteTeleportData<?> teleportData;
         if (teleportLocation != null)
             teleportData = new RemoteTeleportLocationData(teleportLocation);
@@ -159,7 +157,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServerAndWaitForResponse(
                         new ForwardPlayerTeleportHandleEvent(
-                                prPlayer.getPlayerId(),
+                                 player.getUniqueId(),
                                 teleportData
                         ),
                         remoteServer
@@ -168,7 +166,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to handle remote join teleport data for player %s to planet %s on server %s (response: %s)", prPlayer.getPlayerId(), planetId, remoteServer, response)
+                                String.format("Failed to handle remote join teleport data for player %s to planet %s on server %s (response: %s)", player.getName(), planetId, remoteServer, response)
                         );
                         return;
                     }
@@ -178,7 +176,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending ForwardPlayerTeleportHandleEvent for join of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
+                            String.format("Error sending ForwardPlayerTeleportHandleEvent for join of player %s to planet %s on server %s", player.getName(), planetId, remoteServer),
                             ex
                     );
                     return null;

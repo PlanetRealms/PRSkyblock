@@ -1,0 +1,108 @@
+[
+  {
+    "id": "planet",
+    "pages": [
+      "PLANET_TOTAL_POINTS",
+      "PLANET_MINING",
+      "PLANET_FARMING",
+      "PLANET_SLAYING",
+      "PLANET_FISHING"
+    ],
+    "pageNames": {
+      "PLANET_TOTAL_POINTS": "Total Points",
+      "PLANET_MINING": "Mining",
+      "PLANET_FARMING": "Farming",
+      "PLANET_SLAYING": "Slaying",
+      "PLANET_FISHING": "Fishing"
+    },
+    "lines": [
+      "<gold><bold>Top Planets</bold>",
+      "<yellow><bold><page></bold> <gray>(<page_number>/<total_pages>)",
+      "<aqua>Click to switch leaderboard",
+      "",
+      "<top_1>",
+      "<top_2>",
+      "<top_3>",
+      "<top_4>",
+      "<top_5>",
+      "<top_6>",
+      "<top_7>",
+      "<top_8>",
+      "<top_9>",
+      "<top_10>",
+      "",
+      "<gray>Your planet:",
+      "<personal>"
+    ],
+    "entry": "<gray>#<place>. <yellow><entry>: <gold><points>",
+    "noEntry": "<dark_gray>#<place>. ------",
+    "personalEntry": "<gray>#<place>. <yellow><entry>: <gold><points>",
+    "personalUnranked": "<dark_gray>Not ranked",
+    "lineSpacing": 0.25,
+    "clickWidth": 3
+  },
+  {
+    "id": "player-money",
+    "pages": [
+      "PLAYER_MONEY"
+    ],
+    "pageNames": {
+      "PLAYER_MONEY": "Money"
+    },
+    "lines": [
+      "<gold><bold>Top Players</bold> <gray><italic>(<page>)",
+      "",
+      "<top_1>",
+      "<top_2>",
+      "<top_3>",
+      "<top_4>",
+      "<top_5>",
+      "<top_6>",
+      "<top_7>",
+      "<top_8>",
+      "<top_9>",
+      "<top_10>",
+      "",
+      "<gray>Your position:",
+      "<personal>"
+    ],
+    "entry": "<gray>#<place>. <yellow><entry>: <gold><points>",
+    "noEntry": "<dark_gray>#<place>. ------",
+    "personalEntry": "<gray>#<place>. <yellow><entry>: <gold><points>",
+    "personalUnranked": "<dark_gray>Not ranked",
+    "lineSpacing": 0.25,
+    "clickWidth": 3
+  },
+  {
+    "id": "player-playtime",
+    "pages": [
+      "PLAYER_PLAYTIME"
+    ],
+    "pageNames": {
+      "PLAYER_PLAYTIME": "Playtime"
+    },
+    "lines": [
+      "<gold><bold>Top Players</bold> <gray><italic>(<page>)",
+      "",
+      "<top_1>",
+      "<top_2>",
+      "<top_3>",
+      "<top_4>",
+      "<top_5>",
+      "<top_6>",
+      "<top_7>",
+      "<top_8>",
+      "<top_9>",
+      "<top_10>",
+      "",
+      "<gray>Your playtime:",
+      "<personal>"
+    ],
+    "entry": "<gray>#<place>. <yellow><entry>: <gold><playtime>",
+    "noEntry": "<dark_gray>#<place>. ------",
+    "personalEntry": "<gray>#<place>. <yellow><entry>: <gold><playtime>",
+    "personalUnranked": "<dark_gray>Not ranked",
+    "lineSpacing": 0.25,
+    "clickWidth": 3
+  }
+]

@@ -28,6 +28,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
     private static final Map<String, Class<? extends GUIConfig>> DEFAULT_FILES = Map.ofEntries(
             Map.entry("player_homes.json", GUIConfig.class),
             Map.entry("home_manage.json", GUIConfig.class),
+            Map.entry("home_icon_picker.json", GUIConfig.class),
             Map.entry("planet_member_settings.json", GUIConfig.class),
             Map.entry("planet_members.json", PlanetMembersGUIConfig.class),
             Map.entry("player_vault_list.json", GUIConfig.class),
@@ -59,7 +60,6 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("sell.json", GUIConfig.class),
             Map.entry("confirm_spawner_pickup.json", GUIConfig.class),
             Map.entry("planet_advertisement.json", GUIConfig.class),
-            Map.entry("custom_leaderboard.json", LeaderboardGUIConfig.class),
             Map.entry("auction_confirm_listing.json", GUIConfig.class),
             Map.entry("auction_confirm_purchase.json", GUIConfig.class),
             Map.entry("planet_skills.json", GUIConfig.class),

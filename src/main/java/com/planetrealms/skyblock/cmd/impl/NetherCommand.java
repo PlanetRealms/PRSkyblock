@@ -24,6 +24,7 @@ public class NetherCommand extends PaperUsageCommandTree {
         super("nether");
 
         this.executesPlayer((sender, args) -> {
+            if (!INSTANCE.getCommandAccessManager().check(sender, "nether")) return;
 
             teleportManager.teleportWithCountdown(sender, new PlayerTeleportCountdownTask(
                     INSTANCE,

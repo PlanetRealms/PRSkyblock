@@ -11,6 +11,7 @@ import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.arg.EnumArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
+import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 
@@ -26,7 +27,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
         this.withPermission("pr.admin.command.adminpr")
                 .then(new LiteralArgument("reload")
-                        .executes((sender, args) -> {
+                        .executes((sender, _) -> {
                             DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
 
                             // yaml files
@@ -34,7 +35,6 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
                             // json files
                             INSTANCE.getGUIConfigManager().reload();
-                            INSTANCE.getLeaderboardManager().reload();
                             INSTANCE.getPetSkinShardConfigManager().reload();
                             INSTANCE.getPetSkinSocketConfigManager().reload();
                             INSTANCE.getPetSkinTierManager().reload(true);
@@ -47,7 +47,6 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPlanetOreGeneratorTypeManager().reload();
                             INSTANCE.getPlanetMemberSettingsConfigManager().reload(true);
                             INSTANCE.getPlanetSettingsConfigManager().reload(true);
-                            INSTANCE.getCommandForwardsManager().reload(true);
                             INSTANCE.getSounds().reload(true);
                             INSTANCE.getKitConfigManager().reload(true);
                             INSTANCE.getPlanetSpawnerTypeManager().reload();
@@ -57,11 +56,15 @@ public class AdminPRCommand extends PaperUsageCommandTree {
 
                             FakeItemStackHandler.reload();
 
-                            sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
+                            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+                                INSTANCE.getLeaderboardManager().reload();
+
+                                sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded."));
+                            }));
                         })
                 )
                 .then(new LiteralArgument("info")
-                        .executes((sender, args) -> {
+                        .executes((sender, _) -> {
                             sender.sendMessage(ColorUtils.color(
                                     "<yellow>Planets: " + INSTANCE.getPlanetManager().getKeys().size() + "<newline>" +
                                             "<yellow>Worlds loaded: " + Bukkit.getWorlds().size()
@@ -109,7 +112,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                                 )
                 )
                 .then(new LiteralArgument("reconnect")
-                        .executes((sender, args) -> {
+                        .executes((sender, _) -> {
                                     sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
                                     INSTANCE.getServerStartupManager().informServerStartup();
                                 }

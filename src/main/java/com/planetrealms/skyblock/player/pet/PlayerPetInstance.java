@@ -118,7 +118,7 @@ public class PlayerPetInstance {
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel(playerPet.getTypeConfig().model());
-
+        
         modeledEntity.addModel(activeModel, true);
 
         activeModel.getBone(this.playerPet.getTypeConfig().nametagBone()).ifPresent(bone ->

@@ -20,8 +20,6 @@ public class PetConfig extends ConfigPropertyClass {
         super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "pet/pet_global_config.yml")));
     }
 
-    public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>("max-pet-slots");
-
     public static class Egg {
         public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>("egg.item", config ->
                 BehaviourItem.builder(

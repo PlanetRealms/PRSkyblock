@@ -13,7 +13,6 @@ import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteSentEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -142,10 +141,8 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
             return false;
         }
 
-        final RemotePlanetMember remoteTargetMember = remotePlanetData.getMembers().get(targetPlayerId);
-
-        // player already member of the planet
-        if (remoteTargetMember != null) {
+        // player is already a member of the planet (including its owner)
+        if (remotePlanetData.isMember(targetPlayerId, true)) {
             sender.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
                     Placeholder.parsed("player", targetName)

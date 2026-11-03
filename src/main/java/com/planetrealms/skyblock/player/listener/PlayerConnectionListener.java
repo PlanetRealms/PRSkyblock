@@ -84,8 +84,10 @@ public class PlayerConnectionListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPRQuit(PRPlayerQuitEvent event) {
-        final Player player = event.getPlayer().getOnlinePlayer();
         if (event.isSwitchingServers()) return;
+
+        final Player player = event.getPlayer().getOnlinePlayer();
+        if (player == null) return;
 
         PlayerConfig.getConnectionConfigData(player)
                 .ifPresent(data ->

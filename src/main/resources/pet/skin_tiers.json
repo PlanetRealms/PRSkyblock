@@ -1,7 +1,7 @@
 [
   {
-    "id": "basic",
-    "display": "<color:#FFFFFF>Basic",
+    "id": "common",
+    "display": "<color:#FFFFFF>Common",
     "chance": 50
   },
   {

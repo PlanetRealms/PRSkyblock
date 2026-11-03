@@ -28,6 +28,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @Getter
 public final class PlanetRegionsConfig {
     private final String startingRegion;
+    private final String netherRegion;
     private final Map<String, PlanetRegionConfig> regions;
     private final Map<String, Map<String, List<BorderContact>>> borderContacts;
     
@@ -38,8 +39,9 @@ public final class PlanetRegionsConfig {
     @Unmodifiable
     private final @UnknownNullability Map<PlanetOreGeneratorType, String> unlockedGenerators;
 
-    public PlanetRegionsConfig(String startingRegion, Map<String, PlanetRegionConfig> regions) {
+    public PlanetRegionsConfig(String startingRegion, String netherRegion, Map<String, PlanetRegionConfig> regions) {
         this.startingRegion = startingRegion;
+        this.netherRegion = netherRegion;
         this.regions = Map.copyOf(regions);
         this.borderContacts = this.validate();
 

@@ -1,150 +1,74 @@
 package com.planetrealms.skyblock.leaderboard;
 
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import lombok.Getter;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-
-@Getter
+@NotNullByDefault
 public abstract class AbstractLeaderboard {
-    private final @NotNull List<@NotNull LeaderboardEntry> entries = new ArrayList<>();
+    private volatile Snapshot snapshot = new Snapshot(List.of(), Map.of());
 
-    public abstract @NotNull String getLeaderboardName();
-    public abstract void loadAction();
-    public abstract @Nullable LeaderboardEntry getEntry(@NotNull Player player);
-    public abstract @NotNull List<@NotNull Component> getHologramHeader();
-    public abstract @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place);
-    public abstract @NotNull String getNoHologramEntry(int place);
+    public abstract String getLeaderboardName();
 
-    public void addEntry(@NotNull LeaderboardEntry entry) {
-        this.entries.addLast(entry);
+    protected abstract List<? extends LeaderboardEntry> loadAction(LeaderboardLoadContext context);
+
+    public abstract @Nullable LeaderboardEntry getEntry(Player player);
+
+    public String formatValue(double value) {
+        return String.valueOf((long) value);
     }
 
-    public void sort() {
-        this.entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::getValue)));
+    @Unmodifiable
+    public List<LeaderboardEntry> getEntries() {
+        return this.snapshot.entries();
     }
 
-    public void reload() {
-        this.entries.clear();
-        this.loadAction();
-        this.sort();
+    @Unmodifiable
+    public List<RankedEntry> getTopEntries(int limit) {
+        final Snapshot snapshot = this.snapshot;
+        return snapshot.entries().subList(0, Math.clamp(limit, 0, snapshot.entries().size()))
+                .stream()
+                .map(entry -> new RankedEntry(entry, snapshot.ranks().get(entry.getUniqueId())))
+                .toList();
     }
 
-    /**
-     * Modify the entry of an entry inside the leaderboard. This is done by getting the index,
-     * then performing a linear search starting from the index for a higher/lower value.
-     * @param currentEntry Current entry. Must be before the change.
-     * @param newValue New value.
-     */
-    public void modifyEntry(@NotNull LeaderboardEntry currentEntry, double newValue) {
-        final LeaderboardEntry newEntry = currentEntry.clone(newValue);
+    public int getRank(LeaderboardEntry entry) {
+        return this.snapshot.ranks().getOrDefault(entry.getUniqueId(), 0);
+    }
 
-        final int index = this.getIndex(currentEntry);
-        if (index == -1) { // not found
-            this.entries.addLast(newEntry);
-            return;
+    public void reload(LeaderboardLoadContext context) {
+        final List<LeaderboardEntry> entries = new ArrayList<>(this.loadAction(context));
+        entries.sort(Comparator.comparingDouble(LeaderboardEntry::getValue).reversed()
+                .thenComparing(LeaderboardEntry::getUniqueId));
+
+        final Map<UUID, Integer> ranks = new HashMap<>();
+        int rank = 0;
+        double previousValue = 0;
+        for (int index = 0; index < entries.size(); index++) {
+            final LeaderboardEntry entry = entries.get(index);
+            if (index == 0 || Double.compare(entry.getValue(), previousValue) != 0)
+                rank = index + 1;
+
+            ranks.put(entry.getUniqueId(), rank);
+            previousValue = entry.getValue();
         }
 
-        final double previousPoints = currentEntry.getValue();
-        int newPosition = index;
-        if (previousPoints < newValue)
-            while (true) {
-                final LeaderboardEntry entry = this.getEntry(newPosition - 1);
-                if (entry == null || entry.getValue() > newValue)
-                    break;
-
-                newPosition--;
-            }
-        else if (previousPoints > newValue)
-            while (true) {
-                final LeaderboardEntry entry = this.getEntry(newPosition + 1);
-                if (entry == null || entry.getValue() < newValue)
-                    break;
-
-                newPosition++;
-            }
-        else
-            return;
-
-
-        this.entries.remove(index);
-        this.entries.add(newPosition, newEntry);
-
-        INSTANCE.getLeaderboardManager().updateHolograms();
+        this.snapshot = new Snapshot(List.copyOf(entries), Map.copyOf(ranks));
     }
 
-    /**
-     * This tries to look up the index for a specific entry.
-     * It performs a binary search first, then finds the two boundaries with the same value.
-     * Finally, it iterates over those 2 boundaries and finds the entry with the correct ID.
-     *
-     * @param entry entry to search for
-     * @return Entry index, or -1 if not found
-     */
-    public int getIndex(@NotNull LeaderboardEntry entry) {
-        int low = 0;
-        int high = this.entries.size() - 1;
-        int result = -1;
-
-        int last = -1;
-
-        while (low <= high) {
-            final int mid = low + (high - low) / 2;
-            final LeaderboardEntry found = this.entries.get(mid);
-            if (found.getValue() == entry.getValue()) {
-                result = mid; // Found a match, but keep searching left
-                if (last == -1)
-                    last = this.findLast(entry, result, low, high);
-                high = mid - 1;
-            } else if (found.getValue() > entry.getValue())
-                low = mid + 1;
-            else
-                high = mid - 1;
-        }
-
-        if (result == -1) return -1;
-
-        for (int i = result; i <= last; i++) {
-            final LeaderboardEntry found = this.entries.get(i);
-            if (entry.getUniqueId().equals(found.getUniqueId()))
-                return i;
-        }
-
-        return -1;
+    public record RankedEntry(LeaderboardEntry entry, int rank) {
     }
 
-    private int findLast(@NotNull LeaderboardEntry entry, int startingPoint, int low, int high) {
-        int result = startingPoint;
-
-        while (low <= high) {
-            final int mid = low + (high - low) / 2;
-            final LeaderboardEntry found = this.entries.get(mid);
-            if (found.getValue() == entry.getValue()) {
-                result = mid; // Found a match, but keep searching right
-                low = mid + 1;
-            } else if (found.getValue() > entry.getValue())
-                low = mid + 1;
-            else
-                high = mid - 1;
-        }
-
-        return result;
-    }
-
-    private @Nullable LeaderboardEntry getEntry(int index) {
-        return (this.entries.size() > index && index >= 0)
-                ? this.entries.get(index)
-                : null;
+    private record Snapshot(@Unmodifiable List<LeaderboardEntry> entries,
+                            @Unmodifiable Map<UUID, Integer> ranks) {
     }
 }
-
-

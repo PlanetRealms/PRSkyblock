@@ -2,7 +2,7 @@
 max-pet-slots: 10
 egg:
   item:
-    customModel: 12010400
+    itemModel: "pr:ia_auto/pet_egg_black"
     material: OAK_BUTTON
     display: "<#fb00ff><bold>Mystery Alien Egg"
     lore:

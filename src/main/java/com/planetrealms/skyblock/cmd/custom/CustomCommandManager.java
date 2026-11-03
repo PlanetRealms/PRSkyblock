@@ -16,9 +16,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 public class CustomCommandManager extends SavingDataFilesMapManager<String, CustomCommandData> {
     private static final Set<String> DEFAULT_FILES = Set.of(
             "discord.json",
-            "store.json",
-            "shop.json",
-            "xpshop.json"
+            "store.json"
     );
 
     public CustomCommandManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
@@ -28,7 +26,7 @@ public class CustomCommandManager extends SavingDataFilesMapManager<String, Cust
                 gson,
                 new File(plugin.getDataFolder(), "custom_commands"),
                 DEFAULT_FILES,
-                true
+                false
         );
     }
 

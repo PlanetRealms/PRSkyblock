@@ -44,6 +44,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.Objects;
@@ -166,7 +167,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the pet egg is not part of the planet data.
      */
     private void spawnPetEgg(PetEgg petEgg) {
-        if (!this.getPlanetData().getPetEggs().contains(petEgg))
+        if (!this.getPlanetData().hasPetEgg(petEgg))
             throw new IllegalStateException("Cannot spawn pet egg that is not part of the planet data");
         final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
         spawnedPetEggs.add(instance);
@@ -188,7 +189,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of spawned pet eggs.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PetEggInstance> getSpawnedPetEggs() {
         return Collections.unmodifiableSet(this.spawnedPetEggs);
     }
@@ -212,7 +213,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the ore generator is not part of the planet data.
      */
     private void activateGenerator(PlanetOreGenerator generator) {
-        if (!this.getPlanetData().getOreGenerators().contains(generator))
+        if (!this.getPlanetData().hasOreGenerator(generator))
             throw new IllegalStateException("Cannot activate ore generator that is not part of the planet data");
         final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
         this.activeOreGenerators.add(instance);
@@ -226,7 +227,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active ore generators.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetOreGeneratorInstance> getActiveOreGenerators() {
         return Collections.unmodifiableSet(this.activeOreGenerators);
     }
@@ -250,7 +251,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the spawner is not part of the planet data.
      */
     public void activateSpawner(PlanetSpawner spawner) {
-        if (!this.getPlanetData().getSpawners().contains(spawner))
+        if (!this.getPlanetData().hasSpawner(spawner))
             throw new IllegalStateException("Cannot activate spawner that is not part of the planet data");
         final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
         this.activeSpawners.add(instance);
@@ -264,7 +265,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active spawners.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetSpawnerInstance> getActiveSpawners() {
         return Collections.unmodifiableSet(this.activeSpawners);
     }
@@ -276,7 +277,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the crop is not part of the planet data.
      */
     public PlanetCropInstance activateCrop(PlanetCrop crop) {
-        if (!this.getPlanetData().getCrops().contains(crop))
+        if (!this.getPlanetData().hasCrop(crop))
             throw new IllegalStateException("Cannot activate crop that is not part of the planet data");
         final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
         instance.initialize();
@@ -310,7 +311,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active crops.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetCropInstance> getActiveCrops() {
         return Collections.unmodifiableSet(this.activeCrops);
     }
@@ -327,15 +328,8 @@ public class PlanetInstance {
         this.playerOwnedBlocks.remove(block);
     }
 
-    /**
-     * Returns an unmodifiable view of player-owned blocks.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during block break checks.
-     */
-    // FIXME THIS IS ACTUALLY AN UNMODIFIABLE VIEW OF THE UNDERLYING SET, NOT A COPY. IF SOMEONE MODIFIES THE UNDERLYING SET, THIS WILL CHANGE.
-    //  CHANGE THIS EVERYWHERE WHERE THIS IS THE CASE!!
-    @Unmodifiable
-    public Set<Block> getPlayerOwnedBlocks() {
-        return Collections.unmodifiableSet(this.playerOwnedBlocks);
+    public boolean isPlayerOwnedBlock(Block block) {
+        return this.playerOwnedBlocks.contains(block);
     }
 
     public void setBorder() {
@@ -610,7 +604,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of online members.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<UUID> getOnlineMembers() {
         return Collections.unmodifiableSet(this.onlineMembers);
     }
@@ -683,7 +677,7 @@ public class PlanetInstance {
     }
 
     public boolean isPlanetActive() {
-        return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
+        return !this.onlineMembers.isEmpty() || this.getPlanetData().hasPlayersInWorld();
     }
 
     /**
