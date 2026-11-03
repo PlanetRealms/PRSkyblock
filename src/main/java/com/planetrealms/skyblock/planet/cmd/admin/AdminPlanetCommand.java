@@ -77,7 +77,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("region"),
                         new LiteralArgument("unlock"),
                         new UnlockablePlanetRegionArgument(),
-                        new BooleanArgument("bypassRequirements")
+                        new BooleanArgument("bypassPoints")
                                 .executesPlayer((player, args) -> {
                                     this.unlockRegion(player, args.getUnchecked(0), args.getUnchecked(1));
                                 })
@@ -111,7 +111,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     private void unlockRegion(
             @NotNull Player player,
             @NotNull String regionId,
-            boolean bypassRequirements
+            boolean bypassPoints
     ) {
         final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
@@ -119,10 +119,10 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final boolean unlocked = instance.unlockRegion(regionId, bypassRequirements);
+        final boolean unlocked = instance.unlockRegion(regionId, bypassPoints);
         player.sendMessage(ColorUtils.color(unlocked
                 ? "<green>Unlocked region: <white>" + regionId
-                : "<red>Region is locked, already unlocked, or requirements are not met: <white>" + regionId
+                : "<red>Region is unavailable, already unlocked, or no unlock points remain: <white>" + regionId
         ));
     }
 
@@ -220,7 +220,8 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .append(Component.newline())
                 .append(ColorUtils.color(
                         "<gray>Progress: <green>" + unlocked.size() + "<gray>/" + total
-                                + " unlocked <dark_gray>• <yellow>" + available
+                                + " unlocked <dark_gray>• <aqua>" + planet.getRegionUnlockPoints()
+                                + " points <dark_gray>• <yellow>" + available
                                 + " available <dark_gray>• <red>" + locked + " locked"));
 
         for (final PlanetRegionLockStatus status : PlanetRegionLockStatus.values()) {
