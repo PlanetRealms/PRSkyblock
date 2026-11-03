@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.player.remote;
 
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
@@ -41,7 +41,7 @@ public final class RemotePlayerData {
     private final long totalPlayTimeMillis;
 
     private final Map<String, String> playerVariables;
-    private final Set<Booster> boosters;
+    private final Set<ProtocolBooster> boosters;
 
     public long getBalance(PREconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);

@@ -4,7 +4,7 @@ import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.NumberUtils;
 import com.planetrealms.skyblock.booster.BoosterManager;
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.toolkit.task.TaskScheduler;

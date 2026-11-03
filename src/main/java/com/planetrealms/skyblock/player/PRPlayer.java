@@ -11,9 +11,9 @@ import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.BoosterManager;
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.player.attribute.PlayerAttributes;
@@ -108,7 +108,7 @@ public class PRPlayer {
     /**
      * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
      */
-    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private transient boolean afk = false;
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
     private transient final Object lostItemsLock = new Object();
