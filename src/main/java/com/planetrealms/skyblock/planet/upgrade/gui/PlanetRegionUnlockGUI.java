@@ -139,7 +139,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         final PlanetRegionLockStatus status = unlocked.contains(regionId)
                 ? PlanetRegionLockStatus.UNLOCKED
                 : regions.canUnlock(unlocked, regionId)
-                ? PlanetRegionLockStatus.IN_PROGRESS : PlanetRegionLockStatus.LOCKED;
+                ? PlanetRegionLockStatus.AVAILABLE : PlanetRegionLockStatus.LOCKED;
 
         final List<PlanetRegionProgress.Entry> entries = PlanetRegionProgress.entries(region);
         final List<Requirement> requirements = entries.stream()
@@ -222,14 +222,14 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         final String unlockButton = switch (status) {
             case UNLOCKED -> planetData.getRewardedRegions().contains(regionId)
                     ? "unlock_complete" : "unlock_progress";
-            case IN_PROGRESS -> planetData.getRegionUnlockPoints() > 0
+            case AVAILABLE -> planetData.getRegionUnlockPoints() > 0
                     ? "unlock_available" : "unlock_locked";
             case LOCKED -> "unlock_locked";
         };
 
         this.setButton(this.contentPane, unlockButton, resolvers, event -> {
             event.setCancelled(true);
-            if (status == PlanetRegionLockStatus.IN_PROGRESS)
+            if (status == PlanetRegionLockStatus.AVAILABLE)
                 this.attemptUnlock(event.getWhoClicked());
         });
 
