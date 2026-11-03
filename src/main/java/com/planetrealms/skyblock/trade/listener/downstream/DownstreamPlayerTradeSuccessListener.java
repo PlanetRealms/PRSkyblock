@@ -28,49 +28,51 @@ public class DownstreamPlayerTradeSuccessListener implements ProtocolEventSubscr
     public void onEventInternal(@NonNull DownstreamPlayerTradeSuccessEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Trade trade = this.tradeManager.get(event.getTradeId());
-            if (trade == null || trade.isCompleted())
+            if (trade == null || !this.tradeManager.beginSettlement(event.getTradeId(), event.getPlayerId()))
                 return;
 
-            this.tradeManager.applySnapshot(event.getSnapshot());
-            trade.setCompleted(true);
+            if (!trade.isCompleted()) {
+                this.tradeManager.applySnapshot(event.getSnapshot());
+                trade.setCompleted(true);
+            }
 
-            final Player player = Bukkit.getPlayer(event.getPlayerId());
-            if (player == null) {
+            final PlayerTrade opposing = trade.getOpposingInstance(event.getPlayerId());
+            if (opposing == null) {
                 DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                        "Trade participant disconnected before settlement " + event.getTradeId());
+                        "Missing opposing trade participant for " + event.getTradeId());
                 return;
             }
 
-            final PlayerTrade opposing = trade.getOpposingInstance(player.getUniqueId());
-            if (opposing == null) return;
+            final Player player = Bukkit.getPlayer(event.getPlayerId());
+            if (player != null) {
+                player.closeInventory();
+                player.sendMessage(ColorUtils.color(PRMessages.TRADE_SUCCESSFUL.get()));
+                INSTANCE.getSounds().get("trade-success").play(player);
 
-            player.closeInventory();
-            player.sendMessage(ColorUtils.color(PRMessages.TRADE_SUCCESSFUL.get()));
-            INSTANCE.getSounds().get("trade-success").play(player);
+                final PlayerTrade own = trade.getPlayerInstance(event.getPlayerId());
+                if (own != null) {
+                    for (var item : own.getItems()) {
+                        final ItemStack stack = item.itemStack();
+                        player.sendMessage(ColorUtils.color(
+                                PRMessages.TRADE_SUMMARY_GIVEN_ENTRY.get(),
+                                Placeholder.component("item", ItemStackUtils.getDisplayName(stack).hoverEvent(stack)),
+                                Placeholder.parsed("amount", String.valueOf(stack.getAmount()))
+                        ));
+                    }
+                    if (own.getMoneyOffer() > 0)
+                        player.sendMessage(ColorUtils.color(
+                                PRMessages.TRADE_SUMMARY_GIVEN_MONEY.get(),
+                                Placeholder.parsed("amount", String.valueOf(own.getMoneyOffer()))
+                        ));
+                }
 
-            final PlayerTrade ownInstance = trade.getPlayerInstance(player.getUniqueId());
-            ownInstance.getItems().forEach(remoteItemStack -> {
-                final ItemStack itemStack = remoteItemStack.itemStack();
-                player.sendMessage(ColorUtils.color(
-                        PRMessages.TRADE_SUMMARY_GIVEN_ENTRY.get(),
-                        Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
-                                .hoverEvent(itemStack)
-                        ),
-                        Placeholder.parsed("amount", itemStack.getAmount() + ""))
-                );
-            });
+                this.tradeManager.givePlayerItems(player, opposing.getItems(), opposing.getMoneyOffer(), true);
+            } else {
+                this.tradeManager.givePlayerItems(event.getPlayerId(),
+                        opposing.getItems(), opposing.getMoneyOffer());
+            }
 
-            final long localMoney = ownInstance.getMoneyOffer();
-            if (localMoney > 0)
-                player.sendMessage(ColorUtils.color(
-                        PRMessages.TRADE_SUMMARY_GIVEN_MONEY.get(),
-                        Placeholder.parsed("amount", localMoney + "")
-                ));
-
-            this.tradeManager.finishSuccessful(trade.getTradeId());
-            this.tradeManager.givePlayerItems(player, opposing.getItems(), opposing.getMoneyOffer(), true);
-
-            INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3L, ctx2 -> this.tradeManager.remove(trade.getTradeId())));
+            this.tradeManager.finishSuccessful(event.getTradeId(), event.getPlayerId());
         }));
     }
 }
