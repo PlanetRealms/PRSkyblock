@@ -36,8 +36,7 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
                         success = false;
                     } else {
                         planet.addBooster(booster);
-                        this.planetDataManager.saveValue(planet);
-                        success = true;
+                        success = this.planetDataManager.saveValue(planet);
                     }
                 }
                 case PLAYER -> {
