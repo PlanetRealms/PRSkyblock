@@ -38,6 +38,9 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     @Unmodifiable
     private final Map<PlanetUpgrade, Integer> upgrades;
     private final Set<String> unlockedRegions;
+    private final int regionUnlockPoints;
+    private final Set<String> rewardedRegions;
+    private final Map<String, Long> regionChallengeCompletions;
     private final PlanetPoints points;
     private final Set<Booster> boosters;
     private final Map<Integer, SeasonalPlanetData> seasonalData;
@@ -78,6 +81,9 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getBankBalance(),
                 Map.copyOf(planetData.getUpgradesMap()),
                 planetData.getUnlockedRegions(),
+                planetData.getRegionUnlockPoints(),
+                planetData.getRewardedRegions(),
+                planetData.getRegionChallengeCompletions(),
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 planetData.getSeasonalData(),
