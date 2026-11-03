@@ -37,7 +37,7 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
                                 .anyMatch(booster -> booster.getUuid().equals(event.getBoosterId()));
                         if (success) {
                             planet.removeBooster(event.getBoosterId());
-                            this.planetDataManager.saveValue(planet);
+                            success = this.planetDataManager.saveValue(planet);
                         }
                     }
                 }
