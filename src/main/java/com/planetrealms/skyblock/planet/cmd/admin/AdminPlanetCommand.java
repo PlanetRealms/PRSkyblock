@@ -200,13 +200,13 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                     final PlanetRegionLockStatus status = unlocked.contains(region.id())
                             ? PlanetRegionLockStatus.UNLOCKED
                             : config.canUnlock(unlocked, region.id())
-                                    ? PlanetRegionLockStatus.IN_PROGRESS
+                                    ? PlanetRegionLockStatus.AVAILABLE
                                     : PlanetRegionLockStatus.LOCKED;
                     groups.get(status).add(region);
                 });
 
         final int total = config.getRegions().size();
-        final int available = groups.get(PlanetRegionLockStatus.IN_PROGRESS).size();
+        final int available = groups.get(PlanetRegionLockStatus.AVAILABLE).size();
         final int locked = groups.get(PlanetRegionLockStatus.LOCKED).size();
 
         final var message = Component.text()
@@ -230,7 +230,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
 
             final String heading = switch (status) {
                 case UNLOCKED -> "<green><bold>✔ Unlocked";
-                case IN_PROGRESS -> "<yellow><bold>◆ Available";
+                case AVAILABLE -> "<yellow><bold>◆ Available";
                 case LOCKED -> "<red><bold>✖ Locked";
             };
             message.append(Component.newline())
