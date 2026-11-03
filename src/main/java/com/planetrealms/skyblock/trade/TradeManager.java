@@ -31,6 +31,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -48,6 +50,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     @Getter
     private final Map<UUID, PlayerTrade> playerTradeMap = new HashMap<>();
     private final Map<UUID, Escrow> escrows = new HashMap<>();
+    private final Map<UUID, Set<UUID>> settledPlayers = new HashMap<>();
 
     private static final class Escrow {
         private final Map<UUID, ItemStack> items = new LinkedHashMap<>();
@@ -236,13 +239,25 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         this.remove(tradeId);
     }
 
-    public void finishSuccessful(UUID tradeId) {
+    /** Each participant must be paid once, including when both are on this same server. */
+    public boolean beginSettlement(UUID tradeId, UUID playerId) {
+        return this.settledPlayers.computeIfAbsent(tradeId, _ -> new HashSet<>()).add(playerId);
+    }
+
+    public void finishSuccessful(UUID tradeId, UUID playerId) {
         final Trade trade = this.get(tradeId);
         if (trade == null)
             return;
-        for (PlayerTrade participant : trade.getTradeInstances().values())
-            if (participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
-                this.escrows.remove(participant.getInfo().playerId());
+        this.escrows.remove(playerId);
+        final Set<UUID> paid = this.settledPlayers.get(tradeId);
+        if (paid != null && trade.getTradeInstances().values().stream()
+                .filter(participant -> participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
+                .allMatch(participant -> paid.contains(participant.getInfo().playerId()))) {
+            INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3L, _ -> {
+                this.remove(tradeId);
+                this.settledPlayers.remove(tradeId);
+            }));
+        }
     }
 
     private void refundEscrowItem(UUID playerId, UUID itemId) {
@@ -276,6 +291,14 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     public void shutdown() {
         for (Trade trade : new ArrayList<>(this.getValues()))
             this.finishCancelled(trade.getTradeId());
+    }
+
+    public void givePlayerItems(UUID playerId, Collection<RemoteItemStack> items, long moneyOffer) {
+        for (RemoteItemStack item : items)
+            this.deliverItem(playerId, item.itemStack());
+        if (moneyOffer > 0)
+            PREconomyType.MONEY.deposit(playerId,
+                    new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
     }
 
     public void givePlayerItems(Player player, Collection<RemoteItemStack> items, long moneyOffer, boolean notify) {
