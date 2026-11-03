@@ -115,6 +115,7 @@ public class BoosterManager {
 
             if (!player.getBoosters().add(booster))
                 return false;
+            player.postRemoteChange();
             if (player.getOnlinePlayer() == null)
                 this.playerManager.saveValue(player);
             return true;
@@ -158,6 +159,7 @@ public class BoosterManager {
             final PRPlayer player = this.playerManager.get(targetId, false);
             if (player == null || !player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId)))
                 return false;
+            player.postRemoteChange();
             if (player.getOnlinePlayer() == null)
                 this.playerManager.saveValue(player);
             return true;
