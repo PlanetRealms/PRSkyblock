@@ -7,7 +7,6 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportCountdownTask;
@@ -45,9 +44,8 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-home", 1000))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(playerId);
 
             PLANET_MANAGER.runActionLocalOrRemoteSync(
                     "planet_home_cmd",
@@ -56,8 +54,8 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                     planet -> this.runWithCountdown(sender, () ->
                             planet.joinPlayer(sender, null)
                     ),
-                    (server, remotePlanetData) -> this.runWithCountdown(sender, () ->
-                            REMOTE_PLANET_MANAGER.joinRemotePlanet(prPlayer, server, planetId, null)
+                    (server, _) -> this.runWithCountdown(sender, () ->
+                            REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, server, planetId, null)
                     ),
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000),
                     true

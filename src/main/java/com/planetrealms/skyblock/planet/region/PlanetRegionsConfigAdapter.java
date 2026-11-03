@@ -21,6 +21,7 @@ public class PlanetRegionsConfigAdapter implements JsonDeserializer<PlanetRegion
         final JsonObject object = jsonElement.getAsJsonObject();
 
         final String startingRegion = object.get("startingRegion").getAsString();
+        final String netherRegion = object.get("netherRegion").getAsString();
 
         final JsonObject mapObject = object.getAsJsonObject("map");
         final Map<String, PlanetRegionConfig> regions = new HashMap<>();
@@ -45,6 +46,7 @@ public class PlanetRegionsConfigAdapter implements JsonDeserializer<PlanetRegion
 
         return new PlanetRegionsConfig(
                 startingRegion,
+                netherRegion,
                 regions
         );
     }
