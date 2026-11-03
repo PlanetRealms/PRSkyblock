@@ -75,6 +75,7 @@ public class BoosterManager {
     public CompletableFuture<Boolean> addGlobalBooster(Booster booster) {
         return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
                         new UpstreamGlobalBoosterAddEvent(booster.toProtocol()))
+                .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to add global booster " + booster.getUuid(), ex);
                     return false;
@@ -84,6 +85,7 @@ public class BoosterManager {
     public CompletableFuture<Boolean> removeGlobalBooster(UUID boosterId) {
         return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
                         new UpstreamGlobalBoosterRemoveEvent(boosterId))
+                .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to remove global booster " + boosterId, ex);
                     return false;
@@ -210,6 +212,7 @@ public class BoosterManager {
 
     private CompletableFuture<Boolean> forward(com.planetrealms.skyblock.remote.event.ForwardEvent<Boolean> event, String targetServer) {
         return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(event, targetServer)
+                .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
                             "Unable to forward booster request to " + targetServer, ex);
