@@ -348,7 +348,9 @@ public class PRPlayer {
     public float getBooster(final @NotNull BoosterType type) {
         final BoosterManager boosterManager = PRSkyblock.INSTANCE.getBoosterManager();
 
-        boosterManager.removeExpiredBoosters(boosters);
+        if (boosterManager.removeExpiredBoosters(boosters))
+            this.postRemoteChange();
+
         float globalMultiplier = boosterManager.getGlobalBooster(type);
         float planetMultiplier = boosterManager.getPlanetBooster(this.playerId, type);
 
