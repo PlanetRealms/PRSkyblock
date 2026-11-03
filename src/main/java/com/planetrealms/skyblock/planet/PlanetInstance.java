@@ -26,7 +26,6 @@ import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -385,6 +384,7 @@ public class PlanetInstance {
 
     public void onLoad() {
         final PlanetData planetData = this.getPlanetData();
+        planetData.refreshRegionProgress();
 
         planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getOreGenerators().forEach(this::activateGenerator);
