@@ -6,13 +6,12 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
+import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
-import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -66,7 +65,6 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
         final RemotePlanetData data = getPlanetData();
         final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = data.getUnlockedRegions();
-        final var requirementContext = new RemotePlanetRequirementContext(data);
         final List<String> regions = progressionOrder(config);
         final List<Integer> slots = this.radialSlots();
         if (slots.isEmpty())
@@ -86,23 +84,21 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     ? PlanetRegionLockStatus.IN_PROGRESS
                     : PlanetRegionLockStatus.LOCKED;
 
-            final List<Requirement> requirements = region.requirements().stream()
-                    .map(entry -> (Requirement) entry.requirement())
-                    .toList();
             final String button = status == PlanetRegionLockStatus.IN_PROGRESS
-                    && requirements.stream().allMatch(requirement -> requirement.isMet(requirementContext))
+                    && data.getRegionUnlockPoints() > 0
                     ? "region_available"
                     : "region_" + status.name().toLowerCase(Locale.ROOT);
 
             final float progress = status == PlanetRegionLockStatus.UNLOCKED
-                    ? 1.0f
-                    : RequirementUtils.getRequirementsProgress(requirements, requirementContext);
+                    ? PlanetRegionProgress.totalProgress(region, data)
+                    : 0f;
 
             final TagResolver[] tags = {
                     Placeholder.component("region", region.displayName()),
                     Placeholder.parsed("region_id", id),
                     Placeholder.parsed("region_number", Integer.toString(i + 1)),
-                    Placeholder.parsed("progress", RequirementUtils.formatProgressPercentage(progress))
+                    Placeholder.parsed("progress", RequirementUtils.formatProgressPercentage(progress)),
+                    Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints()))
             };
 
             contentPane.addItem(GuiButton.of(
