@@ -5,6 +5,7 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class AuctionCollectionBinGUI extends ConfigChestGUI {
@@ -101,7 +103,12 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                                 if (success)
                                     this.deliverClaimedItem(player, item.getItemStack());
                                 else
-                                    player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.AUCTION_HOUSE,
+                                            player,
+                                            "Failed to claim expired auction " + item.getAuctionId()
+                                                    + " for player " + player.getUniqueId()
+                                    );
                             });
                         } else {
                             this.player.removeExpiredItem(item);
@@ -170,7 +177,12 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                                 this.deliverClaimedItem(player, itemStack);
                                 player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
                             } else
-                                player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                                DEBUG_LOGGER.error(
+                                            DebugSourceImpl.AUCTION_HOUSE,
+                                            player,
+                                            "Failed to claim expired auction " + item.getAuctionId()
+                                                    + " for player " + player.getUniqueId()
+                                    );
                         });
                     } else {
                         this.player.removeExpiredItem(item);
