@@ -8,7 +8,6 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.item.BoosterItemPDC;
-import com.planetrealms.skyblock.booster.remote.BoosterTarget;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -53,14 +52,6 @@ public class BoosterItemListener implements Listener {
             return;
 
         event.setCancelled(true);
-        if (boosterItem.getTarget() == BoosterTarget.GLOBAL) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.BOOSTER,
-                    player,
-                    "Physical booster items cannot modify global boosters."
-            );
-            return;
-        }
 
         // Reserve the item before the remote RPC to prevent rapid-click duplicate redemption.
         final ItemStack reserved = itemStack.clone();
@@ -70,8 +61,7 @@ public class BoosterItemListener implements Listener {
         final CompletableFuture<Boolean> future = switch (boosterItem.getTarget()) {
             case PLAYER -> this.boosterManager.addBooster(player.getUniqueId(), boosterItem);
             case PLANET -> this.boosterManager.addPlanetBooster(player.getUniqueId(), boosterItem);
-            // FIXME WHY NOT?
-            case GLOBAL -> throw new IllegalStateException("Global booster is not redeemable");
+            case GLOBAL -> this.boosterManager.addGlobalBooster(boosterItem);
         };
 
         future.whenComplete((success, error) ->
