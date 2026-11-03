@@ -81,12 +81,13 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
             final PlanetRegionLockStatus status = unlocked.contains(id)
                     ? PlanetRegionLockStatus.UNLOCKED
                     : config.canUnlock(unlocked, id)
-                    ? PlanetRegionLockStatus.IN_PROGRESS
+                    ? PlanetRegionLockStatus.AVAILABLE
                     : PlanetRegionLockStatus.LOCKED;
 
-            final String button = status == PlanetRegionLockStatus.IN_PROGRESS
+            final String button = status == PlanetRegionLockStatus.AVAILABLE
                     && data.getRegionUnlockPoints() > 0
                     ? "region_available"
+                    : status == PlanetRegionLockStatus.AVAILABLE ? "region_no_point"
                     : "region_" + status.name().toLowerCase(Locale.ROOT);
 
             final float progress = status == PlanetRegionLockStatus.UNLOCKED
