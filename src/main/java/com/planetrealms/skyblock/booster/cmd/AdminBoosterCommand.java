@@ -56,6 +56,12 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                                 .executes(this::list)
                 )
                 .thenNestedWithUsage(
+                        new LiteralArgument("list"),
+                        new LiteralArgument("planet"),
+                        new KnownPlayerNameArgument("player", false)
+                                .executes(this::listPlanet)
+                )
+                .thenNestedWithUsage(
                         new LiteralArgument("add"),
                         new LiteralArgument("global"),
                         new EnumArgument<>(BoosterType.class),
@@ -271,7 +277,13 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
 
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final PRPlayer prPlayer = this.playerManager.get(uuid, false);
-            this.boosterManager.removeExpiredBoosters(prPlayer.getBoosters());
+            if (prPlayer == null) {
+                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA, sender,
+                        "Unable to load player " + uuid + " for booster listing");
+                return;
+            }
+            if (this.boosterManager.removeExpiredBoosters(prPlayer.getBoosters()))
+                this.playerManager.saveValue(prPlayer);
 
             sender.sendMessage(ColorUtils.color("<green>----------- Player boosters -----------"));
             prPlayer.getBoosters().forEach(booster -> this.listBooster(sender, booster));
