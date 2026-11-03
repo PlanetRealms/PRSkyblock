@@ -4,6 +4,7 @@ import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.booster.ProtocolBooster;
+import com.planetrealms.skyblock.booster.remote.BoosterTarget;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -25,6 +26,17 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
 
     @Override
     public CompletableFuture<RPCResponse<?>> onEventInternal(ForwardBoosterAddEvent event) {
+        if (event.getBoosterTarget() == BoosterTarget.GLOBAL) {
+            return INSTANCE.getBoosterManager()
+                    .addGlobalBooster(event.getBooster())
+                    .handle((success, error) -> {
+                        if (error != null)
+                            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
+                                    "Unable to add forwarded global booster", error);
+                        return RPCResponse.forEvent(event, error == null && Boolean.TRUE.equals(success));
+                    });
+        }
+
         try {
             final ProtocolBooster booster = event.getBooster();
             final boolean success;
