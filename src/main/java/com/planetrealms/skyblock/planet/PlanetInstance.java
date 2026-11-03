@@ -17,8 +17,6 @@ import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
-import com.planetrealms.skyblock.planet.generator.PlanetOreGeneratorInstance;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -85,7 +83,6 @@ public class PlanetInstance {
     @Getter
     private final IDTaskScheduler planetScheduler = new IDTaskScheduler();
     private final Set<PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
-    private final Set<PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
     private final Set<Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
     private final Set<PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
     private final Set<PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
@@ -193,44 +190,7 @@ public class PlanetInstance {
     public Set<PetEggInstance> getSpawnedPetEggs() {
         return Collections.unmodifiableSet(this.spawnedPetEggs);
     }
-
-    /**
-     * Adds a new ore generator to the planet, activating it and adding it to the planet data.
-     *
-     * @param generator The ore generator to add.
-     */
-    public void addNewGenerator(PlanetOreGenerator generator) {
-        final PlanetData planetData = this.getPlanetData();
-        planetData.addOreGenerator(generator);
-
-        this.activateGenerator(generator);
-    }
-
-    /**
-     * Activates an existing ore generator on the planet. The generator should already be part of the planet data.
-     *
-     * @param generator The ore generator to activate.
-     * @throws IllegalStateException if the ore generator is not part of the planet data.
-     */
-    private void activateGenerator(PlanetOreGenerator generator) {
-        if (!this.getPlanetData().hasOreGenerator(generator))
-            throw new IllegalStateException("Cannot activate ore generator that is not part of the planet data");
-        final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
-        this.activeOreGenerators.add(instance);
-    }
-
-    public void removeActiveOreGenerator(PlanetOreGeneratorInstance generator) {
-        this.activeOreGenerators.remove(generator);
-    }
-
-    /**
-     * Returns an unmodifiable view of active ore generators.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
-     */
-    @UnmodifiableView
-    public Set<PlanetOreGeneratorInstance> getActiveOreGenerators() {
-        return Collections.unmodifiableSet(this.activeOreGenerators);
-    }
+    
 
     /**
      * Adds a new spawner to the planet, activating it and adding it to the planet data.
@@ -387,7 +347,6 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
 
         planetData.getPetEggs().forEach(this::spawnPetEgg);
-        planetData.getOreGenerators().forEach(this::activateGenerator);
         planetData.getSpawners().forEach(this::activateSpawner);
         planetData.getCrops().forEach(this::activateCrop);
 
@@ -430,7 +389,6 @@ public class PlanetInstance {
             this.borderEffects = null;
         }
 
-        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
         this.getShutdownFallbackActions().forEach(Runnable::run);

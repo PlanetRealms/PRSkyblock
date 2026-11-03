@@ -65,7 +65,6 @@ import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
-import com.planetrealms.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStatsCodec;
 import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
@@ -196,7 +195,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private LeaderboardHologramConfigManager leaderboardHologramConfigManager;
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
-    private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
     private PetSkinShardConfigManager petSkinShardConfigManager;
     private PetSkinSocketConfigManager petSkinSocketConfigManager;
     private PetImplConfigManager petImplConfigManager;
@@ -407,7 +405,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.playerAFKManager = new PlayerAFKManager();
         this.seasonInfoManager = new SeasonInfoManager(this, dataSavingManager, gson);
         this.globalSeasonManager = new GlobalSeasonManager(mongoDatastore);
-        this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
         this.petSkinShardConfigManager = new PetSkinShardConfigManager(this, dataSavingManager, gson);
         this.petSkinSocketConfigManager = new PetSkinSocketConfigManager(this, dataSavingManager, gson);
         this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
@@ -523,7 +520,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private void loadData() {
         this.commandAccessManager.loadAction(true);
         this.requirementTemplateManager.loadAction(true);
-        this.planetOreGeneratorTypeManager.loadFilesAction();
         this.planetSpawnerTypeManager.loadFilesAction();
         this.glowColorConfigManager.loadFilesAction();
         this.glowAnimationConfigManager.loadFilesAction();

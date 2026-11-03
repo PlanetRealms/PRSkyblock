@@ -1,11 +1,11 @@
 package com.planetrealms.skyblock.trade.remote.event;
 
 import com.planetrealms.protocol.trade.ProtocolPlayerTradeInfo;
-import com.planetrealms.skyblock.remote.event.ForwardEvent;
+import com.planetrealms.skyblock.player.remote.event.ForwardPlayerEvent;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -13,8 +13,17 @@ import java.util.UUID;
  * This event is used to notify the remote server about the invite.
  */
 @Getter
-@RequiredArgsConstructor
-public class ForwardPlayerTradeRequestSendEvent extends ForwardEvent {
-    private final @NotNull ProtocolPlayerTradeInfo sourceInfo;
-    private final @NotNull UUID targetPlayerId;
+@NotNullByDefault
+public class ForwardPlayerTradeRequestSendEvent extends ForwardPlayerEvent<Boolean> {
+    private final ProtocolPlayerTradeInfo sourceInfo;
+
+    public ForwardPlayerTradeRequestSendEvent(UUID playerId, ProtocolPlayerTradeInfo sourceInfo) {
+        super(playerId);
+        this.sourceInfo = sourceInfo;
+    }
+
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
+    }
 }

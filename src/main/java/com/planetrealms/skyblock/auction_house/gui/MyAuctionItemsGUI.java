@@ -70,7 +70,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "return",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(player);
                     new AuctionHouseGUI(this.player, null).show(event.getWhoClicked());
@@ -81,7 +81,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                event -> {
+                _ -> {
                 }
         );
 
@@ -122,7 +122,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
 
                     this.auctionHouseManager.removeItemAsync(item, result -> {
                         if (result) {
-                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                             ));
                             player.getInventory().addItem(item.getItemStack());

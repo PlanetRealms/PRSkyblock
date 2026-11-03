@@ -71,7 +71,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(player);
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             new AuctionHouseGUI(this.player, null).show(player)
                     ));
                 }
@@ -85,7 +85,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                     final Player player = (Player) event.getWhoClicked();
 
                     this.sounds.get("auction-house-click").play(player);
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
                     final List<AuctionHouseItem> expiredItems = this.getAllExpiredItems();
                     if (expiredItems.isEmpty()) {
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_NO_ITEMS_TO_CLAIM.get()));
@@ -108,7 +108,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                event -> {
+                _ -> {
                 }
         );
 
@@ -216,7 +216,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
                     this.claimItems(player, List.of(item), true);

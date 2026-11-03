@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 @Getter
-public abstract class ForwardPlayerTradeEvent extends ForwardPlayerEvent {
+public abstract class ForwardPlayerTradeEvent<T> extends ForwardPlayerEvent<T> {
     private final @NotNull UUID tradeId;
 
     public ForwardPlayerTradeEvent(@NotNull UUID playerId, @NotNull UUID tradeId) {

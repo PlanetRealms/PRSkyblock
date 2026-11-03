@@ -4,6 +4,7 @@ import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.protocol.auction.ProtocolAuctionItem;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
+import lombok.Getter;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNullByDefault;
 
@@ -18,6 +19,7 @@ public class AuctionHouseItem {
     private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
     private final ProtocolAuctionItem data;
+    @Getter
     private final ItemStack itemStack;
 
     public AuctionHouseItem(UUID auctionId, UUID sellerId, long price, ItemStack itemStack, long expireTimestamp) {
@@ -41,10 +43,13 @@ public class AuctionHouseItem {
     }
 
     public AuctionHouseItem withExpireTimestamp(long expireTimestamp) {
-        return new AuctionHouseItem(new ProtocolAuctionItem(
-                this.getAuctionId(), this.getSellerId(), this.getPrice(),
-                this.data.itemNbt(), expireTimestamp, this.data.expired()
-        ), this.itemStack);
+        return new AuctionHouseItem(
+                new ProtocolAuctionItem(
+                        this.getAuctionId(), this.getSellerId(), this.getPrice(),
+                        this.data.itemNbt(), expireTimestamp, this.data.expired()
+                ),
+                this.itemStack
+        );
     }
 
     public UUID getAuctionId() {
@@ -61,10 +66,6 @@ public class AuctionHouseItem {
 
     public long getExpireTimestamp() {
         return this.data.expireTimestamp();
-    }
-
-    public ItemStack getItemStack() {
-        return this.itemStack.clone();
     }
 
     public boolean isExpired() {

@@ -19,13 +19,11 @@ import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.member.PlanetMember;
-import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.generator.ForwardPlanetGeneratorSlotModifyEvent;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -110,9 +108,6 @@ public class PlanetData implements PlanetUpgradeView {
     private Set<Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
-    private Set<PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
-    @Getter
-    private int oreGeneratorSlots;
     @Getter
     private int purchasedPointsToday;
     @Getter
@@ -137,7 +132,6 @@ public class PlanetData implements PlanetUpgradeView {
         this.templateName = templateName;
         this.upgrades = new PlanetUpgrades(templateName);
         this.unlockedRegions = Set.of(this.getPlanetConfig().regionsConfig().getStartingRegion());
-        this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
 
     public void savePlayerLocation(UUID playerId, LocationData locationData) {
@@ -410,29 +404,6 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableSet(petEggs);
     }
 
-    public void addOreGenerator(PlanetOreGenerator oreGenerator) {
-        this.oreGenerators.add(oreGenerator);
-        // postRemote not needed because it's not in RemotePlanetData
-    }
-
-    public void removeOreGenerator(PlanetOreGenerator oreGenerator) {
-        this.oreGenerators.remove(oreGenerator);
-        // postRemote not needed because it's not in RemotePlanetData
-    }
-
-    public int getOreGeneratorCount() {
-        return this.oreGenerators.size();
-    }
-
-    public boolean hasOreGenerator(PlanetOreGenerator generator) {
-        return this.oreGenerators.contains(generator);
-    }
-
-    @UnmodifiableView
-    public Set<PlanetOreGenerator> getOreGenerators() {
-        return Collections.unmodifiableSet(oreGenerators);
-    }
-
     public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {
         points.addPoints(this, source, context);
         this.postRemoteChange();
@@ -534,14 +505,6 @@ public class PlanetData implements PlanetUpgradeView {
     public void setBankBalance(long amount) {
         this.bankBalance = amount;
         this.postRemoteChange();
-    }
-
-    public void modifySlots(ForwardPlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
-        switch (operation) {
-            case ADD -> this.oreGeneratorSlots += slots;
-            case SET -> this.oreGeneratorSlots = slots;
-            case REMOVE -> this.oreGeneratorSlots -= Math.min(slots, this.oreGeneratorSlots);
-        }
     }
 
     @PostLoad

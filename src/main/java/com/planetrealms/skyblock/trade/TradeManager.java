@@ -18,14 +18,14 @@ import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -36,30 +36,31 @@ import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeS
  * Handles trading instance on this local server.
  * Indexed by trade ID. Trade will only exist if this server is involved.
  */
+@NotNullByDefault
 public class TradeManager extends DataMapManager<UUID, Trade> {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Getter
-    private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> playerTradeMap = new HashMap<>();
+    private final Map<UUID, PlayerTrade> playerTradeMap = new HashMap<>();
 
-    public boolean isTradeActive(@NotNull UUID playerId) {
+    public boolean isTradeActive(UUID playerId) {
         return this.playerTradeMap.containsKey(playerId);
     }
 
-    public @Nullable PlayerTrade getTradeInstance(@NotNull Player player) {
+    public @Nullable PlayerTrade getTradeInstance(Player player) {
         return this.playerTradeMap.get(player.getUniqueId());
     }
 
-    public @NotNull Collection<@NotNull PlayerTrade> getTradeInstances() {
+    public Collection<PlayerTrade> getTradeInstances() {
         return this.playerTradeMap.values();
     }
 
-    public void addTradeInstance(@NotNull PlayerTrade trade) {
+    public void addTradeInstance(PlayerTrade trade) {
         this.playerTradeMap.put(trade.getInfo().playerId(), trade);
     }
 
     @Override
-    public boolean add(@NonNull UUID key, @NonNull Trade value) {
+    public boolean add(UUID key, Trade value) {
         final boolean result = super.add(key, value);
         value.getTradeInstances().values().forEach(this::addTradeInstance);
 
@@ -67,7 +68,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     }
 
     @Override
-    public boolean remove(@NonNull UUID key) {
+    public boolean remove(UUID key) {
         final Trade trade = this.getAndRemove(key);
         if (trade != null) {
             trade.getTradeInstances().values().forEach(info -> this.playerTradeMap.remove(info.getInfo().playerId()));
@@ -79,11 +80,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     /**
      * Adds a local item into a trade instance, and propagates it to remote.
+     *
      * @param trade     Trade instance
      * @param playerId  Player who added the item
      * @param itemStack Remote itemstack instance
      */
-    public void addLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
+    public void addLocalItem(Trade trade, UUID playerId, RemoteItemStack itemStack) {
         trade.getPlayerInstance(playerId).getItems().add(itemStack);
         trade.redraw();
 
@@ -96,11 +98,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     /**
      * Remove a local item from the trade instance, and propagate it to remote.
+     *
      * @param trade     Trade instance
      * @param playerId  Player who removed the item
      * @param itemStack Remote itemstack instance
      */
-    public void removeLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
+    public void removeLocalItem(Trade trade, UUID playerId, RemoteItemStack itemStack) {
         trade.getPlayerInstance(playerId).getItems().remove(itemStack);
         trade.redraw();
 
@@ -113,11 +116,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     /**
      * Change the money offer from a trade instance, and propagate it to remote.
+     *
      * @param trade      Trade instance
      * @param playerId   Player who changed the money offer
      * @param moneyOffer New money offer
      */
-    public void changeMoneyOffer(@NotNull Trade trade, @NotNull UUID playerId, long moneyOffer) {
+    public void changeMoneyOffer(Trade trade, UUID playerId, long moneyOffer) {
         trade.getPlayerInstance(playerId).setMoneyOffer(moneyOffer);
         trade.redraw();
 
@@ -130,9 +134,10 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     /**
      * Communicate the state of accepted in a trade instance to upstream and remote.
+     *
      * @param trade Trade instance
      */
-    public void communicateTradeAccepted(@NotNull PlayerTrade trade) {
+    public void communicateTradeAccepted(PlayerTrade trade) {
         final UpstreamPlayerTradeSetAcceptEvent event = new UpstreamPlayerTradeSetAcceptEvent(
                 trade.getParentTradeId(),
                 trade.getInfo().playerId(),
@@ -162,34 +167,37 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     /**
      * Cancel the trade and propagate it to remote.
+     *
      * @param trade    Trade instance
      * @param playerId Player who canceled it
      */
-    public void cancelTrade(@NotNull Trade trade, @NotNull UUID playerId) {
+    public CompletableFuture<Boolean> cancelTrade(Trade trade, UUID playerId) {
         final UUID tradeId = trade.getTradeId();
 
-        INSTANCE.getProxyEventBus()
+        return INSTANCE.getProxyEventBus()
                 .postToUpstreamAndWaitForResponse(new UpstreamPlayerTradeCancelEvent(tradeId))
-                .thenAccept(response -> {
-                    if (!response)
-                        return;
-
+                .thenCompose(response -> {
+                    if (!response) 
+                        return CompletableFuture.completedFuture(false);
+                    
                     handleTradeCancel(tradeId, playerId);
-                    if (trade.isSameServerTrade())
-                        return;
+
+                    final var remoteServer = trade.getRemoteServer();
+                    if (remoteServer == null)
+                        return CompletableFuture.completedFuture(true);
 
                     final ForwardPlayerTradeCancelEvent event = new ForwardPlayerTradeCancelEvent(playerId, tradeId);
-                    INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+                    return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(event, remoteServer);
                 })
-                .exceptionally(throwable -> {
+                .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_TRADE,
-                            "Unable to cancel player trade",
-                            throwable
-                    );
-                    return null;
+                            "Failed to cancel trade: " + tradeId,
+                            ex);
+                    return false;
                 });
     }
+
 
     public void shutdown() {
         this.playerTradeMap.values().forEach(trade -> {
@@ -204,7 +212,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         });
     }
 
-    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
+    public void givePlayerItems(Player player, Collection<RemoteItemStack> items, long moneyOffer, boolean notify) {
         items.forEach(remoteItemStack -> {
             final ItemStack itemStack = remoteItemStack.itemStack();
             if (notify) {

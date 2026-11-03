@@ -4,6 +4,7 @@ import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.protocol.auction.ProtocolAuctionHistoryItem;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
+import lombok.Getter;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNullByDefault;
 
@@ -19,6 +20,7 @@ public class AuctionHistoryItem {
     private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
     private final ProtocolAuctionHistoryItem data;
+    @Getter
     private final ItemStack itemStack;
 
     private AuctionHistoryItem(ProtocolAuctionHistoryItem data) {
@@ -50,10 +52,6 @@ public class AuctionHistoryItem {
 
     public long getSoldTimestamp() {
         return this.data.soldTimestamp();
-    }
-
-    public ItemStack getItemStack() {
-        return this.itemStack.clone();
     }
 
     public boolean isExpired() {

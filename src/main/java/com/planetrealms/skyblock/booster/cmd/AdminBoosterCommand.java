@@ -14,10 +14,12 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.toolkit.command.arg.EnumArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.toolkit.utils.InvUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -141,13 +143,26 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                 return;
             }
 
-
             final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
-            player.getInventory().addItem(itemStack);
-        }else
-            this.boosterManager.addBooster(uuid, boosterItem);
+            if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                sender.sendMessage(ColorUtils.color("<red>Player's inventory is full."));
+                return;
+            }
 
-        sender.sendMessage(ColorUtils.color("<green>Personal booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
+            player.getInventory().addItem(itemStack);
+            sender.sendMessage(ColorUtils.color("<green>Personal physical booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
+        } else {
+            taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
+                final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(uuid, true);
+                this.boosterManager.addBooster(remotePlayer, boosterItem)
+                        .thenAccept(success -> {
+                            if (success)
+                                sender.sendMessage(ColorUtils.color("<green>Personal virtual booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
+                            else
+                                sender.sendMessage(ColorUtils.color("<red>Failed to add personal booster for player " + targetName + "."));
+                        });
+            }));
+        }
     }
 
     private void addPlanet(CommandSender sender, CommandArguments args) {
@@ -181,7 +196,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
 
             final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
             player.getInventory().addItem(itemStack);
-        }else
+        } else
             this.boosterManager.addPlanetBooster(uuid, boosterItem);
 
         sender.sendMessage(ColorUtils.color("<green>Planet booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));

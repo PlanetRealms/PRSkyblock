@@ -9,6 +9,6 @@ import java.util.UUID;
 
 @Getter
 @RequiredArgsConstructor
-public abstract class ForwardPlayerEvent extends ForwardEvent {
+public abstract class ForwardPlayerEvent<T> extends ForwardEvent<T> {
     private final @NotNull UUID playerId;
 }
