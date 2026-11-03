@@ -188,7 +188,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 } else {
                     for (final int slot : this.items.get(explicit).slots())
                         this.drawRequirement(entry, index, explicit, slot,
-                                planetData, context, requirementResolvers, resolvers);
+                                planetData, context, resolvers);
                 }
             }
 
@@ -258,7 +258,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                  int slot,
                                  RemotePlanetData planetData,
                                  RemotePlanetRequirementContext context,
-                                 TagResolver[] requirementResolvers,
                                  TagResolver[] commonResolvers
     ) {
         final var requirement = entry.requirement().requirement();
@@ -266,8 +265,16 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
         final TagResolver[] tags = Arrays.copyOf(commonResolvers, commonResolvers.length + 7);
         final int start = commonResolvers.length;
+        final List<TagResolver> descriptionResolvers = new ArrayList<>();
+        descriptionResolvers.add(Placeholder.parsed("requirement_amount", requirement.getCurrentValueString(context)));
+        requirement.getPlaceholders().forEach((key, value) ->
+                descriptionResolvers.add(Placeholder.parsed(key, value)));
         tags[start] = Placeholder.component(
-                "requirement", ColorUtils.color("<requirement_" + (index + 1) + ">", requirementResolvers)
+                "requirement",
+                ColorUtils.color(
+                        met ? requirement.getMetDescription() : requirement.getNotMetDescription(),
+                        descriptionResolvers.toArray(TagResolver[]::new)
+                )
         );
         tags[start + 1] = Placeholder.parsed("requirement_index", Integer.toString(index + 1));
         tags[start + 2] = Placeholder.parsed(
@@ -281,7 +288,11 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         );
 
         final String current, target;
-        if (requirement instanceof RemotePlanetBankBalanceRequirement bank) {
+        if (PlanetRegionProgress.isIncremental(entry)) {
+            current = Long.toString((long) PlanetRegionProgress.earnedInPeriod(
+                    regionId, entry, planetData, context));
+            target = Long.toString((long) PlanetRegionProgress.targetValue(entry));
+        } else if (requirement instanceof RemotePlanetBankBalanceRequirement bank) {
             final var format = PRSkyblock.INSTANCE.getCompactNumberFormat();
             current = format.format(planetData.getBankBalance());
             target = format.format(bank.getBalance());
