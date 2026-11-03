@@ -179,7 +179,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                 return;
             }
 
-            this.boosterManager.addBoosterSync(remotePlayer, item).thenAccept(success -> {
+            this.boosterManager.addBooster(remotePlayer, item).thenAccept(success -> {
                 if (success)
                     sender.sendMessage(ColorUtils.color(
                             "<green>Virtual " + type.name() + " booster added to " + targetName + "."

@@ -96,13 +96,13 @@ public class BoosterManager {
         return CompletableFuture.supplyAsync(() -> this.playerManager.getRemotePlayerData(targetId, true))
                 .thenCompose(remotePlayer -> remotePlayer == null
                         ? CompletableFuture.completedFuture(false)
-                        : this.addBoosterSync(remotePlayer, item));
+                        : this.addBooster(remotePlayer, item));
     }
 
     /**
-     * The caller supplies already loaded remote data. This method never blocks the primary thread.
+     * Adds a booster using already loaded remote player data.
      */
-    public CompletableFuture<Boolean> addBoosterSync(RemotePlayerData remotePlayer, BoosterItem item) {
+    public CompletableFuture<Boolean> addBooster(RemotePlayerData remotePlayer, BoosterItem item) {
         final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlayer.getBoosters());
         final ProtocolBooster booster = this.newBooster(item, startTime);
         final UUID targetId = remotePlayer.getPlayerId();
@@ -142,11 +142,11 @@ public class BoosterManager {
                 })
                 .thenCompose(data -> data == null
                         ? CompletableFuture.completedFuture(false)
-                        : this.addPlanetBoosterSync(data, item)
+                        : this.addPlanetBooster(data, item)
                 );
     }
 
-    public CompletableFuture<Boolean> addPlanetBoosterSync(RemotePlanetData data, BoosterItem item) {
+    public CompletableFuture<Boolean> addPlanetBooster(RemotePlanetData data, BoosterItem item) {
         final long startTime = this.getNextBoosterStartTime(item.getType(), data.getBoosters());
         final ProtocolBooster booster = this.newBooster(item, startTime);
         final UUID planetId = data.getPlanetId();
