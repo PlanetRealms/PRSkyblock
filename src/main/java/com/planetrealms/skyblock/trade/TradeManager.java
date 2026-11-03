@@ -311,21 +311,38 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     private void deliverItem(UUID playerId, ItemStack item) {
         final Player player = Bukkit.getPlayer(playerId);
-        if (player != null) {
-            final Collection<ItemStack> leftovers = player.getInventory().addItem(item).values();
-            if (leftovers.isEmpty())
-                return;
-            final PRPlayer data = this.playerManager.getFromCache(playerId);
-            if (data != null)
-                data.addLostItems(leftovers);
-        } else {
-            final PRPlayer data = this.playerManager.getFromCache(playerId);
-            if (data != null)
-                data.addLostItems(List.of(item));
-            else
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                        "Cannot return escrow item for offline player " + playerId);
+        if (player == null) {
+            this.storeUndeliveredItems(playerId, List.of(item.clone()));
+            return;
         }
+
+        final Collection<ItemStack> leftovers = player.getInventory().addItem(item.clone()).values();
+        if (!leftovers.isEmpty())
+            this.storeUndeliveredItems(playerId, leftovers);
+    }
+
+    /** A participant may have disconnected before the proxy's cancellation/settlement event arrives. */
+    private void storeUndeliveredItems(UUID playerId, Collection<ItemStack> items) {
+        final List<ItemStack> copies = items.stream().map(ItemStack::clone).toList();
+        final PRPlayer cached = this.playerManager.getFromCache(playerId);
+        if (cached != null) {
+            cached.addLostItems(copies);
+            return;
+        }
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+            final PRPlayer offline = this.playerManager.get(playerId, false);
+            if (offline == null) {
+                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
+                        "Could not load offline player " + playerId + " to return reserved trade items");
+                return;
+            }
+
+            offline.addLostItems(copies);
+            if (!this.playerManager.saveValue(offline))
+                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
+                        "Failed to persist returned trade items for offline player " + playerId);
+        }));
     }
 
     public void shutdown() {
