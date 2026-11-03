@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkil
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNullByDefault;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
