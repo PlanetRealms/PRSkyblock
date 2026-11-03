@@ -28,19 +28,6 @@
         ]
       }
     },
-    "region_in_progress": {
-      "slot": 23,
-      "itemBuilder": {
-        "material": "YELLOW_STAINED_GLASS_PANE",
-        "display": "<yellow><bold><region>",
-        "lore": [
-          "<yellow>Adjacent border",
-          "<gray>Complete an unlocked region to earn a point",
-          "<gray>Available unlock points: <aqua><unlock_points>",
-          "<yellow>Click to view"
-        ]
-      }
-    },
     "previous_page": {
       "slot": 48,
       "itemBuilder": {
@@ -75,6 +62,19 @@
         "lore": [
           "<red>Not connected to an unlocked region",
           "<gray>Unlock an adjacent region first"
+        ]
+      }
+    },
+    "region_no_point": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "YELLOW_STAINED_GLASS_PANE",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<yellow>Adjacent border",
+          "<gray>Complete an unlocked region to earn a point",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view"
         ]
       }
     }
