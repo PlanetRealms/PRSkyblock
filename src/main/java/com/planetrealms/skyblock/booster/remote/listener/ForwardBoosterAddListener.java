@@ -34,9 +34,12 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
                             .addGlobalBooster(event.getBooster())
                             .handle((result, error) -> {
                                 if (error != null)
-                                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
-                                            "Unable to add forwarded global booster", error);
-                                return RPCResponse.forEvent(event, error == null && Boolean.TRUE.equals(result));
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.BOOSTER,
+                                            "Unable to add forwarded global booster",
+                                            error
+                                    );
+                                return RPCResponse.forEvent(event, error == null && result);
                             });
                 }
                 case PLANET -> {
