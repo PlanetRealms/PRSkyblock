@@ -4,6 +4,7 @@ import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.event.bus.EventBus;
 import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -31,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.*;
 
@@ -65,7 +67,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-kick"))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(senderId);
 
             // owner of the planet cannot be kicked
@@ -102,7 +104,18 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
-                        REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
+                        REMOTE_EVENT_BUS.postToServerAndWaitForResponse(
+                                        new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLANET),
+                                        server
+                                )
+                                .exceptionally(ex -> {
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.PLANET_INSTANCE,
+                                            "Failed to process ForwardPlanetMemberKickEvent for planet: " + planetId + ", target: " + targetId,
+                                            ex
+                                    );
+                                    return null;
+                                });
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500),
                     true
@@ -242,7 +255,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
             LOCAL_EVENT_BUS.post(new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
         else
-            REMOTE_EVENT_BUS.postToServer(
+            REMOTE_EVENT_BUS.postToServerAndWaitForResponse(
                     new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER),
                     targetPlayerServer
             );

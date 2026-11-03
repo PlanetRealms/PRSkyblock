@@ -2,17 +2,12 @@ package com.planetrealms.skyblock.auction_house.task;
 
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
-import com.planetrealms.skyblock.auction_house.remote.event.ForwardAuctionListingExpireEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
-import com.planetrealms.toolkit.task.Tasks;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -40,33 +35,24 @@ public class AuctionHouseItemExpiryTask extends AbstractTask {
         final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
         auctionHouseManager.getValues().stream()
                 .filter(AuctionHouseItem::isExpired)
-                .forEach(item -> auctionHouseManager.removeItemAsync(item, success -> {
-                    if (success) {
-                        final UUID sellerId = item.getSellerId();
-                        final Player player = Bukkit.getPlayer(sellerId);
-                        if (player != null) {
-                            final PRPlayer prPlayer = this.playerManager.getFromCache(sellerId);
-                            prPlayer.addExpiredItem(item);
+                .forEach(item -> {
+                    final UUID sellerId = item.getSellerId();
+                    final String playerServer = playerManager.getServerByPlayerId(sellerId);
+
+                    if (playerServer != null) {
+                        // other server where the player is currently connected will handle the expiration, so we skip it here
+                        // we should then get back an event too to remvoe it from the ah listings
+                        if (!playerServer.equals(INSTANCE.getServerId()))
                             return;
-                        }
-
-                        final RemotePlayerData data = this.playerManager.getRemotePlayerData(sellerId);
-                        if (data == null) {
-                            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
-                                final PRPlayer prPlayer = this.playerManager.get(sellerId, false);
-                                prPlayer.addExpiredItem(item);
-                                this.playerManager.saveValue(prPlayer);
-                            }));
-
-                            return;
-                        }
-
-                        final String targetServer = this.playerManager.getServerByPlayerId(sellerId);
-                        if (targetServer != null)
-                            INSTANCE.getRemoteEventBus().postToServer(new ForwardAuctionListingExpireEvent(item), targetServer);
-                        else
-                            INSTANCE.getRemoteEventBus().post(new ForwardAuctionListingExpireEvent(item));
+                       
+                        // current server needs to handle it
+                        final PRPlayer prPlayer = this.playerManager.getFromCache(sellerId);
+                        prPlayer.addExpiredItem(item);
+                        return;
                     }
-                }));
+
+                    // FIXME this is an issue. If player is offline we don't know which server should handle the expiration.
+                    //  This will probs need to send an event to the upstream and that one will select a server and keep trying until it finds one that is online and can handle the expiration
+                });
     }
 }

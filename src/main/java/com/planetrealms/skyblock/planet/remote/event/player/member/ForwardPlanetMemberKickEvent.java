@@ -5,6 +5,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -12,7 +13,7 @@ import java.util.UUID;
  * This event is used to notify the system that a player has been removed from a specific remote planet.
  */
 @Getter
-public class ForwardPlanetMemberKickEvent extends ForwardPlanetEvent {
+public class ForwardPlanetMemberKickEvent extends ForwardPlanetEvent<Boolean> {
     private final @Nullable UUID playerId;
     private final @NotNull UUID kickedPlayerId;
     private final @NotNull HandlingType handlingType;
@@ -25,6 +26,11 @@ public class ForwardPlanetMemberKickEvent extends ForwardPlanetEvent {
         this.playerId = playerId;
         this.kickedPlayerId = kickedPlayerId;
         this.handlingType = handlingType;
+    }
+
+    @Override
+    public @NotNull Type getResponseType() {
+        return Boolean.class;
     }
 
     public enum HandlingType {

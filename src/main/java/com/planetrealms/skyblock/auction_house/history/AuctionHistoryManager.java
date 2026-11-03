@@ -62,7 +62,8 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
      * The saving is done asynchronously.
      * This also sends a message and sound to the seller if online,
      * or adds it as a deferred message.
-     * @param item Item to save
+     *
+     * @param item    Item to save
      * @param buyerId Buyer of the item
      */
     public void createHistoryAsync(@NotNull AuctionHouseItem item, @NotNull UUID buyerId) {
@@ -122,7 +123,8 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
                 this.getDatastore().find(this.getEntityClass())
                         .filter(Filters.eq("_id", id))
-                        .delete()));
+                        .delete()
+        ));
     }
 
 

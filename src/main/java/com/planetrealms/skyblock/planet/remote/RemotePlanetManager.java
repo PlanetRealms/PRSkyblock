@@ -6,8 +6,6 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent.HandlingType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.remote.event.tp.ForwardPlayerTeleportHandleEvent;
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportData;
@@ -17,7 +15,7 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -31,11 +29,12 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
  * This is useful when we want to check if a planet is already loaded on another server
  */
+@NotNullByDefault
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
-    private final @NotNull PluginMessagingChannel messenger;
-    private final @NotNull PlanetDataManager planetDataManager;
+    private final PluginMessagingChannel messenger;
+    private final PlanetDataManager planetDataManager;
 
-    public RemotePlanetManager(@NotNull PRSkyblock plugin) {
+    public RemotePlanetManager(PRSkyblock plugin) {
         this.messenger = plugin.getPluginMessagingChannel();
         this.planetDataManager = plugin.getPlanetDataManager();
     }
@@ -47,7 +46,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param value the planet data to add
      * @return true if the planet was added, false if it was already present and was replaced
      */
-    public boolean add(@NotNull String key, @NotNull RemotePlanetData value) {
+    public boolean add(String key, RemotePlanetData value) {
         final Set<RemotePlanetData> set = this.getOrAdd(key, HashSet::new);
 
         // First remove any existing planet with the same ID
@@ -67,7 +66,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param value the planet ID to remove
      * @return true if the planet was removed, false if it was not found
      */
-    public boolean removeByPlanetId(@NotNull String key, @NotNull UUID value) {
+    public boolean removeByPlanetId(String key, UUID value) {
         final Set<RemotePlanetData> planets = this.get(key);
         if (planets == null)
             return false; // No planets associated with the key
@@ -84,7 +83,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param value the UUID of the planet
      * @return the server name if found, or null if no server is managing the planet
      */
-    public @Nullable String getServerByPlanetId(@NotNull UUID value) {
+    public @Nullable String getServerByPlanetId(UUID value) {
         return this.getKeys().stream()
                 .filter(key -> this.get(key).stream()
                         .anyMatch(planetData -> planetData.getPlanetId().equals(value)))
@@ -99,7 +98,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param value        the UUID of the planet
      * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by the remote server
      */
-    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull String remoteServer, @NotNull UUID value) {
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(String remoteServer, UUID value) {
         final Set<RemotePlanetData> planets = this.get(remoteServer);
         if (planets == null) return null;
 
@@ -117,7 +116,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      *                   Do note that if this is true, it will perform a blocking database call, so use on a separate thread if possible.
      * @return the RemotePlanetData if found, or null if no planet with the given ID is not managed by any server
      */
-    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value, boolean loadFromDB) {
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(UUID value, boolean loadFromDB) {
         final RemotePlanetData remotePlanetData = this.getValues().stream()
                 .flatMap(Set::stream)
                 .filter(planetData -> planetData.getPlanetId().equals(value))
@@ -147,7 +146,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      *
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
-    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
+    public void joinRemotePlanet(Player player, String remoteServer, UUID planetId, @Nullable LocationData teleportLocation) {
         final RemoteTeleportData<?> teleportData;
         if (teleportLocation != null)
             teleportData = new RemoteTeleportLocationData(teleportLocation);
@@ -187,7 +186,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Sends an event to all remote servers while specifying the remote server to which should handle the player warp.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player warping.
      */
-    public void warpToRemotePlanet(@NotNull PRPlayer prPlayer, @NotNull String remoteServer, @NotNull UUID planetId) {
+    public void warpToRemotePlanet(PRPlayer prPlayer, String remoteServer, UUID planetId) {
         final Player player = prPlayer.getOnlinePlayer();
 
         final RemoteTeleportData<?> data = new RemoteTeleportPlanetData(
@@ -222,18 +221,5 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                     );
                     return null;
                 });
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player kick.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player being kicked.
-     */
-    public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-
-        remoteEventBus.postToServer(
-                new ForwardPlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
-                remoteServer
-        );
     }
 }

@@ -28,6 +28,7 @@ public class AuctionHistoryItemExpiryTask extends AbstractTask {
     @Override
     public void execute(@NotNull TaskContext taskContext) {
         final AuctionHistoryManager auctionHistoryManager = INSTANCE.getAuctionHistoryManager();
+        // FIXME this is the same issue. We don't know which server should handle the expiration.
         auctionHistoryManager.getValues().stream()
                 .filter(AuctionHistoryItem::isExpired)
                 .forEach(auctionHistoryManager::removeItemAsync);

@@ -12,6 +12,6 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public abstract class ForwardPlanetEvent extends ForwardEvent {
+public abstract class ForwardPlanetEvent<T> extends ForwardEvent<T> {
     private final @NotNull UUID planetId;
 }
