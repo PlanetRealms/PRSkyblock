@@ -21,10 +21,10 @@
         "material": "LIME_STAINED_GLASS_PANE",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Unlocked",
-          "<gray>Region #<region_number>",
-          "<gray>Progress: <green><progress>%",
-          "<yellow>Click to view details"
+          "<green>Unlocked region",
+          "<gray>Progress: <yellow><progress>%",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view objectives"
         ]
       }
     },
@@ -34,9 +34,10 @@
         "material": "YELLOW_STAINED_GLASS_PANE",
         "display": "<yellow><bold><region>",
         "lore": [
-          "<yellow>In progress",
-          "<gray>Requirements: <yellow><progress>%",
-          "<yellow>Click to view details"
+          "<yellow>Adjacent border",
+          "<gray>Complete an unlocked region to earn a point",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view"
         ]
       }
     },
@@ -60,10 +61,9 @@
         "material": "EMERALD",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Ready to unlock!",
-          "<gray>All requirements completed",
-          "<gray>Progress: <green><progress>%",
-          "<yellow>Click to open unlock menu"
+          "<green>Ready to unlock",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to spend 1 point"
         ]
       }
     },
@@ -73,10 +73,8 @@
         "material": "RED_STAINED_GLASS_PANE",
         "display": "<red><bold><region>",
         "lore": [
-          "<red>Locked",
-          "<gray>Unlock an adjacent region first",
-          "<gray>Requirements: <yellow><progress>%",
-          "<yellow>Click to view details"
+          "<red>Not connected to an unlocked region",
+          "<gray>Unlock an adjacent region first"
         ]
       }
     }
