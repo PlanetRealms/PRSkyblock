@@ -5,6 +5,7 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
@@ -29,6 +30,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class MyAuctionItemsGUI extends ConfigChestGUI {
@@ -128,7 +130,11 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.AUCTION_HOUSE,
+                                player,
+                                "Failed to cancel auction " + item.getAuctionId() + " for player " + player.getUniqueId()
+                        );
                     });
                 });
     }
