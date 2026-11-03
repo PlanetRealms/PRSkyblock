@@ -10,7 +10,7 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -18,12 +18,13 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardBoosterAddEvent.class)
+@NotNullByDefault
 public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<ForwardBoosterAddEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardBoosterAddEvent event) {
+    public CompletableFuture<RPCResponse<?>> onEventInternal(ForwardBoosterAddEvent event) {
         try {
             final Booster booster = event.getBooster();
             final boolean success;
@@ -31,8 +32,10 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
                 case PLANET -> {
                     final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
                     if (planet == null) {
-                        DEBUG_LOGGER.error(DebugSourceImpl.PLANET_DATA,
-                                "Planet not loaded for booster add: " + event.getTargetId());
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_DATA,
+                                "Planet not loaded for booster add: " + event.getTargetId()
+                        );
                         success = false;
                     } else {
                         planet.addBooster(booster);
@@ -42,8 +45,10 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
                 case PLAYER -> {
                     final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
                     if (player == null) {
-                        DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
-                                "Player not loaded for booster add: " + event.getTargetId());
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                "Player not loaded for booster add: " + event.getTargetId()
+                        );
                         success = false;
                     } else {
                         success = player.getBoosters().add(booster);
@@ -55,8 +60,11 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
             }
             return CompletableFuture.completedFuture(RPCResponse.forEvent(event, success));
         } catch (Exception ex) {
-            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
-                    "Unable to handle forwarded booster add for " + event.getTargetId(), ex);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.BOOSTER,
+                    "Unable to handle forwarded booster add for " + event.getTargetId(),
+                    ex
+            );
             return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
         }
     }
