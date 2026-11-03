@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One immutable region, its outgoing progression links and unlock requirements.
+ * One immutable region, its outgoing progression links and completion requirements.
  */
 @NotNullByDefault
 public record PlanetRegionConfig(
@@ -25,6 +25,8 @@ public record PlanetRegionConfig(
         String visitorBorderHologramText,
         @Unmodifiable Set<String> unlocksRegions,
         @Unmodifiable List<PlanetRegionRequirement> requirements,
+        @Unmodifiable List<PlanetRegionRequirement> dailyChallenges,
+        @Unmodifiable List<PlanetRegionRequirement> weeklyChallenges,
         int[] progressRequirements,
         float[] progressIntervals,
         @Unmodifiable List<String> actionsForInitiator,
@@ -46,6 +48,8 @@ public record PlanetRegionConfig(
 
         unlocksRegions = Set.copyOf(unlocksRegions);
         requirements = List.copyOf(requirements);
+        dailyChallenges = List.copyOf(dailyChallenges);
+        weeklyChallenges = List.copyOf(weeklyChallenges);
         actionsForInitiator = List.copyOf(actionsForInitiator);
         actionsForMembers = List.copyOf(actionsForMembers);
         unlockedMaterials = Set.copyOf(unlockedMaterials);
