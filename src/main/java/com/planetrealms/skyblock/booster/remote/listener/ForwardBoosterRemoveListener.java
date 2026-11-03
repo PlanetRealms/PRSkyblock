@@ -24,7 +24,7 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardBoosterRemoveEvent event) {
         try {
-            final boolean success;
+            boolean success;
             switch (event.getBoosterTarget()) {
                 case PLANET -> {
                     final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
