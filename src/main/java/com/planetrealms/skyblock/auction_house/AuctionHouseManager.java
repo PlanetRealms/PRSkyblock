@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.auction_house;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.protocol.auction.ProtocolAuctionItem;
-import com.planetrealms.protocol.event.auction.UpstreamAuctionExpiredItemClaimEvent;
+import com.planetrealms.protocol.event.auction.UpstreamAuctionExpiredItemsClaimEvent;
 import com.planetrealms.protocol.event.auction.UpstreamAuctionListingCreateEvent;
 import com.planetrealms.protocol.event.auction.UpstreamAuctionListingPurchaseEvent;
 import com.planetrealms.protocol.event.auction.UpstreamAuctionListingRemoveEvent;
@@ -10,9 +10,11 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -99,10 +101,30 @@ public class AuctionHouseManager extends DataMapManager<UUID, AuctionHouseItem> 
                 new UpstreamAuctionListingPurchaseEvent(item.getAuctionId(), buyerId)), callback);
     }
 
-    public void claimExpiredItemAsync(@NotNull AuctionHouseItem item,
-                                      @NotNull Consumer<@NotNull Boolean> callback) {
-        this.complete(INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                new UpstreamAuctionExpiredItemClaimEvent(item.getAuctionId(), item.getSellerId())), callback);
+    /**
+     * Claims multiple expired listings in one proxy RPC.
+     * The callback receives only successfully claimed IDs and runs on the main thread.
+     */
+    public void claimExpiredItemsAsync(@NotNull UUID sellerId, @NotNull Collection<UUID> auctionIds,
+                                       @NotNull Consumer<@NotNull Set<UUID>> callback) {
+        if (auctionIds.isEmpty()) {
+            callback.accept(Set.of());
+            return;
+        }
+
+        INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
+                        new UpstreamAuctionExpiredItemsClaimEvent(sellerId, List.copyOf(auctionIds)))
+                .handle((result, ex) -> {
+                    if (ex != null) {
+                        INSTANCE.getLogger().severe("Failed to claim expired auctions for " + sellerId + ": " + ex);
+                        return Set.<UUID>of();
+                    }
+                    return result == null || result.claimedIds() == null
+                            ? Set.<UUID>of()
+                            : Set.copyOf(result.claimedIds());
+                })
+                .thenAccept(claimedIds -> INSTANCE.getTaskScheduler()
+                        .schedule(Tasks.sync(INSTANCE, _ -> callback.accept(claimedIds))));
     }
 
     private void complete(@NotNull CompletableFuture<Boolean> future,
