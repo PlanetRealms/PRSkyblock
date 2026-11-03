@@ -6,9 +6,6 @@ import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
-import com.planetrealms.skyblock.requirement.Requirement;
-import com.planetrealms.skyblock.requirement.RequirementUtils;
-import com.planetrealms.skyblock.requirement.planet.PlanetInstanceRequirementContext;
 import com.planetrealms.toolkit.entity.PacketItemDisplay;
 import com.planetrealms.toolkit.entity.PacketTextDisplay;
 import com.planetrealms.toolkit.task.TaskContext;
@@ -610,17 +607,13 @@ public final class PlanetBorderEffects implements Listener {
     private void refreshTexts() {
         if (this.regionBorders.isEmpty()) return;
 
-        final var context = new PlanetInstanceRequirementContext(this.planet);
+        final int points = this.planet.getPlanetData().getRegionUnlockPoints();
         for (final var entry : this.regionBorders.entrySet()) {
             final PlanetRegionConfig region = entry.getValue().region;
-            final List<Requirement> requirements = region.requirements().stream()
-                    .map(r -> (Requirement) r.requirement())
-                    .toList();
-
-            final TagResolver[] parsed = RequirementUtils.parseRequirementPlaceholders(requirements, context)
-                    .toArray(TagResolver[]::new);
-            final TagResolver[] resolvers = java.util.Arrays.copyOf(parsed, parsed.length + 1);
-            resolvers[parsed.length] = Placeholder.component("region", region.displayName());
+            final TagResolver[] resolvers = {
+                    Placeholder.component("region", region.displayName()),
+                    Placeholder.parsed("unlock_points", Integer.toString(points))
+            };
 
             final RegionText text = new RegionText(
                     ColorUtils.color(region.memberBorderHologramText(), resolvers),
