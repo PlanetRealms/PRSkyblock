@@ -185,10 +185,11 @@ public class PRPlayer {
     }
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
-        item.setExpireTimestamp(System.currentTimeMillis() + AuctionHouseConfig.COLLECTION_BIN_TIME.get());
         if (this.expiredAuctionItems.contains(item)) return;
 
-        this.expiredAuctionItems.add(item);
+        this.expiredAuctionItems.add(item.withExpireTimestamp(
+                System.currentTimeMillis() + AuctionHouseConfig.COLLECTION_BIN_TIME.get()
+        ));
     }
 
     /**
