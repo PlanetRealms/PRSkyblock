@@ -543,7 +543,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetAdvertisementBidManager.loadAction();
         this.boosterItemManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, _ -> {
-                this.planetSettingsConfigManager.loadAction(true);
+            this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.leaderboardHologramConfigManager.loadAction(true);
