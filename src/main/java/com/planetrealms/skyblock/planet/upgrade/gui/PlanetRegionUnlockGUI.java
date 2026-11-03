@@ -103,7 +103,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private @NotNull List<Integer> requirementSlots() {
         final Set<Integer> reserved = new HashSet<>();
         for (final String name : List.of(
-                "status_unlocked", "status_in_progress", "status_locked",
+                "status_unlocked", "status_available", "status_locked",
                 "previous_page", "next_page",
                 "unlock_available", "unlock_locked", "unlock_complete", "unlock_progress"
         )) {
