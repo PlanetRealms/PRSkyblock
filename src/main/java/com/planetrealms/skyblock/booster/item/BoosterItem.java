@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.booster.item;
 
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import lombok.AllArgsConstructor;
 import lombok.Data;

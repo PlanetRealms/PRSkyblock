@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.booster.remote.event;
 
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.remote.ForwardBoosterTarget;
 import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
@@ -16,7 +16,7 @@ import java.util.UUID;
 public class ForwardBoosterAddEvent extends ForwardEvent<Boolean> {
     private final ForwardBoosterTarget boosterTarget;
     private final UUID targetId;
-    private final Booster booster;
+    private final ProtocolBooster booster;
 
     @Override
     public Type getResponseType() {

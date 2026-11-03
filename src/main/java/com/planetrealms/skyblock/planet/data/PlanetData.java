@@ -9,7 +9,7 @@ import com.planetrealms.morphia.annotations.Transient;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.bin.BinnedItem;
 import com.planetrealms.skyblock.planet.bin.PlanetBinConfig;
@@ -105,7 +105,7 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     @UnknownNullability
     private Set<String> unlockedRegions;
-    private Set<Booster> boosters = Sets.newConcurrentHashSet();
+    private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
     @Getter
@@ -359,7 +359,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
 
-    public void addBooster(Booster booster) {
+    public void addBooster(ProtocolBooster booster) {
         this.boosters.add(booster);
         this.postRemoteChange();
     }
@@ -371,7 +371,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @UnmodifiableView
-    public Set<Booster> getBoosters() {
+    public Set<ProtocolBooster> getBoosters() {
         return Collections.unmodifiableSet(boosters);
     }
 

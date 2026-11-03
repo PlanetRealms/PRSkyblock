@@ -6,9 +6,9 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.BoosterManager;
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -118,7 +118,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final long start = System.currentTimeMillis();
         final long expiry = ticks == -1 ? -1 : start + ticks * 50L;
 
-        final Booster booster = new Booster(UUID.randomUUID(), type, multiplier, start, expiry);
+        final ProtocolBooster booster = new ProtocolBooster(UUID.randomUUID(), type, multiplier, start, expiry);
         this.boosterManager.addGlobalBooster(booster).thenAccept(success -> {
             if (success)
                 sender.sendMessage(ColorUtils.color("<green>Booster " + type.name() +
@@ -303,7 +303,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         });
     }
 
-    private void listBooster(CommandSender sender, Booster booster) {
+    private void listBooster(CommandSender sender, ProtocolBooster booster) {
         sender.sendMessage(ColorUtils.color("<blue>UUID: " + booster.getUuid()));
         sender.sendMessage(ColorUtils.color("  <aqua>Type: " + booster.getType().name()));
         sender.sendMessage(ColorUtils.color("  <aqua>Multiplier: " + booster.getMultiplier()));

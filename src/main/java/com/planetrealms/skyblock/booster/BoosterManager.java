@@ -35,19 +35,19 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class BoosterManager {
-    private final Map<UUID, Booster> globalBoosters = new ConcurrentHashMap<>();
+    private final Map<UUID, ProtocolBooster> globalBoosters = new ConcurrentHashMap<>();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     public void replaceSnapshot(List<ProtocolBooster> boosters) {
-        final Map<UUID, Booster> snapshot = new ConcurrentHashMap<>();
+        final Map<UUID, ProtocolBooster> snapshot = new ConcurrentHashMap<>();
         for (ProtocolBooster data : boosters) {
             try {
-                final Booster booster = Booster.fromProtocol(data);
+                final ProtocolBooster booster = data;
                 snapshot.put(booster.getUuid(), booster);
             } catch (RuntimeException ex) {
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Invalid global booster in startup snapshot " + data.uuid(), ex);
+                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Invalid global booster in startup snapshot " + data.getUuid(), ex);
             }
         }
         this.globalBoosters.clear();
@@ -56,10 +56,10 @@ public class BoosterManager {
 
     public void upsertGlobalBooster(ProtocolBooster data) {
         try {
-            final Booster booster = Booster.fromProtocol(data);
+            final ProtocolBooster booster = data;
             this.globalBoosters.put(booster.getUuid(), booster);
         } catch (RuntimeException ex) {
-            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Invalid global booster update " + data.uuid(), ex);
+            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Invalid global booster update " + data.getUuid(), ex);
         }
     }
 
@@ -67,14 +67,14 @@ public class BoosterManager {
         this.globalBoosters.remove(boosterId);
     }
 
-    public Set<Booster> getSet() {
+    public Set<ProtocolBooster> getSet() {
         return Set.copyOf(this.globalBoosters.values());
     }
 
     /** Only PRProxy may write the global boosters collection. */
-    public CompletableFuture<Boolean> addGlobalBooster(Booster booster) {
+    public CompletableFuture<Boolean> addGlobalBooster(ProtocolBooster booster) {
         return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                        new UpstreamGlobalBoosterAddEvent(booster.toProtocol()))
+                        new UpstreamGlobalBoosterAddEvent(booster))
                 .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to add global booster " + booster.getUuid(), ex);
@@ -103,7 +103,7 @@ public class BoosterManager {
     /** The caller supplies already loaded remote data. This method never blocks the primary thread. */
     public CompletableFuture<Boolean> addBoosterSync(RemotePlayerData remotePlayer, BoosterItem item) {
         final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlayer.getBoosters());
-        final Booster booster = this.newBooster(item, startTime);
+        final ProtocolBooster booster = this.newBooster(item, startTime);
         final UUID targetId = remotePlayer.getPlayerId();
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
 
@@ -127,7 +127,7 @@ public class BoosterManager {
         });
     }
 
-    private boolean addPlayerBoosterLocally(PRPlayer player, Booster booster, boolean persist) {
+    private boolean addPlayerBoosterLocally(PRPlayer player, ProtocolBooster booster, boolean persist) {
         if (!player.getBoosters().add(booster))
             return false;
 
@@ -146,7 +146,7 @@ public class BoosterManager {
 
     public CompletableFuture<Boolean> addPlanetBoosterSync(RemotePlanetData data, BoosterItem item) {
         final long startTime = this.getNextBoosterStartTime(item.getType(), data.getBoosters());
-        final Booster booster = this.newBooster(item, startTime);
+        final ProtocolBooster booster = this.newBooster(item, startTime);
         final UUID planetId = data.getPlanetId();
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -218,18 +218,18 @@ public class BoosterManager {
                 });
     }
 
-    private Booster newBooster(BoosterItem item, long startTime) {
-        return new Booster(UUID.randomUUID(), item.getType(), item.getMultiplier(), startTime,
+    private ProtocolBooster newBooster(BoosterItem item, long startTime) {
+        return new ProtocolBooster(UUID.randomUUID(), item.getType(), item.getMultiplier(), startTime,
                 item.isPermanent() ? -1 : startTime + item.getDuration());
     }
 
-    public void getPlanetBoosters(UUID playerId, java.util.function.Consumer<Set<Booster>> callback) {
+    public void getPlanetBoosters(UUID playerId, java.util.function.Consumer<Set<ProtocolBooster>> callback) {
         CompletableFuture.supplyAsync(() -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
             final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
             if (data == null)
-                return Set.<Booster>of();
-            final Set<Booster> boosters = new java.util.HashSet<>(data.getBoosters());
+                return Set.<ProtocolBooster>of();
+            final Set<ProtocolBooster> boosters = new java.util.HashSet<>(data.getBoosters());
             this.removeExpiredBoosters(boosters);
             return boosters;
         }).thenAccept(callback);
@@ -239,23 +239,23 @@ public class BoosterManager {
         return this.getMultiplier(type, this.globalBoosters.values());
     }
 
-    public long getNextBoosterStartTime(BoosterType type, Collection<Booster> boosters) {
+    public long getNextBoosterStartTime(BoosterType type, Collection<ProtocolBooster> boosters) {
         final long now = System.currentTimeMillis();
         return Math.max(now, boosters.stream()
                 .filter(booster -> booster.getType() == type)
                 .filter(booster -> !booster.isPermanent())
-                .mapToLong(Booster::getExpireTime)
+                .mapToLong(ProtocolBooster::getExpireTime)
                 .max()
                 .orElse(now));
     }
 
-    public float getMultiplier(BoosterType type, Collection<Booster> boosters) {
+    public float getMultiplier(BoosterType type, Collection<ProtocolBooster> boosters) {
         final long now = System.currentTimeMillis();
         return (float) boosters.stream()
                 .filter(booster -> booster.getType() == type)
                 .filter(booster -> booster.getStartTime() <= now)
                 .filter(booster -> booster.isPermanent() || booster.getExpireTime() > now)
-                .mapToDouble(Booster::getMultiplier)
+                .mapToDouble(ProtocolBooster::getMultiplier)
                 .sum();
     }
 
@@ -267,9 +267,9 @@ public class BoosterManager {
         return this.getMultiplier(type, data.getBoosters());
     }
 
-    public boolean removeExpiredBoosters(Collection<Booster> boosters) {
+    public boolean removeExpiredBoosters(Collection<ProtocolBooster> boosters) {
         final long now = System.currentTimeMillis();
-        final Set<Booster> removal = boosters.stream()
+        final Set<ProtocolBooster> removal = boosters.stream()
                 .filter(booster -> !booster.isPermanent() && booster.getExpireTime() <= now)
                 .collect(Collectors.toSet());
         return boosters.removeAll(removal);

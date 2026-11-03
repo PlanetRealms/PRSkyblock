@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.booster.remote.listener;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -26,7 +26,7 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
     @Override
     public CompletableFuture<RPCResponse<?>> onEventInternal(ForwardBoosterAddEvent event) {
         try {
-            final Booster booster = event.getBooster();
+            final ProtocolBooster booster = event.getBooster();
             final boolean success;
             switch (event.getBoosterTarget()) {
                 case PLANET -> {
