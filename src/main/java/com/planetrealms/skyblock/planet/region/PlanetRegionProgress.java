@@ -8,7 +8,6 @@ import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkil
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNullByDefault;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
@@ -97,6 +96,7 @@ public class PlanetRegionProgress {
 
     public static boolean isMet(String regionId, Entry entry,
                                 RemotePlanetData data, RemotePlanetRequirementContext context) {
+        if (data.getRewardedRegions().contains(regionId)) return true;
         if (entry.period() != Period.ONCE
                 && data.getRegionChallengeCompletions().getOrDefault(
                         challengeKey(regionId, entry), Long.MIN_VALUE
