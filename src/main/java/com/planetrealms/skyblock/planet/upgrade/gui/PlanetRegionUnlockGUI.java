@@ -330,6 +330,10 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             return;
         }
 
+        final PlanetRegionConfig region = planetData.getPlanetConfig().regionsConfig()
+                .getRegions().get(regionId);
+        if (region == null) return;
+
         unlocking = true;
         final UUID viewerId = viewer.getUniqueId();
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
