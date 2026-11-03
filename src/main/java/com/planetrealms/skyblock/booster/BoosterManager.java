@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.booster;
 
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.protocol.event.booster.UpstreamGlobalBoosterAddEvent;
 import com.planetrealms.protocol.event.booster.UpstreamGlobalBoosterRemoveEvent;
@@ -42,25 +43,14 @@ public class BoosterManager {
 
     public void replaceSnapshot(List<ProtocolBooster> boosters) {
         final Map<UUID, ProtocolBooster> snapshot = new ConcurrentHashMap<>();
-        for (ProtocolBooster data : boosters) {
-            try {
-                final ProtocolBooster booster = data;
-                snapshot.put(booster.getUuid(), booster);
-            } catch (RuntimeException ex) {
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Invalid global booster in startup snapshot " + data.getUuid(), ex);
-            }
-        }
+        for (ProtocolBooster booster : boosters)
+            snapshot.put(booster.getUuid(), booster);
         this.globalBoosters.clear();
         this.globalBoosters.putAll(snapshot);
     }
 
     public void upsertGlobalBooster(ProtocolBooster data) {
-        try {
-            final ProtocolBooster booster = data;
-            this.globalBoosters.put(booster.getUuid(), booster);
-        } catch (RuntimeException ex) {
-            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Invalid global booster update " + data.getUuid(), ex);
-        }
+        this.globalBoosters.put(data.getUuid(), data);
     }
 
     public void removeGlobalBoosterFromCache(UUID boosterId) {
