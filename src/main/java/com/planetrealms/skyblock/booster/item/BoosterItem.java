@@ -4,13 +4,14 @@ import com.planetrealms.skyblock.booster.BoosterType;
 import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 @AllArgsConstructor
 @Data
+@NotNullByDefault
 public class BoosterItem {
-    private @NotNull BoosterType type;
-    private @NotNull RemoteBoosterTarget target;
+    private BoosterType type;
+    private RemoteBoosterTarget target;
     private float multiplier;
     private long duration;
 
