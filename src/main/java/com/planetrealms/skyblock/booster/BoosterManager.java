@@ -16,7 +16,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -220,8 +219,7 @@ public class BoosterManager {
                 .filter(booster -> !booster.isPermanent())
                 .mapToLong(Booster::getExpireTime)
                 .max()
-                .map(end -> Math.max(end, System.currentTimeMillis()))
-                .orElseGet(System::currentTimeMillis);
+                .orElse(System.currentTimeMillis());
     }
 
     public float getMultiplier(BoosterType type, Collection<Booster> boosters) {
