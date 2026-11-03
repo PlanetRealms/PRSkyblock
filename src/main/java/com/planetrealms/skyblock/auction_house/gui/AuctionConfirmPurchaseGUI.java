@@ -4,6 +4,7 @@ import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -33,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
@@ -126,7 +128,12 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        player.sendMessage(ColorUtils.color(PRMessages.AUCTION_PURCHASE_FAILED.get()));
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.AUCTION_HOUSE,
+                                player,
+                                "Failed to purchase auction " + this.item.getAuctionId()
+                                        + " for player " + player.getUniqueId()
+                        );
                     });
                 }
         );
