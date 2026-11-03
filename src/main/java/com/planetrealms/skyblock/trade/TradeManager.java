@@ -215,6 +215,46 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                 });
     }
 
+    /**
+     * Validate the frozen proxy offer against assets held by the local backend.
+     * A proxy snapshot alone must never authorize an item or currency payout.
+     * Called on the Bukkit main thread by the prepare RPC listener.
+     */
+    public boolean verifyEscrow(UUID tradeId, UUID playerId, ProtocolTradeSnapshot snapshot) {
+        final Trade trade = this.get(tradeId);
+        if (trade == null || trade.isCompleted() || !snapshot.accepted()
+                || !tradeId.equals(snapshot.tradeId()) || snapshot.revision() < trade.getRevision()
+                || snapshot.offers().size() != 2
+                || snapshot.offers().stream().anyMatch(offer -> !offer.accepted()))
+            return false;
+
+        final PlayerTrade participant = trade.getPlayerInstance(playerId);
+        if (participant == null || !participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
+            return false;
+
+        final var offers = snapshot.offers().stream()
+                .filter(offer -> offer.playerId().equals(playerId))
+                .toList();
+        if (offers.size() != 1)
+            return false;
+
+        final var offer = offers.getFirst();
+        final Escrow escrow = this.escrows.get(playerId);
+        if (escrow == null)
+            return offer.money() == 0 && offer.items().isEmpty();
+
+        if (escrow.money != offer.money() || escrow.items.size() != offer.items().size())
+            return false;
+
+        for (ProtocolTradeItem item : offer.items()) {
+            final ItemStack stack = escrow.items.get(item.itemId());
+            if (stack == null || !ItemStackUtils.toNBTString(stack).equals(item.itemNbt()))
+                return false;
+        }
+
+        return true;
+    }
+
     /** Each backend releases escrow exclusively for its own player. */
     public void finishCancelled(UUID tradeId) {
         final Trade trade = this.get(tradeId);
