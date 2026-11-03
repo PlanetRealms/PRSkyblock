@@ -214,12 +214,13 @@ public class BoosterManager {
     }
 
     public long getNextBoosterStartTime(BoosterType type, Collection<Booster> boosters) {
-        return boosters.stream()
+        final long now = System.currentTimeMillis();
+        return Math.max(now, boosters.stream()
                 .filter(booster -> booster.getType() == type)
                 .filter(booster -> !booster.isPermanent())
                 .mapToLong(Booster::getExpireTime)
                 .max()
-                .orElse(System.currentTimeMillis());
+                .orElse(now));
     }
 
     public float getMultiplier(BoosterType type, Collection<Booster> boosters) {
