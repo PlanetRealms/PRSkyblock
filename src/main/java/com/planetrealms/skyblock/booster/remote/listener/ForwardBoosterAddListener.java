@@ -46,8 +46,11 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
                         DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
                                 "Player not loaded for booster add: " + event.getTargetId());
                         success = false;
-                    } else
+                    } else {
                         success = player.getBoosters().add(booster);
+                        if (success)
+                            player.postRemoteChange();
+                    }
                 }
                 default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
             }
