@@ -2,6 +2,8 @@ package com.planetrealms.skyblock.auction_house;
 
 import com.google.gson.annotations.JsonAdapter;
 import com.planetrealms.commons.utils.TimeUtils;
+import com.planetrealms.protocol.auction.ProtocolAuctionItem;
+import com.planetrealms.toolkit.utils.ItemStackUtils;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Id;
 import com.planetrealms.skyblock.PRSkyblock;
@@ -32,6 +34,18 @@ public class AuctionHouseItem {
     private @NotNull ItemStack itemStack;
 
     private long expireTimestamp;
+
+    /** Item data crossing the proxy boundary is serialized as NBT, never as a Bukkit object. */
+    public @NotNull ProtocolAuctionItem toProtocol() {
+        return new ProtocolAuctionItem(auctionId, sellerId, price,
+                ItemStackUtils.toNBTString(itemStack), expireTimestamp, false);
+    }
+
+    public static @NotNull AuctionHouseItem fromProtocol(@NotNull ProtocolAuctionItem data) {
+        return new AuctionHouseItem(data.auctionId(), data.sellerId(), data.price(),
+                Objects.requireNonNull(ItemStackUtils.fromNBTString(data.itemNbt()), "Invalid auction item NBT"),
+                data.expireTimestamp());
+    }
 
     public @NotNull ItemStack getItemStack() {
         return this.itemStack.clone();

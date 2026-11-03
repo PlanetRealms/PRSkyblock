@@ -2,6 +2,9 @@ package com.planetrealms.skyblock.auction_house.history;
 
 import com.google.gson.annotations.JsonAdapter;
 import com.planetrealms.commons.utils.TimeUtils;
+import com.planetrealms.protocol.auction.ProtocolAuctionHistoryItem;
+import com.planetrealms.toolkit.utils.ItemStackUtils;
+import java.util.Objects;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Id;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
@@ -36,6 +39,12 @@ public class AuctionHistoryItem {
     private @NotNull ItemStack itemStack;
 
     private long soldTimestamp;
+
+    public static @NotNull AuctionHistoryItem fromProtocol(@NotNull ProtocolAuctionHistoryItem data) {
+        return new AuctionHistoryItem(data.auctionId(), data.sellerId(), data.buyerId(),
+                data.price(), Objects.requireNonNull(ItemStackUtils.fromNBTString(data.itemNbt()), "Invalid history item NBT"),
+                data.soldTimestamp());
+    }
 
     public @NotNull ItemStack getItemStack() {
         return this.itemStack.clone();

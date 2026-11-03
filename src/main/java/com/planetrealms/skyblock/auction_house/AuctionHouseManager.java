@@ -1,82 +1,117 @@
 package com.planetrealms.skyblock.auction_house;
 
-import com.google.common.cache.CacheBuilder;
-import com.mongodb.client.result.DeleteResult;
-import com.planetrealms.commons.mongo.MongoDataMapManager;
-import com.planetrealms.morphia.Datastore;
-import com.planetrealms.morphia.query.filters.Filters;
-import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingAddEvent;
+import com.planetrealms.commons.data.DataMapManager;
+import com.planetrealms.protocol.auction.ProtocolAuctionItem;
+import com.planetrealms.protocol.event.auction.UpstreamAuctionExpiredItemClaimEvent;
+import com.planetrealms.protocol.event.auction.UpstreamAuctionListingCreateEvent;
+import com.planetrealms.protocol.event.auction.UpstreamAuctionListingPurchaseEvent;
+import com.planetrealms.protocol.event.auction.UpstreamAuctionListingRemoveEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * MongoDB-backed manager for AuctionHouseItem entities using Morphia.
+ * Local read cache and RPC facade. PRProxy owns all auction persistence and expiry.
+ * Active and expired listings live in separate in-memory maps.
  */
-public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseItem> {
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+public class AuctionHouseManager extends DataMapManager<UUID, AuctionHouseItem> {
+    private final Map<UUID, AuctionHouseItem> expiredItems = new ConcurrentHashMap<>();
 
-    public AuctionHouseManager(@NotNull Datastore datastore) {
-        super(
-                CacheBuilder.newBuilder().build(),
-                datastore,
-                AuctionHouseItem.class,
-                uuid -> uuid
-        );
+    public AuctionHouseManager() {
+        super(new ConcurrentHashMap<>());
     }
 
-    @Override
-    public void scheduleSaving(@NotNull Runnable saveAction) {
+    public void replaceSnapshot(@NotNull List<ProtocolAuctionItem> items) {
+        final Map<UUID, AuctionHouseItem> active = new HashMap<>();
+        final Map<UUID, AuctionHouseItem> expired = new HashMap<>();
+        for (ProtocolAuctionItem data : items) {
+            final AuctionHouseItem item = AuctionHouseItem.fromProtocol(data);
+            (data.expired() ? expired : active).put(item.getAuctionId(), item);
+        }
 
+        this.set(active);
+        this.expiredItems.clear();
+        this.expiredItems.putAll(expired);
     }
 
-    @Override
-    public boolean saveAction() {
-        throw new UnsupportedOperationException("Auctions cannot be saved with this method.");
+    public void upsert(@NotNull ProtocolAuctionItem data) {
+        final AuctionHouseItem item = AuctionHouseItem.fromProtocol(data);
+        this.removeFromCache(item.getAuctionId());
+        if (data.expired())
+            this.expiredItems.put(item.getAuctionId(), item);
+        else
+            super.add(item.getAuctionId(), item);
     }
 
     public boolean addToCache(@NotNull AuctionHouseItem item) {
-        return super.addToCache(item.getAuctionId(), item);
+        return super.add(item.getAuctionId(), item);
     }
 
-    public void addItemAsync(@NotNull AuctionHouseItem item) {
-        this.addToCache(item);
-
-        INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingAddEvent(item));
-        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
+    public void removeFromCache(@NotNull UUID auctionId) {
+        super.remove(auctionId);
+        this.expiredItems.remove(auctionId);
     }
 
-    /**
-     * Remove an item from the database asynchronously.
-     * @param item Item to delete
-     * @param callback Callback response. Returns true if the item was deleted by this server. Consumer runs synchronously.
-     */
-    public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<@NotNull Boolean> callback) {
-        super.removeFromCache(item.getAuctionId());
-        final Object id = this.getKeyToId().apply(item.getAuctionId());
-        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final DeleteResult result = this.getDatastore().find(this.getEntityClass())
-                    .filter(Filters.eq("_id", id))
-                    .delete();
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> callback.accept(result.getDeletedCount() == 1)));
-        }));
+    public @NotNull List<AuctionHouseItem> getExpiredItems(@NotNull UUID sellerId) {
+        return this.expiredItems.values().stream()
+                .filter(item -> item.getSellerId().equals(sellerId))
+                .toList();
+    }
+
+    public boolean hasExpired(@NotNull UUID auctionId) {
+        return this.expiredItems.containsKey(auctionId);
     }
 
     public int getCurrentAuctions(@NotNull PRPlayer player) {
-        return Math.toIntExact(player.getExpiredAuctionItems().size() + this.getValues().stream()
-                .filter(auction -> auction.getSellerId().equals(player.getPlayerId()))
-                .count()
-        );
+        final UUID sellerId = player.getPlayerId();
+        return Math.toIntExact(player.getExpiredAuctionItems().size()
+                + this.getValues().stream().filter(item -> item.getSellerId().equals(sellerId)).count()
+                + this.getExpiredItems(sellerId).size());
     }
 
-    @Override
-    protected @NotNull UUID extractKeyFromValue(@NotNull AuctionHouseItem value) {
-        return value.getAuctionId();
+    public @NotNull CompletableFuture<Boolean> addItemAsync(@NotNull AuctionHouseItem item) {
+        return INSTANCE.getProxyEventBus()
+                .postToUpstreamAndWaitForResponse(new UpstreamAuctionListingCreateEvent(item.toProtocol()))
+                .exceptionally(ex -> {
+                    INSTANCE.getLogger().severe("Failed to create auction listing " + item.getAuctionId() + ": " + ex);
+                    return false;
+                });
+    }
+
+    public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<@NotNull Boolean> callback) {
+        this.complete(INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
+                new UpstreamAuctionListingRemoveEvent(item.getAuctionId(), item.getSellerId())), callback);
+    }
+
+    public void purchaseItemAsync(@NotNull AuctionHouseItem item, @NotNull UUID buyerId,
+                                  @NotNull Consumer<@NotNull Boolean> callback) {
+        this.complete(INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
+                new UpstreamAuctionListingPurchaseEvent(item.getAuctionId(), buyerId)), callback);
+    }
+
+    public void claimExpiredItemAsync(@NotNull AuctionHouseItem item,
+                                      @NotNull Consumer<@NotNull Boolean> callback) {
+        this.complete(INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
+                new UpstreamAuctionExpiredItemClaimEvent(item.getAuctionId(), item.getSellerId())), callback);
+    }
+
+    private void complete(@NotNull CompletableFuture<Boolean> future,
+                          @NotNull Consumer<@NotNull Boolean> callback) {
+        future.exceptionally(ex -> {
+                    INSTANCE.getLogger().severe("Auction request to PRProxy failed: " + ex);
+                    return false;
+                })
+                .thenAccept(success -> INSTANCE.getTaskScheduler()
+                        .schedule(Tasks.sync(INSTANCE, _ -> callback.accept(Boolean.TRUE.equals(success)))));
     }
 }

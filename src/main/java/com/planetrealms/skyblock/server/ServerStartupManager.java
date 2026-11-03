@@ -19,7 +19,14 @@ public class ServerStartupManager {
     public void informServerStartup() {
         final ProtocolServerData remoteServerData = ProtocolServerData.build();
         INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamServerStartupEvent(remoteServerData))
-                .thenAccept(_ -> DEBUG_LOGGER.info(DebugSourceImpl.SERVER_CONNECTION, "Successfully established communication to upstream."))
+                .thenAccept(data -> {
+                    if (data == null || !data.accepted())
+                        throw new IllegalStateException("Proxy rejected the server startup snapshot.");
+                    INSTANCE.getAuctionHouseManager().replaceSnapshot(data.auctionItems());
+                    INSTANCE.getAuctionHistoryManager().replaceSnapshot(data.auctionHistory());
+                    DEBUG_LOGGER.info(DebugSourceImpl.SERVER_CONNECTION,
+                            "Successfully established communication to upstream and synchronized auction caches.");
+                })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.SERVER_CONNECTION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);
 

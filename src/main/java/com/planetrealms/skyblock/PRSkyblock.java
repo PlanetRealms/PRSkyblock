@@ -393,9 +393,9 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetManager = new PlanetManager(this);
         this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
-        this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
+        this.auctionHouseManager = new AuctionHouseManager();
         this.commandAccessManager = new CommandAccessManager(this, dataSavingManager, gson);
-        this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
+        this.auctionHistoryManager = new AuctionHistoryManager();
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
         this.boosterManager = new BoosterManager(mongoDatastore);
@@ -529,7 +529,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.glowAnimationConfigManager.loadFilesAction();
         this.planetConfigManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
-        this.auctionHouseManager.loadAction();
         this.GUIConfigManager.loadFilesAction();
         this.planetSkillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
@@ -544,9 +543,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetAdvertisementBidManager.loadAction();
         this.boosterItemManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, _ -> {
-            this.auctionHouseManager.loadAction();
-            this.auctionHistoryManager.loadAction();
-            this.planetSettingsConfigManager.loadAction(true);
+                this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.leaderboardHologramConfigManager.loadAction(true);
