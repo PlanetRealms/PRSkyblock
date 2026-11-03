@@ -71,13 +71,33 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
                             System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.get()
                     );
 
+                    final ItemStack removedItem = this.item.clone();
                     this.item.setAmount(0);
-                    this.auctionHouseManager.addItemAsync(auctionHouseItem);
-                    player.sendMessage(ColorUtils.color(
-                            PRMessages.AUCTION_CREATED.get(),
-                            Placeholder.parsed("price", priceFormatted)
-                    ));
-                    this.sound.get("auction-item-added").play(player);
+                    this.auctionHouseManager.addItemAsync(auctionHouseItem).thenAccept(created ->
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                                if (created) {
+                                    player.sendMessage(ColorUtils.color(
+                                            PRMessages.AUCTION_CREATED.get(),
+                                            Placeholder.parsed("price", priceFormatted)
+                                    ));
+                                    this.sound.get("auction-item-added").play(player);
+                                    return;
+                                }
+
+                                // The proxy did not persist the listing. Return the reserved item.
+                                final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+                                if (player.isOnline()) {
+                                    final var leftover = player.getInventory().addItem(removedItem);
+                                    if (!leftover.isEmpty() && prPlayer != null)
+                                        prPlayer.addLostItems(leftover.values());
+                                } else if (prPlayer != null)
+                                    prPlayer.addLostItems(java.util.List.of(removedItem));
+                                else
+                                    INSTANCE.getLogger().severe("Could not restore failed auction item for "
+                                            + player.getUniqueId() + " (listing " + auctionHouseItem.getAuctionId() + ")");
+                                player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                            }))
+                    );
                 }
         );
 

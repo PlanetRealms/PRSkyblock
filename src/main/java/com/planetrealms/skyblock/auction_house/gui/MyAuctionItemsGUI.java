@@ -9,7 +9,6 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
-import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingRemoveEvent;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -126,7 +125,6 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                             ));
                             player.getInventory().addItem(item.getItemStack());
                             player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
-                            INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
                             return;
                         }
 

@@ -26,8 +26,10 @@ import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -51,7 +53,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         final List<GuiItem> items = new ArrayList<>();
-        for (AuctionHouseItem item : this.player.getExpiredAuctionItems())
+        for (AuctionHouseItem item : this.getAllExpiredItems())
             items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items, this.mask);
@@ -79,7 +81,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
 
                     this.sounds.get("auction-house-click").play(player);
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
-                    final Set<AuctionHouseItem> expiredItems = this.player.getExpiredAuctionItems();
+                    final List<AuctionHouseItem> expiredItems = this.getAllExpiredItems();
                     if (expiredItems.isEmpty()) {
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_NO_ITEMS_TO_CLAIM.get()));
                         return;
@@ -92,9 +94,20 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_INVENTORY_FULL.get()));
                         return;
                     }
-                    itemStacks.forEach(stack -> player.getInventory().addItem(stack));
 
-                    this.player.clearExpiredItems();
+                    for (AuctionHouseItem item : expiredItems) {
+                        if (INSTANCE.getAuctionHouseManager().hasExpired(item.getAuctionId())) {
+                            INSTANCE.getAuctionHouseManager().claimExpiredItemAsync(item, success -> {
+                                if (success)
+                                    this.deliverClaimedItem(player, item.getItemStack());
+                                else
+                                    player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                            });
+                        } else {
+                            this.player.removeExpiredItem(item);
+                            this.deliverClaimedItem(player, item.getItemStack());
+                        }
+                    }
                 }
         );
 
@@ -108,6 +121,26 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);
         this.addPane(Slot.fromIndex(0), this.optionsPane);
+    }
+
+    private @NotNull List<AuctionHouseItem> getAllExpiredItems() {
+        final Map<UUID, AuctionHouseItem> items = new LinkedHashMap<>();
+        for (AuctionHouseItem item : this.player.getExpiredAuctionItems())
+            items.put(item.getAuctionId(), item);
+        for (AuctionHouseItem item : INSTANCE.getAuctionHouseManager().getExpiredItems(this.player.getPlayerId()))
+            items.put(item.getAuctionId(), item);
+        return List.copyOf(items.values());
+    }
+
+    /** If inventory changed while the RPC was in flight, use the existing lost-item claim system. */
+    private void deliverClaimedItem(@NotNull Player player, @NotNull ItemStack item) {
+        if (!player.isOnline() || !InvUtils.canFit(player.getInventory(), item)) {
+            this.player.addLostItems(List.of(item));
+            return;
+        }
+        final var leftovers = player.getInventory().addItem(item);
+        if (!leftovers.isEmpty())
+            this.player.addLostItems(leftovers.values());
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
@@ -131,9 +164,19 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                     }
 
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
-                    this.player.removeExpiredItem(item);
-                    inventory.addItem(itemStack);
-                    player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
+                    if (INSTANCE.getAuctionHouseManager().hasExpired(item.getAuctionId())) {
+                        INSTANCE.getAuctionHouseManager().claimExpiredItemAsync(item, success -> {
+                            if (success) {
+                                this.deliverClaimedItem(player, itemStack);
+                                player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
+                            } else
+                                player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                        });
+                    } else {
+                        this.player.removeExpiredItem(item);
+                        this.deliverClaimedItem(player, itemStack);
+                        player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
+                    }
                 });
     }
 }

@@ -79,7 +79,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    INSTANCE.getAuctionHouseManager().removeItemAsync(this.item, result -> {
+                    INSTANCE.getAuctionHouseManager().purchaseItemAsync(this.item, player.getUniqueId(), result -> {
                         if (result) {
                             final EconomyContext playerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_PURCHASE);
                             economyType.withdraw(player.getUniqueId(), playerContext, price);
@@ -93,7 +93,6 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
 
                             final EconomyContext sellerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_SELL);
                             economyType.deposit(sellerId, sellerContext, price);
-                            INSTANCE.getAuctionHistoryManager().createHistoryAsync(item, player.getUniqueId());
 
                             final Component message = ColorUtils.color(
                                     PRMessages.AUCTION_ITEM_SOLD.get(),

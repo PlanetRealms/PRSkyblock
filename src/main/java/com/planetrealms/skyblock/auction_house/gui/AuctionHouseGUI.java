@@ -62,7 +62,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
         this.optionsPane = new StaticPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
-        this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
+        this.addResolver(Placeholder.parsed("items", (this.player.getExpiredAuctionItems().size() + this.auctionHouseManager.getExpiredItems(this.player.getPlayerId()).size()) + ""));
 
         this.initialize();
     }
@@ -227,7 +227,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
             this.itemsPane.setPage(0);
         this.clearResolvers();
         this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
-        this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
+        this.addResolver(Placeholder.parsed("items", (this.player.getExpiredAuctionItems().size() + this.auctionHouseManager.getExpiredItems(this.player.getPlayerId()).size()) + ""));
         this.updateTitle();
         this.updateDefaults();
     }
