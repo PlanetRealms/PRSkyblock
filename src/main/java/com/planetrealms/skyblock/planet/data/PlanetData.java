@@ -637,6 +637,8 @@ public class PlanetData implements PlanetUpgradeView {
         boolean changed = false;
         final var config = this.getPlanetConfig().regionsConfig();
 
+        RemotePlanetData snapshot = RemotePlanetData.of(this);
+        RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(snapshot);
         for (final String id : this.unlockedRegions) {
             if (this.rewardedRegions.contains(id)) continue;
             final var region = config.getRegions().get(id);
@@ -650,24 +652,29 @@ public class PlanetData implements PlanetUpgradeView {
 
                 if (PlanetRegionProgress.isIncremental(entry)
                         && this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
-                    final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(this));
                     this.regionChallengeBaselines.put(key, PlanetRegionProgress.currentValue(entry, context));
                     this.regionChallengeBaselinePeriods.put(key, period);
                     changed = true;
+                    snapshot = RemotePlanetData.of(this);
+                    context = new RemotePlanetRequirementContext(snapshot);
                 }
 
-                final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(this));
-                if (!PlanetRegionProgress.isMet(id, entry, RemotePlanetData.of(this), context))
+                if (!PlanetRegionProgress.isMet(id, entry, snapshot, context)
+                        || Long.valueOf(period).equals(this.regionChallengeCompletions.get(key)))
                     continue;
 
-                if (!Long.valueOf(period).equals(this.regionChallengeCompletions.put(key, period)))
-                    changed = true;
+                this.regionChallengeCompletions.put(key, period);
+                changed = true;
+                snapshot = RemotePlanetData.of(this);
+                context = new RemotePlanetRequirementContext(snapshot);
             }
 
-            if (PlanetRegionProgress.isComplete(region, RemotePlanetData.of(this))) {
+            if (PlanetRegionProgress.isComplete(region, snapshot)) {
                 this.rewardedRegions.add(id);
                 this.regionUnlockPoints++;
                 changed = true;
+                snapshot = RemotePlanetData.of(this);
+                context = new RemotePlanetRequirementContext(snapshot);
             }
         }
 
