@@ -403,7 +403,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param playerId The UUID of the player.
      * @return The UUID of the player's planet or the player's own UUID if no planet is associated.
      */
-    public @Nullable UUID getPlanetIdForPlayer(UUID playerId) {
+    public UUID getPlanetIdForPlayer(UUID playerId) {
         return playerToPlanetId.getOrDefault(playerId, playerId);
     }
 
