@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.booster;
 
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.morphia.annotations.Id;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,6 +22,15 @@ public class Booster {
     private float multiplier;
     private long startTime;
     private long expireTime;
+
+    public ProtocolBooster toProtocol() {
+        return new ProtocolBooster(this.uuid, this.type.name(), this.multiplier, this.startTime, this.expireTime);
+    }
+
+    public static Booster fromProtocol(ProtocolBooster data) {
+        return new Booster(data.uuid(), BoosterType.valueOf(data.type()),
+                data.multiplier(), data.startTime(), data.expireTime());
+    }
 
     public boolean isPermanent() {
         return this.expireTime == -1;

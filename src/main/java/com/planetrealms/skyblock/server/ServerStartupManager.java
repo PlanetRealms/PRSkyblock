@@ -24,8 +24,9 @@ public class ServerStartupManager {
                         throw new IllegalStateException("Proxy rejected the server startup snapshot.");
                     INSTANCE.getAuctionHouseManager().replaceSnapshot(data.auctionItems());
                     INSTANCE.getAuctionHistoryManager().replaceSnapshot(data.auctionHistory());
+                    INSTANCE.getBoosterManager().replaceSnapshot(data.globalBoosters());
                     DEBUG_LOGGER.info(DebugSourceImpl.SERVER_CONNECTION,
-                            "Successfully established communication to upstream and synchronized auction caches.");
+                            "Successfully established communication to upstream and synchronized global caches.");
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.SERVER_CONNECTION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);

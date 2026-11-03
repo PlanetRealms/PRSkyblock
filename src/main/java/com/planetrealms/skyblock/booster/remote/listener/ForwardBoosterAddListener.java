@@ -1,55 +1,61 @@
 package com.planetrealms.skyblock.booster.remote.listener;
 
+import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.Booster;
-import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
+import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardBoosterAddEvent.class)
-public class ForwardBoosterAddListener implements SkyblockRemoteEventSubscriber<ForwardBoosterAddEvent> {
-    private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
+public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<ForwardBoosterAddEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEventInternal(@NotNull ForwardBoosterAddEvent event) {
-        final Booster booster = event.getBooster();
-
-        // if it's planet or player type then this server holds the data
-        switch (event.getBoosterTarget()) {
-            case PLANET -> {
-                final PlanetData planetData = this.planetDataManager.getFromCache(event.getTargetId()); // target is not null if it's a planet type
-                if (planetData == null) {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_DATA,
-                            "Could not add booster for planet " + event.getTargetId() + " because planet data is null in cache"
-                    );
-                    return;
+    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardBoosterAddEvent event) {
+        try {
+            final Booster booster = event.getBooster();
+            final boolean success;
+            switch (event.getBoosterTarget()) {
+                case PLANET -> {
+                    final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
+                    if (planet == null) {
+                        DEBUG_LOGGER.error(DebugSourceImpl.PLANET_DATA,
+                                "Planet not loaded for booster add: " + event.getTargetId());
+                        success = false;
+                    } else {
+                        planet.addBooster(booster);
+                        this.planetDataManager.saveValue(planet);
+                        success = true;
+                    }
                 }
-                planetData.addBooster(booster);
-                this.planetDataManager.saveValue(planetData);
-            }
-            case PLAYER -> {
-                final PRPlayer prPlayer = this.playerManager.getFromCache(event.getTargetId());
-                if (prPlayer == null) {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_DATA,
-                            "Could not add booster for player " + event.getTargetId() + " because player is null in cache"
-                    );
-                    return;
+                case PLAYER -> {
+                    final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
+                    if (player == null) {
+                        DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
+                                "Player not loaded for booster add: " + event.getTargetId());
+                        success = false;
+                    } else
+                        success = player.getBoosters().add(booster);
                 }
-                prPlayer.getBoosters().add(booster);
+                default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
             }
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, success));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
+                    "Unable to handle forwarded booster add for " + event.getTargetId(), ex);
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
         }
     }
 }

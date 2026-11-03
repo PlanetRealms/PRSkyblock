@@ -1,57 +1,63 @@
 package com.planetrealms.skyblock.booster.remote.listener;
 
+import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
+import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRemoteListener(ForwardBoosterRemoveEvent.class)
-public class ForwardBoosterRemoveListener implements SkyblockRemoteEventSubscriber<ForwardBoosterRemoveEvent> {
-    private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
+public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber<ForwardBoosterRemoveEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEventInternal(@NotNull ForwardBoosterRemoveEvent event) {
-        final UUID boosterId = event.getBoosterId();
-
-        // if it's planet or player type then this server holds the data
-        switch (event.getBoosterTarget()) {
-            case PLANET -> {
-                final PlanetData planetData = this.planetDataManager.getFromCache(event.getTargetId()); // target is not null if it's a planet type
-                if (planetData == null) {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_DATA,
-                            "Could not remove booster for planet " + event.getTargetId() + " because planet data is null in cache"
-                    );
-                    return;
+    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardBoosterRemoveEvent event) {
+        try {
+            final boolean success;
+            switch (event.getBoosterTarget()) {
+                case PLANET -> {
+                    final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
+                    if (planet == null) {
+                        DEBUG_LOGGER.error(DebugSourceImpl.PLANET_DATA,
+                                "Planet not loaded for booster removal: " + event.getTargetId());
+                        success = false;
+                    } else {
+                        success = planet.getBoosters().stream()
+                                .anyMatch(booster -> booster.getUuid().equals(event.getBoosterId()));
+                        if (success) {
+                            planet.removeBooster(event.getBoosterId());
+                            this.planetDataManager.saveValue(planet);
+                        }
+                    }
                 }
-
-                planetData.removeBooster(boosterId);
-                this.planetDataManager.saveValue(planetData);
-            }
-            case PLAYER -> {
-                final PRPlayer prPlayer = this.playerManager.getFromCache(event.getTargetId());
-                if (prPlayer == null) {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_DATA,
-                            "Could not remove booster for player " + event.getTargetId() + " because player is null in cache"
-                    );
-                    return;
+                case PLAYER -> {
+                    final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
+                    if (player == null) {
+                        DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA,
+                                "Player not loaded for booster removal: " + event.getTargetId());
+                        success = false;
+                    } else
+                        success = player.getBoosters().removeIf(booster ->
+                                booster.getUuid().equals(event.getBoosterId()));
                 }
-                prPlayer.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
+                default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
             }
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, success));
+        } catch (Exception ex) {
+            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
+                    "Unable to handle forwarded booster removal for " + event.getTargetId(), ex);
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
         }
     }
 }

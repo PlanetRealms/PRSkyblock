@@ -396,7 +396,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.auctionHistoryManager = new AuctionHistoryManager();
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
-        this.boosterManager = new BoosterManager(mongoDatastore);
+        this.boosterManager = new BoosterManager();
         this.GUIConfigManager = new GUIConfigManager(this, dataSavingManager, gson);
         this.planetSkillManager = new PlanetSkillManager(this, dataSavingManager, gson);
         this.leaderboardManager = new LeaderboardManager();
@@ -541,7 +541,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         taskScheduler.schedule(Tasks.async(this, _ -> {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
-            this.boosterManager.loadAction();
             this.leaderboardHologramConfigManager.loadAction(true);
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
@@ -566,7 +565,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetWorldManager.saveAllWorldsSync();
         this.planetDataManager.saveAction();
         this.playerManager.saveAction();
-        this.boosterManager.saveAction();
         this.leaderboardHologramManager.saveAction();
     }
 

@@ -4,15 +4,21 @@ import com.planetrealms.skyblock.booster.remote.ForwardBoosterTarget;
 import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNullByDefault;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 @Getter
 @RequiredArgsConstructor
-public class ForwardBoosterRemoveEvent extends ForwardEvent {
-    private final @NotNull ForwardBoosterTarget boosterTarget;
-    private final @Nullable UUID targetId;
-    private final @NotNull UUID boosterId;
+@NotNullByDefault
+public class ForwardBoosterRemoveEvent extends ForwardEvent<Boolean> {
+    private final ForwardBoosterTarget boosterTarget;
+    private final UUID targetId;
+    private final UUID boosterId;
+
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
+    }
 }
