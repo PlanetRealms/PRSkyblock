@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.task.tick;
 
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
 import com.planetrealms.skyblock.item.db.task.ItemScannerTask;
 import com.planetrealms.skyblock.meteor.task.MeteorSpawnTask;
 import com.planetrealms.skyblock.meteor.task.MeteorTickTask;
@@ -36,7 +35,6 @@ public class TickBalancedTasks {
         scheduler.schedule(new PlanetCropsGrowthTask(), 2);
         scheduler.schedule(new PetEggHatchingTask(INSTANCE), 3);
         scheduler.schedule(new PlanetOreGeneratorTask(INSTANCE), 5);
-        scheduler.schedule(new AuctionHouseItemExpiryTask(), 1);
         scheduler.schedule(new PlanetDataTimeCheckTask(), 1);
         scheduler.schedule(new PlanetSpawnerTask(INSTANCE), 5);
         scheduler.schedule(new MomentumTask(), 1);
