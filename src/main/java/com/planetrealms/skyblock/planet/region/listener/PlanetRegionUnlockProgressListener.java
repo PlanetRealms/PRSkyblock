@@ -25,7 +25,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 /**
- * Restores level-upgrade milestone alerts for current region frontier requirements.
+ * Awards completed region progress once and announces milestone progress on owned regions.
  */
 @PRListener
 public class PlanetRegionUnlockProgressListener implements Listener {
@@ -52,25 +52,22 @@ public class PlanetRegionUnlockProgressListener implements Listener {
     }
 
     private void update(PlanetData data) {
+        data.refreshRegionProgress();
         final var config = data.getPlanetConfig().regionsConfig();
         final var saved = data.getUnlockedRegions();
         final UUID planetId = data.getPlanetId();
 
         final Map<String, float[]> tracked = progressByPlanet.computeIfAbsent(planetId, _ -> new HashMap<>());
 
-        final Set<String> unlockableRegions = new HashSet<>();
-        for (final String regionId : config.getRegions().keySet()) {
-            if (config.canUnlock(saved, regionId)) 
-                unlockableRegions.add(regionId);
-        }
-
-        tracked.keySet().removeIf(id -> !unlockableRegions.contains(id));
+        final Set<String> activeRegions = new HashSet<>(saved);
+        activeRegions.removeAll(data.getRewardedRegions());
+        tracked.keySet().removeIf(id -> !activeRegions.contains(id));
 
         final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
 
         for (final var entry : config.getRegions().entrySet()) {
             final String regionId = entry.getKey();
-            if (!unlockableRegions.contains(regionId)) continue;
+            if (!activeRegions.contains(regionId)) continue;
 
             final PlanetRegionConfig region = entry.getValue();
             if (region.progressRequirements().length == 0) continue;
