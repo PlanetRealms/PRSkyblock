@@ -95,8 +95,11 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
                                 } else if (prPlayer != null)
                                     prPlayer.addLostItems(java.util.List.of(removedItem));
                                 else
-                                    INSTANCE.getLogger().severe("Could not restore failed auction item for "
-                                            + player.getUniqueId() + " (listing " + auctionHouseItem.getAuctionId() + ")");
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.AUCTION_HOUSE,
+                                            "Could not restore failed auction item for "
+                                                    + player.getUniqueId() + " (listing " + auctionHouseItem.getAuctionId() + ")"
+                                    );
                                 DEBUG_LOGGER.error(
                                         DebugSourceImpl.AUCTION_HOUSE,
                                         player,
