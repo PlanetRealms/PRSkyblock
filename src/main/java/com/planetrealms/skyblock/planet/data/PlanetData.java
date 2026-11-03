@@ -113,6 +113,8 @@ public class PlanetData implements PlanetUpgradeView {
     private int regionUnlockPoints;
     private Set<String> rewardedRegions = new HashSet<>();
     private Map<String, Long> regionChallengeCompletions = new HashMap<>();
+    private Map<String, Double> regionChallengeBaselines = new HashMap<>();
+    private Map<String, Long> regionChallengeBaselinePeriods = new HashMap<>();
     private Set<Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
@@ -554,6 +556,8 @@ public class PlanetData implements PlanetUpgradeView {
     void postPlanetLoad() {
         if (this.rewardedRegions == null) this.rewardedRegions = new HashSet<>();
         if (this.regionChallengeCompletions == null) this.regionChallengeCompletions = new HashMap<>();
+        if (this.regionChallengeBaselines == null) this.regionChallengeBaselines = new HashMap<>();
+        if (this.regionChallengeBaselinePeriods == null) this.regionChallengeBaselinePeriods = new HashMap<>();
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
@@ -614,6 +618,16 @@ public class PlanetData implements PlanetUpgradeView {
         return Map.copyOf(this.regionChallengeCompletions);
     }
 
+    @Unmodifiable
+    public Map<String, Double> getRegionChallengeBaselines() {
+        return Map.copyOf(this.regionChallengeBaselines);
+    }
+
+    @Unmodifiable
+    public Map<String, Long> getRegionChallengeBaselinePeriods() {
+        return Map.copyOf(this.regionChallengeBaselinePeriods);
+    }
+
     /**
      * Store calendar challenge completions and award a single unlock point for
      * each completed owned region. Called on the primary thread after planet
@@ -628,14 +642,24 @@ public class PlanetData implements PlanetUpgradeView {
             final var region = config.getRegions().get(id);
             if (region == null) continue;
 
-            final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(this));
             for (final var entry : PlanetRegionProgress.entries(region)) {
-                if (entry.period() == PlanetRegionProgress.Period.ONCE
-                        || !entry.requirement().requirement().isMet(context))
-                    continue;
+                if (entry.period() == PlanetRegionProgress.Period.ONCE) continue;
 
                 final String key = PlanetRegionProgress.challengeKey(id, entry);
                 final long period = PlanetRegionProgress.currentPeriod(entry.period());
+
+                if (PlanetRegionProgress.isIncremental(entry)
+                        && this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
+                    final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(this));
+                    this.regionChallengeBaselines.put(key, PlanetRegionProgress.currentValue(entry, context));
+                    this.regionChallengeBaselinePeriods.put(key, period);
+                    changed = true;
+                }
+
+                final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(this));
+                if (!PlanetRegionProgress.isMet(id, entry, RemotePlanetData.of(this), context))
+                    continue;
+
                 if (!Long.valueOf(period).equals(this.regionChallengeCompletions.put(key, period)))
                     changed = true;
             }
