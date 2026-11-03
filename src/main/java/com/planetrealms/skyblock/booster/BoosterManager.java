@@ -158,8 +158,7 @@ public class BoosterManager {
             if (planetData == null)
                 return false;
             planetData.addBooster(booster);
-            this.planetDataManager.saveValue(planetData);
-            return true;
+            return this.planetDataManager.saveValue(planetData);
         });
     }
 
@@ -204,8 +203,7 @@ public class BoosterManager {
                                 .noneMatch(booster -> booster.getUuid().equals(boosterId)))
                             return false;
                         planet.removeBooster(boosterId);
-                        this.planetDataManager.saveValue(planet);
-                        return true;
+                        return this.planetDataManager.saveValue(planet);
                     });
                 });
     }
