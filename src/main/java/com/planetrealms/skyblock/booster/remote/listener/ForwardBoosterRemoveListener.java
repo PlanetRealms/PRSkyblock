@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.booster.remote.listener;
 import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
 import com.planetrealms.protocol.annotation.PRRemoteListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.booster.remote.BoosterTarget;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -25,20 +24,19 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
 
     @Override
     public CompletableFuture<RPCResponse<?>> onEventInternal(ForwardBoosterRemoveEvent event) {
-        if (event.getBoosterTarget() == BoosterTarget.GLOBAL) {
-            return INSTANCE.getBoosterManager()
-                    .removeGlobalBooster(event.getBoosterId())
-                    .handle((success, error) -> {
-                        if (error != null)
-                            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
-                                    "Unable to remove forwarded global booster", error);
-                        return RPCResponse.forEvent(event, error == null && Boolean.TRUE.equals(success));
-                    });
-        }
-
         try {
             boolean success;
             switch (event.getBoosterTarget()) {
+                case GLOBAL -> {
+                    return INSTANCE.getBoosterManager()
+                            .removeGlobalBooster(event.getBoosterId())
+                            .handle((success, error) -> {
+                                if (error != null)
+                                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
+                                            "Unable to remove forwarded global booster", error);
+                                return RPCResponse.forEvent(event, error == null && Boolean.TRUE.equals(success));
+                            });
+                }
                 case PLANET -> {
                     final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
                     if (planet == null) {
