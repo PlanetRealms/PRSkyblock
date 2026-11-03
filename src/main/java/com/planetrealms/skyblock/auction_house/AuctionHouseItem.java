@@ -24,8 +24,14 @@ public class AuctionHouseItem {
 
     public AuctionHouseItem(UUID auctionId, UUID sellerId, long price, ItemStack itemStack, long expireTimestamp) {
         this.itemStack = itemStack.clone();
-        this.data = new ProtocolAuctionItem(auctionId, sellerId, price,
-                ItemStackUtils.toNBTString(this.itemStack), expireTimestamp, false);
+        this.data = new ProtocolAuctionItem(
+                auctionId, 
+                sellerId,
+                price,
+                ItemStackUtils.toNBTString(this.itemStack), 
+                expireTimestamp, 
+                false
+        );
     }
 
     private AuctionHouseItem(ProtocolAuctionItem data, ItemStack itemStack) {
@@ -34,8 +40,10 @@ public class AuctionHouseItem {
     }
 
     public static AuctionHouseItem fromProtocol(ProtocolAuctionItem data) {
-        return new AuctionHouseItem(data,
-                Objects.requireNonNull(ItemStackUtils.fromNBTString(data.itemNbt()), "Invalid auction item NBT"));
+        return new AuctionHouseItem(
+                data,
+                Objects.requireNonNull(ItemStackUtils.fromNBTString(data.itemNbt()), "Invalid auction item NBT")
+        );
     }
 
     public ProtocolAuctionItem toProtocol() {
@@ -45,8 +53,12 @@ public class AuctionHouseItem {
     public AuctionHouseItem withExpireTimestamp(long expireTimestamp) {
         return new AuctionHouseItem(
                 new ProtocolAuctionItem(
-                        this.getAuctionId(), this.getSellerId(), this.getPrice(),
-                        this.data.itemNbt(), expireTimestamp, this.data.expired()
+                        this.getAuctionId(), 
+                        this.getSellerId(), 
+                        this.getPrice(),
+                        this.data.itemNbt(),
+                        expireTimestamp, 
+                        this.data.expired()
                 ),
                 this.itemStack
         );

@@ -18,6 +18,7 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -96,7 +97,8 @@ public class BoosterManager {
         return CompletableFuture.supplyAsync(() -> this.playerManager.getRemotePlayerData(targetId, true))
                 .thenCompose(remotePlayer -> remotePlayer == null
                         ? CompletableFuture.completedFuture(false)
-                        : this.addBooster(remotePlayer, item));
+                        : this.addBooster(remotePlayer, item)
+                );
     }
 
     /**
@@ -131,7 +133,7 @@ public class BoosterManager {
     private boolean addPlayerBoosterLocally(PRPlayer player, ProtocolBooster booster, boolean persist) {
         if (!player.addBooster(booster))
             return false;
-        
+
         return !persist || this.playerManager.saveValue(player);
     }
 
@@ -213,8 +215,11 @@ public class BoosterManager {
     private CompletableFuture<Boolean> forward(ForwardEvent<Boolean> event, String targetServer) {
         return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(event, targetServer)
                 .exceptionally(ex -> {
-                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
-                            "Unable to forward booster request to " + targetServer, ex);
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.BOOSTER,
+                            "Unable to forward booster request to " + targetServer,
+                            ex)
+                    ;
                     return false;
                 });
     }
@@ -224,7 +229,7 @@ public class BoosterManager {
                 item.isPermanent() ? -1 : startTime + item.getDuration());
     }
 
-    public CompletableFuture<Set<ProtocolBooster>> getPlanetBoosters(UUID playerId) {
+    public CompletableFuture<@Unmodifiable Set<ProtocolBooster>> getPlanetBoosters(UUID playerId) {
         return CompletableFuture.supplyAsync(() -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
             final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
@@ -232,7 +237,7 @@ public class BoosterManager {
                 return Set.of();
             final Set<ProtocolBooster> boosters = new HashSet<>(data.getBoosters());
             this.removeExpiredBoosters(boosters);
-            return boosters;
+            return Set.copyOf(boosters);
         });
     }
 
