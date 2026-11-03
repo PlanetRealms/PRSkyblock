@@ -32,9 +32,12 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
                             .removeGlobalBooster(event.getBoosterId())
                             .handle((result, error) -> {
                                 if (error != null)
-                                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER,
-                                            "Unable to remove forwarded global booster", error);
-                                return RPCResponse.forEvent(event, error == null && Boolean.TRUE.equals(result));
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.BOOSTER,
+                                            "Unable to remove forwarded global booster",
+                                            error
+                                    );
+                                return RPCResponse.forEvent(event, error == null && result);
                             });
                 }
                 case PLANET -> {
