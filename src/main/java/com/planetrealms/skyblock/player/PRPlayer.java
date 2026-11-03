@@ -108,6 +108,7 @@ public class PRPlayer {
     /**
      * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
      */
+    @Getter(value = AccessLevel.NONE)
     private @NotNull Set<@NotNull ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private transient boolean afk = false;
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
@@ -356,6 +357,19 @@ public class PRPlayer {
 
         final float personalMultiplier = boosterManager.getMultiplier(type, boosters);
         return personalMultiplier + globalMultiplier + planetMultiplier + 1;
+    }
+    
+    @UnmodifiableView
+    public @NotNull Set<@NotNull ProtocolBooster> getBoosters() {
+        return Collections.unmodifiableSet(this.boosters);
+    }
+    
+    public boolean addBooster(@NotNull ProtocolBooster booster) {
+        if (this.boosters.add(booster)) {
+            this.postRemoteChange();
+            return true;
+        }
+        return false;
     }
 
     /**

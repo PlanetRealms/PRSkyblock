@@ -74,7 +74,9 @@ public class BoosterManager {
                 });
     }
 
-    /** Redeem a physical GLOBAL booster through the proxy-owned global booster store. */
+    /**
+     * Redeem a physical GLOBAL booster through the proxy-owned global booster store.
+     */
     public CompletableFuture<Boolean> addGlobalBooster(BoosterItem item) {
         return this.addGlobalBooster(this.newBooster(item, System.currentTimeMillis()));
     }
@@ -127,20 +129,21 @@ public class BoosterManager {
     }
 
     private boolean addPlayerBoosterLocally(PRPlayer player, ProtocolBooster booster, boolean persist) {
-        if (!player.getBoosters().add(booster))
+        if (!player.addBooster(booster))
             return false;
-
-        player.postRemoteChange();
+        
         return !persist || this.playerManager.saveValue(player);
     }
 
     public CompletableFuture<Boolean> addPlanetBooster(UUID playerId, BoosterItem item) {
         return CompletableFuture.supplyAsync(() -> {
-            final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
-            return this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
-        }).thenCompose(data -> data == null
-                ? CompletableFuture.completedFuture(false)
-                : this.addPlanetBoosterSync(data, item));
+                    final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
+                    return this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+                })
+                .thenCompose(data -> data == null
+                        ? CompletableFuture.completedFuture(false)
+                        : this.addPlanetBoosterSync(data, item)
+                );
     }
 
     public CompletableFuture<Boolean> addPlanetBoosterSync(RemotePlanetData data, BoosterItem item) {
