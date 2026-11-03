@@ -1,80 +1,97 @@
 package com.planetrealms.skyblock.auction_house;
 
-import com.google.gson.annotations.JsonAdapter;
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.protocol.auction.ProtocolAuctionItem;
-import com.planetrealms.toolkit.utils.ItemStackUtils;
-import com.planetrealms.morphia.annotations.Entity;
-import com.planetrealms.morphia.annotations.Id;
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
-import com.planetrealms.toolkit.json.adapter.ItemStackAdapter;
-import lombok.*;
+import com.planetrealms.toolkit.utils.ItemStackUtils;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.text.DecimalFormat;
 import java.util.Objects;
 import java.util.UUID;
 
-@Entity(value = "auctions")
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PUBLIC)
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+@NotNullByDefault
 public class AuctionHouseItem {
-    private static final @NotNull DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
+    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
-    @Id
-    private @NotNull UUID auctionId;
-    private @NotNull UUID sellerId;
-    private long price;
+    private final ProtocolAuctionItem data;
+    private final ItemStack itemStack;
 
-    @JsonAdapter(ItemStackAdapter.class)
-    private @NotNull ItemStack itemStack;
-
-    private long expireTimestamp;
-
-    /** Item data crossing the proxy boundary is serialized as NBT, never as a Bukkit object. */
-    public @NotNull ProtocolAuctionItem toProtocol() {
-        return new ProtocolAuctionItem(auctionId, sellerId, price,
-                ItemStackUtils.toNBTString(itemStack), expireTimestamp, false);
+    public AuctionHouseItem(UUID auctionId, UUID sellerId, long price, ItemStack itemStack, long expireTimestamp) {
+        this.itemStack = itemStack.clone();
+        this.data = new ProtocolAuctionItem(auctionId, sellerId, price,
+                ItemStackUtils.toNBTString(this.itemStack), expireTimestamp, false);
     }
 
-    public static @NotNull AuctionHouseItem fromProtocol(@NotNull ProtocolAuctionItem data) {
-        return new AuctionHouseItem(data.auctionId(), data.sellerId(), data.price(),
-                Objects.requireNonNull(ItemStackUtils.fromNBTString(data.itemNbt()), "Invalid auction item NBT"),
-                data.expireTimestamp());
+    private AuctionHouseItem(ProtocolAuctionItem data, ItemStack itemStack) {
+        this.data = data;
+        this.itemStack = itemStack.clone();
     }
 
-    public @NotNull ItemStack getItemStack() {
+    public static AuctionHouseItem fromProtocol(ProtocolAuctionItem data) {
+        return new AuctionHouseItem(data,
+                Objects.requireNonNull(ItemStackUtils.fromNBTString(data.itemNbt()), "Invalid auction item NBT"));
+    }
+
+    public ProtocolAuctionItem toProtocol() {
+        return this.data;
+    }
+
+    public AuctionHouseItem withExpireTimestamp(long expireTimestamp) {
+        return new AuctionHouseItem(new ProtocolAuctionItem(
+                this.getAuctionId(), this.getSellerId(), this.getPrice(),
+                this.data.itemNbt(), expireTimestamp, this.data.expired()
+        ), this.itemStack);
+    }
+
+    public UUID getAuctionId() {
+        return this.data.auctionId();
+    }
+
+    public UUID getSellerId() {
+        return this.data.sellerId();
+    }
+
+    public long getPrice() {
+        return this.data.price();
+    }
+
+    public long getExpireTimestamp() {
+        return this.data.expireTimestamp();
+    }
+
+    public ItemStack getItemStack() {
         return this.itemStack.clone();
     }
 
     public boolean isExpired() {
-        return System.currentTimeMillis() > this.expireTimestamp;
+        return System.currentTimeMillis() > this.getExpireTimestamp();
     }
 
-    public @NotNull String getFormattedPrice() {
-        return BALANCE_FORMAT.format(this.price);
+    public String getFormattedPrice() {
+        return BALANCE_FORMAT.format(this.getPrice());
     }
 
-    public @NotNull String getFormattedTimeRemaining() {
+    public String getFormattedTimeRemaining() {
         return TimeUtils.formatTime((this.getExpireTimestamp() - System.currentTimeMillis()) / 1000L);
     }
 
-    public @NotNull String getSellerName() {
-        return PRSkyblock.INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.getSellerId());
+    public String getSellerName() {
+        return INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.getSellerId());
     }
 
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof AuctionHouseItem that)) return false;
-        return Objects.equals(auctionId, that.auctionId);
+        if (!(object instanceof AuctionHouseItem that))
+            return false;
+        return this.getAuctionId().equals(that.getAuctionId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(auctionId);
+        return this.getAuctionId().hashCode();
     }
 }
