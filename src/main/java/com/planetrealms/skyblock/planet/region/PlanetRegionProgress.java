@@ -2,6 +2,9 @@ package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetPointsRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillSubTypePointsRequirement;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNullByDefault;
 
@@ -52,6 +55,46 @@ public class PlanetRegionProgress {
         };
     }
 
+    /**
+     * Point-based daily/weekly requirements measure points newly earned in the
+     * active period, rather than comparing against lifetime planet statistics.
+     * Other requirement types remain ordinary calendar-gated checks.
+     */
+    public static boolean isIncremental(Entry entry) {
+        if (entry.period() == Period.ONCE) return false;
+        final var requirement = entry.requirement().requirement();
+        return requirement instanceof RemotePlanetPointsRequirement
+                || requirement instanceof RemotePlanetSkillPointsRequirement
+                || requirement instanceof RemotePlanetSkillSubTypePointsRequirement;
+    }
+
+    public static double currentValue(Entry entry, RemotePlanetRequirementContext context) {
+        if (!isIncremental(entry)) return 0;
+        final Object current = entry.requirement().requirement().getCurrentValue(context);
+        return current instanceof Number number ? number.doubleValue() : 0;
+    }
+
+    public static double targetValue(Entry entry) {
+        final var requirement = entry.requirement().requirement();
+        return switch (requirement) {
+            case RemotePlanetPointsRequirement points -> points.getAmount();
+            case RemotePlanetSkillPointsRequirement skill -> skill.getAmount();
+            case RemotePlanetSkillSubTypePointsRequirement subtype -> subtype.getAmount();
+            default -> 0;
+        };
+    }
+
+    public static double earnedInPeriod(String regionId, Entry entry,
+                                        RemotePlanetData data, RemotePlanetRequirementContext context) {
+        final String key = challengeKey(regionId, entry);
+        if (data.getRegionChallengeBaselinePeriods().getOrDefault(key, Long.MIN_VALUE)
+                != currentPeriod(entry.period()))
+            return 0;
+
+        return Math.max(0, currentValue(entry, context)
+                - data.getRegionChallengeBaselines().getOrDefault(key, currentValue(entry, context)));
+    }
+
     public static boolean isMet(String regionId, Entry entry,
                                 RemotePlanetData data, RemotePlanetRequirementContext context) {
         if (entry.period() != Period.ONCE
@@ -60,12 +103,22 @@ public class PlanetRegionProgress {
                 ) == currentPeriod(entry.period()))
             return true;
 
+        if (isIncremental(entry))
+            return targetValue(entry) <= 0
+                    || earnedInPeriod(regionId, entry, data, context) >= targetValue(entry);
+
         return entry.requirement().requirement().isMet(context);
     }
 
     public static float progress(String regionId, Entry entry,
                                  RemotePlanetData data, RemotePlanetRequirementContext context) {
         if (isMet(regionId, entry, data, context)) return 1f;
+        if (isIncremental(entry)) {
+            final double goal = targetValue(entry);
+            return goal <= 0 ? 1f : Math.clamp(
+                    (float) (earnedInPeriod(regionId, entry, data, context) / goal), 0f, 1f
+            );
+        }
         return Math.clamp(entry.requirement().requirement().getProgress(context), 0f, 1f);
     }
 
