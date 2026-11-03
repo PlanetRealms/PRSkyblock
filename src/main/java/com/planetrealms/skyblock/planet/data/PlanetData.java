@@ -24,6 +24,8 @@ import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
@@ -107,6 +109,10 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     @UnknownNullability
     private Set<String> unlockedRegions;
+    @Getter
+    private int regionUnlockPoints;
+    private Set<String> rewardedRegions = new HashSet<>();
+    private Map<String, Long> regionChallengeCompletions = new HashMap<>();
     private Set<Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
@@ -546,6 +552,8 @@ public class PlanetData implements PlanetUpgradeView {
 
     @PostLoad
     void postPlanetLoad() {
+        if (this.rewardedRegions == null) this.rewardedRegions = new HashSet<>();
+        if (this.regionChallengeCompletions == null) this.regionChallengeCompletions = new HashMap<>();
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
@@ -596,18 +604,65 @@ public class PlanetData implements PlanetUpgradeView {
         return this.getPlanetConfig().regionsConfig().border(this.unlockedRegions);
     }
 
+    @Unmodifiable
+    public Set<String> getRewardedRegions() {
+        return Set.copyOf(this.rewardedRegions);
+    }
+
+    @Unmodifiable
+    public Map<String, Long> getRegionChallengeCompletions() {
+        return Map.copyOf(this.regionChallengeCompletions);
+    }
+
     /**
-     * The only mutation path for region ownership. Directed unlock links are
-     * enforced even for administrative unlocksRegions; requirements are checked by
-     * the caller unless explicitly bypassed.
+     * Store calendar challenge completions and award a single unlock point for
+     * each completed owned region. Called on the primary thread after planet
+     * data changes; broadcasting is deferred until the entire state is updated.
      */
-    public boolean unlockRegion(String id) {
-        if (!this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id))
+    public void refreshRegionProgress() {
+        boolean changed = false;
+        final var config = this.getPlanetConfig().regionsConfig();
+
+        for (final String id : this.unlockedRegions) {
+            if (this.rewardedRegions.contains(id)) continue;
+            final var region = config.getRegions().get(id);
+            if (region == null) continue;
+
+            final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(this));
+            for (final var entry : PlanetRegionProgress.entries(region)) {
+                if (entry.period() == PlanetRegionProgress.Period.ONCE
+                        || !entry.requirement().requirement().isMet(context))
+                    continue;
+
+                final String key = PlanetRegionProgress.challengeKey(id, entry);
+                final long period = PlanetRegionProgress.currentPeriod(entry.period());
+                if (!Long.valueOf(period).equals(this.regionChallengeCompletions.put(key, period)))
+                    changed = true;
+            }
+
+            if (PlanetRegionProgress.isComplete(region, RemotePlanetData.of(this))) {
+                this.rewardedRegions.add(id);
+                this.regionUnlockPoints++;
+                changed = true;
+            }
+        }
+
+        if (changed) this.postRemoteChange();
+    }
+
+    /**
+     * Spend one earned region unlock point, unless an administrator bypasses it.
+     * Region topology and the point balance are updated as a single local mutation.
+     */
+    public boolean unlockRegion(String id, boolean spendPoint) {
+        if (!this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id)
+                || (spendPoint && this.regionUnlockPoints < 1))
             return false;
 
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
         updated.add(id);
         this.unlockedRegions = Set.copyOf(updated);
+        if (spendPoint) this.regionUnlockPoints--;
         this.postRemoteChange();
         return true;
     }
