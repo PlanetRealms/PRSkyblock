@@ -108,18 +108,29 @@ public class BoosterManager {
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
             return this.forward(new ForwardBoosterAddEvent(ForwardBoosterTarget.PLAYER, targetId, booster), targetServer);
 
+        if (targetServer != null) {
+            final PRPlayer player = this.playerManager.getFromCache(targetId);
+            return CompletableFuture.completedFuture(player != null && this.addPlayerBoosterLocally(player, booster, false));
+        }
+
         return CompletableFuture.supplyAsync(() -> {
-            final PRPlayer player = this.playerManager.get(targetId, false);
-            if (player == null)
+            // A player connecting while the operation was queued must be handled by its owning server.
+            if (this.playerManager.getServerByPlayerId(targetId) != null)
                 return false;
 
-            if (!player.getBoosters().add(booster))
+            final PRPlayer player = this.playerManager.get(targetId, false);
+            if (player == null || this.playerManager.getServerByPlayerId(targetId) != null)
                 return false;
-            player.postRemoteChange();
-            if (player.getOnlinePlayer() == null)
-                this.playerManager.saveValue(player);
-            return true;
+            return this.addPlayerBoosterLocally(player, booster, true);
         });
+    }
+
+    private boolean addPlayerBoosterLocally(PRPlayer player, Booster booster, boolean persist) {
+        if (!player.getBoosters().add(booster))
+            return false;
+
+        player.postRemoteChange();
+        return !persist || this.playerManager.saveValue(player);
     }
 
     public CompletableFuture<Boolean> addPlanetBooster(UUID playerId, BoosterItem item) {
@@ -155,15 +166,27 @@ public class BoosterManager {
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
             return this.forward(new ForwardBoosterRemoveEvent(ForwardBoosterTarget.PLAYER, targetId, boosterId), targetServer);
 
+        if (targetServer != null) {
+            final PRPlayer player = this.playerManager.getFromCache(targetId);
+            return CompletableFuture.completedFuture(player != null && this.removePlayerBoosterLocally(player, boosterId, false));
+        }
+
         return CompletableFuture.supplyAsync(() -> {
-            final PRPlayer player = this.playerManager.get(targetId, false);
-            if (player == null || !player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId)))
+            if (this.playerManager.getServerByPlayerId(targetId) != null)
                 return false;
-            player.postRemoteChange();
-            if (player.getOnlinePlayer() == null)
-                this.playerManager.saveValue(player);
-            return true;
+            final PRPlayer player = this.playerManager.get(targetId, false);
+            if (player == null || this.playerManager.getServerByPlayerId(targetId) != null)
+                return false;
+            return this.removePlayerBoosterLocally(player, boosterId, true);
         });
+    }
+
+    private boolean removePlayerBoosterLocally(PRPlayer player, UUID boosterId, boolean persist) {
+        if (!player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId)))
+            return false;
+
+        player.postRemoteChange();
+        return !persist || this.playerManager.saveValue(player);
     }
 
     public CompletableFuture<Boolean> removePlanetBooster(UUID playerId, UUID boosterId) {
@@ -212,7 +235,7 @@ public class BoosterManager {
     }
 
     public float getGlobalBooster(BoosterType type) {
-        return this.getMultiplier(type, this.getSet());
+        return this.getMultiplier(type, this.globalBoosters.values());
     }
 
     public long getNextBoosterStartTime(BoosterType type, Collection<Booster> boosters) {
