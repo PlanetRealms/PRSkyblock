@@ -203,7 +203,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                     final boolean met = PlanetRegionProgress.isMet(regionId, entry, planetData, context);
                     this.drawRequirement(entry, index,
                             met ? "requirement_met" : "requirement_unmet", slots.get(position - first),
-                            planetData, context, requirementResolvers, resolvers);
+                            planetData, context, resolvers);
                 }
 
                 if (page > 0)
