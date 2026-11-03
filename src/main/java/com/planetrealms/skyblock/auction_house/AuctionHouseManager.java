@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.auction_house;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.protocol.auction.ProtocolAuctionItem;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.event.auction.UpstreamAuctionExpiredItemsClaimEvent;
 import com.planetrealms.protocol.event.auction.UpstreamAuctionListingCreateEvent;
 import com.planetrealms.protocol.event.auction.UpstreamAuctionListingPurchaseEvent;
@@ -20,6 +21,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
@@ -85,7 +87,8 @@ public class AuctionHouseManager extends DataMapManager<UUID, AuctionHouseItem> 
         return INSTANCE.getProxyEventBus()
                 .postToUpstreamAndWaitForResponse(new UpstreamAuctionListingCreateEvent(item.toProtocol()))
                 .exceptionally(ex -> {
-                    INSTANCE.getLogger().severe("Failed to create auction listing " + item.getAuctionId() + ": " + ex);
+                    DEBUG_LOGGER.error(DebugSourceImpl.AUCTION_HOUSE,
+                            "Failed to create auction listing " + item.getAuctionId(), ex);
                     return false;
                 });
     }
@@ -116,7 +119,8 @@ public class AuctionHouseManager extends DataMapManager<UUID, AuctionHouseItem> 
                         new UpstreamAuctionExpiredItemsClaimEvent(sellerId, List.copyOf(auctionIds)))
                 .handle((result, ex) -> {
                     if (ex != null) {
-                        INSTANCE.getLogger().severe("Failed to claim expired auctions for " + sellerId + ": " + ex);
+                        DEBUG_LOGGER.error(DebugSourceImpl.AUCTION_HOUSE,
+                                "Failed to claim expired auctions for " + sellerId, ex);
                         return Set.<UUID>of();
                     }
                     return result == null || result.claimedIds() == null
@@ -130,7 +134,8 @@ public class AuctionHouseManager extends DataMapManager<UUID, AuctionHouseItem> 
     private void complete(@NotNull CompletableFuture<Boolean> future,
                           @NotNull Consumer<@NotNull Boolean> callback) {
         future.exceptionally(ex -> {
-                    INSTANCE.getLogger().severe("Auction request to PRProxy failed: " + ex);
+                    DEBUG_LOGGER.error(DebugSourceImpl.AUCTION_HOUSE,
+                            "Auction request to PRProxy failed", ex);
                     return false;
                 })
                 .thenAccept(success -> INSTANCE.getTaskScheduler()
