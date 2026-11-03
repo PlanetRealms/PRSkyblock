@@ -10,7 +10,7 @@ import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
-import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
+import com.planetrealms.skyblock.booster.remote.BoosterTarget;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -140,7 +140,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final int ticks = args.getUnchecked(3);
         final boolean physical = args.getUnchecked(4);
         final BoosterItem item = new BoosterItem(
-                type, RemoteBoosterTarget.PLAYER, multiplier, ticks == -1 ? -1 : ticks * 50L
+                type, BoosterTarget.PLAYER, multiplier, ticks == -1 ? -1 : ticks * 50L
         );
 
         if (physical) {
@@ -191,7 +191,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final int ticks = args.getUnchecked(3);
         final boolean physical = args.getUnchecked(4);
         final BoosterItem item = new BoosterItem(
-                type, RemoteBoosterTarget.PLANET, multiplier, ticks == -1 ? -1 : ticks * 50L
+                type, BoosterTarget.PLANET, multiplier, ticks == -1 ? -1 : ticks * 50L
         );
 
         if (physical) {

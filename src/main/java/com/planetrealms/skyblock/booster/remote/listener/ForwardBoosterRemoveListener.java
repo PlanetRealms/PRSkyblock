@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.concurrent.CompletableFuture;
@@ -24,7 +23,7 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardBoosterRemoveEvent event) {
+    public CompletableFuture<RPCResponse<?>> onEventInternal(ForwardBoosterRemoveEvent event) {
         try {
             boolean success;
             switch (event.getBoosterTarget()) {

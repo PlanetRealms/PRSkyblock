@@ -6,7 +6,7 @@ import com.planetrealms.protocol.event.booster.UpstreamGlobalBoosterAddEvent;
 import com.planetrealms.protocol.event.booster.UpstreamGlobalBoosterRemoveEvent;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
-import com.planetrealms.skyblock.booster.remote.ForwardBoosterTarget;
+import com.planetrealms.skyblock.booster.remote.BoosterTarget;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -16,15 +16,18 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -98,7 +101,7 @@ public class BoosterManager {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
 
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
-            return this.forward(new ForwardBoosterAddEvent(ForwardBoosterTarget.PLAYER, targetId, booster), targetServer);
+            return this.forward(new ForwardBoosterAddEvent(BoosterTarget.PLAYER, targetId, booster), targetServer);
 
         if (targetServer != null) {
             final PRPlayer player = this.playerManager.getFromCache(targetId);
@@ -141,7 +144,7 @@ public class BoosterManager {
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
-            return this.forward(new ForwardBoosterAddEvent(ForwardBoosterTarget.PLANET, planetId, booster), targetServer);
+            return this.forward(new ForwardBoosterAddEvent(BoosterTarget.PLANET, planetId, booster), targetServer);
 
         return CompletableFuture.supplyAsync(() -> {
             final PlanetData planetData = this.planetDataManager.get(planetId, false);
@@ -155,7 +158,7 @@ public class BoosterManager {
     public CompletableFuture<Boolean> removePlayerBooster(UUID targetId, UUID boosterId) {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
-            return this.forward(new ForwardBoosterRemoveEvent(ForwardBoosterTarget.PLAYER, targetId, boosterId), targetServer);
+            return this.forward(new ForwardBoosterRemoveEvent(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
 
         if (targetServer != null) {
             final PRPlayer player = this.playerManager.getFromCache(targetId);
@@ -185,7 +188,7 @@ public class BoosterManager {
                 .thenCompose(planetId -> {
                     final String server = this.remotePlanetManager.getServerByPlanetId(planetId);
                     if (server != null && !server.equals(INSTANCE.getServerId()))
-                        return this.forward(new ForwardBoosterRemoveEvent(ForwardBoosterTarget.PLANET, planetId, boosterId), server);
+                        return this.forward(new ForwardBoosterRemoveEvent(BoosterTarget.PLANET, planetId, boosterId), server);
 
                     return CompletableFuture.supplyAsync(() -> {
                         final PlanetData planet = this.planetDataManager.get(planetId, false);
@@ -198,7 +201,7 @@ public class BoosterManager {
                 });
     }
 
-    private CompletableFuture<Boolean> forward(com.planetrealms.skyblock.remote.event.ForwardEvent<Boolean> event, String targetServer) {
+    private CompletableFuture<Boolean> forward(ForwardEvent<Boolean> event, String targetServer) {
         return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(event, targetServer)
                 .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
@@ -213,13 +216,13 @@ public class BoosterManager {
                 item.isPermanent() ? -1 : startTime + item.getDuration());
     }
 
-    public void getPlanetBoosters(UUID playerId, java.util.function.Consumer<Set<ProtocolBooster>> callback) {
+    public void getPlanetBoosters(UUID playerId, Consumer<Set<ProtocolBooster>> callback) {
         CompletableFuture.supplyAsync(() -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
             final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
             if (data == null)
                 return Set.<ProtocolBooster>of();
-            final Set<ProtocolBooster> boosters = new java.util.HashSet<>(data.getBoosters());
+            final Set<ProtocolBooster> boosters = new HashSet<>(data.getBoosters());
             this.removeExpiredBoosters(boosters);
             return boosters;
         }).thenAccept(callback);
