@@ -352,11 +352,8 @@ public class PRPlayer {
         float globalMultiplier = boosterManager.getGlobalBooster(type);
         float planetMultiplier = boosterManager.getPlanetBooster(this.playerId, type);
 
-        double multiplier = boosters.stream()
-                .filter(booster -> booster.getType() == type)
-                .mapToDouble(Booster::getMultiplier)
-                .sum();
-        return (float) multiplier + globalMultiplier + planetMultiplier + 1;
+        final float personalMultiplier = boosterManager.getMultiplier(type, boosters);
+        return personalMultiplier + globalMultiplier + planetMultiplier + 1;
     }
 
     /**
