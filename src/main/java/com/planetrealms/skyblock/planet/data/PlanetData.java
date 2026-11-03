@@ -115,6 +115,8 @@ public class PlanetData implements PlanetUpgradeView {
     private Map<String, Long> regionChallengeCompletions = new HashMap<>();
     private Map<String, Double> regionChallengeBaselines = new HashMap<>();
     private Map<String, Long> regionChallengeBaselinePeriods = new HashMap<>();
+    // Last observed cumulative stat, used to credit the first action after a UTC rollover.
+    private Map<String, Double> regionChallengeLastValues = new HashMap<>();
     private Set<Booster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
@@ -558,6 +560,7 @@ public class PlanetData implements PlanetUpgradeView {
         if (this.regionChallengeCompletions == null) this.regionChallengeCompletions = new HashMap<>();
         if (this.regionChallengeBaselines == null) this.regionChallengeBaselines = new HashMap<>();
         if (this.regionChallengeBaselinePeriods == null) this.regionChallengeBaselinePeriods = new HashMap<>();
+        if (this.regionChallengeLastValues == null) this.regionChallengeLastValues = new HashMap<>();
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
@@ -650,13 +653,19 @@ public class PlanetData implements PlanetUpgradeView {
                 final String key = PlanetRegionProgress.challengeKey(id, entry);
                 final long period = PlanetRegionProgress.currentPeriod(entry.period());
 
-                if (PlanetRegionProgress.isIncremental(entry)
-                        && this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
-                    this.regionChallengeBaselines.put(key, PlanetRegionProgress.currentValue(entry, context));
-                    this.regionChallengeBaselinePeriods.put(key, period);
-                    changed = true;
-                    snapshot = RemotePlanetData.of(this);
-                    context = new RemotePlanetRequirementContext(snapshot);
+                if (PlanetRegionProgress.isIncremental(entry)) {
+                    final double current = PlanetRegionProgress.currentValue(entry, context);
+                    final double previous = this.regionChallengeLastValues.getOrDefault(key, current);
+                    if (this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
+                        // The first stat update of a new day/week may already include
+                        // progress. Start from the last observed value instead.
+                        this.regionChallengeBaselines.put(key, previous);
+                        this.regionChallengeBaselinePeriods.put(key, period);
+                        changed = true;
+                        snapshot = RemotePlanetData.of(this);
+                        context = new RemotePlanetRequirementContext(snapshot);
+                    }
+                    this.regionChallengeLastValues.put(key, current);
                 }
 
                 if (!PlanetRegionProgress.isMet(id, entry, snapshot, context)
