@@ -630,24 +630,16 @@ public class PlanetInstance {
      * The caller must be on the primary thread so data, collision geometry,
      * and visible panels are refreshed together.
      */
-    public boolean unlockRegion(String regionId, boolean bypassRequirements) {
+    public boolean unlockRegion(String regionId, boolean bypassPoints) {
         if (!Bukkit.isPrimaryThread())
-            throw new IllegalStateException("Region unlocksRegions must run on the primary thread");
+            throw new IllegalStateException("Region unlocks must run on the primary thread");
 
         final PlanetData data = this.getPlanetData();
         final var config = data.getPlanetConfig().regionsConfig();
         if (!config.canUnlock(data.getUnlockedRegions(), regionId))
             return false;
 
-        if (!bypassRequirements) {
-            final var requirementContext = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
-            for (final var requirement : config.getRegions().get(regionId).requirements()) {
-                if (!requirement.requirement().isMet(requirementContext))
-                    return false;
-            }
-        }
-
-        if (!data.unlockRegion(regionId)) return false;
+        if (!data.unlockRegion(regionId, !bypassPoints)) return false;
         this.setBorder();
         return true;
     }
