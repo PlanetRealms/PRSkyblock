@@ -4,6 +4,7 @@ import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
@@ -24,6 +25,7 @@ import java.text.DecimalFormat;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class AuctionConfirmListingGUI extends ConfigChestGUI {
@@ -95,7 +97,12 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
                                 else
                                     INSTANCE.getLogger().severe("Could not restore failed auction item for "
                                             + player.getUniqueId() + " (listing " + auctionHouseItem.getAuctionId() + ")");
-                                player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.AUCTION_HOUSE,
+                                        player,
+                                        "Failed to create auction " + auctionHouseItem.getAuctionId()
+                                                + " for player " + player.getUniqueId()
+                                );
                             }))
                     );
                 }
