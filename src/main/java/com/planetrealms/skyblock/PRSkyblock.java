@@ -52,7 +52,6 @@ import com.planetrealms.skyblock.leaderboard.config.LeaderboardHologramConfigMan
 import com.planetrealms.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import com.planetrealms.skyblock.loot.custom.CustomLootActionManager;
 import com.planetrealms.skyblock.loot.table.LootTableManager;
-import com.planetrealms.skyblock.menu.config.MenuConfigManager;
 import com.planetrealms.skyblock.meteor.MeteorManager;
 import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
 import com.planetrealms.skyblock.papi.PRPlaceholderHook;
@@ -210,7 +209,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private MeteorTypeManager meteorTypeManager;
     private RemoteServerManager remoteServerManager;
     private RequirementTemplateManager requirementTemplateManager;
-    private MenuConfigManager menuConfigManager;
     private MeteorManager meteorManager;
     private SeasonInfoManager seasonInfoManager;
     private LootTableManager lootTableManager;
@@ -419,7 +417,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
         this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
-        this.menuConfigManager = new MenuConfigManager(this, dataSavingManager, gson);
         this.meteorManager = new MeteorManager();
         this.lootTableManager = new LootTableManager(this, dataSavingManager, gson);
         this.customLootActionManager = new CustomLootActionManager(this, dataSavingManager, gson);
@@ -532,7 +529,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.kitConfigManager.loadAction(true);
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
-        this.menuConfigManager.loadFilesAction();
         this.seasonInfoManager.loadAction(true);
         this.lootTableManager.loadFilesAction();
         this.customLootActionManager.loadAction(true);
