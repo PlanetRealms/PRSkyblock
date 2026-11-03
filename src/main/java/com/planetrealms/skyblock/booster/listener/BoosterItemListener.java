@@ -8,6 +8,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.BoosterManager;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.item.BoosterItemPDC;
+import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -52,7 +53,7 @@ public class BoosterItemListener implements Listener {
             return;
 
         event.setCancelled(true);
-        if (boosterItem.getTarget() == com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget.GLOBAL) {
+        if (boosterItem.getTarget() == RemoteBoosterTarget.GLOBAL) {
             DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, player,
                     "Physical booster items cannot modify global boosters.");
             return;
