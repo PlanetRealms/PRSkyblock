@@ -54,8 +54,11 @@ public class BoosterItemListener implements Listener {
 
         event.setCancelled(true);
         if (boosterItem.getTarget() == BoosterTarget.GLOBAL) {
-            DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, player,
-                    "Physical booster items cannot modify global boosters.");
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.BOOSTER,
+                    player,
+                    "Physical booster items cannot modify global boosters."
+            );
             return;
         }
 
@@ -67,6 +70,7 @@ public class BoosterItemListener implements Listener {
         final CompletableFuture<Boolean> future = switch (boosterItem.getTarget()) {
             case PLAYER -> this.boosterManager.addBooster(player.getUniqueId(), boosterItem);
             case PLANET -> this.boosterManager.addPlanetBooster(player.getUniqueId(), boosterItem);
+            // FIXME WHY NOT?
             case GLOBAL -> throw new IllegalStateException("Global booster is not redeemable");
         };
 
@@ -91,9 +95,13 @@ public class BoosterItemListener implements Listener {
                             prPlayer.addLostItems(leftovers.values());
                     }
 
-                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, player,
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.BOOSTER,
+                            player,
                             "Failed to redeem physical booster for " + player.getUniqueId(),
-                            error);
-                })));
+                            error
+                    );
+                }))
+        );
     }
 }

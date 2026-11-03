@@ -121,12 +121,17 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final ProtocolBooster booster = new ProtocolBooster(UUID.randomUUID(), type, multiplier, start, expiry);
         this.boosterManager.addGlobalBooster(booster).thenAccept(success -> {
             if (success)
-                sender.sendMessage(ColorUtils.color("<green>Booster " + type.name() +
-                        " added globally with multiplier " + multiplier + "x for " +
-                        (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
+                sender.sendMessage(ColorUtils.color(
+                        "<green>Booster " + type.name() +
+                                " added globally with multiplier " + multiplier + "x for " +
+                                (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."
+                ));
             else
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                        "Failed to add global booster " + booster.getUuid());
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        sender,
+                        "Failed to add global booster " + booster.getUuid()
+                );
         });
     }
 
@@ -157,26 +162,34 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             }
 
             player.getInventory().addItem(stack);
-            sender.sendMessage(ColorUtils.color("<green>Physical " + type.name() +
-                    " booster given to " + targetName + "."));
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Physical " + type.name() + " booster given to " + targetName + "."
+            ));
             return;
         }
 
         this.taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(playerId, true);
             if (remotePlayer == null) {
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                        "Unable to load player " + playerId + " for booster creation");
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        sender,
+                        "Unable to load player " + playerId + " for booster creation"
+                );
                 return;
             }
 
             this.boosterManager.addBoosterSync(remotePlayer, item).thenAccept(success -> {
                 if (success)
-                    sender.sendMessage(ColorUtils.color("<green>Virtual " + type.name() +
-                            " booster added to " + targetName + "."));
+                    sender.sendMessage(ColorUtils.color(
+                            "<green>Virtual " + type.name() + " booster added to " + targetName + "."
+                    ));
                 else
-                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                            "Failed to add booster to player " + playerId);
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.BOOSTER,
+                            sender,
+                            "Failed to add booster to player " + playerId
+                    );
             });
         }));
     }
@@ -206,18 +219,25 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                 return;
             }
             player.getInventory().addItem(stack);
-            sender.sendMessage(ColorUtils.color("<green>Physical planet " + type.name() +
-                    " booster given to " + targetName + "."));
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Physical planet " + type.name() +
+                            " booster given to " + targetName + "."
+            ));
             return;
         }
 
         this.boosterManager.addPlanetBooster(playerId, item).thenAccept(success -> {
             if (success)
-                sender.sendMessage(ColorUtils.color("<green>Planet " + type.name() +
-                        " booster added for " + targetName + "."));
+                sender.sendMessage(ColorUtils.color(
+                        "<green>Planet " + type.name() +
+                                " booster added for " + targetName + "."
+                ));
             else
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                        "Failed to add planet booster for player " + playerId);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        sender,
+                        "Failed to add planet booster for player " + playerId
+                );
         });
     }
 
@@ -227,8 +247,11 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             if (success)
                 sender.sendMessage(ColorUtils.color("<green>Global booster removed."));
             else
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                        "Could not remove global booster " + boosterId);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        sender,
+                        "Could not remove global booster " + boosterId
+                );
         });
     }
 
@@ -242,8 +265,11 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             if (success)
                 sender.sendMessage(ColorUtils.color("<green>Player booster removed."));
             else
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                        "Could not remove booster " + boosterId + " from player " + playerId);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        sender,
+                        "Could not remove booster " + boosterId + " from player " + playerId
+                );
         });
     }
 
@@ -257,8 +283,11 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             if (success)
                 sender.sendMessage(ColorUtils.color("<green>Planet booster removed."));
             else
-                DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, sender,
-                        "Could not remove planet booster " + boosterId + " for player " + playerId);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        sender,
+                        "Could not remove planet booster " + boosterId + " for player " + playerId
+                );
         });
     }
 
@@ -278,8 +307,10 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final PRPlayer prPlayer = this.playerManager.get(uuid, false);
             if (prPlayer == null) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_DATA, sender,
-                        "Unable to load player " + uuid + " for booster listing");
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA, sender,
+                        "Unable to load player " + uuid + " for booster listing"
+                );
                 return;
             }
             if (this.boosterManager.removeExpiredBoosters(prPlayer.getBoosters()))
@@ -296,7 +327,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
         if (uuid == null) return;
 
-        this.boosterManager.getPlanetBoosters(uuid, boosters -> {
+        this.boosterManager.getPlanetBoosters(uuid).thenAccept(boosters -> {
             sender.sendMessage(ColorUtils.color("<green>----------- Planet boosters -----------"));
             boosters.forEach(booster -> this.listBooster(sender, booster));
             sender.sendMessage(ColorUtils.color("<green>-------------------------------------"));

@@ -10,26 +10,27 @@ import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
 import java.util.Map;
 
+@NotNullByDefault
 public class BoosterItemManager extends SavingDataMapManager<BoosterType, ConfigItemBuilder> {
-    public BoosterItemManager(@NotNull PRSkyblock plugin,
-                              @NotNull DataSavingManager dataSavingManager,
-                              @NotNull Gson gson) {
+
+    public BoosterItemManager(PRSkyblock plugin, DataSavingManager dataSavingManager, Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "booster_items.json"),
-                new TypeToken<Map<BoosterType, ConfigItemBuilder>>(){}.getType(),
+                new TypeToken<Map<BoosterType, ConfigItemBuilder>>() {
+                }.getType(),
                 false
         );
     }
 
-    public @NotNull ItemStack getBoosterItem(@NotNull BoosterItem booster) {
+    public ItemStack getBoosterItem(BoosterItem booster) {
         return this.getOrThrow(booster.getType())
                 .clone()
                 .setTagResolvers(
