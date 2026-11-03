@@ -19,6 +19,7 @@ public class DownstreamPlayerTradeCountdownSetListener implements ProtocolEventS
     public void onEventInternal(@NonNull DownstreamPlayerTradeCountdownSetEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Trade trade = this.tradeManager.get(event.getTradeId());
+            if (trade == null || trade.isCompleted()) return;
 
             trade.getTradeInstances().values().forEach(tradeInstance -> {
                 final PlayerTradeGUI inventory = tradeInstance.getTradeInventory();
