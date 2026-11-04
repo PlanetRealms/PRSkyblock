@@ -4,8 +4,6 @@ import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataFilesMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
-import com.planetrealms.skyblock.leaderboard.gui.config.PlanetLeaderboardGUIConfig;
 import com.planetrealms.skyblock.planet.bin.PlanetBinGUIConfig;
 import com.planetrealms.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import com.planetrealms.skyblock.player.filter.gui.PlayerFilterGUIConfig;
@@ -47,8 +45,6 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_trade.json", PlayerTradeConfigGUI.class),
             Map.entry("kits.json", GUIConfig.class),
             Map.entry("planet_bin.json", PlanetBinGUIConfig.class),
-            Map.entry("planet_leaderboard.json", PlanetLeaderboardGUIConfig.class),
-            Map.entry("player_leaderboard.json", LeaderboardGUIConfig.class),
             Map.entry("momentum_bag_preview.json", GUIConfig.class),
             Map.entry("player_filter.json", PlayerFilterGUIConfig.class),
             Map.entry("player_filter_selection.json", GUIConfig.class),
