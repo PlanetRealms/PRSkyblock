@@ -10,6 +10,7 @@ import com.planetrealms.skyblock.economy.context.PaymentEconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.event.ForwardPlayerCurrencyModifyEvent;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +27,10 @@ public class ForwardPlayerCurrencyModifyHandler implements RequestHandler<Forwar
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlayerCurrencyModifyEvent event) {
+        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+    }
+
+    private boolean execute(@NotNull ForwardPlayerCurrencyModifyEvent event) {
         final UUID playerId = event.getPlayerId();
         // the player should be online here for this server to receive the event
         final PRPlayer prPlayer = this.playerManager.getFromCache(playerId);
@@ -34,7 +39,7 @@ public class ForwardPlayerCurrencyModifyHandler implements RequestHandler<Forwar
                     DebugSourceImpl.PLAYER_DATA,
                     String.format("Player with ID %s not found in cache for currency modify event: %s", playerId, event)
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
 
         final PREconomyType economyType = event.getEconomyType();
@@ -56,14 +61,14 @@ public class ForwardPlayerCurrencyModifyHandler implements RequestHandler<Forwar
                 }
             }
 
-            return CompletableFuture.completedFuture(true);
+            return true;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_ECONOMY,
                     "Failed to process currency modify event for player: " + playerId,
                     ex
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
     }
 }
