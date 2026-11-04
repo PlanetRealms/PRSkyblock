@@ -66,7 +66,7 @@ public class PlayerConnectionListener implements Listener {
         this.teleportManager.handleJoinLocation(prPlayer);
 
         final boolean initialJoin = prPlayer.isInitialJoin();
-        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(prPlayer), oldPlayerName, initialJoin));
+        INSTANCE.getCommunicator().broadcast(new RemotePlayerJoinEvent(RemotePlayerData.of(prPlayer), oldPlayerName, initialJoin));
 
         if (initialJoin) {
             PlayerConfig.getConnectionConfigData(player)

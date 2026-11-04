@@ -21,7 +21,7 @@ import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -148,7 +148,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                 setting.getStringRepresentation()
                         );
 
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
 
 //            // FIXME WE NEED TO REMOVE THE PLANET SETTINGS SO THAT WE DON'T HAVE THE EXACT SAME CLASS IN THE REMOTE DATA AND WE CANNOT CHANGE IT THERE! SOMETHING LIKE THE PlanetUpgradeView class
                         // kind of a workaround, since if the planet is on a remote server but we are modifying it here
@@ -156,20 +156,20 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
 //                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
 //                if (targetServer == null)
 //                    targetServer = INSTANCE.getServerId();
-//                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
+//                communicator.broadcast(new RemotePlanetDataUpdateEvent(targetServer, planetData));
 
                         if (!planetManager.has(planetId)) {
                             final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
                             if (hostServer != null)
-                                remoteEventBus.postToServer(new ForwardPlanetPlayerChangePlanetSettingEvent(
+                                communicator.forward(hostServer, new ForwardPlanetPlayerChangePlanetSettingEvent(
                                         planetId,
                                         clickerId,
                                         settingImpl,
                                         setting.getStringRepresentation()
-                                ), hostServer);
+                                ));
                         }
 
-                        remoteEventBus.post(new RemotePlanetPlayerChangedPlanetSettingEvent(
+                        communicator.broadcast(new RemotePlanetPlayerChangedPlanetSettingEvent(
                                 planetData.getPlanetId(),
                                 clicker.getUniqueId(),
                                 settingImpl,

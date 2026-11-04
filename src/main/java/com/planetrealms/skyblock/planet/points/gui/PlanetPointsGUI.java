@@ -22,7 +22,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.event.player.points.ForwardPlanetPlayerPurchasePointEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.callback.ChatCallback;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -158,8 +158,8 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                                     finalAmount
                                             );
 
-                                            final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                            eventBus.postToServer(remoteEvent, targetServer);
+                                            final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                                            eventBus.forward(targetServer, remoteEvent);
                                         } else {
                                             final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
                                             if (planetData == null) {

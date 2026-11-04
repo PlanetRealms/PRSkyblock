@@ -24,7 +24,7 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -50,7 +50,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final BackendCommunicator communicator = INSTANCE.getCommunicator();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final PRPlayer player;
@@ -297,14 +297,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                             return null;
                                         }),
                         (server, _) ->
-                                remoteEventBus.postToServerAndWaitForResponse(
-                                                new ForwardPlanetPlayerUpgradeEvent(
+                                communicator.forward(server, new ForwardPlanetPlayerUpgradeEvent(
                                                         planetId,
                                                         playerId,
                                                         upgrade
-                                                ),
-                                                server
-                                        )
+                                                ))
                                         .thenAccept(result -> handleUpgradeResultSync(upgrade, Boolean.TRUE.equals(result)))
                                         .exceptionally(ex -> {
                                             DEBUG_LOGGER.error(

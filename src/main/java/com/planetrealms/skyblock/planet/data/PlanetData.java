@@ -32,7 +32,7 @@ import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -665,8 +665,8 @@ public class PlanetData implements PlanetUpgradeView {
         if (this.templateName == null) return;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = PRSkyblock.INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        final BackendCommunicator communicator = PRSkyblock.INSTANCE.getCommunicator();
+        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         new PlanetDataUpdateEvent(this).callEvent();
     }

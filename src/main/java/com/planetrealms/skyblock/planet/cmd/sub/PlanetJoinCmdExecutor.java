@@ -21,7 +21,7 @@ import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanet
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -143,15 +143,12 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                                 sender
                         )) return;
 
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServerAndWaitForResponse(
-                                        new ForwardPlanetPlayerInviteAcceptEvent(
+                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                        communicator.forward(targetServer, new ForwardPlanetPlayerInviteAcceptEvent(
                                                 planetId,
                                                 planetInvite.getRecipientId(),
                                                 planetInvite
-                                        ),
-                                        targetServer
-                                )
+                                        ))
                                 .thenAccept(result -> {
                                     if (result)
                                         PLANET_INVITES_MANAGER.removeFromCache(planetInvite);
@@ -302,9 +299,9 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
          the invite cache is updated by the RPC response when sending the ForwardPlanetPlayerInviteAcceptEvent to the remote server.
         */
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
 
         return true;
     }
