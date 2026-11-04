@@ -1,3 +1,28 @@
+# SOURCE AUDIT & CORRECTIONS — 2026-11-04 (latest)
+
+**Current PRSkyblock branch head before this handover update:** `a07ad285afccf1c4d9559d0f03ad7fe6ad675bb4`.
+The migration work now includes:
+
+- Checked 160 message/handler/bootstrap Java files against the PRSkyblock + PRProtocol class trees and checked another 93 changed Java files outside the communication folders for stale imports and old methods. This is a **source-level audit, NOT a Java 25 compile**.
+- Fixed `PlanetTagForwarder`'s leftover `getRemoteEventBus().postToServerAndWaitForResponse`; corrected stale static handler imports in `PlanetRegionUnlockGUI` and `PlanetUpgradeGUI`.
+- Fixed private-message acknowledgements to avoid `BackendCommunicator.send` targeting the current backend instance; dispatches locally instead.
+- Restored **advertisement bid replication**: `RemotePlanetAdvertisementBidEvent` is a backend notification, and the local GUI broadcasts once after applying its local bid. The transport discards self-origin messages. Old forwarded *requests* are unsuitable for fan-out. This supersedes the prior note that the fan-out should stay removed.
+- `RemoteServerStartHandler` now captures Bukkit player/planet snapshot on the main thread and publishes it asynchronously.
+- Added `ForwardRequestExecution.onMainThread` to share main-thread dispatch with proper RPC completion for formerly one-way forwarded actions. Several handlers now return `false` when target state is missing, and the player chat / planet setting / region-related handlers wait until main-thread work has finished.
+- Reformatted multi-argument logger calls in migrated core services; continue respecting one-argument-per-line whenever a method call is multiline.
+- Created **[PRToolkit #42](https://github.com/PlanetRealms/PRToolkit/pull/42)** (draft), removing five legacy `message_queue` classes incompatible with merged PREvents #9. PRProxy `main` already uses typed `ProxyCommunicator`.
+
+**Still blocking readiness:**
+1. The full Gradle build has **not** run: the available environment has Java 21 instead of the required Java 25 and has no network to resolve the private Maven SNAPSHOT dependencies. Compile and test PRCommons → PREvents → PRProtocol → PRToolkit #42 → PRSkyblock #304 against the same Maven local snapshot set.
+2. RabbitMQ multi-backend integration verification, especially startup discovery, player loading/unloading, auction listing/claim, trade settlement, private messages, planet invitations, cross-server region unlock, bid synchronization, and listener error reporting.
+3. Existing auction/trade monetary durability, idempotency, and rollback issues still require end-to-end tests; no guarantees about deployment safety without these.
+4. Formerly one-way forwarding that schedules work **inside** its own business method may still only acknowledge admission to that work, not persisted completion. Audit actions with internal asynchronous persistence.
+5. Log/format style should continue to be applied consistently when modifying remaining lines.
+
+**DO NOT MERGE/DEPLOY** the cross-repository refactor until the above checks pass. PREvents #9 has merged, so PRToolkit #42 (or equivalent removal) is necessary before a fresh PRToolkit publication. PRProtocol was not modified by GitHub writes in this stage.
+
+---
+
 # CURRENT STATUS UPDATE — 2026-11-04, after all-part migration pass
 
 **Working PR**: #304, branch `feature/proxy-owned-auctions`, stacked on PR #273. **This work is not yet build-validated or deployable.**
@@ -21,7 +46,7 @@ The full retrospective plan remains below; its old “NOT STARTED” labels are 
 - Validate serialization/deserialization and routing in multi-server RabbitMQ; especially localhost events, message origins, startup/shutdown snapshot synchronization and moving Bukkit world/inventory operations to the correct thread. PREvents/PRProtocol have no old wire compatibility.
 - The 13 old one-way `Forward*` actions return `completedFuture(true)` after invoking their legacy body; where body schedules work, the response only acknowledges dispatch, NOT successful completion. Replace with actual action results and check the caller's expectations.
 - Auction purchase/claim and trade settlement already have known **durability/idempotency** gaps from PR #304; do not deploy valuable trading until addressed independently.
-- Bidding legacy fan-out applied an increment on each backend; removed this duplicate fan-out for now, but **cross-server live bid UI refresh** must be reviewed.
+- Bidding uses a typed broadcast notification to replicate the increment to other backends; validate consistency across backend restarts and concurrent bids.
 - User code style: multiline method calls must place each argument on its own line (especially `DEBUG_LOGGER.error`); short one-line calls may remain. Apply consistently to changed code before completion.
 - Check that no PRToolkit `message_queue` types remain in PRSkyblock; PRToolkit itself is intentionally unchanged.
 
