@@ -11,7 +11,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -105,9 +105,9 @@ public class PlanetUtils {
 
         new PlanetMemberRemoveEvent(instance, playerId).callEvent();
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed, we need to notify other servers about it
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
     }
 
     public static void closeMemberSettingsGUI(@NotNull UUID planetId, @NotNull UUID playerId) {

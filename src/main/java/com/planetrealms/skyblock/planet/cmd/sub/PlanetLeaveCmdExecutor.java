@@ -14,7 +14,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -77,10 +77,10 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                         handlePlayerLeavePlanet(planetData, playerId);
                     },
                     (server, remotePlanetData) -> {
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
                         // FIXME can't this use the same as TP logic and it's classes and we can remove this and RemoteLeaveEvent and Listener? We did the same for join, it was removed 
                         //  (or at least the event is never run now)
-                        remoteEventBus.postToServer(new ForwardPlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
+                        communicator.forward(server, new ForwardPlanetPlayerLeaveEvent(planetId, sender.getUniqueId()));
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500),
                     true
@@ -163,8 +163,8 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
     }
 }

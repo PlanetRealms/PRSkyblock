@@ -198,7 +198,7 @@ public class PlayerChatManager {
                 MiniMessage.miniMessage().serialize(format),
                 processed.mentionedPlayerNames()
         );
-        INSTANCE.getRemoteEventBus().post(event);
+        INSTANCE.getCommunicator().broadcast(event);
         handleRemoteMessage(event);
     }
 
@@ -316,12 +316,12 @@ public class PlayerChatManager {
                 event.getRawMessage()
         );
         handlePrivateMessageNotification(notification);
-        INSTANCE.getRemoteEventBus().post(notification);
+        INSTANCE.getCommunicator().broadcast(notification);
 
         if (targetServer.equals(INSTANCE.getServerId()))
             receiveMessage(event);
         else
-            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
+            INSTANCE.getCommunicator().forward(targetServer, event);
     }
 
     /**
@@ -333,7 +333,7 @@ public class PlayerChatManager {
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
         final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
-        final String sourceServer = event.getOriginServerId();
+        final String sourceServer = event.getOriginInstanceId();
         final UUID targetId = event.getTargetId();
         final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
@@ -383,7 +383,7 @@ public class PlayerChatManager {
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
         final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
-        final String sourceServer = event.getOriginServerId();
+        final String sourceServer = event.getOriginInstanceId();
         final UUID targetId = event.getTargetId();
         final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
@@ -424,7 +424,7 @@ public class PlayerChatManager {
                 MiniMessage.miniMessage().serialize(returnFormat)
         );
 
-        INSTANCE.getRemoteEventBus().postToServer(acknowledgeEvent, sourceServer);
+        INSTANCE.getCommunicator().send(sourceServer, acknowledgeEvent);
         acknowledgeReplyEvent(acknowledgeEvent);
     }
 

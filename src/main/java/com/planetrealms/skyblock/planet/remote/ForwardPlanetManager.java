@@ -21,8 +21,8 @@ public class ForwardPlanetManager {
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetCreate(@NotNull UUID playerId, @NotNull String server, @NotNull String template) {
         final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
 
-        return INSTANCE.getRemoteEventBus()
-                .postToServerAndWaitForResponse(event, server)
+        return INSTANCE.getCommunicator()
+                .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_ACTION,
@@ -36,8 +36,8 @@ public class ForwardPlanetManager {
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull UUID planetId, @NotNull String server) {
         final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId);
 
-        return INSTANCE.getRemoteEventBus()
-                .postToServerAndWaitForResponse(event, server)
+        return INSTANCE.getCommunicator()
+                .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_ACTION,

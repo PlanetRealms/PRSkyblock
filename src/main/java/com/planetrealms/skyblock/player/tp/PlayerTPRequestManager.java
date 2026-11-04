@@ -141,8 +141,8 @@ public class PlayerTPRequestManager {
         ));
         sounds.get("player-tpa-sent").play(sender);
 
-        final var eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(new RemotePlayerTPARequestEvent(senderId, request, targetServer));
+        final var communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(new RemotePlayerTPARequestEvent(senderId, request, targetServer));
 
         if (targetServer.equals(INSTANCE.getServerId()))
             notifyAboutRequestReceived(request);
@@ -172,8 +172,8 @@ public class PlayerTPRequestManager {
         final var localEventBus = INSTANCE.getLocalEventBus();
         localEventBus.post(event);
 
-        final var eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(event);
+        final var communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(event);
 
         final String targetName = playerManager.getPlayerNameByIdSafe(senderId);
         target.sendMessage(ColorUtils.color(
@@ -226,8 +226,8 @@ public class PlayerTPRequestManager {
         final var localEventBus = INSTANCE.getLocalEventBus();
         localEventBus.post(event);
 
-        final var remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(event);
+        final var communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(event);
 
         return true;
     }

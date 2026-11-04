@@ -31,7 +31,7 @@ import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import com.planetrealms.skyblock.player.vault.PlayerVault;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
 import lombok.*;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -318,8 +318,8 @@ public class PRPlayer {
         */
         if (Bukkit.getPlayer(this.playerId) == null) return;
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }
 
     public void removeExpiredItem(@NotNull AuctionHouseItem item) {

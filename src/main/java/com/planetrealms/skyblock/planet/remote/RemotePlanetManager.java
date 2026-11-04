@@ -11,7 +11,7 @@ import com.planetrealms.skyblock.player.remote.event.tp.ForwardPlayerTeleportHan
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -153,14 +153,11 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         else
             teleportData = new RemoteTeleportPlanetData(planetId, false);
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServerAndWaitForResponse(
-                        new ForwardPlayerTeleportHandleEvent(
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.forward(remoteServer, new ForwardPlayerTeleportHandleEvent(
                                  player.getUniqueId(),
                                 teleportData
-                        ),
-                        remoteServer
-                )
+                        ))
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
@@ -194,14 +191,11 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 true
         );
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServerAndWaitForResponse(
-                        new ForwardPlayerTeleportHandleEvent(
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.forward(remoteServer, new ForwardPlayerTeleportHandleEvent(
                                 prPlayer.getPlayerId(),
                                 data
-                        ),
-                        remoteServer
-                )
+                        ))
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(

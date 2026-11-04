@@ -27,10 +27,7 @@ public class PlanetPointsUtils {
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new ForwardPlanetPointsModifyEvent(planetId, sourceType, context),
-                        targetServer
-                );
+                INSTANCE.getCommunicator().forward(targetServer, new ForwardPlanetPointsModifyEvent(planetId, sourceType, context));
                 return;
             }
 

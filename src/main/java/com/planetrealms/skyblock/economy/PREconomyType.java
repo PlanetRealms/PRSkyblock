@@ -9,7 +9,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.event.ForwardPlayerCurrencyModifyEvent;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -52,11 +52,8 @@ public enum PREconomyType {
 
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            return remoteEventBus.postToServerAndWaitForResponse(
-                            new ForwardPlayerCurrencyModifyEvent(uuid, this, context, prevValue, value),
-                            targetServer
-                    )
+            final BackendCommunicator communicator = INSTANCE.getCommunicator();
+            return communicator.forward(targetServer, new ForwardPlayerCurrencyModifyEvent(uuid, this, context, prevValue, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_ECONOMY,

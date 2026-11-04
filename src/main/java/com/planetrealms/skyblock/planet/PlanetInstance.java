@@ -399,7 +399,7 @@ public class PlanetInstance {
 
         // Notify other servers regardless of whether only the planet or the whole server is shutting down.
         new PlanetShutdownEvent(this).callEvent();
-        INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
+        INSTANCE.getCommunicator().broadcast(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
 
         // Already on the primary thread. Request transfers immediately instead of
         // scheduling another Bukkit task that cannot be awaited by the caller.

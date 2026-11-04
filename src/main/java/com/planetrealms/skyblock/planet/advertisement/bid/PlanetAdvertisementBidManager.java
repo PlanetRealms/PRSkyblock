@@ -107,7 +107,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
             this.advertisementManager.replace(entries);
 
             final PlanetAdvertisementBidData newData = this.createNewData();
-            INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+            INSTANCE.getCommunicator().broadcast(new RemotePlanetAdvertisementUpdateEvent(
                     newData.getEndTimestamp(),
                     entries
             ));
@@ -125,7 +125,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         final boolean createResult = this.createIfNotExists(newData);
         this.taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40L, ctx -> { // Remote event bus is not available when the server starts
             if (createResult)
-                INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+                INSTANCE.getCommunicator().broadcast(new RemotePlanetAdvertisementUpdateEvent(
                         newData.getEndTimestamp(),
                         Collections.emptyList()
                 ));
