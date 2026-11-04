@@ -1,3 +1,41 @@
+# CONTINUATION AUDIT AND MAIN-THREAD FIXES — 2026-11-04 (latest)
+
+> **Status: PR #304 remains DRAFT and NOT COMPILE-/INTEGRATION-VERIFIED.** This section supersedes older statuses below. Do not merge or deploy yet.
+>
+> **Working branch:** `feature/proxy-owned-auctions`, stacked on PR #273. **Code head before this documentation update:** `6697b56b524d9417efea3593039f0f5ed65b8ef6`.
+
+## Changes committed during handover continuation
+
+1. `e125256` — fixed Bukkit thread access in proxy player unload, planet load, player disconnect, and player switch-server handlers. Unload now captures Bukkit state and fires the quit event on the main thread, persists the detached player off-thread, and acknowledges the RPC only once saving completes; a failed save completes the request exceptionally.
+2. `e090767` — dispatched remote chat, private-message/spy notifications and reply acknowledgements on the main thread (these helpers access Bukkit players or fire Bukkit events).
+3. `0dc84e1` — dispatched remote TPA request/accept/denial notifications on the main thread. Changed `PlayerTPRequestManager`'s two-tick expiration task from `Tasks.timerAsync` to `Tasks.timer`; that task accesses Bukkit players, plays sounds and mutates the same mutable request lists as the handlers.
+4. `feea201` — forwarded player currency changes and planet upgrades now return their RPC result after main-thread execution instead of mutating player/world data in a RabbitMQ callback.
+5. `6aa4fc3` — forwarded player-variable modifications and planet bank balance/deposit mutations are dispatched on the main thread before the Boolean RPC completes.
+6. `9d7e771` — forwarded planet bank withdrawal, planet-tag mutation, and season state changes are dispatched on the main thread.
+7. `63bfcc0` — forwarded player/planet booster mutation now occurs on the main thread, while planet persistence runs asynchronously and its result completes the RPC. Local online-player booster changes in `BoosterManager` were routed through the same main-thread utility.
+8. `6697b56` — restored **immediate** local handling for TPA accept/deny when the calling command already runs on the Bukkit main thread; remote delivery still schedules safely, avoiding an extra-tick local regression.
+
+## Source-level checks performed
+
+- Inspected the current `BackendCommunicator`, `PRCommunicationReflection`, `ForwardRequest`, `Request`, `ServerStartupRequest` and `PlanetLoadResult` from merged PRProtocol `main`.
+- Inspected all **77** `*Handler.java` files under PRSkyblock's `remote/` and `downstream/` trees. Their annotated communication types match the directly declared `RequestHandler` / `NotificationHandler` contracts in this source audit; no explicitly parameterized handler constructors were found. This does **not** replace compilation or runtime reflection validation.
+- Checked indirect Bukkit access inside `PlayerChatManager`, `PlayerTPRequestManager`, planet and player lifecycle and forwarded booster/upgrade paths.
+- Inspected PRToolkit `Tasks.timer` versus `timerAsync` implementation to confirm the former uses `async(false)`.
+- No Java 25 Gradle build or RabbitMQ integration test was possible in this environment (only Java 21 installed, and no private Maven network access). PRSkyblock has no checked-in GitHub Actions workflow for compilation. **Do not claim that this branch compiles.**
+
+## Remaining blockers and risks
+
+1. **Build:** publish compatible snapshots in order (PRCommons if needed → PREvents → PRProtocol → PRToolkit #42 → PRSkyblock #304), run `./gradlew clean compileJava test` on Java 25, fix all compiler errors. This has not run.
+2. **Runtime:** verify reflection registration, RabbitMQ request/notification routing, backend discovery, error/timeouts, player join/switch/unload, planet loading, cross-server chat/TPA and forwarding with one proxy and at least two backend instances.
+3. **Startup race:** proxy-owned auction/history/booster `replaceSnapshot` can overwrite notifications received while the startup RPC is still in flight. Needs a deliberate synchronization/versioning design and test; no unverified fix was attempted here.
+4. **Money/item durability:** auction claims, purchases and trade settlement can still be ambiguous on crashes/retries without durable idempotent journal/ack/replay. The communication refactor does not solve it.
+5. **Further behavioral audit:** inspect forwarded invite/membership/purge and cached-state paths not covered by these fixes; verify database writes are not performed on the Bukkit thread, and check all remaining indirect Bukkit-sensitive helper calls.
+6. **Regression validation:** especially confirm TPA accept/deny, chat logging/spy, booster add/remove and forwarded bank/upgrade outcomes, including failure and duplicate delivery. Java 25 static compilation and real integration are mandatory.
+
+**Style reminder:** When writing multiline logger/method invocations, place each argument on its own line unless the entire call is genuinely short. Keep this existing PR as a draft until all the above pass.
+
+---
+
 # SOURCE AUDIT & CORRECTIONS — 2026-11-04 (latest)
 
 **Current PRSkyblock branch head before this handover update:** `a07ad285afccf1c4d9559d0f03ad7fe6ad675bb4`.
