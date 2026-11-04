@@ -330,7 +330,11 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         try {
             rabbitManager.shutdown();
         } catch (Exception e) {
-            DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to shutdown RabbitMQ manager", e);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.RABBITMQ,
+                    "Failed to shutdown RabbitMQ manager",
+                    e
+            );
         }
 
         this.cancelTasks();
@@ -472,8 +476,11 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                             @NotNull E event,
                             @NotNull Throwable throwable
                     ) {
-                        DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ,
-                                "Error dispatching communication: " + event, throwable);
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.RABBITMQ,
+                                "Error dispatching communication: " + event,
+                                throwable
+                        );
                     }
                 };
 
@@ -508,8 +515,11 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
                 future.complete(null);
             } catch (Exception exception) {
-                DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ,
-                        "Failed to initialize backend communication", exception);
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.RABBITMQ,
+                        "Failed to initialize backend communication",
+                        exception
+                );
                 future.completeExceptionally(exception);
             }
         }));

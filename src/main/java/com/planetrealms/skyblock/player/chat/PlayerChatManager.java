@@ -424,8 +424,14 @@ public class PlayerChatManager {
                 MiniMessage.miniMessage().serialize(returnFormat)
         );
 
-        INSTANCE.getCommunicator().send(sourceServer, acknowledgeEvent);
-        acknowledgeReplyEvent(acknowledgeEvent);
+        if (sourceServer.equals(INSTANCE.getServerId())) {
+            acknowledgeReplyEvent(acknowledgeEvent);
+        } else {
+            INSTANCE.getCommunicator().send(
+                    sourceServer,
+                    acknowledgeEvent
+            );
+        }
     }
 
     /**
