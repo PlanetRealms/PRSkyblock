@@ -5,6 +5,7 @@ import java.util.concurrent.CompletableFuture;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -30,11 +31,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
 
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetStealPlanetTagEvent request) {
-        try {
-            return CompletableFuture.completedFuture(this.execute(request));
-        } catch (Exception error) {
-            return CompletableFuture.failedFuture(error);
-        }
+        return ForwardRequestExecution.onMainThread(() -> this.execute(request));
     }
 
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

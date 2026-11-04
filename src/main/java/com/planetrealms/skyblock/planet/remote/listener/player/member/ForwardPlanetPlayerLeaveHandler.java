@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -21,11 +22,7 @@ public class ForwardPlanetPlayerLeaveHandler implements RequestHandler<ForwardPl
 
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetPlayerLeaveEvent request) {
-        try {
-            return CompletableFuture.completedFuture(this.execute(request));
-        } catch (Exception error) {
-            return CompletableFuture.failedFuture(error);
-        }
+        return ForwardRequestExecution.onMainThread(() -> this.execute(request));
     }
 
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
