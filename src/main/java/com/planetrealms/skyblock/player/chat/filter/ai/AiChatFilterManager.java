@@ -491,10 +491,7 @@ public final class AiChatFilterManager {
                             + ", offenceCount="
                             + offenceCount
             );
-            INSTANCE.getRemoteEventBus().postToServer(
-                    new ForwardAiChatFilterActionEvent(playerId, offenceCount, filter),
-                    targetServer
-            );
+            INSTANCE.getCommunicator().forward(targetServer, new ForwardAiChatFilterActionEvent(playerId, offenceCount, filter));
             return;
         }
 
@@ -624,7 +621,7 @@ public final class AiChatFilterManager {
                         + Objects.toString(alias, "")
                         + "\""
         );
-        INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter, alias));
+        INSTANCE.getCommunicator().broadcast(new RemoteAiChatFilterLearnedEvent(filter, alias));
     }
 
     private synchronized boolean addLocalFilter(

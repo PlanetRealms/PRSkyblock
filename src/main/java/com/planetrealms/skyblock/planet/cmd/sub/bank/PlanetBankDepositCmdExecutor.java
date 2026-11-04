@@ -17,7 +17,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.player.bank.ForwardPlanetPlayerBankDepositEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -101,11 +101,8 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                         return;
                                     }
 
-                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                    remoteEventBus.postToServerAndWaitForResponse(
-                                            new ForwardPlanetPlayerBankDepositEvent(planetId, sender.getUniqueId(), amount),
-                                            server
-                                    ).thenAccept(depositSuccess -> {
+                                    final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                                    communicator.forward(server, new ForwardPlanetPlayerBankDepositEvent(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
                                         if (!Boolean.TRUE.equals(depositSuccess)) {
                                             DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLANET_EVENTS,

@@ -12,7 +12,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.player.visitor.ForwardPlanetVisitorKickAllEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -64,8 +64,8 @@ public class PlanetVisitorKickAllCmdExecutor extends PlanetCommandExecutor {
                                 sender
                         )) return;
 
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new ForwardPlanetVisitorKickAllEvent(planetId, playerId), server);
+                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                        communicator.forward(server, new ForwardPlanetVisitorKickAllEvent(planetId, playerId));
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-kickall", 3000),
                     true
