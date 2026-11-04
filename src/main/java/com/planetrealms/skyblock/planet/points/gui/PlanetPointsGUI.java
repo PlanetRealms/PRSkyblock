@@ -159,7 +159,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                             );
 
                                             final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                                            eventBus.forward(targetServer, remoteEvent);
+                                            communicator.forward(targetServer, remoteEvent);
                                         } else {
                                             final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
                                             if (planetData == null) {
