@@ -3,10 +3,10 @@ package com.planetrealms.skyblock.auction_house;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.protocol.auction.ProtocolAuctionItem;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.protocol.event.auction.UpstreamAuctionExpiredItemsClaimEvent;
-import com.planetrealms.protocol.event.auction.UpstreamAuctionListingCreateEvent;
-import com.planetrealms.protocol.event.auction.UpstreamAuctionListingPurchaseEvent;
-import com.planetrealms.protocol.event.auction.UpstreamAuctionListingRemoveEvent;
+import com.planetrealms.protocol.communication.auction.AuctionExpiredItemsClaimRequest;
+import com.planetrealms.protocol.communication.auction.AuctionListingCreateRequest;
+import com.planetrealms.protocol.communication.auction.AuctionListingPurchaseRequest;
+import com.planetrealms.protocol.communication.auction.AuctionListingRemoveRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
@@ -81,8 +81,8 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> addItem(AuctionHouseItem item) {
-        return INSTANCE.getProxyEventBus()
-                .postToUpstreamAndWaitForResponse(new UpstreamAuctionListingCreateEvent(item.toProtocol()))
+        return INSTANCE.getCommunicator()
+                .requestProxy(new AuctionListingCreateRequest(item.toProtocol()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.AUCTION_HOUSE,
                             "Failed to create auction listing " + item.getAuctionId(), ex);
@@ -91,8 +91,8 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> removeItem(AuctionHouseItem item) {
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                        new UpstreamAuctionListingRemoveEvent(item.getAuctionId(), item.getSellerId())
+        return INSTANCE.getCommunicator().requestProxy(
+                        new AuctionListingRemoveRequest(item.getAuctionId(), item.getSellerId())
                 )
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.AUCTION_HOUSE,
@@ -102,8 +102,8 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> purchaseItem(AuctionHouseItem item, UUID buyerId) {
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                new UpstreamAuctionListingPurchaseEvent(item.getAuctionId(), buyerId)
+        return INSTANCE.getCommunicator().requestProxy(
+                new AuctionListingPurchaseRequest(item.getAuctionId(), buyerId)
         );
     }
 
@@ -115,8 +115,8 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
         if (auctionIds.isEmpty())
             return CompletableFuture.completedFuture(Set.of());
 
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                        new UpstreamAuctionExpiredItemsClaimEvent(sellerId, List.copyOf(auctionIds))
+        return INSTANCE.getCommunicator().requestProxy(
+                        new AuctionExpiredItemsClaimRequest(sellerId, List.copyOf(auctionIds))
                 )
                 .handle((result, ex) -> {
                     if (ex != null) {
