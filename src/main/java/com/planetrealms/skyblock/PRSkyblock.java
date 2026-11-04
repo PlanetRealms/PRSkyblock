@@ -10,22 +10,18 @@ import com.planetrealms.commons.file.FileLoader;
 import com.planetrealms.commons.logger.DebugLevel;
 import com.planetrealms.commons.mongo.MongoHandler;
 import com.planetrealms.customblockdata.CustomBlockData;
-import com.planetrealms.event.EventSubscriber;
 import com.planetrealms.event.EventSubscription;
 import com.planetrealms.event.bus.EventBus;
-import com.planetrealms.event.bus.SimpleEventBus;
 import com.planetrealms.event.impl.rabbitmq.*;
-import com.planetrealms.event.registry.EventRegistry;
-import com.planetrealms.event.registry.SimpleEventRegistry;
 import com.planetrealms.glowingentities.GlowingBlocks;
 import com.planetrealms.glowingentities.GlowingEntities;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.protocol.logging.AudienceDebugLogger;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.PRProtocolPlatform;
-import com.planetrealms.protocol.event.ProtocolEvent;
-import com.planetrealms.protocol.event.ProtocolEventBus;
-import com.planetrealms.protocol.event.server.UpstreamServerShutdownEvent;
+import com.planetrealms.protocol.communication.BackendCommunicator;
+import com.planetrealms.protocol.communication.server.ServerShutdownNotification;
+import com.planetrealms.protocol.annotation.reflection.PRCommunicationReflection;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
@@ -96,8 +92,6 @@ import com.planetrealms.skyblock.requirement.template.RequirementTemplateManager
 import com.planetrealms.skyblock.season.GlobalSeasonManager;
 import com.planetrealms.skyblock.season.info.SeasonInfoManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.server.remote.event.RemoteServerStartEvent;
-import com.planetrealms.skyblock.server.remote.event.RemoteServerStopEvent;
 import com.planetrealms.skyblock.setttings.type.AbstractSettingCodec;
 import com.planetrealms.skyblock.task.tick.TickBalancedTasks;
 import com.planetrealms.skyblock.trade.TradeManager;
@@ -107,7 +101,6 @@ import com.planetrealms.toolkit.PRToolkit;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.logger.DebugLoggerFactory;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.messaging_channel.PluginMessageBroker;
 import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
 import com.planetrealms.toolkit.mongo.codec.ItemStackCodec;
@@ -142,7 +135,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
-    private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
@@ -158,10 +150,9 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private GlowingBlocks glowingBlocks;
     private HoloEasy holoEasy;
     private RabbitManager rabbitManager;
-    // needs to be RabbitEvent and not only RemoteEvent as ProtocolEvent also comes through here!
-    private EventBus<RabbitEvent> localEventBus;
-    private RemoteEventBus remoteEventBus;
-    private ProtocolEventBus proxyEventBus;
+    private BackendCommunicator communicator;
+    private String backendCommunicationQueue;
+    private String proxyCommunicationQueue;
     private PluginMessageBroker pluginMessageBroker;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
@@ -270,16 +261,30 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
                     this.commands.addAll(PRAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
 
-                    // automatically puts the bukkit listeners into the listeners set
-                    // and the remote listeners into the local event registry
-                    PRAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+                    // Local Bukkit listeners and distributed communication handlers use
+                    // independent reflection scans. Both finish before RabbitMQ consumes.
+                    PRAnnotationsReflection.registerListeners(this, this.getClass().getPackageName());
 
                     CustomBlockData.registerListener(this);
 
                     this.loadDataAfterMessageQueueIsInitiated();
 
-                    final ProtocolServerData remoteServerData = ProtocolServerData.build();
-                    remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
+                    try {
+                        PRCommunicationReflection.registerBackend(
+                                this.getClassLoader(),
+                                this.getClass().getPackageName(),
+                                this.communicator
+                        );
+                        this.communicator.startListening(this.backendCommunicationQueue, this.proxyCommunicationQueue);
+                    } catch (Exception exception) {
+                        DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ,
+                                "Failed to register/start backend communication", exception);
+                        Bukkit.getPluginManager().disablePlugin(this);
+                        return;
+                    }
+
+                    // TODO communication migration part 4: replace the former
+                    // RemoteServerStartEvent broadcast with a typed RemoteEvent notification.
                     this.serverStartupManager.informServerStartup();
                 }));
         }).exceptionally(throwable -> {
@@ -308,8 +313,10 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet());
 
-        remoteEventBus.post(new RemoteServerStopEvent(players));
-        proxyEventBus.postToUpstream(new UpstreamServerShutdownEvent(players));
+        // TODO communication migration part 4: broadcast a typed backend
+        // shutdown notification so the other Skyblock instances evict this server.
+        if (this.communicator != null)
+            this.communicator.notifyProxy(new ServerShutdownNotification(players));
 
         try {
             rabbitManager.shutdown();
@@ -429,6 +436,11 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.boosterItemManager = new BoosterItemManager(this, dataSavingManager, gson);
     }
 
+    /**
+     * Initializes the shared backend/proxy communicator and declares queues, but
+     * deliberately does not consume messages yet. Reflection must register the
+     * handlers after application managers and data are ready.
+     */
     private CompletableFuture<Void> initializeMessageQueue() {
         this.rabbitManager = new RabbitManager(
                 RabbitMQ.USERNAME.get(),
@@ -439,64 +451,59 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         );
 
         final CompletableFuture<Void> future = new CompletableFuture<>();
-
         taskScheduler.schedule(Tasks.async(this, _ -> {
-            this.rabbitManager.initializeConnection();
-
-            final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
-                @Override
-                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E, ?> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
-                }
-            };
-            this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
-
             try {
-                this.remoteEventBus = new RemoteEventBus(
-                        this,
-                        taskScheduler,
-                        DEBUG_LOGGER,
+                this.rabbitManager.initializeConnection();
+
+                final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
+                    @Override
+                    public <E> void eventExceptionCaught(
+                            @NotNull EventBus<? super E> eventBus,
+                            @NotNull EventSubscription<? super E, ?> subscription,
+                            @NotNull E event,
+                            @NotNull Throwable throwable
+                    ) {
+                        DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ,
+                                "Error dispatching communication: " + event, throwable);
+                    }
+                };
+
+                this.communicator = new BackendCommunicator(
                         RabbitMQ.EVENTS_EXCHANGE.get(),
-                        gson,
-                        rabbitManager.createChannel(),
-                        localEventBus,
-                        localEventRegistry,
-                        serverId
-                );
-                this.proxyEventBus = new ProtocolEventBus(
                         RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
-                        gson,
-                        rabbitManager.createChannel(),
-                        serverId,
-                        localEventBus,
-                        localEventRegistry
+                        this.gson,
+                        this.rabbitManager.createChannel(),
+                        this.rabbitManager.createChannel(),
+                        this.serverId,
+                        exceptionHandler
                 );
 
-                final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"
+                final String serverGroup = this.serverType.name().toLowerCase(Locale.ROOT);
+                this.backendCommunicationQueue = this.serverId + ".skyblock.events";
+                this.proxyCommunicationQueue = this.serverId + ".proxy.events";
 
-                final String skyblockQueue = serverId + ".skyblock.events";
                 this.registerQueue(
-                        skyblockQueue,
+                        this.backendCommunicationQueue,
                         RabbitMQ.EVENTS_EXCHANGE.get(),
-                        RabbitEventBus.BROADCAST_KEY, serverId, groupName
+                        RabbitMessageBus.BROADCAST_KEY,
+                        this.serverId,
+                        serverGroup
                 );
-                this.remoteEventBus.startListening(skyblockQueue);
-
-                final String proxyQueue = serverId + ".proxy.events";
                 this.registerQueue(
-                        proxyQueue,
+                        this.proxyCommunicationQueue,
                         RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
-                        RabbitEventBus.BROADCAST_KEY, serverId, groupName
+                        RabbitMessageBus.BROADCAST_KEY,
+                        this.serverId,
+                        serverGroup
                 );
-                this.proxyEventBus.startListening(proxyQueue);
 
                 future.complete(null);
-            } catch (IOException e) {
-                DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
-                future.completeExceptionally(e);
+            } catch (Exception exception) {
+                DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ,
+                        "Failed to initialize backend communication", exception);
+                future.completeExceptionally(exception);
             }
         }));
-
         return future;
     }
 
@@ -581,8 +588,4 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.listeners.add(listener);
     }
 
-    @Override
-    public <E extends ProtocolEvent, R> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E, R> subscriber) {
-        this.localEventRegistry.subscribe(eventType, subscriber);
-    }
 }

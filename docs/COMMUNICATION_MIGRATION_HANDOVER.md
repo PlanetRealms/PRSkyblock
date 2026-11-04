@@ -1,0 +1,129 @@
+# PRSkyblock communication migration — durable handover
+
+> **Status 2026-11-04: PART 1 BOOTSTRAP STAGED, NOT BUILDABLE/DEPLOYABLE.**
+> This file and the linked PR description are the source of truth for continuing the migration. Update this file after every subsequent part, keeping completed work and remaining blockers accurate.
+
+## GitHub state and dependency graph
+
+- Project: `PlanetRealms/PRSkyblock`.
+- **Working PR: #304**, head `feature/proxy-owned-auctions`, based on `refactor/standardize-remote-event-naming`.
+- **Parent PR: #273**, head `refactor/standardize-remote-event-naming`, based on `main`. Do not rewrite or merge it without accounting for the stacked PR.
+- PREvents refactor was merged to `main`: `RabbitMessageBus`, `RabbitMessage`, `RPCRequest<R>`, typed `RPCRequestHandler<Q,R>` (no `RPCResponse` wrapper).
+- PRProtocol refactor was merged to `main`: sealed `PRCommunication` hierarchy, `BackendCommunicator` and `ProxyCommunicator`, `PRCommunicationReflection`, `@PRNotificationListener`, `@PRRequestListener`, `NotificationHandler<E>`, `RequestHandler<Q,R>`. `PRAnnotationsReflection.registerListeners(...)` now handles **only local** Bukkit/Velocity listeners.
+- PRProxy refactor was merged to `main`: proxy is the authoritative auction/booster/trade owner and uses protocol `*Notification` and `*Request` messages with the new PREvents wire format.
+- PRToolkit `main` **still contains** `com.planetrealms.toolkit.message_queue` (RemoteEvent/RemoteEventBus/RemoteRPCEvent and subscribers) at time of audit. Leave PRToolkit untouched during this PR; remove those files only after PRSkyblock and any other callers stop referring to them. User expects no more messaging in Toolkit.
+- PRSkyblock currently declares `compileOnly("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")` in Gradle. Its transitive protocol/dependency artifact versions must be republished locally after merging PREvents/PRProtocol/PRToolkit.
+
+## Intended end state (no backwards compatibility)
+
+All PRSkyblock cross-server traffic uses **one** `BackendCommunicator` exposed as `PRSkyblock.INSTANCE.getCommunicator()`:
+
+| Direction/type | New API | New message superclass | Receiver |
+| --- | --- | --- | --- |
+| backend -> proxy one-way | `notifyProxy(notification)` | `ProxyBoundEvent` | PRProxy `@PRNotificationListener` |
+| backend -> proxy RPC | `requestProxy(request)` | `ProxyBoundRequest<R>` | PRProxy `@PRRequestListener` |
+| proxy -> backend notification | `onFromProxy(...)` / reflection | `BackendBoundEvent` | PRSkyblock `@PRNotificationListener` |
+| proxy -> backend RPC | `handleFromProxy(...)` / reflection | `BackendBoundRequest<R>` | PRSkyblock `@PRRequestListener` |
+| backend -> backend one-way | `broadcast`, `send`, `sendToGroup` | `RemoteEvent` | PRSkyblock `@PRNotificationListener` |
+| backend -> backend RPC | `forward(backendId, request)` | `ForwardRequest<R>` | PRSkyblock `@PRRequestListener` |
+
+`RemoteEvent` is **notification only**, `ForwardRequest<R>` is **RPC only**; do not recreate the old untyped one-way Forward command hierarchy. Use direct response DTOs or Boolean/UUID/etc. Do not use an event/notification as an RPC result. Do not reintroduce `RPCResponse.forEvent`, `ProtocolEventBus`, `RabbitEventBus` or `PRRemoteListener`.
+
+The protocol classes are located under `com.planetrealms.protocol.communication`, including domain subpackages `auction`, `booster`, `planet`, `player`, `player.connection`, `server`, `trade`, `ai`.
+
+## Part 1 — Bootstrap (IN PROGRESS, code committed in this PR)
+
+Changed `PRSkyblock.java`:
+1. Removed the legacy `RemoteEventBus`/`ProtocolEventBus` and local RabbitEvent registry fields from the plugin bootstrap.
+2. Added `BackendCommunicator communicator` (`@Getter` produces `getCommunicator()`) and queue-name fields.
+3. Constructs the new communicator after initializing RabbitMQ and before declaring queues, using **two RabbitMQ channels** and the same existing configured exchanges.
+4. Preserved existing routing names: `<serverId>.skyblock.events` bound to `rabbitmq.events-exchange` and `<serverId>.proxy.events` bound to `rabbitmq.proxy-events-exchange`; bindings include `RabbitMessageBus.BROADCAST_KEY`, `serverId` and `serverType.name().toLowerCase(Locale.ROOT)`. Both remain ephemeral queues with 10,000 ms expiry.
+5. Defers `startListening(backendQueue, proxyQueue)` until after managers are initialized, local listeners have registered using `PRAnnotationsReflection.registerListeners`, app data is loaded, and `PRCommunicationReflection.registerBackend(classLoader, package, communicator)` has scanned the typed handlers.
+6. Converts the proxy shutdown notification to `notifyProxy(new ServerShutdownNotification(players))`, guarded during incomplete enable.
+7. Removes obsolete `PRProtocolPlatform.registerRemoteListener(...)` override (that method no longer exists).
+8. **Explicit TODOs** remain for the old backend-to-backend start/stop broadcasts. Do not deploy this incomplete stack: missing events/handlers would be silently missed.
+
+**Important:** Part 1 removes the old bus accessors, but many other PRSkyblock classes still call `getRemoteEventBus()`/`getProxyEventBus()`. The branch deliberately will not compile until the remaining parts replace those callers; this PR is an incremental migration stack, **not** a independently deployable release. Do not merge this PR early.
+
+## Next parts — execute in this order
+
+### Part 2: Proxy ↔ backend server/player/planet communication (NOT STARTED)
+
+Migrate all existing `com.planetrealms.protocol.event.*` imports to the exact merged PRProtocol classes:
+
+- `ServerStartupManager.informServerStartup()`: `getCommunicator().requestProxy(new ServerStartupRequest(ProtocolServerData.build()))` returning **`ServerStartupData`**, not an RPCResponse. Preserve retry handling, ensure snapshot application and startup sequencing on the backend (see Part 3).
+- Server shutdown uses `ServerShutdownNotification` (done at bootstrap). Ping: handle `ServerPingNotification` and `notifyProxy(new ServerPingResponseNotification())`.
+- Handle `ServerInfoRefreshNotification`; proxy now broadcasts it when coming online.
+- Player load/unload: `PlayerLoadRequest`, `PlayerUnloadRequest`, returning `PlayerUnloadResult`; `PlayerDisconnectNotification`, `PlayerSwitchServerNotification`. Verify async data loading, sync Paper interactions, player UUID, planet transfer, and `PlayerUnloadResult.lastPlanetId()`.
+- Planet load request: `PlanetLoadRequest` -> `PlanetLoadResult`, not `PlanetLoadedNotification`. Outbound planet notifications: `PlanetCreatedNotification`, `PlanetLoadedNotification`, `PlanetUpdatedNotification`, `PlanetShutdownNotification`.
+- Player proxy actions: `PlayerRedirectRequest`, `PlayerDirectConnectNotification`, `PlayerBroadcastNotification`, `PlayerSendMessageNotification`, `PlayerPlaySoundNotification`, `PlayerPurgeNotification`, `PlayerPlanetIdChangedNotification`.
+- AI usage: `AiChatUsageRequest`, with direct `ProtocolAiChatUsageData` result.
+- Remove `SkyblockRPCRequestSubscriber` for migrated proxy-bound request handlers; new classes implement `RequestHandler<Q,R>` and have `@PRRequestListener(Message.class)`. Notifications implement `NotificationHandler<E>` and have `@PRNotificationListener(Message.class)`.
+- For each outgoing call, choose targeted/broadcast/RPC semantics explicitly; don't mechanically translate all `post` to broadcast.
+
+**Test:** proxy startup triggers server-info refresh and correctly rehydrates proxy state; backend startup RPC returns snapshots; player join/leave, reconnect, planet switch, ping and shutdown.
+
+### Part 3: Proxy-owned auction/booster/trade migration (NOT STARTED)
+
+Preserve business logic already developed in PR #304; focus on message APIs:
+
+- Auction: `AuctionListingCreateRequest`, `AuctionListingRemoveRequest`, `AuctionListingPurchaseRequest`, `AuctionExpiredItemsClaimRequest`; incoming `AuctionListingUpsertNotification`, `AuctionListingRemoveNotification`, `AuctionHistoryUpsertNotification`, `AuctionHistoryRemoveNotification`.
+- Boosters: `GlobalBoosterAddRequest`, `GlobalBoosterRemoveRequest`; `GlobalBoosterUpsertNotification` and `GlobalBoosterRemoveNotification`.
+- Trades: `PlayerTradeStartRequest`, `PlayerTradeMutationRequest`, `PlayerTradeCancelRequest`; incoming `PlayerTradeStateNotification`, `PlayerTradeCountdownNotification`, `PlayerTradeCancelledNotification`, `PlayerTradeSuccessNotification`, and `PlayerTradePrepareRequest` (RPC verification).
+- Startup snapshots: PRProxy returns auction/history/booster data as `ServerStartupData`; ensure ordering/race handling when notifications arrive before/while snapshots load. Keep existing proxy authority; backend caches are not independent Mongo owners.
+- Do not inadvertently lose rollback/refund/escrow logic from PR #304.
+
+**Pre-existing risk (separate from messaging):** trade commit is not durable/idempotent end-to-end; proxy may send one-way success and crash before both sides settle. Auction item/currency delivery and expired claims have analogous ambiguities under crashes. This migration must not falsely claim to solve those. Do not deploy valuable trading until durable journal/ack/replay is implemented and verified.
+
+### Part 4: Backend ↔ backend notifications (NOT STARTED)
+
+- Inventory all `Remote*Event` classes in PRSkyblock's `remote/event` packages, plus listeners in `remote/listener` and other package trees.
+- Convert notification-only events to concrete `RemoteEvent` subclasses with clear `*Notification` names (no unnecessary `Remote` prefix) and preserve exact payload fields/serialization semantics.
+- Replace `remoteEventBus.post(...)` with `getCommunicator().broadcast(...)` or targeted `send(id,...)` / `sendToGroup(group,...)` where appropriate.
+- New typed `@PRNotificationListener` + `NotificationHandler<E>` replaces `@PRRemoteListener` / `RemoteEventSubscriber`.
+- Restore backend-to-backend server startup/shutdown announcements (currently **removed from PRSkyblock bootstrap with TODO**), plus cache synchronization for planet/player/server/member/settings, chat, etc.
+- Respect backend server identity and message origin validation. Do not reuse proxy-bound event classes for backend-only notifications.
+- Inspect listeners for Bukkit main-thread requirements: RabbitMQ callbacks must schedule world/inventory operations on the Paper thread or the appropriate entity scheduler. Existing remote EventBus may previously have handled scheduling in PRToolkit.
+
+### Part 5: Backend ↔ backend forwarded RPCs (NOT STARTED)
+
+- Convert `Forward*Event` / `RemoteRPCEvent` and RPC-like `Remote*Event` to `ForwardRequest<R>`.
+- Producers use `getCommunicator().forward(targetServerId, request)`, direct typed `CompletableFuture<R>`.
+- Consumers use `@PRRequestListener` and `RequestHandler<Q,R>`, returning `CompletionStage<R>`.
+- Replace `RPCResponse.forEvent` wrappers and remote subscriber helper interfaces.
+- Audit target routing and timeouts; avoid blocking joins on main thread. Validate forwarding to absent servers, RPC exceptions, cancellations, player reconnections and stale data.
+- Preserve the semantics from PR #273: notifications communicate state; requests ask another server to perform authoritative work.
+- Verify owner-server routing for planet actions, banking, points, generator, invites/roles/settings, player teleport/chat/trade requests, and booster effects.
+- Ensure `ForwardRequest<R>` classes carry their own response type; never use the event class itself as `R`.
+
+### Part 6: Cleanup and validation (NOT STARTED)
+
+- Remove obsolete event/forward bases and subscriber helpers from PRSkyblock, and all toolkit queue imports.
+- Grep all `src/main/java` for: `ProtocolEventBus`, `com.planetrealms.protocol.event.`, `com.planetrealms.toolkit.message_queue`, `getRemoteEventBus`, `getProxyEventBus`, `RabbitEventBus`, `RPCEvent`, `RPCResponse`, `PRRemoteListener`, `RemoteEventSubscriber`, `postToUpstream`, `postToServerAndWaitForResponse`. No occurrences should remain except migration documentation.
+- Rebuild and publish local SNAPSHOT dependencies in order: PREvents -> PRProtocol -> PRToolkit (if required) -> PRSkyblock; PRProxy already merged.
+- Compile PRSkyblock with Gradle and **Java 25** and fix every error; do not call this complete until the build runs successfully.
+- Integration-test RabbitMQ routing on two or more backends plus a proxy, startup/shutdown/restart/reconnect, player join/switch, planet creation/load, auction purchase/history/claim, global booster sync, and trade settlement.
+- Check no messages are lost during startup: register all handlers before the two consumers start; rehydrate durable snapshots before accepting player traffic.
+- Clean up obsolete PRToolkit `message_queue` separately only after confirming no remaining consumers.
+
+## Source-entry points and pitfalls
+
+- `src/main/java/com/planetrealms/skyblock/PRSkyblock.java`: connection, two queue declarations, communicator startup/registration.
+- `server/ServerStartupManager.java`: old upstream RPC to switch in Part 2.
+- `planet/listener/downstream/`, `player/listener/downstream/`, `server/downstream/listener/`: proxy-origin handlers.
+- `auction_house/downstream/listener/`, `booster/downstream/listener/`, `trade/listener/downstream/`: proxy-owned systems from PR #304.
+- `planet/remote/`, `player/remote/`, `server/remote/`, `trade/remote/`: backend synchronization/request hierarchy.
+- `com.planetrealms.protocol.annotation.reflection.PRCommunicationReflection.registerBackend(...)` scans annotated handlers at startup; no manual handler registration list is required.
+- Any new handler must be a **concrete class with a public no-arg constructor**, directly implementing the matching generic handler contract. The reflection code validates handler generic types and request response types; mismatches fail startup.
+- PRProtocol's `BackendCommunicator` validates sender identity/direction. Backend message classes must extend the correct sealed direction subtype. Protocol's Gson-based deserialization may skip Java constructors; `validateOrigin()` runs on receipt.
+- Don't modify merged PREvents/PRProtocol/PRProxy main unless there is a verified API defect.
+
+## Handover to a new agent
+
+1. Read **this file and PR #304 description**, then inspect the current `feature/proxy-owned-auctions` head and PR #273. Do not start from PRSkyblock `main`.
+2. Inspect actual merged PRProtocol/PREvents source and signatures, not assumptions from old `Remote*Event` code or old chats.
+3. Continue from the FIRST unchecked part above. After each part, push only to the existing PR #304 head branch with expected-SHA protection; do not create a new PR.
+4. Update BOTH this file and the PR description with completed part, commit hashes, blockers, test outcomes and next handover steps.
+5. No backwards compatibility with old backend events/wire types is required. Preserve established business logic, particularly proxy-owned auction/booster/trade features.
+6. Do not merge/deploy until all parts compile and are tested; the intermediate stack intentionally contains obsolete callers.
+
