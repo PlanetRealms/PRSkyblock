@@ -9,7 +9,7 @@ import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,14 +24,15 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * This runs on the main thread so Bukkit API access is safe. The snapshots contain cloned ItemStacks,
  * meaning once they leave this method the data is fully detached from the server and safe to read from any thread.
  */
+@NotNullByDefault
 public class ItemScannerTask extends AbstractTask {
 
-    public ItemScannerTask(@NotNull PRSkyblock plugin) {
+    public ItemScannerTask(PRSkyblock plugin) {
         super(plugin);
     }
 
     @Override
-    protected @NotNull TaskConfiguration createConfiguration() {
+    protected TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .async(false)
                 .interval(2L)
@@ -49,7 +50,7 @@ public class ItemScannerTask extends AbstractTask {
      * to read from any thread.
      */
     @Override
-    public void execute(@NotNull TaskContext taskContext) {
+    public void execute(TaskContext taskContext) {
         final List<PlayerInventorySnapshot> snapshots = new ArrayList<>();
 
         for (Player player : Bukkit.getOnlinePlayers()) {

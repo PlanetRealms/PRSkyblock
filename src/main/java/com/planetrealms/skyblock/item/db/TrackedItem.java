@@ -8,7 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.bson.types.ObjectId;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Date;
@@ -18,31 +18,32 @@ import java.util.UUID;
 @AllArgsConstructor
 @Getter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
+@NotNullByDefault
 public class TrackedItem {
 
     /** Mongo-native ObjectId - primary key and sole field used for dupe checks */
     @Id
-    private @NotNull ObjectId id;
+    private ObjectId id;
 
     /** Player-facing serial number. Unique constraint for data integrity, not security */
     private long sequenceNumber;
 
     /** Custom item type identifier, e.g. "hyperion", "terminator" */
     @Indexed
-    private @NotNull String itemId;
+    private String itemId;
 
     /** The player who originally received this item (Bukkit player UUID) */
     private @Nullable UUID originalOwnerId;
 
     /** Current lifecycle status */
-    private @NotNull TrackedItemStatus status;
+    private TrackedItemStatus status;
 
     /**
      * Derives the creation timestamp from the ObjectId.
      * ObjectId's first 4 bytes encode the unix timestamp at second precision,
      * so we don't need a separate createdAt field.
      */
-    public @NotNull Date getCreatedAt() {
+    public Date getCreatedAt() {
         return id.getDate();
     }
 }

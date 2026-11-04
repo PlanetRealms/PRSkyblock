@@ -3,12 +3,13 @@ package com.planetrealms.skyblock.item.db.task;
 import com.planetrealms.skyblock.item.db.flagged.FlagReason;
 import org.bson.types.ObjectId;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
 
 /**
  * Representing an item that has been flagged for potential forgery or duplication.
  */
-record FlaggedItem(@NotNull UUID playerId, int slot, @NotNull ObjectId itemId, @NotNull ItemStack itemStack, @NotNull FlagReason reason) {
+@NotNullByDefault
+record FlaggedItem(UUID playerId, int slot, ObjectId itemId, ItemStack itemStack, FlagReason reason) {
 }

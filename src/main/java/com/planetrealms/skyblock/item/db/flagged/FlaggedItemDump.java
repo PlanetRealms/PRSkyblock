@@ -31,7 +31,11 @@ public class FlaggedItemDump {
     private ItemStack itemStack;
     private final Date removedAt = new Date();
 
-    public FlaggedItemDump(@NotNull ObjectId trackedItemId, @NotNull UUID playerId, int slot, @NotNull FlagReason reason, @NotNull ItemStack itemStack) {
+    public FlaggedItemDump(@NotNull ObjectId trackedItemId, 
+                           @NotNull UUID playerId, 
+                           int slot, 
+                           @NotNull FlagReason reason, 
+                           @NotNull ItemStack itemStack) {
         this.trackedItemId = trackedItemId;
         this.playerId = playerId;
         this.slot = slot;

@@ -13,7 +13,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -28,15 +28,16 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * @implSpec All methods in this class are ran on the same thread, so make sure to run them asynchronously to avoid blocking the main server thread.
  */
 @RequiredArgsConstructor
+@NotNullByDefault
 public class TrackedItemsDB {
-    private final @NotNull Datastore datastore;
+    private final Datastore datastore;
 
     /**
      * Inserts or updates a tracked item document
      *
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public void saveSync(@NotNull TrackedItem item) {
+    public void saveSync(TrackedItem item) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -48,13 +49,13 @@ public class TrackedItemsDB {
     /**
      * Looks up a tracked item by its ObjectId. Returns null if not found.
      *
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public @Nullable TrackedItem findById(@NotNull ObjectId id) {
+    public @Nullable TrackedItem findById(ObjectId id) {
         return this.findSync(Filters.eq("_id", id)).first();
     }
 
-    public @NotNull Query<TrackedItem> findSync(@NotNull Filter... filters) {
+    public Query<TrackedItem> findSync(Filter... filters) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -69,9 +70,9 @@ public class TrackedItemsDB {
      *
      * @param id     the ObjectId of the tracked item to update
      * @param status the new status to set for the tracked item
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public void updateStatusSync(@NotNull ObjectId id, @NotNull TrackedItemStatus status) {
+    public void updateStatusSync(ObjectId id, TrackedItemStatus status) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -86,9 +87,9 @@ public class TrackedItemsDB {
      *
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion") to filter by
      * @param status the new status to set for all matching tracked items
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public void updateStatusSync(@NotNull String itemId, @NotNull TrackedItemStatus status) {
+    public void updateStatusSync(String itemId, TrackedItemStatus status) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -103,9 +104,9 @@ public class TrackedItemsDB {
      *
      * @param status the status to filter by
      * @return a list of tracked items matching the specified status
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public @NotNull List<@NotNull TrackedItem> findWithStatusSync(@NotNull TrackedItemStatus status) {
+    public List<TrackedItem> findWithStatusSync(TrackedItemStatus status) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -128,9 +129,9 @@ public class TrackedItemsDB {
      *
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion")
      * @return the next sequence number for this item type (starts at 1)
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public long incrementAndGetSequence(@NotNull String itemId) {
+    public long incrementAndGetSequence(String itemId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -145,6 +146,14 @@ public class TrackedItemsDB {
                         UpdateOperators.inc("value", 1)
                 );
 
+        if (counter == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.ITEM_DB,
+                    "Failed to increment sequence for itemId: " + itemId + ". This should never happen."
+            );
+            return 0L;
+        }
+        
         return counter.getValue();
     }
 
@@ -153,9 +162,9 @@ public class TrackedItemsDB {
      *
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion")
      * @return the current sequence number for this item type, or 0 if not found
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public long getCurrentSequence(@NotNull String itemId) {
+    public long getCurrentSequence(String itemId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -171,9 +180,9 @@ public class TrackedItemsDB {
      * Returns a distinct list of item IDs that have at least one non-DESTROYED record.
      * Used to display valid, active item types known to the database.
      *
-     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
      */
-    public @NotNull List<@NotNull String> getActiveItemIdsSync() {
+    public List<String> getActiveItemIdsSync() {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
