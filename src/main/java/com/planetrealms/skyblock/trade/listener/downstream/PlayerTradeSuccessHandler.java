@@ -1,9 +1,9 @@
 package com.planetrealms.skyblock.trade.listener.downstream;
 
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
-import com.planetrealms.protocol.event.ProtocolEventSubscriber;
-import com.planetrealms.protocol.event.trade.DownstreamPlayerTradeSuccessEvent;
+import com.planetrealms.protocol.annotation.PRNotificationListener;
+import com.planetrealms.protocol.communication.NotificationHandler;
+import com.planetrealms.protocol.communication.trade.PlayerTradeSuccessNotification;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
@@ -20,12 +20,12 @@ import org.jspecify.annotations.NonNull;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(DownstreamPlayerTradeSuccessEvent.class)
-public class DownstreamPlayerTradeSuccessListener implements ProtocolEventSubscriber<DownstreamPlayerTradeSuccessEvent> {
+@PRNotificationListener(PlayerTradeSuccessNotification.class)
+public class PlayerTradeSuccessHandler implements NotificationHandler<PlayerTradeSuccessNotification> {
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
     @Override
-    public void onEventInternal(@NonNull DownstreamPlayerTradeSuccessEvent event) {
+    public void handle(@NonNull PlayerTradeSuccessNotification event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Trade trade = this.tradeManager.get(event.getTradeId());
             if (trade == null || !this.tradeManager.beginSettlement(event.getTradeId(), event.getPlayerId()))
@@ -38,8 +38,10 @@ public class DownstreamPlayerTradeSuccessListener implements ProtocolEventSubscr
 
             final PlayerTrade opposing = trade.getOpposingInstance(event.getPlayerId());
             if (opposing == null) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                        "Missing opposing trade participant for " + event.getTradeId());
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Missing opposing trade participant for " + event.getTradeId()
+                );
                 return;
             }
 
