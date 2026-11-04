@@ -22,21 +22,30 @@ public class RemotePlayerTPRequestDeniedHandler implements NotificationHandler<R
 
     @Override
     public void handle(@NotNull RemotePlayerTPRequestDeniedEvent event) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-            final TPRequest request = event.getRequest();
-            final UUID requestSenderId = request.senderId();
-            tpRequestManager.removeTPRequest(request);
-            if (event.getTargetServer().equals(INSTANCE.getServerId())) {
-                final Player requestSender = Bukkit.getPlayer(requestSenderId);
-                if (requestSender == null) {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TP,
-                            "Tried to accept TP request on server where sender is offline"
-                    );
-                    return;
-                }
-                tpRequestManager.notifyAboutRequestDenied(request);
+        // The command also invokes this handler locally: keep its state changes immediate
+        // on the main thread, while scheduling RabbitMQ callbacks safely.
+        if (Bukkit.isPrimaryThread()) {
+            this.handleOnMainThread(event);
+            return;
+        }
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.handleOnMainThread(event)));
+    }
+
+    private void handleOnMainThread(@NotNull RemotePlayerTPRequestDeniedEvent event) {
+        final TPRequest request = event.getRequest();
+        final UUID requestSenderId = request.senderId();
+        tpRequestManager.removeTPRequest(request);
+        if (event.getTargetServer().equals(INSTANCE.getServerId())) {
+            final Player requestSender = Bukkit.getPlayer(requestSenderId);
+            if (requestSender == null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TP,
+                        "Tried to accept TP request on server where sender is offline"
+                );
+                return;
             }
-        }));
+            tpRequestManager.notifyAboutRequestDenied(request);
+        }
     }
 }
