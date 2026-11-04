@@ -42,7 +42,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.region.ForwardPlanetRegionUnlockListener.handleUnlock;
+import static com.planetrealms.skyblock.planet.remote.listener.player.region.ForwardPlanetRegionUnlockHandler.handleUnlock;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**

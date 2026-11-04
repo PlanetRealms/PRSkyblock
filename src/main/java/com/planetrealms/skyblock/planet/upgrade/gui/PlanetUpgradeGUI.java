@@ -39,7 +39,7 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.ForwardPlanetPlayerUpgradeListener.handleUpgrade;
+import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.ForwardPlanetPlayerUpgradeHandler.handleUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
