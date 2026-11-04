@@ -1,11 +1,10 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.bank;
 
-import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.bank.ForwardPlanetPlayerBankWithdrawEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,12 +14,12 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetPlayerBankWithdrawEvent.class)
-public class ForwardPlanetPlayerBankWithdrawListener implements PlanetEventRPCSubscriber<ForwardPlanetPlayerBankWithdrawEvent> {
+@PRRequestListener(ForwardPlanetPlayerBankWithdrawEvent.class)
+public class ForwardPlanetPlayerBankWithdrawHandler implements RequestHandler<ForwardPlanetPlayerBankWithdrawEvent, Boolean> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
-    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetPlayerBankWithdrawEvent event) {
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlanetPlayerBankWithdrawEvent event) {
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
 
@@ -30,19 +29,19 @@ public class ForwardPlanetPlayerBankWithdrawListener implements PlanetEventRPCSu
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not withdraw from bank for planet " + planetId + " because planet data is null in cache"
             );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+            return CompletableFuture.completedFuture(false);
         }
 
         try {
             final boolean success = planetData.withdrawFromBank(amount);
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, success));
+            return CompletableFuture.completedFuture(success);
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_EVENTS,
                     "Failed to withdraw from bank for planet " + planetId,
                     ex
             );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+            return CompletableFuture.completedFuture(false);
         }
     }
 }

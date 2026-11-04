@@ -1,12 +1,11 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.invite;
 
-import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
-import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteRemoveEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,12 +16,12 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.cmd.sub.PlanetDeInviteCmdExecutor.handleDeInvite;
 
-@PRRemoteListener(ForwardPlanetPlayerInviteRemoveEvent.class)
-public class ForwardPlanetPlayerInviteRemoveListener implements PlanetEventRPCSubscriber<ForwardPlanetPlayerInviteRemoveEvent> {
+@PRRequestListener(ForwardPlanetPlayerInviteRemoveEvent.class)
+public class ForwardPlanetPlayerInviteRemoveHandler implements RequestHandler<ForwardPlanetPlayerInviteRemoveEvent, Boolean> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
-    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetPlayerInviteRemoveEvent event) {
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlanetPlayerInviteRemoveEvent event) {
         final PlanetInvite invite = event.getInvite();
         final UUID planetId = event.getPlanetId();
 
@@ -32,19 +31,19 @@ public class ForwardPlanetPlayerInviteRemoveListener implements PlanetEventRPCSu
                     DebugSourceImpl.PLANET_INVITE,
                     "Could not handle remote invite remove for planet " + planetId + " because planet data is null in cache"
             );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+            return CompletableFuture.completedFuture(false);
         }
 
         try {
             final boolean success = handleDeInvite(planetData, invite);
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, success));
+            return CompletableFuture.completedFuture(success);
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_INVITE,
                     "Failed to handle remote invite remove for planet " + planetId,
                     ex
             );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+            return CompletableFuture.completedFuture(false);
         }
     }
 }
