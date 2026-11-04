@@ -1,10 +1,12 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.member;
 
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import java.util.concurrent.CompletableFuture;
+
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -18,13 +20,23 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.removePlanetFromPlaye
 import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlanetData;
 import static com.planetrealms.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.handlePlayerKick;
 
-@PRRemoteListener(ForwardPlanetMemberKickEvent.class)
-public class ForwardPlanetMemberKickListener implements PlanetEventSubscriber<ForwardPlanetMemberKickEvent> {
+@PRRequestListener(ForwardPlanetMemberKickEvent.class)
+public class ForwardPlanetMemberKickHandler implements RequestHandler<ForwardPlanetMemberKickEvent, Boolean> {
+
+    @Override
+    public CompletableFuture<Boolean> handle(ForwardPlanetMemberKickEvent request) {
+        try {
+            this.execute(request);
+            return CompletableFuture.completedFuture(true);
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    @Override
-    public void onEventInternal(@NotNull ForwardPlanetMemberKickEvent event) {
+    private void execute(@NotNull ForwardPlanetMemberKickEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final UUID targetId = event.getKickedPlayerId();

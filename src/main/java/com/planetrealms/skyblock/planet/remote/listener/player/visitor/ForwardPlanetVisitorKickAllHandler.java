@@ -1,11 +1,13 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.visitor;
 
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import java.util.concurrent.CompletableFuture;
+
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickAllCmdExecutor;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.visitor.ForwardPlanetVisitorKickAllEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,12 +16,22 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetVisitorKickAllEvent.class)
-public class ForwardPlanetVisitorKickAllListener implements PlanetEventSubscriber<ForwardPlanetVisitorKickAllEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+@PRRequestListener(ForwardPlanetVisitorKickAllEvent.class)
+public class ForwardPlanetVisitorKickAllHandler implements RequestHandler<ForwardPlanetVisitorKickAllEvent, Boolean> {
 
     @Override
-    public void onEventInternal(@NotNull ForwardPlanetVisitorKickAllEvent event) {
+    public CompletableFuture<Boolean> handle(ForwardPlanetVisitorKickAllEvent request) {
+        try {
+            this.execute(request);
+            return CompletableFuture.completedFuture(true);
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+
+    private void execute(@NotNull ForwardPlanetVisitorKickAllEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 

@@ -1,11 +1,13 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.visitor;
 
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import java.util.concurrent.CompletableFuture;
+
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.visitor.ForwardPlanetVisitorKickEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -17,12 +19,22 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetVisitorKickEvent.class)
-public class ForwardPlanetVisitorKickListener implements PlanetEventSubscriber<ForwardPlanetVisitorKickEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+@PRRequestListener(ForwardPlanetVisitorKickEvent.class)
+public class ForwardPlanetVisitorKickHandler implements RequestHandler<ForwardPlanetVisitorKickEvent, Boolean> {
 
     @Override
-    public void onEventInternal(@NotNull ForwardPlanetVisitorKickEvent event) {
+    public CompletableFuture<Boolean> handle(ForwardPlanetVisitorKickEvent request) {
+        try {
+            this.execute(request);
+            return CompletableFuture.completedFuture(true);
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+
+    private void execute(@NotNull ForwardPlanetVisitorKickEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final UUID visitorId = event.getKickedVisitorId();

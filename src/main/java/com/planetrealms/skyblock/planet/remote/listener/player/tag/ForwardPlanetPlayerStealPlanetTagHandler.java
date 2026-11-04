@@ -1,13 +1,15 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.tag;
 
+import java.util.concurrent.CompletableFuture;
+
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetStealPlanetTagEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import net.kyori.adventure.text.Component;
@@ -23,14 +25,24 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
-@PRRemoteListener(ForwardPlanetStealPlanetTagEvent.class)
-public class ForwardPlanetPlayerStealPlanetTagListener implements PlanetEventSubscriber<ForwardPlanetStealPlanetTagEvent> {
+@PRRequestListener(ForwardPlanetStealPlanetTagEvent.class)
+public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<ForwardPlanetStealPlanetTagEvent, Boolean> {
+
+    @Override
+    public CompletableFuture<Boolean> handle(ForwardPlanetStealPlanetTagEvent request) {
+        try {
+            this.execute(request);
+            return CompletableFuture.completedFuture(true);
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
-    @Override
-    public void onEventInternal(@NotNull ForwardPlanetStealPlanetTagEvent event) {
+    private void execute(@NotNull ForwardPlanetStealPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);

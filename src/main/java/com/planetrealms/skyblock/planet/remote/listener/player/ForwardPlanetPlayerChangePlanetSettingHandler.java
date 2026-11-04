@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.remote.listener.player;
 
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import java.util.concurrent.CompletableFuture;
+
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.ForwardPlanetPlayerChangePlanetSettingEvent;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.setttings.impl.BooleanSettings;
@@ -14,13 +16,23 @@ import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetPlayerChangePlanetSettingEvent.class)
-public class ForwardPlanetPlayerChangePlanetSettingListener
-        implements PlanetEventSubscriber<ForwardPlanetPlayerChangePlanetSettingEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+@PRRequestListener(ForwardPlanetPlayerChangePlanetSettingEvent.class)
+public class ForwardPlanetPlayerChangePlanetSettingHandler
+        implements RequestHandler<ForwardPlanetPlayerChangePlanetSettingEvent, Boolean> {
 
     @Override
-    public void onEventInternal(@NotNull ForwardPlanetPlayerChangePlanetSettingEvent event) {
+    public CompletableFuture<Boolean> handle(ForwardPlanetPlayerChangePlanetSettingEvent request) {
+        try {
+            this.execute(request);
+            return CompletableFuture.completedFuture(true);
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+
+    private void execute(@NotNull ForwardPlanetPlayerChangePlanetSettingEvent event) {
         final PlanetInstance planet = planetManager.get(event.getPlanetId());
         if (planet == null)
             return;

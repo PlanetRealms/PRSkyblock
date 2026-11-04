@@ -1,11 +1,13 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.points;
 
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import java.util.concurrent.CompletableFuture;
+
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.points.gui.PlanetPointsGUI;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.points.ForwardPlanetPlayerPurchasePointEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,12 +16,22 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetPlayerPurchasePointEvent.class)
-public class ForwardPlanetPlayerPurchasePointListener implements PlanetEventSubscriber<ForwardPlanetPlayerPurchasePointEvent> {
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+@PRRequestListener(ForwardPlanetPlayerPurchasePointEvent.class)
+public class ForwardPlanetPlayerPurchasePointHandler implements RequestHandler<ForwardPlanetPlayerPurchasePointEvent, Boolean> {
 
     @Override
-    public void onEventInternal(@NotNull ForwardPlanetPlayerPurchasePointEvent event) {
+    public CompletableFuture<Boolean> handle(ForwardPlanetPlayerPurchasePointEvent request) {
+        try {
+            this.execute(request);
+            return CompletableFuture.completedFuture(true);
+        } catch (Exception error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+
+    private void execute(@NotNull ForwardPlanetPlayerPurchasePointEvent event) {
         final UUID planetId = event.getPlanetId();
 
         final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
