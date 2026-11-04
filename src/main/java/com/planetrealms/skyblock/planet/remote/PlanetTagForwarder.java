@@ -31,8 +31,11 @@ public final class PlanetTagForwarder {
             return CompletableFuture.completedFuture(true);
         }
 
-        return INSTANCE.getRemoteEventBus()
-                .postToServerAndWaitForResponse(new ForwardPlanetSetPlanetTagEvent(planetId, tag), server)
+        return INSTANCE.getCommunicator()
+                .forward(
+                        server,
+                        new ForwardPlanetSetPlanetTagEvent(planetId, tag)
+                )
                 .thenApply(success -> {
                     if (Boolean.TRUE.equals(success))
                         planetDataManager.setCachedPlanetTag(planetId, tag);
