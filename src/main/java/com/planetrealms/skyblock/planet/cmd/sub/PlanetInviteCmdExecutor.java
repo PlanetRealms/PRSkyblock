@@ -17,7 +17,6 @@ import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetI
 import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteSentEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -40,7 +39,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
-    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -103,16 +101,11 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData,
                                 targetPlayerId
                         )) return;
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServerAndWaitForResponse(
-                                        new ForwardPlanetPlayerInviteSentEvent(
+                        INSTANCE.getCommunicator().forward(server, new ForwardPlanetPlayerInviteSentEvent(
                                                 remotePlanetData.getPlanetId(),
                                                 playerId,
                                                 invite
-                                        ),
-                                        server
-                                )
+                                        ))
                                 .thenAccept(result -> {
                                     if (result)
                                         PLANET_INVITES_MANAGER.addToCache(invite);
@@ -300,13 +293,10 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         // if the recipient is on another server, send a remote event to that server so it can update the invites cache
         // for that player and show the invite if they are online
         if (!INSTANCE.getServerId().equals(targetServer) && targetServer != null)
-            REMOTE_EVENT_BUS.postToServer(
-                    new RemotePlanetInviteModificationEvent(
+            INSTANCE.getCommunicator().send(targetServer, new RemotePlanetInviteModificationEvent(
                             invite.getSenderId(),
                             invite,
                             RemotePlanetInviteModificationEvent.ModificationType.ADDITION
-                    ),
-                    targetServer
-            );
+                    ));
     }
 }

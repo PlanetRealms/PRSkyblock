@@ -2,8 +2,6 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.event.bus.EventBus;
-import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -15,10 +13,10 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
 import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent;
+import com.planetrealms.skyblock.planet.remote.listener.player.member.ForwardPlanetMemberKickHandler;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -42,8 +40,6 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
-    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
-    private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
@@ -104,10 +100,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
-                        REMOTE_EVENT_BUS.postToServerAndWaitForResponse(
-                                        new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLANET),
-                                        server
-                                )
+                        INSTANCE.getCommunicator().forward(server, new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLANET))
                                 .exceptionally(ex -> {
                                     DEBUG_LOGGER.error(
                                             DebugSourceImpl.PLANET_INSTANCE,
@@ -253,12 +246,9 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     ) {
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
         if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
-            LOCAL_EVENT_BUS.post(new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
+            new ForwardPlanetMemberKickHandler().handle(new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
         else
-            REMOTE_EVENT_BUS.postToServerAndWaitForResponse(
-                    new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER),
-                    targetPlayerServer
-            );
+            INSTANCE.getCommunicator().forward(targetPlayerServer, new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
 
         // new set cuz I need it to be modifiable
         final Set<UUID> filteredMembers = new HashSet<>(members);

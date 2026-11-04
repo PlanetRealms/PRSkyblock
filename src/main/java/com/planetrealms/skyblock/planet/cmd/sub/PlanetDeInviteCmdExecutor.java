@@ -2,8 +2,6 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.event.bus.EventBus;
-import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -12,11 +10,11 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
+import com.planetrealms.skyblock.planet.remote.listener.player.invite.RemotePlanetInviteModificationHandler;
 import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteRemoveEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -40,8 +38,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
-    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
-    private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -77,16 +73,11 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                             SOUNDS.get("planet-sent-invite-not-found").play(sender);
                             return;
                         }
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServerAndWaitForResponse(
-                                new ForwardPlanetPlayerInviteRemoveEvent(
+                        INSTANCE.getCommunicator().forward(server, new ForwardPlanetPlayerInviteRemoveEvent(
                                         remotePlanetData.getPlanetId(),
                                         playerId,
                                         invite
-                                ),
-                                server
-                        ).thenAccept(result -> {
+                                )).thenAccept(result -> {
                             if (result)
                                 PLANET_INVITES_MANAGER.removeFromCache(invite);
                         });
@@ -156,13 +147,13 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
 
         if (senderOnLocal || targetOnLocal)
-            LOCAL_EVENT_BUS.post(event);
+            new RemotePlanetInviteModificationHandler().handle(event);
 
         // remote: post to sender server and recipient server, avoid double-posting if same server
-        if (senderServer != null)
-            REMOTE_EVENT_BUS.postToServer(event, senderServer);
-        if (targetServer != null && !targetServer.equals(senderServer))
-            REMOTE_EVENT_BUS.postToServer(event, targetServer);
+        if (senderServer != null && !senderServer.equals(localServerId))
+            INSTANCE.getCommunicator().send(senderServer, event);
+        if (targetServer != null && !targetServer.equals(senderServer) && !targetServer.equals(localServerId))
+            INSTANCE.getCommunicator().send(targetServer, event);
 
         return true;
     }
