@@ -1,11 +1,10 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.tag;
 
-import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetSetPlanetTagEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,12 +14,12 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetSetPlanetTagEvent.class)
-public class ForwardPlanetSetPlanetTagListener implements PlanetEventRPCSubscriber<ForwardPlanetSetPlanetTagEvent> {
+@PRRequestListener(ForwardPlanetSetPlanetTagEvent.class)
+public class ForwardPlanetSetPlanetTagHandler implements RequestHandler<ForwardPlanetSetPlanetTagEvent, Boolean> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
-    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetSetPlanetTagEvent event) {
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlanetSetPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
         final String tag = event.getTag();
 
@@ -30,10 +29,10 @@ public class ForwardPlanetSetPlanetTagListener implements PlanetEventRPCSubscrib
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not set planet tag for planet " + planetId + " because planet data is null in cache"
             );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+            return CompletableFuture.completedFuture(false);
         }
 
         planetDataManager.setPlanetTag(planetData, tag);
-        return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+        return CompletableFuture.completedFuture(true);
     }
 }

@@ -1,10 +1,9 @@
 package com.planetrealms.skyblock.planet.remote.listener.player.region;
 
-import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
-import com.planetrealms.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.event.player.region.ForwardPlanetRegionUnlockEvent;
 import com.planetrealms.toolkit.task.Tasks;
@@ -17,15 +16,15 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlanetRegionUnlockEvent.class)
-public final class ForwardPlanetRegionUnlockListener implements PlanetEventRPCSubscriber<ForwardPlanetRegionUnlockEvent> {
+@PRRequestListener(ForwardPlanetRegionUnlockEvent.class)
+public final class ForwardPlanetRegionUnlockHandler implements RequestHandler<ForwardPlanetRegionUnlockEvent, RemotePlanetData> {
 
     @Override
-    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(
+    public @NotNull CompletableFuture<RemotePlanetData> handle(
             @NotNull ForwardPlanetRegionUnlockEvent event
     ) {
         return handleUnlock(event.getPlayerId(), event.getPlanetId(), event.getRegionId())
-                .<RPCResponse<?>>thenApply(result -> RPCResponse.forEvent(event, result))
+                .<RemotePlanetData>thenApply(result -> result)
                 .exceptionally(error -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_UPGRADES,
@@ -33,7 +32,7 @@ public final class ForwardPlanetRegionUnlockListener implements PlanetEventRPCSu
                                     + " for planet " + event.getPlanetId(),
                             error
                     );
-                    return RPCResponse.forEvent(event, null);
+                    return null;
                 });
     }
 

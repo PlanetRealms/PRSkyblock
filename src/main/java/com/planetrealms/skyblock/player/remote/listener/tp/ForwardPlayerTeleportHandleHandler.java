@@ -1,11 +1,10 @@
 package com.planetrealms.skyblock.player.remote.listener.tp;
 
-import com.planetrealms.event.impl.rabbitmq.rpc.RPCResponse;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.remote.event.tp.ForwardPlayerTeleportHandleEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.server.remote.ForwardRPCRequestSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -13,22 +12,22 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(ForwardPlayerTeleportHandleEvent.class)
-public class ForwardPlayerTeleportHandleListener implements ForwardRPCRequestSubscriber<ForwardPlayerTeleportHandleEvent> {
+@PRRequestListener(ForwardPlayerTeleportHandleEvent.class)
+public class ForwardPlayerTeleportHandleHandler implements RequestHandler<ForwardPlayerTeleportHandleEvent, Boolean> {
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @Override
-    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlayerTeleportHandleEvent event) {
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlayerTeleportHandleEvent event) {
         try {
             this.teleportManager.addTeleportData(event.getPlayerId(), event.getTeleportData());
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
+            return CompletableFuture.completedFuture(true);
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TP,
                     "Failed to process ForwardPlayerTeleportHandleEvent for player: " + event.getPlayerId(),
                     ex
             );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+            return CompletableFuture.completedFuture(false);
         }
     }
 }
