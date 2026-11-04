@@ -8,7 +8,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
@@ -33,7 +33,7 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PRSounds sound = INSTANCE.getSounds();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
 
     private final @NotNull ItemStack item;
     private final long price;
@@ -75,7 +75,7 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
 
                     final ItemStack removedItem = this.item.clone();
                     this.item.setAmount(0);
-                    this.auctionHouseManager.addItemAsync(auctionHouseItem).thenAccept(created ->
+                    this.auctionHouseManager.addItem(auctionHouseItem).thenAccept(created ->
                             this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                                 if (created) {
                                     player.sendMessage(ColorUtils.color(

@@ -11,6 +11,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class DownstreamAuctionHistoryRemoveListener implements ProtocolEventSubscriber<DownstreamAuctionHistoryRemoveEvent> {
     @Override
     public void onEventInternal(@NotNull DownstreamAuctionHistoryRemoveEvent event) {
-        INSTANCE.getAuctionHistoryManager().removeFromCache(event.getAuctionId());
+        INSTANCE.getAuctionHistoryManager().remove(event.getAuctionId());
     }
 }

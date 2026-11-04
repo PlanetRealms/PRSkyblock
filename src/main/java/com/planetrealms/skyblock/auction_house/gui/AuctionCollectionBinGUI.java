@@ -8,7 +8,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -43,7 +42,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
     private final PRSounds sounds = INSTANCE.getSounds();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
 
     private final @NotNull PRPlayer player;
 
@@ -144,48 +143,43 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                 unavailableIds.add(item.getAuctionId());
         }
 
-        final Consumer<Set<UUID>> onClaim = claimedIds -> {
-            final List<ItemStack> claimedItems = new ArrayList<>();
-            final List<UUID> failedIds = new ArrayList<>(unavailableIds);
+        this.auctionHouseManager.claimExpiredItems(this.player.getPlayerId(), proxyItems.keySet())
+                .thenAccept(claimedIds -> {
+                    final List<ItemStack> claimedItems = new ArrayList<>();
+                    final List<UUID> failedIds = new ArrayList<>(unavailableIds);
 
-            for (AuctionHouseItem item : legacyItems) {
-                this.player.removeExpiredItem(item);
-                claimedItems.add(item.getItemStack());
-            }
+                    for (AuctionHouseItem item : legacyItems) {
+                        this.player.removeExpiredItem(item);
+                        claimedItems.add(item.getItemStack());
+                    }
 
-            for (AuctionHouseItem item : proxyItems.values()) {
-                if (claimedIds.contains(item.getAuctionId())) {
-                    // An old player-data claim may reference the same auction after migration.
-                    this.player.removeExpiredItem(item);
-                    claimedItems.add(item.getItemStack());
-                } else
-                    failedIds.add(item.getAuctionId());
-            }
+                    for (AuctionHouseItem item : proxyItems.values()) {
+                        if (claimedIds.contains(item.getAuctionId())) {
+                            // An old player-data claim may reference the same auction after migration.
+                            this.player.removeExpiredItem(item);
+                            claimedItems.add(item.getItemStack());
+                        } else
+                            failedIds.add(item.getAuctionId());
+                    }
 
-            this.deliverClaimedItems(player, claimedItems);
-            if (notifySuccess && !claimedItems.isEmpty())
-                player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
+                    this.deliverClaimedItems(player, claimedItems);
+                    if (notifySuccess && !claimedItems.isEmpty())
+                        player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
 
-            if (!failedIds.isEmpty())
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.AUCTION_HOUSE,
-                        player,
-                        "Failed to claim expired auctions " + failedIds + " for player " + player.getUniqueId()
-                );
-        };
-
-        if (proxyItems.isEmpty()) {
-            onClaim.accept(Set.of());
-            return;
-        }
-
-        this.auctionHouseManager.claimExpiredItemsAsync(this.player.getPlayerId(), proxyItems.keySet(), onClaim);
+                    if (!failedIds.isEmpty())
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.AUCTION_HOUSE,
+                                player,
+                                "Failed to claim expired auctions " + failedIds + " for player " + player.getUniqueId()
+                        );
+                });
     }
 
-    /** If inventory changes while the RPC is in flight, store any leftovers in lost items. */
+    /**
+     * If inventory changes while the RPC is in flight, store any leftovers in lost items.
+     */
     private void deliverClaimedItems(@NotNull Player player, @NotNull List<ItemStack> items) {
-        if (items.isEmpty())
-            return;
+        if (items.isEmpty()) return;
 
         if (!player.isOnline()) {
             this.player.addLostItems(items);

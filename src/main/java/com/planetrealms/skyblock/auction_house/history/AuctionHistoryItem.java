@@ -16,7 +16,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
 public class AuctionHistoryItem {
-    private static final int EXPIRE_TIME = AuctionHouseConfig.KEEP_HISTORY_TIME.get();
     private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
     private final ProtocolAuctionHistoryItem data;
@@ -55,7 +54,7 @@ public class AuctionHistoryItem {
     }
 
     public boolean isExpired() {
-        return System.currentTimeMillis() - this.getSoldTimestamp() > EXPIRE_TIME;
+        return System.currentTimeMillis() - this.getSoldTimestamp() > AuctionHouseConfig.KEEP_HISTORY_TIME.get();
     }
 
     public String getFormattedPrice() {

@@ -56,12 +56,12 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
         this.setButton(
                 this.staticPane,
                 "accept",
-                new TagResolver[] {
+                new TagResolver[]{
                         Placeholder.parsed("price", this.item.getFormattedPrice())
                 },
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
 
@@ -81,7 +81,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    INSTANCE.getAuctionHouseManager().purchaseItemAsync(this.item, player.getUniqueId(), result -> {
+                    INSTANCE.getAuctionHouseManager().purchaseItem(this.item, player.getUniqueId()).thenAccept(result -> {
                         if (result) {
                             final EconomyContext playerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_PURCHASE);
                             economyType.withdraw(player.getUniqueId(), playerContext, price);
@@ -145,7 +145,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sound.get("auction-house-click").play(player);
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
                 }

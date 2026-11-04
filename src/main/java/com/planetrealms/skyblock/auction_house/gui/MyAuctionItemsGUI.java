@@ -8,7 +8,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
@@ -35,7 +35,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class MyAuctionItemsGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;
@@ -120,7 +120,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    this.auctionHouseManager.removeItemAsync(item, result -> {
+                    this.auctionHouseManager.removeItem(item).thenAccept(result -> {
                         if (result) {
                             this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
