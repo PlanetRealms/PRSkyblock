@@ -1,10 +1,10 @@
 package com.planetrealms.skyblock.server.remote.listener;
 
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRNotificationListener;
+import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import com.planetrealms.skyblock.server.remote.event.RemoteServerStopEvent;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
@@ -18,17 +18,17 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemoteServerStopEvent.class)
-public class RemoteServerStopListener implements SkyblockRemoteEventSubscriber<RemoteServerStopEvent> {
+@PRNotificationListener(RemoteServerStopEvent.class)
+public class RemoteServerStopHandler implements NotificationHandler<RemoteServerStopEvent> {
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEventInternal(@NotNull RemoteServerStopEvent event)  {
+    public void handle(@NotNull RemoteServerStopEvent event)  {
         this.handleRemoteTradeCancel(event);
 
-        final String instance = event.getOriginServerId();
+        final String instance = event.getOriginInstanceId();
 
         this.remoteServerManager.remove(instance);
         this.remotePlanetManager.remove(instance);
@@ -50,7 +50,7 @@ public class RemoteServerStopListener implements SkyblockRemoteEventSubscriber<R
                                     if (!cancelled)
                                         DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
                                                 "Could not cancel trade " + trade.getTradeId()
-                                                        + " after server " + event.getOriginServerId() + " stopped");
+                                                        + " after server " + event.getOriginInstanceId() + " stopped");
                                 });
                     });
         }));

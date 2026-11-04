@@ -1,13 +1,13 @@
 package com.planetrealms.skyblock.server.remote.listener;
 
 import com.google.common.collect.BiMap;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRNotificationListener;
+import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import com.planetrealms.skyblock.server.remote.event.RemoteServerUpdateDataEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,16 +15,16 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemoteServerUpdateDataEvent.class)
-public class RemoteServerUpdateDataListener implements SkyblockRemoteEventSubscriber<RemoteServerUpdateDataEvent> {
+@PRNotificationListener(RemoteServerUpdateDataEvent.class)
+public class RemoteServerUpdateDataHandler implements NotificationHandler<RemoteServerUpdateDataEvent> {
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
     @Override
-    public void onEventInternal(@NotNull RemoteServerUpdateDataEvent event) {
-        final String originServerId = event.getOriginServerId();
+    public void handle(@NotNull RemoteServerUpdateDataEvent event) {
+        final String originServerId = event.getOriginInstanceId();
         // First, handle the remote server data.
         this.remoteServerManager.add(originServerId, event.getServerData());
 
