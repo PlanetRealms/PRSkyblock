@@ -5,6 +5,7 @@ import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.player.tp.TPRequest;
+import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -15,11 +16,11 @@ public class RemotePlayerTPARequestHandler implements NotificationHandler<Remote
 
     @Override
     public void handle(@NotNull RemotePlayerTPARequestEvent event) {
-        final TPRequest request = event.getTpRequest();
-
-        tpRequestManager.addTPRequest(request);
-
-        if (event.getTargetServer().equals(INSTANCE.getServerId()))
-            tpRequestManager.notifyAboutRequestReceived(request);
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+            final TPRequest request = event.getTpRequest();
+            tpRequestManager.addTPRequest(request);
+            if (event.getTargetServer().equals(INSTANCE.getServerId()))
+                tpRequestManager.notifyAboutRequestReceived(request);
+        }));
     }
 }

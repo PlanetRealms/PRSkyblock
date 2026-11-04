@@ -52,7 +52,7 @@ public class PlayerTPRequestManager {
     }
 
     private void runExpiryTask() {
-        taskScheduler.schedule(Tasks.timerAsync(INSTANCE, 2L, 2L, ctx -> {
+        taskScheduler.schedule(Tasks.timer(INSTANCE, 2L, 2L, ctx -> {
             final long now = System.currentTimeMillis();
             final Set<UUID> toRemove = new HashSet<>();
             for (Map.Entry<UUID, List<TPRequest>> entry : pendingRequests.entrySet()) {

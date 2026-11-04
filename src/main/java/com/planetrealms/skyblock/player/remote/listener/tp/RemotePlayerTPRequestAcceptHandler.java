@@ -8,6 +8,7 @@ import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.player.tp.TPRequest;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -21,21 +22,21 @@ public class RemotePlayerTPRequestAcceptHandler implements NotificationHandler<R
 
     @Override
     public void handle(@NotNull RemotePlayerTPRequestAcceptEvent event) {
-        final TPRequest request = event.getRequest();
-        final UUID requestSenderId = request.senderId();
-
-        tpRequestManager.removeTPRequest(request);
-
-        if (event.getTargetServer().equals(INSTANCE.getServerId())) {
-            final Player requestSender = Bukkit.getPlayer(requestSenderId);
-            if (requestSender == null) {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLAYER_TP,
-                        "Tried to accept TP request on server where sender is offline"
-                );
-                return;
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+            final TPRequest request = event.getRequest();
+            final UUID requestSenderId = request.senderId();
+            tpRequestManager.removeTPRequest(request);
+            if (event.getTargetServer().equals(INSTANCE.getServerId())) {
+                final Player requestSender = Bukkit.getPlayer(requestSenderId);
+                if (requestSender == null) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_TP,
+                            "Tried to accept TP request on server where sender is offline"
+                    );
+                    return;
+                }
+                tpRequestManager.notifyAboutRequestAccepted(request);
             }
-            tpRequestManager.notifyAboutRequestAccepted(request);
-        }
+        }));
     }
 }
