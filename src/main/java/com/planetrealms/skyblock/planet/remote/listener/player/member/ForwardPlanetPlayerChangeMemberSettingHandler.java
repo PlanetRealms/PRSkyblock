@@ -19,8 +19,7 @@ public class ForwardPlanetPlayerChangeMemberSettingHandler
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetPlayerChangeMemberSettingEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -28,15 +27,16 @@ public class ForwardPlanetPlayerChangeMemberSettingHandler
 
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    private void execute(@NotNull ForwardPlanetPlayerChangeMemberSettingEvent event) {
+    private boolean execute(@NotNull ForwardPlanetPlayerChangeMemberSettingEvent event) {
         final PlanetData planetData = planetDataManager.getFromCache(event.getPlanetId());
         if (planetData == null)
-            return;
+            return false;
 
         final PlanetMember member = planetData.getMembers().get(event.getMemberId());
         if (member == null)
-            return;
+            return false;
 
         member.getSettings().getSetting(event.getSetting()).setValue(event.getValue());
+        return true;
     }
 }

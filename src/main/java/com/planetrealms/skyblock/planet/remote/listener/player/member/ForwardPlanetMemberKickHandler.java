@@ -26,8 +26,7 @@ public class ForwardPlanetMemberKickHandler implements RequestHandler<ForwardPla
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetMemberKickEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -36,7 +35,7 @@ public class ForwardPlanetMemberKickHandler implements RequestHandler<ForwardPla
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    private void execute(@NotNull ForwardPlanetMemberKickEvent event) {
+    private boolean execute(@NotNull ForwardPlanetMemberKickEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final UUID targetId = event.getKickedPlayerId();
@@ -50,7 +49,7 @@ public class ForwardPlanetMemberKickHandler implements RequestHandler<ForwardPla
                             DebugSourceImpl.PLANET_EVENTS,
                             "Could not remove planet " + planetId + " from player " + targetId + " because player data is null in cache"
                     );
-                    return;
+                    return false;
                 }
                 removePlanetFromPlayerData(
                         targetPlayer,
@@ -64,7 +63,7 @@ public class ForwardPlanetMemberKickHandler implements RequestHandler<ForwardPla
                             DebugSourceImpl.PLANET_EVENTS,
                             "Could not kick player " + targetId + " from planet " + planetId + " because planet data is null in cache"
                     );
-                    return;
+                    return false;
                 }
                 // if the planet instance is handled here, we can remove the player from the planet data here
                 removePlayerFromPlanetData(
@@ -79,5 +78,6 @@ public class ForwardPlanetMemberKickHandler implements RequestHandler<ForwardPla
                 );
             }
         }
+        return true;
     }
 }

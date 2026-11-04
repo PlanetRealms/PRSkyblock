@@ -22,8 +22,7 @@ public class ForwardPlanetVisitorUnBanHandler implements RequestHandler<ForwardP
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetVisitorUnBanEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -31,7 +30,7 @@ public class ForwardPlanetVisitorUnBanHandler implements RequestHandler<ForwardP
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
-    private void execute(@NotNull ForwardPlanetVisitorUnBanEvent event) {
+    private boolean execute(@NotNull ForwardPlanetVisitorUnBanEvent event) {
         final UUID planetId = event.getPlanetId();
         final UUID visitorId = event.getUnbannedVisitorId();
         final UUID senderId = event.getPlayerId();
@@ -45,9 +44,10 @@ public class ForwardPlanetVisitorUnBanHandler implements RequestHandler<ForwardP
                             planetId
                     )
             );
-            return;
+            return false;
         }
 
         PlanetVisitorUnBanCmdExecutor.handleVisitorUnBan(planetInstance, senderId, visitorId);
+        return true;
     }
 }

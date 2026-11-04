@@ -22,8 +22,7 @@ public class ForwardPlanetVisitorKickAllHandler implements RequestHandler<Forwar
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetVisitorKickAllEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -31,7 +30,7 @@ public class ForwardPlanetVisitorKickAllHandler implements RequestHandler<Forwar
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
-    private void execute(@NotNull ForwardPlanetVisitorKickAllEvent event) {
+    private boolean execute(@NotNull ForwardPlanetVisitorKickAllEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
@@ -41,12 +40,13 @@ public class ForwardPlanetVisitorKickAllHandler implements RequestHandler<Forwar
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not kick all visitors from planet " + planetId + " because planet instance is null in cache"
             );
-            return;
+            return false;
         }
 
         PlanetVisitorKickAllCmdExecutor.handleKickAll(
                 planetInstance,
                 playerId
         );
+        return true;
     }
 }

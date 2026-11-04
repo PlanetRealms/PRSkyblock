@@ -21,8 +21,7 @@ public class ForwardPlanetPointsModifyHandler implements RequestHandler<ForwardP
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetPointsModifyEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -30,7 +29,7 @@ public class ForwardPlanetPointsModifyHandler implements RequestHandler<ForwardP
 
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    private void execute(@NotNull ForwardPlanetPointsModifyEvent event) {
+    private boolean execute(@NotNull ForwardPlanetPointsModifyEvent event) {
         final UUID planetId = event.getPlanetId();
         final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
         if (planetData == null) {
@@ -38,9 +37,10 @@ public class ForwardPlanetPointsModifyHandler implements RequestHandler<ForwardP
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not modify points for planet " + planetId + " because planet data is null in cache"
             );
-            return;
+            return false;
         }
 
         planetData.addPoints(event.getSourceType(), event.getContext());
+        return true;
     }
 }

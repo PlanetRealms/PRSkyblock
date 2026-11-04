@@ -22,8 +22,7 @@ public class ForwardPlanetPlayerLeaveHandler implements RequestHandler<ForwardPl
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetPlayerLeaveEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -31,7 +30,7 @@ public class ForwardPlanetPlayerLeaveHandler implements RequestHandler<ForwardPl
 
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    private void execute(@NotNull ForwardPlanetPlayerLeaveEvent event) {
+    private boolean execute(@NotNull ForwardPlanetPlayerLeaveEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
@@ -42,9 +41,10 @@ public class ForwardPlanetPlayerLeaveHandler implements RequestHandler<ForwardPl
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not handle player leave for planet " + planetId + " because planet data is null in cache"
             );
-            return;
+            return false;
         }
 
         handlePlayerLeavePlanet(planetData, playerId);
+        return true;
     }
 }

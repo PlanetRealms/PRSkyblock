@@ -31,8 +31,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetStealPlanetTagEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -42,7 +41,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
-    private void execute(@NotNull ForwardPlanetStealPlanetTagEvent event) {
+    private boolean execute(@NotNull ForwardPlanetStealPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
@@ -51,7 +50,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not handle steal tag for planet " + planetId + " because planet data is null in cache"
             );
-            return;
+            return false;
         }
 
         planetDataManager.setPlanetTag(planetData, null);
@@ -60,6 +59,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
                 planetData.getMembersUUIDs(true),
                 event.getOtherPlanetId()
         );
+        return true;
     }
 
     private void notifyMembersAboutTagSteal(

@@ -22,8 +22,7 @@ public class ForwardPlanetVisitorBanHandler implements RequestHandler<ForwardPla
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetVisitorBanEvent request) {
         try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(this.execute(request));
         } catch (Exception error) {
             return CompletableFuture.failedFuture(error);
         }
@@ -31,7 +30,7 @@ public class ForwardPlanetVisitorBanHandler implements RequestHandler<ForwardPla
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
-    private void execute(@NotNull ForwardPlanetVisitorBanEvent event) {
+    private boolean execute(@NotNull ForwardPlanetVisitorBanEvent event) {
         final UUID planetId = event.getPlanetId();
         final UUID visitorId = event.getBannedVisitorId();
         final UUID senderId = event.getPlayerId();
@@ -45,9 +44,10 @@ public class ForwardPlanetVisitorBanHandler implements RequestHandler<ForwardPla
                             planetId
                     )
             );
-            return;
+            return false;
         }
 
         PlanetVisitorBanCmdExecutor.handleVisitorBan(planetInstance, senderId, visitorId);
+        return true;
     }
 }
