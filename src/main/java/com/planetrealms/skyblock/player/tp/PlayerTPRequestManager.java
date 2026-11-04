@@ -11,7 +11,9 @@ import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestAcceptEvent;
+import com.planetrealms.skyblock.player.remote.listener.tp.RemotePlayerTPRequestAcceptHandler;
 import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
+import com.planetrealms.skyblock.player.remote.listener.tp.RemotePlayerTPRequestDeniedHandler;
 import com.planetrealms.skyblock.player.tp.TPRequest.Type;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -169,8 +171,7 @@ public class PlayerTPRequestManager {
 
         var event = new RemotePlayerTPRequestAcceptEvent(targetId, request, senderServer);
 
-        final var localEventBus = INSTANCE.getLocalEventBus();
-        localEventBus.post(event);
+        new RemotePlayerTPRequestAcceptHandler().handle(event);
 
         final var communicator = INSTANCE.getCommunicator();
         communicator.broadcast(event);
@@ -223,8 +224,7 @@ public class PlayerTPRequestManager {
 
         final var event = new RemotePlayerTPRequestDeniedEvent(senderId, request, senderServer);
 
-        final var localEventBus = INSTANCE.getLocalEventBus();
-        localEventBus.post(event);
+        new RemotePlayerTPRequestDeniedHandler().handle(event);
 
         final var communicator = INSTANCE.getCommunicator();
         communicator.broadcast(event);

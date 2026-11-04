@@ -21,6 +21,8 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.PRProtocolPlatform;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.protocol.communication.server.ServerShutdownNotification;
+import com.planetrealms.skyblock.server.remote.event.RemoteServerStartEvent;
+import com.planetrealms.skyblock.server.remote.event.RemoteServerStopEvent;
 import com.planetrealms.protocol.annotation.reflection.PRCommunicationReflection;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.protocol.server.ProtocolServerType;
@@ -277,18 +279,25 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                         );
                         this.communicator.startListening(this.backendCommunicationQueue, this.proxyCommunicationQueue);
                     } catch (Exception exception) {
-                        DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ,
-                                "Failed to register/start backend communication", exception);
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.RABBITMQ,
+                                "Failed to register/start backend communication",
+                                exception
+                        );
                         Bukkit.getPluginManager().disablePlugin(this);
                         return;
                     }
 
-                    // TODO communication migration part 4: replace the former
-                    // RemoteServerStartEvent broadcast with a typed RemoteEvent notification.
+                    // Publish backend discovery only after the consumer and handlers are ready.
+                    this.communicator.broadcast(new RemoteServerStartEvent(ProtocolServerData.build()));
                     this.serverStartupManager.informServerStartup();
                 }));
         }).exceptionally(throwable -> {
-            DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.RABBITMQ,
+                    "Failed to initialize message queue",
+                    throwable
+            );
             return null;
         });
 
@@ -313,10 +322,10 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet());
 
-        // TODO communication migration part 4: broadcast a typed backend
-        // shutdown notification so the other Skyblock instances evict this server.
-        if (this.communicator != null)
+        if (this.communicator != null) {
+            this.communicator.broadcast(new RemoteServerStopEvent(players));
             this.communicator.notifyProxy(new ServerShutdownNotification(players));
+        }
 
         try {
             rabbitManager.shutdown();
