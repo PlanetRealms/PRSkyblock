@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.booster.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
@@ -24,58 +25,61 @@ public class ForwardBoosterAddHandler implements RequestHandler<ForwardBoosterAd
 
     @Override
     public CompletableFuture<Boolean> handle(ForwardBoosterAddEvent event) {
-        try {
-            final ProtocolBooster booster = event.getBooster();
-            final boolean success;
-            switch (event.getBoosterTarget()) {
-                case GLOBAL -> {
-                    return INSTANCE.getBoosterManager()
-                            .addGlobalBooster(event.getBooster())
-                            .handle((result, error) -> {
-                                if (error != null)
-                                    DEBUG_LOGGER.error(
-                                            DebugSourceImpl.BOOSTER,
-                                            "Unable to add forwarded global booster",
-                                            error
-                                    );
-                                return error == null && result;
-                            });
-                }
-                case PLANET -> {
-                    final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
-                    if (planet == null) {
+        final ProtocolBooster booster = event.getBooster();
+        return switch (event.getBoosterTarget()) {
+            case GLOBAL -> INSTANCE.getBoosterManager()
+                    .addGlobalBooster(booster)
+                    .exceptionally(error -> {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLANET_DATA,
-                                "Planet not loaded for booster add: " + event.getTargetId()
+                                DebugSourceImpl.BOOSTER,
+                                "Unable to add forwarded global booster",
+                                error
                         );
-                        success = false;
-                    } else {
+                        return false;
+                    });
+            case PLANET -> ForwardRequestExecution.onMainThread(() -> {
+                        final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
+                        if (planet == null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLANET_DATA,
+                                    "Planet not loaded for booster add: " + event.getTargetId()
+                            );
+                            return null;
+                        }
                         planet.addBooster(booster);
-                        success = this.planetDataManager.saveValue(planet);
-                    }
-                }
-                case PLAYER -> {
-                    final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
-                    if (player == null) {
+                        return planet;
+                    })
+                    .thenCompose(planet -> planet == null
+                            ? CompletableFuture.completedFuture(false)
+                            : CompletableFuture.supplyAsync(() -> this.planetDataManager.saveValue(planet))
+                    )
+                    .exceptionally(error -> {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_DATA,
-                                "Player not loaded for booster add: " + event.getTargetId()
+                                DebugSourceImpl.BOOSTER,
+                                "Unable to handle forwarded planet booster add for " + event.getTargetId(),
+                                error
                         );
-                        success = false;
-                    } else {
-                        success = player.addBooster(booster);
-                    }
-                }
-                default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
-            }
-            return CompletableFuture.completedFuture(success);
-        } catch (Exception ex) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.BOOSTER,
-                    "Unable to handle forwarded booster add for " + event.getTargetId(),
-                    ex
-            );
-            return CompletableFuture.completedFuture(false);
-        }
+                        return false;
+                    });
+            case PLAYER -> ForwardRequestExecution.onMainThread(() -> {
+                        final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
+                        if (player == null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_DATA,
+                                    "Player not loaded for booster add: " + event.getTargetId()
+                            );
+                            return false;
+                        }
+                        return player.addBooster(booster);
+                    })
+                    .exceptionally(error -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.BOOSTER,
+                                "Unable to handle forwarded player booster add for " + event.getTargetId(),
+                                error
+                        );
+                        return false;
+                    });
+        };
     }
 }

@@ -17,6 +17,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.remote.event.ForwardEvent;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -115,8 +116,10 @@ public class BoosterManager {
             return this.forward(new ForwardBoosterAddEvent(BoosterTarget.PLAYER, targetId, booster), targetServer);
 
         if (targetServer != null) {
-            final PRPlayer player = this.playerManager.getFromCache(targetId);
-            return CompletableFuture.completedFuture(player != null && this.addPlayerBoosterLocally(player, booster, false));
+            return ForwardRequestExecution.onMainThread(() -> {
+                final PRPlayer player = this.playerManager.getFromCache(targetId);
+                return player != null && this.addPlayerBoosterLocally(player, booster, false);
+            });
         }
 
         return CompletableFuture.supplyAsync(() -> {
@@ -173,8 +176,10 @@ public class BoosterManager {
             return this.forward(new ForwardBoosterRemoveEvent(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
 
         if (targetServer != null) {
-            final PRPlayer player = this.playerManager.getFromCache(targetId);
-            return CompletableFuture.completedFuture(player != null && this.removePlayerBoosterLocally(player, boosterId, false));
+            return ForwardRequestExecution.onMainThread(() -> {
+                final PRPlayer player = this.playerManager.getFromCache(targetId);
+                return player != null && this.removePlayerBoosterLocally(player, boosterId, false);
+            });
         }
 
         return CompletableFuture.supplyAsync(() -> {

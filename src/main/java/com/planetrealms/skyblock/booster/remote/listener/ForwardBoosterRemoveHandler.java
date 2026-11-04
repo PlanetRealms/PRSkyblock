@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.booster.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -23,61 +24,65 @@ public class ForwardBoosterRemoveHandler implements RequestHandler<ForwardBooste
 
     @Override
     public CompletableFuture<Boolean> handle(ForwardBoosterRemoveEvent event) {
-        try {
-            boolean success;
-            switch (event.getBoosterTarget()) {
-                case GLOBAL -> {
-                    return INSTANCE.getBoosterManager()
-                            .removeGlobalBooster(event.getBoosterId())
-                            .handle((result, error) -> {
-                                if (error != null)
-                                    DEBUG_LOGGER.error(
-                                            DebugSourceImpl.BOOSTER,
-                                            "Unable to remove forwarded global booster",
-                                            error
-                                    );
-                                return error == null && result;
-                            });
-                }
-                case PLANET -> {
-                    final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
-                    if (planet == null) {
+        return switch (event.getBoosterTarget()) {
+            case GLOBAL -> INSTANCE.getBoosterManager()
+                    .removeGlobalBooster(event.getBoosterId())
+                    .exceptionally(error -> {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLANET_DATA,
-                                "Planet not loaded for booster removal: " + event.getTargetId()
+                                DebugSourceImpl.BOOSTER,
+                                "Unable to remove forwarded global booster",
+                                error
                         );
-                        success = false;
-                    } else {
-                        success = planet.getBoosters().stream()
-                                .anyMatch(booster -> booster.getUuid().equals(event.getBoosterId()));
-                        if (success) {
-                            planet.removeBooster(event.getBoosterId());
-                            success = this.planetDataManager.saveValue(planet);
+                        return false;
+                    });
+            case PLANET -> ForwardRequestExecution.onMainThread(() -> {
+                        final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
+                        if (planet == null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLANET_DATA,
+                                    "Planet not loaded for booster removal: " + event.getTargetId()
+                            );
+                            return null;
                         }
-                    }
-                }
-                case PLAYER -> {
-                    final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
-                    if (player == null) {
+                        final boolean hasBooster = planet.getBoosters().stream()
+                                .anyMatch(booster -> booster.getUuid().equals(event.getBoosterId()));
+                        if (!hasBooster) {
+                            return null;
+                        }
+                        planet.removeBooster(event.getBoosterId());
+                        return planet;
+                    })
+                    .thenCompose(planet -> planet == null
+                            ? CompletableFuture.completedFuture(false)
+                            : CompletableFuture.supplyAsync(() -> this.planetDataManager.saveValue(planet))
+                    )
+                    .exceptionally(error -> {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_DATA,
-                                "Player not loaded for booster removal: " + event.getTargetId()
+                                DebugSourceImpl.BOOSTER,
+                                "Unable to handle forwarded planet booster removal for " + event.getTargetId(),
+                                error
                         );
-                        success = false;
-                    } else {
-                        success = player.removeBooster(event.getBoosterId());
-                    }
-                }
-                default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
-            }
-            return CompletableFuture.completedFuture(success);
-        } catch (Exception ex) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.BOOSTER,
-                    "Unable to handle forwarded booster removal for " + event.getTargetId(),
-                    ex
-            );
-            return CompletableFuture.completedFuture(false);
-        }
+                        return false;
+                    });
+            case PLAYER -> ForwardRequestExecution.onMainThread(() -> {
+                        final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
+                        if (player == null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_DATA,
+                                    "Player not loaded for booster removal: " + event.getTargetId()
+                            );
+                            return false;
+                        }
+                        return player.removeBooster(event.getBoosterId());
+                    })
+                    .exceptionally(error -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.BOOSTER,
+                                "Unable to handle forwarded player booster removal for " + event.getTargetId(),
+                                error
+                        );
+                        return false;
+                    });
+        };
     }
 }
