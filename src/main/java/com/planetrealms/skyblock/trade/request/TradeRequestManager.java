@@ -121,13 +121,19 @@ public class TradeRequestManager {
                                     .forward(sourceInfo.playerServer(), new ForwardPlayerTradeRequestAcceptEvent(trade))
                                     .whenComplete((response, ex) -> {
                                         if (ex != null)
-                                            DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                                                    "Failed to initialize remote trade " + tradeId, ex);
+                                            DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_TRADE,
+                                                "Failed to initialize remote trade " + tradeId,
+                                                ex
+                                            );
                                         initialized.complete(ex == null && Boolean.TRUE.equals(response));
                                     });
                         } catch (Exception ex) {
-                            DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                                    "Failed to initialize trade " + tradeId, ex);
+                            DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_TRADE,
+                                "Failed to initialize trade " + tradeId,
+                                ex
+                            );
                             initialized.complete(false);
                         }
                     }));
@@ -142,8 +148,11 @@ public class TradeRequestManager {
                                         new PlayerTradeCancelRequest(tradeId, targetInfo.playerId()))
                                 .handle((cancelled, ex) -> {
                                     if (ex != null)
-                                        DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                                                "Failed to abort incomplete trade " + tradeId, ex);
+                                        DEBUG_LOGGER.error(
+                                            DebugSourceImpl.PLAYER_TRADE,
+                                            "Failed to abort incomplete trade " + tradeId,
+                                            ex
+                                        );
                                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
                                             this.tradeManager.finishCancelled(tradeId)));
                                     return false;
@@ -151,9 +160,13 @@ public class TradeRequestManager {
                     });
                 })
                 .exceptionally(ex -> {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE, player,
-                            "Failed to accept trade request from " + sourceInfo.playerName() +
-                                    " to " + targetInfo.playerName(), ex);
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        player,
+                        "Failed to accept trade request from " + sourceInfo.playerName() +
+                                    " to " + targetInfo.playerName(),
+                        ex
+                    );
                     return false;
                 });
     }

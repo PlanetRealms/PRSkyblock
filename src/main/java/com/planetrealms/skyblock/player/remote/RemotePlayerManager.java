@@ -38,9 +38,9 @@ public class RemotePlayerManager {
                 ))
                 .exceptionally(throwable -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_CONNECTION,
-                            "Unable to request a remote server type",
-                            throwable
+                        DebugSourceImpl.PLAYER_CONNECTION,
+                        "Unable to request a remote server type",
+                        throwable
                     );
                     return null;
                 }); // we don't care about the response here since it's set to true
@@ -64,8 +64,8 @@ public class RemotePlayerManager {
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to set remote teleport data for player %s on target server %s (response: %s)", playerId, targetServer, response)
+                            DebugSourceImpl.PLAYER_TP,
+                            String.format("Failed to set remote teleport data for player %s on target server %s (response: %s)", playerId, targetServer, response)
                         );
                         return;
                     }
@@ -79,9 +79,9 @@ public class RemotePlayerManager {
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending ForwardPlayerTeleportHandleEvent for player %s to target server %s", playerId, targetServer),
-                            ex
+                        DebugSourceImpl.PLAYER_TP,
+                        String.format("Error sending ForwardPlayerTeleportHandleEvent for player %s to target server %s", playerId, targetServer),
+                        ex
                     );
                     return null;
                 });
@@ -117,8 +117,8 @@ public class RemotePlayerManager {
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to set remote teleport data for player %s to target player %s on server %s (response: %s)", playerToSendId, targetPlayerId, targetServer, response)
+                            DebugSourceImpl.PLAYER_TP,
+                            String.format("Failed to set remote teleport data for player %s to target player %s on server %s (response: %s)", playerToSendId, targetPlayerId, targetServer, response)
                         );
                         return;
                     }
@@ -132,9 +132,9 @@ public class RemotePlayerManager {
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending ForwardPlayerTeleportHandleEvent for player %s to target player %s on server %s", playerToSendId, targetPlayerId, targetServer),
-                            ex
+                        DebugSourceImpl.PLAYER_TP,
+                        String.format("Error sending ForwardPlayerTeleportHandleEvent for player %s to target player %s on server %s", playerToSendId, targetPlayerId, targetServer),
+                        ex
                     );
                     return null;
                 });

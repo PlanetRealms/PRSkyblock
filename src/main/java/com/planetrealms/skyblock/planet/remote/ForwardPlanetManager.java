@@ -25,9 +25,9 @@ public class ForwardPlanetManager {
                 .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_ACTION,
-                            "Unable to forward planet creation",
-                            ex
+                        DebugSourceImpl.PLANET_ACTION,
+                        "Unable to forward planet creation",
+                        ex
                     );
                     return null;
                 });
@@ -40,9 +40,9 @@ public class ForwardPlanetManager {
                 .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_ACTION,
-                            "Unable to forward planet loading",
-                            ex
+                        DebugSourceImpl.PLANET_ACTION,
+                        "Unable to forward planet loading",
+                        ex
                     );
                     return null;
                 });

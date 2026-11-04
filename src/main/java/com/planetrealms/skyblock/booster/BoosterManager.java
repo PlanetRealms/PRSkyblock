@@ -216,9 +216,10 @@ public class BoosterManager {
         return INSTANCE.getCommunicator().forward(targetServer, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.BOOSTER,
-                            "Unable to forward booster request to " + targetServer,
-                            ex)
+                        DebugSourceImpl.BOOSTER,
+                        "Unable to forward booster request to " + targetServer,
+                        ex
+                    )
                     ;
                     return false;
                 });

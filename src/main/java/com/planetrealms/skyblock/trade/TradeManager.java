@@ -106,8 +106,10 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             for (ProtocolTradeItem item : offer.items()) {
                 final ItemStack stack = ItemStackUtils.fromNBTString(item.itemNbt());
                 if (stack == null) {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                            "Invalid item NBT in trade " + trade.getTradeId() + " for item " + item.itemId());
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Invalid item NBT in trade " + trade.getTradeId() + " for item " + item.itemId()
+                    );
                     continue;
                 }
                 participant.getItems().add(new RemoteItemStack(item.itemId(), stack));
@@ -132,8 +134,11 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.applySnapshot(snapshot)));
                     return snapshot.accepted();
                 }).exceptionally(ex -> {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                            "Failed to update proxy-owned trade " + trade.getTradeId(), ex);
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Failed to update proxy-owned trade " + trade.getTradeId(),
+                        ex
+                    );
                     return false;
                 });
     }
@@ -209,8 +214,11 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                         new PlayerTradeCancelRequest(trade.getTradeId(), playerId))
                 .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
-                    DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                            "Failed to cancel trade " + trade.getTradeId(), ex);
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Failed to cancel trade " + trade.getTradeId(),
+                        ex
+                    );
                     return false;
                 });
     }
@@ -333,15 +341,19 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
             final PRPlayer offline = this.playerManager.get(playerId, false);
             if (offline == null) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                        "Could not load offline player " + playerId + " to return reserved trade items");
+                DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_TRADE,
+                    "Could not load offline player " + playerId + " to return reserved trade items"
+                );
                 return;
             }
 
             offline.addLostItems(copies);
             if (!this.playerManager.saveValue(offline))
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                        "Failed to persist returned trade items for offline player " + playerId);
+                DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_TRADE,
+                    "Failed to persist returned trade items for offline player " + playerId
+                );
         }));
     }
 

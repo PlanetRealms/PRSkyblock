@@ -107,9 +107,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
             return INSTANCE.getCommunicator().forward(server, new ForwardPlayerVariableModifyEvent(playerId, key, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_DATA,
-                                "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
-                                ex
+                            DebugSourceImpl.PLAYER_DATA,
+                            "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
+                            ex
                         );
                         return false;
                     });
@@ -145,9 +145,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
             return true;
         }).exceptionally(ex -> {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLAYER_DATA,
-                    "Failed to modify variable '" + key + "' for offline player " + playerId,
-                    ex
+                DebugSourceImpl.PLAYER_DATA,
+                "Failed to modify variable '" + key + "' for offline player " + playerId,
+                ex
             );
             return false;
         });
@@ -292,8 +292,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     public boolean purgePlayerSync(PRPlayer prPlayer) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLAYER_DATA,
-                    "purgePlayerSync() method should not be called on the main thread! This can cause server lag. Player ID: " + prPlayer.getPlayerId()
+                DebugSourceImpl.PLAYER_DATA,
+                "purgePlayerSync() method should not be called on the main thread! This can cause server lag. Player ID: " + prPlayer.getPlayerId()
             );
 
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
@@ -507,8 +507,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
             if (name == null) {
                 DEBUG_LOGGER.warn(
-                        DebugSourceImpl.PLAYER_DATA,
-                        "Player " + uuid + " has null name; skipping."
+                    DebugSourceImpl.PLAYER_DATA,
+                    "Player " + uuid + " has null name; skipping."
                 );
                 continue;
             }
@@ -527,8 +527,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         this.allDatabasePlayers.putAll(uuidToNameBi);
 
         DEBUG_LOGGER.info(
-                DebugSourceImpl.PLAYER_DATA,
-                "Loaded " + uuidToNameBi.size() + " players from the database."
+            DebugSourceImpl.PLAYER_DATA,
+            "Loaded " + uuidToNameBi.size() + " players from the database."
         );
     }
 
@@ -563,8 +563,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         );
 
         DEBUG_LOGGER.info(
-                DebugSourceImpl.PLAYER_DATA,
-                "Loaded " + playerToPlanetId.size() + " player-to-planet mappings."
+            DebugSourceImpl.PLAYER_DATA,
+            "Loaded " + playerToPlanetId.size() + " player-to-planet mappings."
         );
     }
 

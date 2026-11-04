@@ -29,15 +29,15 @@ public class ServerStartupManager {
                     INSTANCE.getBoosterManager().replaceSnapshot(data.globalBoosters());
 
                     DEBUG_LOGGER.info(
-                            DebugSourceImpl.SERVER_CONNECTION,
-                            "Successfully established communication with proxy and synchronized global caches"
+                        DebugSourceImpl.SERVER_CONNECTION,
+                        "Successfully established communication with proxy and synchronized global caches"
                     );
                 })
                 .exceptionally(error -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.SERVER_CONNECTION,
-                            "Unable to inform proxy about server startup. Retrying in 3 seconds.",
-                            error
+                        DebugSourceImpl.SERVER_CONNECTION,
+                        "Unable to inform proxy about server startup. Retrying in 3 seconds.",
+                        error
                     );
                     this.taskScheduler.schedule(
                             Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup())
