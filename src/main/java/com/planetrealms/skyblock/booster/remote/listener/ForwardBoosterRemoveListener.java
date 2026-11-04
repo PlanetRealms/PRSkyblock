@@ -66,11 +66,7 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
                         );
                         success = false;
                     } else {
-                        success = player.getBoosters().removeIf(booster ->
-                                booster.getUuid().equals(event.getBoosterId())
-                        );
-                        if (success)
-                            player.postRemoteChange();
+                        success = player.removeBooster(event.getBoosterId());
                     }
                 }
                 default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());
@@ -79,7 +75,7 @@ public class ForwardBoosterRemoveListener implements ForwardRPCRequestSubscriber
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.BOOSTER,
-                    "Unable to handle forwarded booster removal for " + event.getTargetId(), 
+                    "Unable to handle forwarded booster removal for " + event.getTargetId(),
                     ex
             );
             return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));

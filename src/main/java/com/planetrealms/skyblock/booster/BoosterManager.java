@@ -60,6 +60,7 @@ public class BoosterManager {
         this.globalBoosters.remove(boosterId);
     }
 
+    @Unmodifiable
     public Set<ProtocolBooster> getSet() {
         return Set.copyOf(this.globalBoosters.values());
     }
@@ -187,10 +188,9 @@ public class BoosterManager {
     }
 
     private boolean removePlayerBoosterLocally(PRPlayer player, UUID boosterId, boolean persist) {
-        if (!player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId)))
+        if (!player.removeBooster(boosterId))
             return false;
-
-        player.postRemoteChange();
+        
         return !persist || this.playerManager.saveValue(player);
     }
 
@@ -225,8 +225,15 @@ public class BoosterManager {
     }
 
     private ProtocolBooster newBooster(BoosterItem item, long startTime) {
-        return new ProtocolBooster(UUID.randomUUID(), item.getType(), item.getMultiplier(), startTime,
-                item.isPermanent() ? -1 : startTime + item.getDuration());
+        return new ProtocolBooster(
+                UUID.randomUUID(), 
+                item.getType(), 
+                item.getMultiplier(), 
+                startTime,
+                item.isPermanent() 
+                        ? -1 
+                        : startTime + item.getDuration()
+        );
     }
 
     public CompletableFuture<@Unmodifiable Set<ProtocolBooster>> getPlanetBoosters(UUID playerId) {

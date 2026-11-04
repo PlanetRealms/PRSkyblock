@@ -64,9 +64,7 @@ public class ForwardBoosterAddListener implements ForwardRPCRequestSubscriber<Fo
                         );
                         success = false;
                     } else {
-                        success = player.getBoosters().add(booster);
-                        if (success)
-                            player.postRemoteChange();
+                        success = player.addBooster(booster);
                     }
                 }
                 default -> throw new IllegalArgumentException("Unknown booster target " + event.getBoosterTarget());

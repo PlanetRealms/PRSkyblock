@@ -305,7 +305,13 @@ public class PRPlayer {
         this.postRemoteChange();
     }
 
-    public void postRemoteChange() {
+    /**
+     * This method should be called only internally. All changes to the data here should be done through public methods only here.
+     * If there is a case where we need to run this externally, then the structure is most likely broken and there should be a method
+     * added here instead for the modification.
+     * This is to ensure that all modifications are properly synchronized and events are posted when necessary.
+     */
+    private void postRemoteChange() {
         /*
          Don't post remote changes if player is not online
          This can happen when we do a modification on an offline player and we don't need to notify other servers about it
@@ -358,14 +364,22 @@ public class PRPlayer {
         final float personalMultiplier = boosterManager.getMultiplier(type, boosters);
         return personalMultiplier + globalMultiplier + planetMultiplier + 1;
     }
-    
+
     @UnmodifiableView
     public @NotNull Set<@NotNull ProtocolBooster> getBoosters() {
         return Collections.unmodifiableSet(this.boosters);
     }
-    
+
     public boolean addBooster(@NotNull ProtocolBooster booster) {
         if (this.boosters.add(booster)) {
+            this.postRemoteChange();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean removeBooster(@NotNull UUID boosterId) {
+        if (this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId))) {
             this.postRemoteChange();
             return true;
         }
