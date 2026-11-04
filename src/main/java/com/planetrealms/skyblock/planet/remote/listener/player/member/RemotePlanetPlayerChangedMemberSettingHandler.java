@@ -3,13 +3,13 @@ package com.planetrealms.skyblock.planet.remote.listener.player.member;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.protocol.sound.PRSounds;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRNotificationListener;
+import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -25,14 +25,14 @@ import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemotePlanetPlayerChangedMemberSettingEvent.class)
-public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
+@PRNotificationListener(RemotePlanetPlayerChangedMemberSettingEvent.class)
+public class RemotePlanetPlayerChangedMemberSettingHandler implements NotificationHandler<RemotePlanetPlayerChangedMemberSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
-    public void onEventInternal(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
+    public void handle(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
         final UUID memberId = event.getMemberId();
         final UUID planetId = event.getPlanetId();
         final PlanetMemberSettingImpl settingImpl = event.getSetting();

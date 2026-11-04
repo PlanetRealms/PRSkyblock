@@ -2,13 +2,13 @@ package com.planetrealms.skyblock.planet.remote.listener.player;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSound;
-import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.annotation.PRNotificationListener;
+import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
 import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingsGUI;
@@ -23,15 +23,15 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRemoteListener(RemotePlanetPlayerChangedPlanetSettingEvent.class)
-public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEventSubscriber<RemotePlanetPlayerChangedPlanetSettingEvent> {
+@PRNotificationListener(RemotePlanetPlayerChangedPlanetSettingEvent.class)
+public class RemotePlanetPlayerChangedPlanetSettingHandler implements NotificationHandler<RemotePlanetPlayerChangedPlanetSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
-    public void onEventInternal(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {
+    public void handle(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetSettingImpl settingImpl = event.getSetting();
