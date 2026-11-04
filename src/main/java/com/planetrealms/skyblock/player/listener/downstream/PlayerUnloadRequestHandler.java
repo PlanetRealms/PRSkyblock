@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -24,20 +25,40 @@ public final class PlayerUnloadRequestHandler implements RequestHandler<PlayerUn
 
     @Override
     public CompletableFuture<PlayerUnloadResult> handle(PlayerUnloadRequest request) {
-        final UUID playerId = request.getPlayerId();
-        final PRPlayer prPlayer = this.playerManager.getAndRemove(playerId);
-        if (prPlayer == null) {
-            return CompletableFuture.completedFuture(new PlayerUnloadResult(playerId, null));
-        }
+        // RabbitMQ requests are received off the main thread. Capture Bukkit state
+        // and dispatch the quit event synchronously, then persist off-thread.
+        return ForwardRequestExecution.onMainThread(() -> {
+            final UUID playerId = request.getPlayerId();
+            final PRPlayer prPlayer = this.playerManager.getAndRemove(playerId);
+            if (prPlayer == null) {
+                return new UnloadContext(new PlayerUnloadResult(playerId, null), null);
+            }
 
-        final Player player = Bukkit.getPlayer(playerId);
-        final PlanetInstance instance = player == null
-                ? null
-                : this.planetManager.getInstanceFromWorld(player.getWorld().getName());
-        final UUID lastPlanet = instance == null ? null : instance.getPlanetId();
+            final Player player = Bukkit.getPlayer(playerId);
+            final PlanetInstance instance = player == null
+                    ? null
+                    : this.planetManager.getInstanceFromWorld(player.getWorld().getName());
+            final UUID lastPlanet = instance == null ? null : instance.getPlanetId();
 
-        new PRPlayerQuitEvent(prPlayer, request.isSwitchingServers()).callEvent();
-        this.playerManager.saveValue(prPlayer);
-        return CompletableFuture.completedFuture(new PlayerUnloadResult(playerId, lastPlanet));
+            new PRPlayerQuitEvent(prPlayer, request.isSwitchingServers()).callEvent();
+            return new UnloadContext(new PlayerUnloadResult(playerId, lastPlanet), prPlayer);
+        }).thenCompose(context -> {
+            if (context.player() == null) {
+                return CompletableFuture.completedFuture(context.result());
+            }
+
+            // Do not acknowledge unload to the proxy until persistence finishes.
+            return CompletableFuture.supplyAsync(() -> {
+                if (!this.playerManager.saveValue(context.player())) {
+                    throw new IllegalStateException(
+                            "Failed to save player " + request.getPlayerId() + " during proxy unload"
+                    );
+                }
+                return context.result();
+            });
+        });
+    }
+
+    private record UnloadContext(PlayerUnloadResult result, PRPlayer player) {
     }
 }

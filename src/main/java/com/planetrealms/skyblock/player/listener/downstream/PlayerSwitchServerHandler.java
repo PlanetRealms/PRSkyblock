@@ -4,6 +4,7 @@ import com.planetrealms.protocol.annotation.PRNotificationListener;
 import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.protocol.communication.player.connection.PlayerSwitchServerNotification;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.toolkit.task.Tasks;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -13,6 +14,11 @@ public final class PlayerSwitchServerHandler implements NotificationHandler<Play
 
     @Override
     public void handle(PlayerSwitchServerNotification notification) {
-        this.playerManager.removeOnlinePlayer(notification.getPreviousServer(), notification.getPlayerId());
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                this.playerManager.removeOnlinePlayer(
+                        notification.getPreviousServer(),
+                        notification.getPlayerId()
+                )
+        ));
     }
 }

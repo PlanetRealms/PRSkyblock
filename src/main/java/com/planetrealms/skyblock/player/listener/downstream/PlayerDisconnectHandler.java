@@ -6,6 +6,7 @@ import com.planetrealms.protocol.communication.player.connection.PlayerDisconnec
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.toolkit.task.Tasks;
 
 import java.util.UUID;
 
@@ -18,13 +19,15 @@ public final class PlayerDisconnectHandler implements NotificationHandler<Player
 
     @Override
     public void handle(PlayerDisconnectNotification notification) {
-        final UUID playerId = notification.getPlayerId();
-        this.playerManager.removeFromNetwork(playerId);
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+            final UUID playerId = notification.getPlayerId();
+            this.playerManager.removeFromNetwork(playerId);
 
-        final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
-        final PlanetInstance planet = this.planetManager.get(planetId);
-        if (planet != null) {
-            planet.removeOnlineMember(playerId);
-        }
+            final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
+            final PlanetInstance planet = this.planetManager.get(planetId);
+            if (planet != null) {
+                planet.removeOnlineMember(playerId);
+            }
+        }));
     }
 }

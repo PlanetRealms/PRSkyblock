@@ -7,6 +7,7 @@ import com.planetrealms.protocol.communication.planet.PlanetLoadResult;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -20,7 +21,7 @@ public final class PlanetLoadRequestHandler implements RequestHandler<PlanetLoad
     @Override
     public CompletableFuture<PlanetLoadResult> handle(PlanetLoadRequest request) {
         return this.planetManager.resolveLocalPlanetInstanceAsync(null, request.getPlanetId())
-                .thenApply(planet -> {
+                .thenCompose(planet -> ForwardRequestExecution.onMainThread(() -> {
                     if (planet == null) {
                         return null;
                     }
@@ -31,7 +32,7 @@ public final class PlanetLoadRequestHandler implements RequestHandler<PlanetLoad
                             planet.getPlanetId(),
                             RemotePlanetData.of(planet).toProtocolData()
                     );
-                })
+                }))
                 .exceptionally(error -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_INSTANCE,
