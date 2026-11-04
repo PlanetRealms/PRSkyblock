@@ -48,9 +48,11 @@ public class RemoteServerStopHandler implements NotificationHandler<RemoteServer
                         this.tradeManager.cancelTrade(trade, instance.getInfo().playerId())
                                 .thenAccept(cancelled -> {
                                     if (!cancelled)
-                                        DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_TRADE,
                                                 "Could not cancel trade " + trade.getTradeId()
-                                                        + " after server " + event.getOriginInstanceId() + " stopped");
+                                                        + " after server " + event.getOriginInstanceId() + " stopped"
+                                        );
                                 });
                     });
         }));
