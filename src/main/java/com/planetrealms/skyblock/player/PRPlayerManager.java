@@ -8,10 +8,10 @@ import com.planetrealms.commons.mongo.MongoDataMapManager;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.query.FindOptions;
 import com.planetrealms.morphia.query.MorphiaCursor;
-import com.planetrealms.protocol.event.player.UpstreamPlayerBroadcastEvent;
-import com.planetrealms.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
-import com.planetrealms.protocol.event.player.UpstreamPlayerPlaySoundEvent;
-import com.planetrealms.protocol.event.player.UpstreamPlayerSendMessageEvent;
+import com.planetrealms.protocol.communication.player.PlayerBroadcastNotification;
+import com.planetrealms.protocol.communication.player.PlayerPlanetIdChangedNotification;
+import com.planetrealms.protocol.communication.player.PlayerPlaySoundNotification;
+import com.planetrealms.protocol.communication.player.PlayerSendMessageNotification;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.PRSkyblock;
@@ -104,10 +104,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         final String server = this.getServerByPlayerId(playerId);
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {
-            return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                            new ForwardPlayerVariableModifyEvent(playerId, key, value),
-                            server
-                    )
+            return INSTANCE.getCommunicator().forward(server, new ForwardPlayerVariableModifyEvent(playerId, key, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_DATA,
@@ -277,7 +274,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      */
     public void setPlayerPlanetId(UUID playerId, UUID planetId) {
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
-            INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
+            INSTANCE.getCommunicator().notifyProxy(new PlayerPlanetIdChangedNotification(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
             // FIXME is called sync! Maybe make this method async?
             INSTANCE.getPlanetInvitesManager().removeInvitesInvolvingSync(playerId);
@@ -594,9 +591,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 .filter(playerId -> Bukkit.getPlayer(playerId) == null)
                 .collect(Collectors.toUnmodifiableSet());
         if (!remotePlayerIds.isEmpty()) {
-            final var event = new UpstreamPlayerPlaySoundEvent(remotePlayerIds, sound);
-            final var eventBus = INSTANCE.getProxyEventBus();
-            eventBus.postToUpstream(event);
+            final var event = new PlayerPlaySoundNotification(remotePlayerIds, sound);
+            final var eventBus = INSTANCE.getCommunicator();
+            eventBus.notifyProxy(event);
         }
 
         return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
@@ -621,9 +618,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 .filter(playerId -> Bukkit.getPlayer(playerId) == null)
                 .collect(Collectors.toUnmodifiableSet());
         if (!remotePlayerIds.isEmpty()) {
-            final var event = new UpstreamPlayerSendMessageEvent(remotePlayerIds, message);
-            final var eventBus = INSTANCE.getProxyEventBus();
-            eventBus.postToUpstream(event);
+            final var event = new PlayerSendMessageNotification(remotePlayerIds, message);
+            final var eventBus = INSTANCE.getCommunicator();
+            eventBus.notifyProxy(event);
         }
 
         return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
@@ -635,7 +632,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param message The Component message to be sent.
      */
     public void broadcastProxyMessage(Component message) {
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(message));
+        INSTANCE.getCommunicator().notifyProxy(new PlayerBroadcastNotification(message));
     }
 
     @Override

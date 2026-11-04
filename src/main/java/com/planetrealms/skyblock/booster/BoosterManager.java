@@ -2,8 +2,8 @@ package com.planetrealms.skyblock.booster;
 
 import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.protocol.booster.ProtocolBooster;
-import com.planetrealms.protocol.event.booster.UpstreamGlobalBoosterAddEvent;
-import com.planetrealms.protocol.event.booster.UpstreamGlobalBoosterRemoveEvent;
+import com.planetrealms.protocol.communication.booster.GlobalBoosterAddRequest;
+import com.planetrealms.protocol.communication.booster.GlobalBoosterRemoveRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.remote.BoosterTarget;
@@ -69,7 +69,7 @@ public class BoosterManager {
      * Only PRProxy may write the global boosters collection.
      */
     public CompletableFuture<Boolean> addGlobalBooster(ProtocolBooster booster) {
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamGlobalBoosterAddEvent(booster))
+        return INSTANCE.getCommunicator().requestProxy(new GlobalBoosterAddRequest(booster))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to add global booster " + booster.getUuid(), ex);
                     return false;
@@ -84,7 +84,7 @@ public class BoosterManager {
     }
 
     public CompletableFuture<Boolean> removeGlobalBooster(UUID boosterId) {
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamGlobalBoosterRemoveEvent(boosterId))
+        return INSTANCE.getCommunicator().requestProxy(new GlobalBoosterRemoveRequest(boosterId))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to remove global booster " + boosterId, ex);
                     return false;
@@ -213,7 +213,7 @@ public class BoosterManager {
     }
 
     private CompletableFuture<Boolean> forward(ForwardEvent<Boolean> event, String targetServer) {
-        return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(event, targetServer)
+        return INSTANCE.getCommunicator().forward(targetServer, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.BOOSTER,

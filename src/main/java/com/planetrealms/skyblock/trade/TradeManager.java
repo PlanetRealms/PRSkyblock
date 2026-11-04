@@ -2,8 +2,8 @@ package com.planetrealms.skyblock.trade;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeMutationEvent;
+import com.planetrealms.protocol.communication.trade.PlayerTradeCancelRequest;
+import com.planetrealms.protocol.communication.trade.PlayerTradeMutationRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.trade.ProtocolTradeItem;
 import com.planetrealms.protocol.trade.ProtocolTradeSnapshot;
@@ -123,9 +123,9 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     private CompletableFuture<Boolean> mutate(Trade trade, UUID playerId, TradeMutation mutation,
                                                @Nullable ProtocolTradeItem item, @Nullable UUID itemId,
                                                long money, boolean accepted) {
-        final var request = new UpstreamPlayerTradeMutationEvent(trade.getTradeId(), playerId, mutation,
+        final var request = new PlayerTradeMutationRequest(trade.getTradeId(), playerId, mutation,
                 item, itemId, money, accepted, trade.getRevision());
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(request)
+        return INSTANCE.getCommunicator().requestProxy(request)
                 .thenApply(snapshot -> {
                     if (snapshot == null)
                         return false;
@@ -205,8 +205,8 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     }
 
     public CompletableFuture<Boolean> cancelTrade(Trade trade, UUID playerId) {
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                        new UpstreamPlayerTradeCancelEvent(trade.getTradeId(), playerId))
+        return INSTANCE.getCommunicator().requestProxy(
+                        new PlayerTradeCancelRequest(trade.getTradeId(), playerId))
                 .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,

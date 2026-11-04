@@ -3,8 +3,8 @@ package com.planetrealms.skyblock.trade.request;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeStartEvent;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
+import com.planetrealms.protocol.communication.trade.PlayerTradeStartRequest;
+import com.planetrealms.protocol.communication.trade.PlayerTradeCancelRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.trade.ProtocolPlayerTradeInfo;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -75,7 +75,7 @@ public class TradeRequestManager {
 
         if (targetServer != null) {
             final ForwardPlayerTradeRequestSendEvent event = new ForwardPlayerTradeRequestSendEvent(targetPlayerId, info);
-            return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(event, targetServer);
+            return INSTANCE.getCommunicator().forward(targetServer, event);
         }
 
         return CompletableFuture.completedFuture(false);
@@ -85,8 +85,8 @@ public class TradeRequestManager {
         this.pendingRequests.remove(player.getUniqueId(), sourceInfo.playerId());
         final ProtocolPlayerTradeInfo targetInfo = this.createInfo(player);
 
-        return INSTANCE.getProxyEventBus()
-                .postToUpstreamAndWaitForResponse(new UpstreamPlayerTradeStartEvent(Set.of(sourceInfo, targetInfo)))
+        return INSTANCE.getCommunicator()
+                .requestProxy(new PlayerTradeStartRequest(Set.of(sourceInfo, targetInfo)))
                 .thenCompose(tradeId -> {
                     if (tradeId == null)
                         return CompletableFuture.completedFuture(false);
@@ -117,10 +117,8 @@ public class TradeRequestManager {
                                 return;
                             }
 
-                            INSTANCE.getRemoteEventBus()
-                                    .postToServerAndWaitForResponse(
-                                            new ForwardPlayerTradeRequestAcceptEvent(trade),
-                                            sourceInfo.playerServer())
+                            INSTANCE.getCommunicator()
+                                    .forward(sourceInfo.playerServer(), new ForwardPlayerTradeRequestAcceptEvent(trade))
                                     .whenComplete((response, ex) -> {
                                         if (ex != null)
                                             DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
@@ -139,9 +137,9 @@ public class TradeRequestManager {
                             return CompletableFuture.completedFuture(true);
 
                         // Proxy session was created; release it if either backend could not initialize.
-                        return INSTANCE.getProxyEventBus()
-                                .postToUpstreamAndWaitForResponse(
-                                        new UpstreamPlayerTradeCancelEvent(tradeId, targetInfo.playerId()))
+                        return INSTANCE.getCommunicator()
+                                .requestProxy(
+                                        new PlayerTradeCancelRequest(tradeId, targetInfo.playerId()))
                                 .handle((cancelled, ex) -> {
                                     if (ex != null)
                                         DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,

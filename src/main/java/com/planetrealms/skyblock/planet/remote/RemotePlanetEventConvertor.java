@@ -1,13 +1,13 @@
 package com.planetrealms.skyblock.planet.remote;
 
-import com.planetrealms.protocol.event.planet.UpstreamPlanetLoadEvent;
+import com.planetrealms.protocol.communication.planet.PlanetLoadedNotification;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.event.PlanetCreateEvent;
 import com.planetrealms.skyblock.planet.event.PlanetLoadEvent;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import com.planetrealms.skyblock.planet.remote.event.RemotePlanetLoadEvent;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -20,13 +20,13 @@ import static org.bukkit.event.EventPriority.MONITOR;
  */
 @PRListener
 public class RemotePlanetEventConvertor implements Listener {
-    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final BackendCommunicator communicator = INSTANCE.getCommunicator();
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetCreate(PlanetCreateEvent event) {
         final RemotePlanetData data = RemotePlanetData.of(event.getPlanetInstance());
 
-        remoteEventBus.post(new RemotePlanetCreateEvent(data));
+        communicator.broadcast(new RemotePlanetCreateEvent(data));
     }
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
@@ -34,7 +34,7 @@ public class RemotePlanetEventConvertor implements Listener {
         final PlanetInstance instance = event.getPlanetInstance();
         final RemotePlanetData data = RemotePlanetData.of(instance);
 
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetLoadEvent(instance.getPlanetId(), data.toProtocolData()));
-        remoteEventBus.post(new RemotePlanetLoadEvent(data));
+        INSTANCE.getCommunicator().notifyProxy(new PlanetLoadedNotification(instance.getPlanetId(), data.toProtocolData()));
+        communicator.broadcast(new RemotePlanetLoadEvent(data));
     }
 }

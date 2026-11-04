@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.protocol.event.planet.UpstreamPlanetCreateEvent;
+import com.planetrealms.protocol.communication.planet.PlanetCreatedNotification;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -23,7 +23,7 @@ import com.planetrealms.skyblock.planet.remote.event.RemotePlanetPurgeEvent;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -365,7 +365,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     // Fire the event
                     new PlanetCreateEvent(planetInstance).callEvent();
-                    INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetCreateEvent(planetId));
+                    INSTANCE.getCommunicator().notifyProxy(new PlanetCreatedNotification(planetId));
 
                     return CompletableFuture.completedFuture(planetInstance);
                 })
@@ -534,7 +534,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                         }
 
                         planetDataManager.setCachedPlanetTag(planetId, null);
-                        plugin.getRemoteEventBus().post(new RemotePlanetPurgeEvent(planetId));
+                        plugin.getCommunicator().post(new RemotePlanetPurgeEvent(planetId));
                         DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
                         return true;
                     });
@@ -572,11 +572,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                 " to " + newBalance
                 );
 
-                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                final boolean success = remoteEventBus.postToServerAndWaitForResponse(
-                        new ForwardPlanetBankSetBalanceEvent(planetId, newBalance),
-                        targetServer
-                ).join();
+                final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                final boolean success = communicator.forward(targetServer, new ForwardPlanetBankSetBalanceEvent(planetId, newBalance)).join();
                 if (!success) {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_BANK,
