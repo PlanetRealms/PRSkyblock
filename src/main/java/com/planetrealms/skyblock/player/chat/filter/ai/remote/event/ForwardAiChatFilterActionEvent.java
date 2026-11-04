@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.player.chat.filter.ai.remote.event;
 
+import java.lang.reflect.Type;
+
 import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +15,12 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class ForwardAiChatFilterActionEvent extends ForwardEvent {
+public class ForwardAiChatFilterActionEvent extends ForwardEvent<Boolean> {
     private final @NotNull UUID playerId;
     private final int offenceCount;
     private final @Nullable String filter;
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
+    }
 }

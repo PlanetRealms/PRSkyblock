@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.player.remote.event.chat;
 
+import java.lang.reflect.Type;
+
 import com.planetrealms.skyblock.remote.event.ForwardEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -13,10 +15,14 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class ForwardPlayerPrivateMessageSendEvent extends ForwardEvent {
+public class ForwardPlayerPrivateMessageSendEvent extends ForwardEvent<Boolean> {
     private final @NotNull UUID sourceId;
     private final @NotNull UUID targetId;
     private final @NotNull String targetServer;
     private final @NotNull String formattedMessage;
     private final @NotNull String rawMessage;
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
+    }
 }

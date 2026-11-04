@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.event.tag;
 
+import java.lang.reflect.Type;
+
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +14,7 @@ import java.util.UUID;
  */
 @Getter
 // FIXME create RPC and use it!
-public class ForwardPlanetStealPlanetTagEvent extends ForwardPlanetEvent {
+public class ForwardPlanetStealPlanetTagEvent extends ForwardPlanetEvent<Boolean> {
     // the planet which will now own the tag
     private final @NotNull UUID otherPlanetId;
 
@@ -20,5 +22,9 @@ public class ForwardPlanetStealPlanetTagEvent extends ForwardPlanetEvent {
                                            @NotNull UUID otherPlanetId) {
         super(planetId);
         this.otherPlanetId = otherPlanetId;
+    }
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
     }
 }

@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.event.points;
 
+import java.lang.reflect.Type;
+
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetEvent;
@@ -9,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 @Getter
-public class ForwardPlanetPointsModifyEvent extends ForwardPlanetEvent {
+public class ForwardPlanetPointsModifyEvent extends ForwardPlanetEvent<Boolean> {
     private final @NotNull PlanetPointsSourceType sourceType;
     private final @NotNull PlanetPointsContext context;
 
@@ -19,5 +21,9 @@ public class ForwardPlanetPointsModifyEvent extends ForwardPlanetEvent {
         super(planetId);
         this.sourceType = sourceType;
         this.context = context;
+    }
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
     }
 }

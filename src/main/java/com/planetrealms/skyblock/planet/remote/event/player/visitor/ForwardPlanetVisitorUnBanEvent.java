@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.event.player.visitor;
 
+import java.lang.reflect.Type;
+
 import com.planetrealms.skyblock.planet.remote.event.player.ForwardPlanetPlayerEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -11,7 +13,7 @@ import java.util.UUID;
  * This event is used to notify the system that a player has been unbanned from visiting a specific remote planet world.
  */
 @Getter
-public class ForwardPlanetVisitorUnBanEvent extends ForwardPlanetPlayerEvent {
+public class ForwardPlanetVisitorUnBanEvent extends ForwardPlanetPlayerEvent<Boolean> {
     private final @NotNull UUID unbannedVisitorId;
 
     public ForwardPlanetVisitorUnBanEvent(@NotNull UUID planetId,
@@ -19,5 +21,9 @@ public class ForwardPlanetVisitorUnBanEvent extends ForwardPlanetPlayerEvent {
                                          @NotNull UUID unbannedVisitorId) {
         super(planetId, playerId);
         this.unbannedVisitorId = unbannedVisitorId;
+    }
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
     }
 }
