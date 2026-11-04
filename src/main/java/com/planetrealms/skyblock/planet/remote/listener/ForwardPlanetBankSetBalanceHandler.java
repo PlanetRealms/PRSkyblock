@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -20,6 +21,10 @@ public class ForwardPlanetBankSetBalanceHandler implements RequestHandler<Forwar
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlanetBankSetBalanceEvent event) {
+        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+    }
+
+    private boolean execute(@NotNull ForwardPlanetBankSetBalanceEvent event) {
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
 
@@ -29,19 +34,19 @@ public class ForwardPlanetBankSetBalanceHandler implements RequestHandler<Forwar
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not set bank balance for planet " + planetId + " because planet data is null in cache"
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
 
         try {
             planetData.setBankBalance(amount);
-            return CompletableFuture.completedFuture(true);
+            return true;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_EVENTS,
                     "Failed to set bank balance for planet " + planetId,
                     ex
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
     }
 }

@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.player.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -21,8 +22,12 @@ public class ForwardPlayerVariableModifyHandler implements RequestHandler<Forwar
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlayerVariableModifyEvent event) {
+        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+    }
+
+    private boolean execute(@NotNull ForwardPlayerVariableModifyEvent event) {
         if (!PlayerVariablesConfig.isDefined(event.getKey()))
-            return CompletableFuture.completedFuture(false);
+            return false;
 
         // The data must be owned by this server, not loaded as a second MongoDB copy.
         final UUID playerId = event.getPlayerId();
@@ -32,7 +37,7 @@ public class ForwardPlayerVariableModifyHandler implements RequestHandler<Forwar
                     DebugSourceImpl.PLAYER_DATA,
                     String.format("Player with ID %s not online or found in cache for variable modify event: %s", playerId, event)
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
 
         try {
@@ -41,14 +46,14 @@ public class ForwardPlayerVariableModifyHandler implements RequestHandler<Forwar
             else
                 player.setPlayerVariable(event.getKey(), event.getValue());
 
-            return CompletableFuture.completedFuture(true);
+            return true;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_DATA,
                     "Failed to process variable modify event for player: " + playerId,
                     ex
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
     }
 }
