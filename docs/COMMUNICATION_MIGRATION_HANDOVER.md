@@ -1,3 +1,34 @@
+# CURRENT STATUS UPDATE — 2026-11-04, after all-part migration pass
+
+**Working PR**: #304, branch `feature/proxy-owned-auctions`, stacked on PR #273. **This work is not yet build-validated or deployable.**
+The full retrospective plan remains below; its old “NOT STARTED” labels are historical and MUST NOT be read as current progress. This section supersedes them.
+
+**Committed progress after Part 1:**
+- Proxy-facing handlers migrated: server startup/refresh/ping/shutdown, player load/unload/disconnect/switch, planet load, auction/cache, booster/cache, trade state/prepare/cancel/success, AI usage; typed PRProtocol messages, `@PRRequestListener` / `@PRNotificationListener`.
+- Proxy-bound publishers migrated: `ServerStartupManager`, `AuctionHouseCache`, `BoosterManager`, `TradeManager`, `TradeRequestManager`, `PRPlayerManager`, `RemotePlayerManager`, `PlanetManager`, `RemotePlanetEventConvertor`, player admin purge and commands.
+- Backend message roots migrated from PRToolkit to PRProtocol `RemoteEvent` + `ForwardRequest<R>`, including 13 formerly one-way forward commands now typed Boolean RPC requests.
+- Backend notification handlers (~24) and forwarding request handlers (~34) converted to direct typed handler classes with reflection annotations. Old duplicate `Listener` classes were replaced.
+- Most backend publishers migrated to `BackendCommunicator`, covering planet/player sync, chat, teleport, invites, region/upgrade, settings, banking, points, advertising, seasons and economy. Local dispatch now invokes specific typed handler classes rather than a deleted local RabbitEventBus.
+- Backend server-start/stop discovery notifications restored, sent after handler registration; broker startup still registers handlers before consuming.
+- Five unused legacy `*EventSubscriber` helper interfaces deleted in this pass; changed stale static method imports to new handler class names.
+
+**Notable commits since Part 1** (chronological):
+`66f252d`, `70cd57c`, `977f0ce`, `aed0bbb`, `5c93376`, `c959653`, `b29b95a`, `b1912a3`, `92b1a9b`, `7bcf7bf`, `75f673f`, `2fd796a`, `4775692`, `8274285`, `931c623`, `2e79199`, `94aae67`, `8974d7a`.
+
+**Unfinished verification (BLOCKERS)**:
+- End-to-end **Gradle Java 25 compilation has not been executed** in this environment. Need Java 25 and published local SNAPSHOT dependencies PREvents, PRProtocol, PRToolkit; then fix actual compiler errors.
+- Audit for any old event/bus calls beyond the known files, stale references to renamed handler classes, raw Forward subclasses and absent imports. Do NOT merge until source audit is clean.
+- Validate serialization/deserialization and routing in multi-server RabbitMQ; especially localhost events, message origins, startup/shutdown snapshot synchronization and moving Bukkit world/inventory operations to the correct thread. PREvents/PRProtocol have no old wire compatibility.
+- The 13 old one-way `Forward*` actions return `completedFuture(true)` after invoking their legacy body; where body schedules work, the response only acknowledges dispatch, NOT successful completion. Replace with actual action results and check the caller's expectations.
+- Auction purchase/claim and trade settlement already have known **durability/idempotency** gaps from PR #304; do not deploy valuable trading until addressed independently.
+- Bidding legacy fan-out applied an increment on each backend; removed this duplicate fan-out for now, but **cross-server live bid UI refresh** must be reviewed.
+- User code style: multiline method calls must place each argument on its own line (especially `DEBUG_LOGGER.error`); short one-line calls may remain. Apply consistently to changed code before completion.
+- Check that no PRToolkit `message_queue` types remain in PRSkyblock; PRToolkit itself is intentionally unchanged.
+
+**Next actions:** full branch-specific audit → fix any remaining compilation/style/semantics issues → update this file and PR description → run complete Java 25 Gradle build and integration tests. Keep this PR draft until those succeed.
+
+---
+
 # PRSkyblock communication migration — durable handover
 
 > **Status 2026-11-04: PART 1 BOOTSTRAP STAGED, NOT BUILDABLE/DEPLOYABLE.**

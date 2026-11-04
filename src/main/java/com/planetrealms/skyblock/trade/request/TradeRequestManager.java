@@ -30,7 +30,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.ForwardPlayerTradeRequestAcceptListener.handleRequestAccept;
+import static com.planetrealms.skyblock.trade.remote.listener.ForwardPlayerTradeRequestAcceptHandler.handleRequestAccept;
 
 @NotNullByDefault
 public class TradeRequestManager {
