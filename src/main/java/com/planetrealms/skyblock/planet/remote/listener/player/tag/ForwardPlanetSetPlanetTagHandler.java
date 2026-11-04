@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.remote.listener.player.tag;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -20,6 +21,10 @@ public class ForwardPlanetSetPlanetTagHandler implements RequestHandler<ForwardP
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlanetSetPlanetTagEvent event) {
+        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+    }
+
+    private boolean execute(@NotNull ForwardPlanetSetPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
         final String tag = event.getTag();
 
@@ -29,10 +34,10 @@ public class ForwardPlanetSetPlanetTagHandler implements RequestHandler<ForwardP
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not set planet tag for planet " + planetId + " because planet data is null in cache"
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
 
         planetDataManager.setPlanetTag(planetData, tag);
-        return CompletableFuture.completedFuture(true);
+        return true;
     }
 }

@@ -5,6 +5,7 @@ import com.planetrealms.protocol.annotation.PRNotificationListener;
 import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.skyblock.season.GlobalSeasonManager;
 import com.planetrealms.skyblock.season.remote.event.RemoteSeasonStartEvent;
+import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
 @PRNotificationListener(RemoteSeasonStartEvent.class)
@@ -14,6 +15,8 @@ public class RemoteSeasonStartHandler implements NotificationHandler<RemoteSeaso
 
     @Override
     public void handle(@NotNull RemoteSeasonStartEvent event) {
-        this.seasonManager.setSwitchingSeasons(false);
+        PRSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(PRSkyblock.INSTANCE, _ ->
+                this.seasonManager.setSwitchingSeasons(false)
+        ));
     }
 }

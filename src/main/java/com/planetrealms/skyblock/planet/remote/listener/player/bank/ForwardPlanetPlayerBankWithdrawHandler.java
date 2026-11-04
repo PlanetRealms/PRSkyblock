@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.remote.listener.player.bank;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -20,6 +21,10 @@ public class ForwardPlanetPlayerBankWithdrawHandler implements RequestHandler<Fo
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull ForwardPlanetPlayerBankWithdrawEvent event) {
+        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+    }
+
+    private boolean execute(@NotNull ForwardPlanetPlayerBankWithdrawEvent event) {
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
 
@@ -29,19 +34,19 @@ public class ForwardPlanetPlayerBankWithdrawHandler implements RequestHandler<Fo
                     DebugSourceImpl.PLANET_EVENTS,
                     "Could not withdraw from bank for planet " + planetId + " because planet data is null in cache"
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
 
         try {
             final boolean success = planetData.withdrawFromBank(amount);
-            return CompletableFuture.completedFuture(success);
+            return success;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
                     DebugSourceImpl.PLANET_EVENTS,
                     "Failed to withdraw from bank for planet " + planetId,
                     ex
             );
-            return CompletableFuture.completedFuture(false);
+            return false;
         }
     }
 }
