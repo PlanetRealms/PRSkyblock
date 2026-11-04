@@ -1,7 +1,5 @@
 package com.planetrealms.skyblock.planet.remote.listener.player;
 
-import java.util.concurrent.CompletableFuture;
-
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.skyblock.planet.PlanetInstance;
@@ -12,53 +10,55 @@ import com.planetrealms.skyblock.setttings.impl.BooleanSettings;
 import com.planetrealms.skyblock.setttings.impl.EnumSettings;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import com.planetrealms.toolkit.task.Tasks;
-import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRequestListener(ForwardPlanetPlayerChangePlanetSettingEvent.class)
 public class ForwardPlanetPlayerChangePlanetSettingHandler
         implements RequestHandler<ForwardPlanetPlayerChangePlanetSettingEvent, Boolean> {
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
     public CompletableFuture<Boolean> handle(ForwardPlanetPlayerChangePlanetSettingEvent request) {
-        try {
-            this.execute(request);
-            return CompletableFuture.completedFuture(true);
-        } catch (Exception error) {
-            return CompletableFuture.failedFuture(error);
-        }
-    }
+        final CompletableFuture<Boolean> result = new CompletableFuture<>();
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+            try {
+                final PlanetInstance planet = this.planetManager.get(request.getPlanetId());
+                if (planet == null) {
+                    result.complete(false);
+                    return;
+                }
 
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-
-    private void execute(@NotNull ForwardPlanetPlayerChangePlanetSettingEvent event) {
-        final PlanetInstance planet = planetManager.get(event.getPlanetId());
-        if (planet == null)
-            return;
-
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            final PlanetSettings settings = planet.getPlanetData().getSettings();
-            final AbstractSetting<?> setting = settings.getSetting(event.getSetting());
-            settings.setValueAndCallEvent(
-                    planet,
-                    event.getSetting(),
-                    setting,
-                    parseSettingValue(setting, event.getValueString())
-            );
+                final PlanetSettings settings = planet.getPlanetData().getSettings();
+                final AbstractSetting<?> setting = settings.getSetting(request.getSetting());
+                settings.setValueAndCallEvent(
+                        planet,
+                        request.getSetting(),
+                        setting,
+                        parseSettingValue(setting, request.getValueString())
+                );
+                result.complete(true);
+            } catch (Exception error) {
+                result.completeExceptionally(error);
+            }
         }));
+        return result;
     }
+
     private static Object parseSettingValue(AbstractSetting<?> setting, String value) {
-        if (setting instanceof BooleanSettings)
+        if (setting instanceof BooleanSettings) {
             return Boolean.parseBoolean(value);
+        }
 
         if (setting instanceof EnumSettings<?> enumSetting) {
             for (Enum<?> option : enumSetting.getEnumClass().getEnumConstants()) {
-                if (option.toString().equals(value))
+                if (option.toString().equals(value)) {
                     return option;
+                }
             }
         }
-
         throw new IllegalArgumentException("Unsupported planet setting value: " + value);
     }
 }
