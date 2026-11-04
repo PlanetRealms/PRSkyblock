@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.server.remote.event;
 
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.protocol.communication.RemoteEvent;
 
 /**
  * Represents an event that is triggered on the remote server.

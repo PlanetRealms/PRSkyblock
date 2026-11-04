@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.season.remote.event;
 
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.protocol.communication.RemoteEvent;
 import lombok.RequiredArgsConstructor;
 
 /**

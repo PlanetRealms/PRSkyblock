@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.event.advertisement;
 
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementEntry;
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.protocol.communication.RemoteEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;

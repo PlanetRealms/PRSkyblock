@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.remote.event.chat;
 
-import com.planetrealms.toolkit.message_queue.RemoteEvent;
+import com.planetrealms.protocol.communication.RemoteEvent;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
