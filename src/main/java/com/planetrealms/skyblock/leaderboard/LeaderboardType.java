@@ -8,10 +8,12 @@ import com.planetrealms.skyblock.leaderboard.impl.playtime.PlayerPlaytimeLeaderb
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 @Getter
 @RequiredArgsConstructor
+@NotNullByDefault
+
 public enum LeaderboardType {
     // Player Leaderboards
     PLAYER_MONEY("Money", new PlayerCurrencyLeaderboard(PREconomyType.MONEY)),
@@ -24,8 +26,8 @@ public enum LeaderboardType {
     PLANET_SLAYING("Slaying", new PlanetSkillLeaderboard(PlanetSkillType.SLAYING)),
     PLANET_FISHING("Fishing", new PlanetSkillLeaderboard(PlanetSkillType.FISHING));
 
-    private final @NotNull String displayName;
-    private final @NotNull AbstractLeaderboard leaderboard;
+    private final String displayName;
+    private final AbstractLeaderboard leaderboard;
 
     // Planet holograms and the leaderboard GUI use this page order.
     private static final LeaderboardType[] PLANET_TYPES = {
@@ -41,11 +43,11 @@ public enum LeaderboardType {
             PLAYER_PLAYTIME
     };
 
-    public static @NotNull LeaderboardType[] getPlanetTypes() {
+    public static LeaderboardType[] getPlanetTypes() {
         return PLANET_TYPES;
     }
 
-    public static @NotNull LeaderboardType[] getPlayerTypes() {
+    public static LeaderboardType[] getPlayerTypes() {
         return PLAYER_TYPES;
     }
 }

@@ -8,7 +8,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -16,12 +16,13 @@ import java.util.List;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
+@NotNullByDefault
 public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final @NotNull PREconomyType economyType;
+    private final PREconomyType economyType;
 
     @Override
-    public @NotNull String getLeaderboardName() {
+    public String getLeaderboardName() {
         return "PLAYER_" + this.economyType.name();
     }
 
@@ -33,7 +34,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
+    public @Nullable LeaderboardEntry getEntry(Player player) {
         final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (prPlayer == null) return null;
 

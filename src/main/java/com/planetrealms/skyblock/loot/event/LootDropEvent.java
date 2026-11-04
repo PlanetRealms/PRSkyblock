@@ -5,20 +5,21 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerEvent;
 import lombok.Getter;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @Getter
+@NotNullByDefault
 public abstract class LootDropEvent extends PRPlayerEvent {
-    private final @NotNull DropCause cause;
-    private final @NotNull List<@NotNull ItemStack> drops;
+    private final DropCause cause;
+    private final List<ItemStack> drops;
 
-    public LootDropEvent(@NotNull PRPlayer player,
-                         @NotNull DropCause cause,
-                         @NotNull List<@NotNull ItemStack> drops) {
+    public LootDropEvent(PRPlayer player,
+                         DropCause cause,
+                         List<ItemStack> drops) {
         super(player);
         this.cause = cause;
         this.drops = drops;
