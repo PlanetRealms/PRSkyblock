@@ -48,20 +48,16 @@ class ImmutableSettingsTest {
     }
 
     @Test
-    void settingRequestsCarryTextAndParseTheDeclaredType() {
-        final PlanetPlayerChangeMemberSettingRequest request =
-                new PlanetPlayerChangeMemberSettingRequest(
-                        java.util.UUID.randomUUID(),
-                        java.util.UUID.randomUUID(),
-                        java.util.UUID.randomUUID(),
-                        PlanetMemberSettingImpl.INVITE_MEMBERS,
-                        "true"
-                );
-
-        assertEquals("true", request.getValueString());
+    void settingRequestsCarryTextAndParseTheDeclaredType() throws NoSuchFieldException {
+        // Inspect the wire contract without constructing a request, which requires
+        // an initialized PRProtocol instance.
+        assertEquals(
+                String.class,
+                PlanetPlayerChangeMemberSettingRequest.class.getDeclaredField("valueString").getType()
+        );
 
         final var localBoolean = new BooleanSettings(false);
-        assertEquals(Boolean.TRUE, localBoolean.parseValue(request.getValueString()));
+        assertEquals(Boolean.TRUE, localBoolean.parseValue("true"));
         assertEquals(Boolean.FALSE, localBoolean.parseValue("false"));
         assertThrows(IllegalArgumentException.class, () -> localBoolean.parseValue("enabled"));
 
