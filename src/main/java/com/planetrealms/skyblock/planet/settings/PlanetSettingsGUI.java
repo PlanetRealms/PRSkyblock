@@ -10,12 +10,12 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangedPlanetSettingNotification;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -33,7 +33,6 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.PlanetPlayerChangedPlanetSettingNotificationHandler.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
     private final PlanetSettingService settingService = INSTANCE.getPlanetSettingService();
@@ -152,25 +151,23 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                         Placeholder.parsed("value", newValue)
                                 ));
                                 sound.play(clicker);
-                                notifyMembers(
+                                PlanetUtils.notifyAllOnlineMembers(
                                         planetData.getMembersUUIDs(true),
                                         clickerId,
-                                        sound,
-                                        settingImpl,
-                                        newValue
+                                        ColorUtils.color(
+                                                PRMessages.PLANET_SETTING_CHANGED_NOTIFY_MEMBERS.get(),
+                                                Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(clickerId)),
+                                                Placeholder.parsed("setting", settingImpl.name()),
+                                                Placeholder.parsed("value", newValue)
+                                        ),
+                                        sound
                                 );
 
-                                INSTANCE.getCommunicator().broadcast(
-                                        new PlanetPlayerChangedPlanetSettingNotification(
-                                                planetId,
-                                                clickerId,
-                                                settingImpl,
-                                                newValue,
-                                                planetData.getMembersUUIDs(true),
-                                                sound
-                                        )
-                                );
-                                updateGUIsFor(planetId);
+                                // The remote snapshot notification refreshes GUIs on other
+                                // servers after their caches are updated. Refresh locally
+                                // when this server owns the authoritative planet instance.
+                                if (planetManager.has(planetId))
+                                    updateGUIsFor(planetId);
                             }));
                         });
                     }
