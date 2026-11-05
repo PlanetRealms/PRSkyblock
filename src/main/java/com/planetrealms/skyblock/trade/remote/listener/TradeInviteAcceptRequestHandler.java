@@ -3,63 +3,35 @@ package com.planetrealms.skyblock.trade.remote.listener;
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.trade.PlayerTrade;
-import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
-import com.planetrealms.skyblock.trade.gui.PlayerTradeGUI;
 import com.planetrealms.skyblock.trade.remote.communication.TradeInviteAcceptRequest;
-import com.planetrealms.toolkit.task.Tasks;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
+import com.planetrealms.toolkit.task.TaskScheduler;
 import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+/** Incoming RPC adapter. TradeManager owns registration and GUI setup. */
 @PRRequestListener(TradeInviteAcceptRequest.class)
 @NotNullByDefault
-public class TradeInviteAcceptRequestHandler implements RequestHandler<TradeInviteAcceptRequest, Boolean> {
-    private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
+public final class TradeInviteAcceptRequestHandler
+        implements RequestHandler<TradeInviteAcceptRequest, Boolean> {
+    private final TradeManager tradeManager = INSTANCE.getTradeManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
-    public CompletableFuture<Boolean> handle(TradeInviteAcceptRequest event) {
-        final CompletableFuture<Boolean> response = new CompletableFuture<>();
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-            try {
-                final Trade trade = event.getTrade();
-                final boolean hasLocalParticipant = trade.getTradeInstances().values().stream()
-                        .anyMatch(participant -> participant.getInfo().playerServer().equals(INSTANCE.getServerId())
-                                && Bukkit.getPlayer(participant.getInfo().playerId()) != null
-                                && !TRADE_MANAGER.isTradeActive(participant.getInfo().playerId()));
-                if (!hasLocalParticipant || !TRADE_MANAGER.add(trade.getTradeId(), trade)) {
-                    response.complete(false);
-                    return;
-                }
-
-                handleRequestAccept(trade);
-                response.complete(true);
-            } catch (Exception ex) {
-                DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE,
-                        "Failed to accept forwarded trade request", ex);
-                response.complete(false);
-            }
-        }));
-        return response;
-    }
-
-    public static void handleRequestAccept(Trade trade) {
-        for (Map.Entry<UUID, PlayerTrade> entry : trade.getTradeInstances().entrySet()) {
-            final Player player = Bukkit.getPlayer(entry.getKey());
-            if (player == null)
-                continue;
-
-            final PlayerTradeGUI inventory = new PlayerTradeGUI(player, entry.getValue());
-            entry.getValue().setTradeInventory(inventory);
-            inventory.show(player);
-        }
+    public CompletableFuture<Boolean> handle(TradeInviteAcceptRequest request) {
+        return taskScheduler.supplySync(INSTANCE, () ->
+                tradeManager.acceptRemoteTrade(request.getTrade())
+        ).exceptionally(error -> {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_TRADE,
+                    "Failed to accept forwarded trade request",
+                    error
+            );
+            return false;
+        });
     }
 }
