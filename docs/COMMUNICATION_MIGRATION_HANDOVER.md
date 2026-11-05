@@ -1,3 +1,44 @@
+# 2026-11-05 — COMPLETED NAME/ROUTING MIGRATION; BUILD BLOCKED BY DEPENDENCIES (LATEST)
+
+> **PR #304 remains DRAFT. NOT JAVA-COMPILED or RabbitMQ integration-tested. Do not merge/deploy.**
+> This section supersedes old migration progress and stale branch-head references below.
+> **Branch:** `feature/proxy-owned-auctions`, stacked on PR #273. **Source head before this handover update:** `e17449416d2894aaca52eef0132adb3cc67257f5`.
+
+## Request versus notification design (intentional breaking change)
+
+- Backend-to-backend *directed commands* use `ForwardRequest<R>` via `BackendCommunicator.forward(targetServer, request)`. Each such operation has a typed reply; failures must be observed (transport exception and negative/false result). Examples: trade invites, planet/visitor actions, bank/points/upgrade changes, teleport setup.
+- Backend-to-backend *fanout state announcements* remain `RemoteEvent` notifications via `broadcast(...)` because there are multiple recipients and no single authoritative responder. Examples: player/planet cache updates, server started/stopped, chat broadcast, TPA state replication, advertisement bids, and season announcements. A targeted, explicitly reliable cache update is instead an RPC.
+- Proxy-bound requests and notifications stay under the PRProtocol `ProxyBoundRequest` / `ProxyBoundEvent` hierarchy; do not repurpose backend Forward requests to talk to the proxy.
+- The old `Remote*Event` and `Forward*Event` backend message classes have been renamed to `*Notification` / `*Request` under `remote.communication`. This is **not backwards compatible** with older deployments.
+- Removed redundant `PlanetRPCRequest`, `PlanetPlayerRPCRequest`, `PlayerRPCRequest` base classes; their subclasses now use `PlanetRequest`, `PlanetPlayerRequest`, `PlayerRequest`. Renamed redundant trade class names to `TradeInviteSendRequest` and `TradeInviteAcceptRequest`. No remaining code should depend on the old classes.
+
+## Directed communication and correctness fixes in this continuation
+
+- `ServerStateSnapshotRequest`, `PlanetInviteModificationRequest` and `PlayerPrivateMessageAcknowledgeRequest` are **actual** typed Boolean RPCs, not notifications renamed to requests. Senders use `forward` and log negative responses and exceptions. Request handlers are annotated `@PRRequestListener`.
+- Removed obsolete `getCommunicator().post(...)` from planet purge; uses `broadcast(...)`.
+- Added `ForwardRequestMonitor.forward(...)` for fire-and-forget Boolean RPCs. Monitors explicitly returned false/null **and** transport exceptions, without swallowing the original future. Applied to planet leave, visitor ban/kick/kick-all/unban, member kick, tag changes, points awards, AI filter actions, planet invitations/acceptance, tag forwarding, and remote setting modifications.
+- Remote planet/member setting change broadcasts are now gated on successful authoritative `forward` acknowledgements (rather than immediately broadcasting even after failure). Notification receivers perform player messaging/GUI actions on the Bukkit main thread.
+- Planet point purchases now check integer/price overflow, wait for the withdrawal result and authoritative point-operation result before reporting success, enforce remaining daily allowance on the destination, and attempt to refund rejected/failed purchases. Economy mutation for refunds is dispatched on the Bukkit thread. **Limit:** a timeout after an applied operation is inherently ambiguous and a compensating refund can create an inconsistency without persistent transaction-id idempotency; do NOT treat this as money-safe until tested and journaled.
+- Removed the one-time rename codemod and temporary callsite-scanning workflow after they ran; retained the continuous source audit and the manually runnable Java 25 compile workflow.
+
+## Checks and evidence
+
+- [Typed backend communication source audit](https://github.com/PlanetRealms/PRSkyblock/actions/workflows/communication-audit.yml) passed on 2026-11-05: **944 Java files**, 2,968 internal imports checked, **41 typed request handlers**, **36 notification handlers**, **0 directed send() calls**, **0 unresolved internal imports**.
+- The same workflow used Java 25's compiler **parse phase** with no external artifacts: **944 Java files, 0 syntax errors**. This verifies parseable Java syntax, NOT types, dependencies, Lombok or API compatibility.
+- [Java 25 Gradle compile workflow](https://github.com/PlanetRealms/PRSkyblock/actions/workflows/communication-compile.yml) reached Gradle, but `compileClasspath` resolution FAILED before compiling any project source: `com.planetrealms:PRToolkit-all:0.3-SNAPSHOT` unavailable to runner and `net.milkbowl.vault:VaultUnlockedAPI:2.20` returned JitPack HTTP 401. The workflow is now manually runnable / build-file triggered only to avoid repeatedly reporting the identical unresolved-dependency failure on every Java edit.
+- No actual successful Java 25 compilation or two-backend RabbitMQ integration test has occurred.
+
+## Still REQUIRED before merging
+
+1. Supply/publish exact matching PREvents, PRProtocol, PRToolkit and other private dependency artifacts to the build environment; resolve VaultUnlockedAPI access; then run `./gradlew clean compileJava test` under Java 25 and fix all real compiler errors.
+2. Run PRProxy plus 2+ PRSkyblock backends against RabbitMQ and verify handler reflection registration, startup/shutdown/discovery, redirected joins, cross-server chat/TPA, planet data, bank/points, trade escrow/settlement and auction claims.
+3. Introduce durable idempotency and recovery for money/item-affecting requests (purchase, bank, auction and trading). Distinguish a transport timeout from a confirmed application failure; blindly retrying or refunding can duplicate value.
+4. Resolve proxy-owned startup snapshot versus concurrent notification ordering: `replaceSnapshot` can erase newer notifications when the startup RPC finishes after them.
+5. Review GUI optimism on remote setting failures (clicker sees immediate feedback before the authoritative RPC completes) and money mutations initiated while players are connecting/disconnecting; add tests.
+6. Continue honoring the code-style preference: multiline method/logger calls put each argument on a separate line unless the entire call is short. Keep PR draft.
+
+---
+
 # CONTINUATION AUDIT AND MAIN-THREAD FIXES — 2026-11-04 (latest)
 
 > **Status: PR #304 remains DRAFT and NOT COMPILE-/INTEGRATION-VERIFIED.** This section supersedes older statuses below. Do not merge or deploy yet.
