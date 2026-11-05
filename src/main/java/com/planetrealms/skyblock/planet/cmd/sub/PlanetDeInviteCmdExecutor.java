@@ -11,8 +11,6 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
-import com.planetrealms.skyblock.planet.remote.PlanetInviteSyncForwarder;
-import com.planetrealms.skyblock.planet.remote.listener.player.invite.PlanetInviteModificationRequestHandler;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteRemoveRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -153,13 +151,13 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
 
         if (senderOnLocal || targetOnLocal)
-            new PlanetInviteModificationRequestHandler().handle(event);
+            INSTANCE.getPlanetInviteService().applyLocally(event);
 
         // remote: post to sender server and recipient server, avoid double-posting if same server
         if (senderServer != null && !senderServer.equals(localServerId))
-            PlanetInviteSyncForwarder.forward(senderServer, event);
+            INSTANCE.getPlanetInviteService().synchronize(senderServer, event);
         if (targetServer != null && !targetServer.equals(senderServer) && !targetServer.equals(localServerId))
-            PlanetInviteSyncForwarder.forward(targetServer, event);
+            INSTANCE.getPlanetInviteService().synchronize(targetServer, event);
 
         return true;
     }

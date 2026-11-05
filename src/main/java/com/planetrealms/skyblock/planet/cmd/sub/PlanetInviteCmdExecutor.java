@@ -15,7 +15,6 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
-import com.planetrealms.skyblock.planet.remote.PlanetInviteSyncForwarder;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteSentRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -297,10 +296,13 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         // Synchronize the recipient's owning backend and record failures via the RPC result.
         if (!INSTANCE.getServerId().equals(targetServer) && targetServer != null)
-            PlanetInviteSyncForwarder.forward(targetServer, new PlanetInviteModificationRequest(
+            INSTANCE.getPlanetInviteService().synchronize(
+                    targetServer,
+                    new PlanetInviteModificationRequest(
                             invite.getSenderId(),
                             invite,
                             PlanetInviteModificationRequest.ModificationType.ADDITION
-                    ));
+                    )
+            );
     }
 }

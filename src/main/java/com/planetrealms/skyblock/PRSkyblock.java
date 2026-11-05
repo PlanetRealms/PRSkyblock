@@ -62,6 +62,7 @@ import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.tag.PlanetTagService;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
+import com.planetrealms.skyblock.planet.invite.PlanetInviteService;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStatsCodec;
@@ -171,6 +172,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetDataManager planetDataManager;
     private PlanetTagService planetTagService;
     private PlanetInvitesManager planetInvitesManager;
+    private PlanetInviteService planetInviteService;
     private PlanetManager planetManager;
     private PluginMessagingChannel pluginMessagingChannel;
     private RemotePlanetManager remotePlanetManager;
@@ -407,6 +409,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetDataManager = new PlanetDataManager(mongoDatastore);
         this.planetTagService = new PlanetTagService(this);
         this.planetInvitesManager = new PlanetInvitesManager(mongoDatastore);
+        this.planetInviteService = new PlanetInviteService(this);
         this.remotePlayerManager = new RemotePlayerManager();
         this.forwardPlanetManager = new ForwardPlanetManager();
         this.planetManager = new PlanetManager(this);
