@@ -9,15 +9,15 @@ import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
- * Event triggered when a player sends a request to a remote player.
- * This event is used to notify the remote server about the invite.
+ * Backend request issued when a player sends a request to a remote player.
+ * The receiver must confirm handling so the remote server about the invite.
  */
 @Getter
 @NotNullByDefault
-public class PlayerTradeRequestSendRequest extends PlayerRequest<Boolean> {
+public class TradeInviteSendRequest extends PlayerRequest<Boolean> {
     private final ProtocolPlayerTradeInfo sourceInfo;
 
-    public PlayerTradeRequestSendRequest(UUID playerId, ProtocolPlayerTradeInfo sourceInfo) {
+    public TradeInviteSendRequest(UUID playerId, ProtocolPlayerTradeInfo sourceInfo) {
         super(playerId);
         this.sourceInfo = sourceInfo;
     }

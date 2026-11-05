@@ -13,8 +13,8 @@ import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.config.TradeConfig;
-import com.planetrealms.skyblock.trade.remote.communication.PlayerTradeRequestAcceptRequest;
-import com.planetrealms.skyblock.trade.remote.communication.PlayerTradeRequestSendRequest;
+import com.planetrealms.skyblock.trade.remote.communication.TradeInviteAcceptRequest;
+import com.planetrealms.skyblock.trade.remote.communication.TradeInviteSendRequest;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -30,7 +30,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.PlayerTradeRequestAcceptRequestHandler.handleRequestAccept;
+import static com.planetrealms.skyblock.trade.remote.listener.TradeInviteAcceptRequestHandler.handleRequestAccept;
 
 @NotNullByDefault
 public class TradeRequestManager {
@@ -74,7 +74,7 @@ public class TradeRequestManager {
         }
 
         if (targetServer != null) {
-            final PlayerTradeRequestSendRequest event = new PlayerTradeRequestSendRequest(targetPlayerId, info);
+            final TradeInviteSendRequest event = new TradeInviteSendRequest(targetPlayerId, info);
             return INSTANCE.getCommunicator().forward(targetServer, event);
         }
 
@@ -118,7 +118,7 @@ public class TradeRequestManager {
                             }
 
                             INSTANCE.getCommunicator()
-                                    .forward(sourceInfo.playerServer(), new PlayerTradeRequestAcceptRequest(trade))
+                                    .forward(sourceInfo.playerServer(), new TradeInviteAcceptRequest(trade))
                                     .whenComplete((response, ex) -> {
                                         if (ex != null)
                                             DEBUG_LOGGER.error(

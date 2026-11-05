@@ -9,12 +9,12 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.reflect.Type;
 
 /**
- * Event triggered when a remote player accepts a trade request.
- * This event is used to notify the remote server about a player accepting a request.
+ * Backend request issued when a remote player accepts a trade request.
+ * The receiver must confirm handling so the remote server about a player accepting a request.
  */
 @Getter
 @RequiredArgsConstructor
-public class PlayerTradeRequestAcceptRequest extends SkyblockForwardRequest<Boolean> {
+public class TradeInviteAcceptRequest extends SkyblockForwardRequest<Boolean> {
     private final @NotNull Trade trade;
 
     @Override

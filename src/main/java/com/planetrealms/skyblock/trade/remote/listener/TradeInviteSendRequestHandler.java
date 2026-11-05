@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.trade.remote.listener;
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.trade.remote.communication.PlayerTradeRequestSendRequest;
+import com.planetrealms.skyblock.trade.remote.communication.TradeInviteSendRequest;
 import com.planetrealms.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,11 +12,11 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRequestListener(PlayerTradeRequestSendRequest.class)
-public class PlayerTradeRequestSendRequestHandler
-        implements RequestHandler<PlayerTradeRequestSendRequest, Boolean> {
+@PRRequestListener(TradeInviteSendRequest.class)
+public class TradeInviteSendRequestHandler
+        implements RequestHandler<TradeInviteSendRequest, Boolean> {
     @Override
-    public @NotNull CompletableFuture<Boolean> handle(@NotNull PlayerTradeRequestSendRequest event) {
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull TradeInviteSendRequest event) {
         final CompletableFuture<Boolean> result = new CompletableFuture<>();
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             try {

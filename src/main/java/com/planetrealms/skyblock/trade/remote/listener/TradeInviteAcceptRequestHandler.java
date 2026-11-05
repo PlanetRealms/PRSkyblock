@@ -7,7 +7,7 @@ import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.gui.PlayerTradeGUI;
-import com.planetrealms.skyblock.trade.remote.communication.PlayerTradeRequestAcceptRequest;
+import com.planetrealms.skyblock.trade.remote.communication.TradeInviteAcceptRequest;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -20,13 +20,13 @@ import java.util.concurrent.CompletableFuture;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRRequestListener(PlayerTradeRequestAcceptRequest.class)
-public class PlayerTradeRequestAcceptRequestHandler
-        implements RequestHandler<PlayerTradeRequestAcceptRequest, Boolean> {
+@PRRequestListener(TradeInviteAcceptRequest.class)
+public class TradeInviteAcceptRequestHandler
+        implements RequestHandler<TradeInviteAcceptRequest, Boolean> {
     private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
 
     @Override
-    public @NotNull CompletableFuture<Boolean> handle(@NotNull PlayerTradeRequestAcceptRequest event) {
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull TradeInviteAcceptRequest event) {
         final CompletableFuture<Boolean> response = new CompletableFuture<>();
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             try {
