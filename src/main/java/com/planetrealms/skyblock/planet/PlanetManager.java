@@ -534,7 +534,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                         }
 
                         planetDataManager.setCachedPlanetTag(planetId, null);
-                        plugin.getCommunicator().post(new RemotePlanetPurgeEvent(planetId));
+                        plugin.getCommunicator().broadcast(new RemotePlanetPurgeEvent(planetId));
                         DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
                         return true;
                     });
