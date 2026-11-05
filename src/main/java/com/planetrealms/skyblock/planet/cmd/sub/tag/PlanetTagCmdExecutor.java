@@ -5,7 +5,6 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -263,7 +262,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         if (server.equals(INSTANCE.getServerId()))
             new ForwardPlanetPlayerStealPlanetTagHandler().handle(event);
         else
-            ForwardRequestMonitor.forward(
+            INSTANCE.getBackendRequestExecutor().forwardBoolean(
                     server,
                     event,
                     DebugSourceImpl.PLANET_TAG,

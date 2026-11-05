@@ -11,7 +11,6 @@ import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.ai.chat.ProtocolAiChatUsageData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
@@ -492,7 +491,7 @@ public final class AiChatFilterManager {
                             + ", offenceCount="
                             + offenceCount
             );
-            ForwardRequestMonitor.forward(
+            INSTANCE.getBackendRequestExecutor().forwardBoolean(
                     targetServer,
                     new AiChatFilterActionRequest(playerId, offenceCount, filter),
                     DebugSourceImpl.PLAYER_CHAT_AI_FILTER,

@@ -7,7 +7,6 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -180,7 +179,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                                 return;
                             }
 
-                            ForwardRequestMonitor.forward(
+                            INSTANCE.getBackendRequestExecutor().forwardBoolean(
                                     hostServer,
                                     request,
                                     DebugSourceImpl.PLANET_INSTANCE,

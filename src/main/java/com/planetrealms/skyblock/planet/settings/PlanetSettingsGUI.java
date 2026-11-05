@@ -8,7 +8,6 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -179,7 +178,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                 return;
                             }
 
-                            ForwardRequestMonitor.forward(
+                            INSTANCE.getBackendRequestExecutor().forwardBoolean(
                                     hostServer,
                                     new PlanetPlayerChangePlanetSettingRequest(
                                             planetId,

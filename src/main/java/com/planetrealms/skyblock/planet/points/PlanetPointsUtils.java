@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.planet.points;
 
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
@@ -29,7 +28,7 @@ public class PlanetPointsUtils {
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                ForwardRequestMonitor.forward(
+                INSTANCE.getBackendRequestExecutor().forwardBoolean(
                         targetServer,
                         new PlanetPointsModifyRequest(planetId, sourceType, context),
                         DebugSourceImpl.PLANET_POINTS,

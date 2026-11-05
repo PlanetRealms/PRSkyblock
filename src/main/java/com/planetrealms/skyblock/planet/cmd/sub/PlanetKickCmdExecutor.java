@@ -5,7 +5,6 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -249,7 +248,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
             new PlanetMemberKickRequestHandler().handle(new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLAYER));
         else
-            ForwardRequestMonitor.forward(
+            INSTANCE.getBackendRequestExecutor().forwardBoolean(
                 targetPlayerServer,
                 new PlanetMemberKickRequest(
                         planetId,

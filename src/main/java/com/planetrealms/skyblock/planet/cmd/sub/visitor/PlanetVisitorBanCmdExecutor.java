@@ -5,7 +5,6 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -208,7 +207,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         
-                        ForwardRequestMonitor.forward(
+                        INSTANCE.getBackendRequestExecutor().forwardBoolean(
                                 server,
                                 new PlanetVisitorBanRequest(planetId, playerId, visitorId),
                                 DebugSourceImpl.PLANET_INSTANCE,
