@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.planet.settings;
 
-import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -10,7 +9,6 @@ import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
-import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
@@ -18,13 +16,13 @@ import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangedPlanetSettingNotification;
-import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangePlanetSettingRequest;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.setttings.type.AbstractSetting;
+import com.planetrealms.skyblock.setttings.type.SettingView;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.toolkit.task.TaskScheduler;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -39,7 +37,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.remote.listener.player.PlanetPlayerChangedPlanetSettingNotificationHandler.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
-    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final PlanetSettingService settingService = INSTANCE.getPlanetSettingService();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -86,117 +85,97 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
-            final AbstractSetting<?> setting = getPlanetData(planetId).getSettings().getSetting(settingImpl);
-
+            final SettingView<?> setting = getPlanetData(planetId).getSettings().getSetting(settingImpl);
             final Map<String, PlanetSettingState> stateMap = config.states();
-            final String itemState = setting.getStringRepresentation();
+            final PlanetSettingState state = stateMap.get(setting.getStringRepresentation());
 
-            final PlanetSettingState state = stateMap.get(itemState);
-
-            settingsPane.addItem(GuiButton.of(state.builder().clone()
-                            .builder()
-                            .hideFlags(),
+            settingsPane.addItem(GuiButton.of(
+                    state.builder().clone().builder().hideFlags(),
                     event -> {
                         event.setCancelled(true);
 
-                        final RemotePlanetData planetData = getPlanetData(planetId);
                         final Player clicker = (Player) event.getWhoClicked();
                         final UUID clickerId = clicker.getUniqueId();
+                        final RemotePlanetData planetData = getPlanetData(planetId);
 
-                        final PlanetMemberSettingImpl memberPermission = settingImpl.getMemberPermission();
-                        if (memberPermission != null && !PlanetMemberPermissionCheck.passPermissionCheck(clicker, planetData, memberPermission))
+                        final PlanetMemberSettingImpl permission = settingImpl.getMemberPermission();
+                        if (permission != null && !PlanetMemberPermissionCheck.passPermissionCheck(
+                                clicker,
+                                planetData,
+                                permission
+                        ))
                             return;
 
                         final var click = event.getClick();
-                        // allow to change to PVP enabled only if there are no visitors on the planet
-                        if (settingImpl == PlanetSettingImpl.PVP) {
-                            final PlanetPVPMode upcomingMode = (PlanetPVPMode) (click.isRightClick()
-                                    ? setting.getNextValue()
-                                    : setting.getPreviousValue()
-                            );
-                            if (upcomingMode == PlanetPVPMode.EVERYONE && planetData.hasVisitors()) {
-                                clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS.get()));
-                                sounds.get("planet-setting-cannot-enable-pvp-with-visitors").play(clicker);
-                                return;
-                            }
+                        final Object requestedValue = click.isRightClick()
+                                ? setting.getNextValue()
+                                : click.isLeftClick() ? setting.getPreviousValue() : null;
+                        if (requestedValue == null)
+                            return;
+
+                        if (settingImpl == PlanetSettingImpl.PVP
+                                && requestedValue == PlanetPVPMode.EVERYONE
+                                && planetData.hasVisitors()) {
+                            clicker.sendMessage(ColorUtils.color(
+                                    PRMessages.PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS.get()
+                            ));
+                            sounds.get("planet-setting-cannot-enable-pvp-with-visitors").play(clicker);
+                            return;
                         }
 
-                        // call event on local planet instance
-                        if (planetManager.has(planetId)) {
-                            final PlanetInstance planetInstance = planetManager.get(planetId);
-                            final var settings = planetInstance.getPlanetData().getSettings();
-                            if (click.isRightClick())
-                                settings.setNextValueAndCallEvent(planetInstance, settingImpl, setting);
-                            else if (click.isLeftClick())
-                                settings.setPreviousValueAndCallEvent(planetInstance, settingImpl, setting);
-                        } else {
-                            if (click.isRightClick())
-                                setting.setNextValue();
-                            else if (click.isLeftClick())
-                                setting.setPreviousValue();
-                        }
-
-                        clicker.sendMessage(ColorUtils.color(
-                                PRMessages.PLANET_SETTING_CHANGED.get(),
-                                Placeholder.parsed("setting", settingImpl.name()),
-                                Placeholder.parsed("value", setting.getStringRepresentation())
-                        ));
-                        final PRSound sound = state.clickSound();
-                        sound.play(clicker);
-
-                        notifyMembers(
-                                planetData.getMembersUUIDs(true),
-                                clickerId,
-                                sound,
-                                settingImpl,
-                                setting.getStringRepresentation()
-                        );
-
-                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        final String valueString = setting.getStringRepresentation();
-                        final Runnable publish = () -> {
-                            communicator.broadcast(new PlanetPlayerChangedPlanetSettingNotification(
-                                    planetData.getPlanetId(),
-                                    clickerId,
-                                    settingImpl,
-                                    valueString,
-                                    planetData.getMembersUUIDs(true),
-                                    sound
-                            ));
-                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
-                                    updateGUIsFor(planetData.getPlanetId())
-                            ));
-                        };
-
-                        if (planetManager.has(planetId)) {
-                            publish.run();
-                        } else {
-                            final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
-                            if (hostServer == null) {
-                                DEBUG_LOGGER.error(
-                                        DebugSourceImpl.PLANET_INSTANCE,
-                                        "No host found for planet setting change on " + planetId
-                                );
-                                return;
-                            }
-
-                            this.requestExecutor.forwardBoolean(
-                                    hostServer,
-                                    new PlanetPlayerChangePlanetSettingRequest(
-                                            planetId,
-                                            clickerId,
-                                            settingImpl,
-                                            valueString
-                                    ),
+                        final String hostServer = planetManager.has(planetId)
+                                ? INSTANCE.getServerId()
+                                : remotePlanetManager.getServerByPlanetId(planetId);
+                        if (hostServer == null) {
+                            DEBUG_LOGGER.error(
                                     DebugSourceImpl.PLANET_INSTANCE,
-                                    "planet setting " + settingImpl + " on planet " + planetId
-                            ).whenComplete((applied, error) -> {
-                                if (error == null && Boolean.TRUE.equals(applied)) {
-                                    publish.run();
-                                }
-                            });
+                                    "No host found for planet setting change on " + planetId
+                            );
+                            return;
                         }
-                    }));
+
+                        final String newValue = requestedValue.toString();
+                        final PRSound sound = state.clickSound();
+                        settingService.change(
+                                hostServer,
+                                planetId,
+                                clickerId,
+                                settingImpl,
+                                newValue
+                        ).whenComplete((applied, error) -> {
+                            if (error != null || !Boolean.TRUE.equals(applied))
+                                return;
+
+                            taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                                clicker.sendMessage(ColorUtils.color(
+                                        PRMessages.PLANET_SETTING_CHANGED.get(),
+                                        Placeholder.parsed("setting", settingImpl.name()),
+                                        Placeholder.parsed("value", newValue)
+                                ));
+                                sound.play(clicker);
+                                notifyMembers(
+                                        planetData.getMembersUUIDs(true),
+                                        clickerId,
+                                        sound,
+                                        settingImpl,
+                                        newValue
+                                );
+
+                                INSTANCE.getCommunicator().broadcast(
+                                        new PlanetPlayerChangedPlanetSettingNotification(
+                                                planetId,
+                                                clickerId,
+                                                settingImpl,
+                                                newValue,
+                                                planetData.getMembersUUIDs(true),
+                                                sound
+                                        )
+                                );
+                                updateGUIsFor(planetId);
+                            }));
+                        });
+                    }
+            ));
         });
     }
 }
