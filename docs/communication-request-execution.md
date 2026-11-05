@@ -26,11 +26,17 @@ redundant `Objects.requireNonNull` calls on annotated non-null parameters.
 The annotations document the contract; they do not enforce it at runtime.
 
 
-When a manager, service or executor is used multiple times in a class, store it
-in a descriptively named `final` field rather than repeating
-`INSTANCE.getSomeManager()`. Prefer constructor injection when the class
-already receives `PRSkyblock`, and follow the existing upper-case static field
-convention in command executors.
+Cache the `BackendRequestExecutor` in a descriptively named `final` field
+in each class that uses it, instead of calling `INSTANCE.getBackendRequestExecutor()`
+at individual RPC call sites. Follow the same convention for other collaborators
+used repeatedly. Prefer constructor injection when the class already receives
+`PRSkyblock`; command executors use upper-case static fields.
+
+`PRSkyblock` constructs its `BackendRequestExecutor` in a `final` field
+initializer, before manager construction, so managers such as `PRPlayerManager`
+can safely cache it. `PREconomyType` is a special case: because an enum can be
+loaded before plugin startup, it caches the executor in a nested lazy holder
+which initializes only on first use.
 
 Be mindful of initialization order: `BackendRequestExecutor` is created during
 manager initialization, but `BackendCommunicator` is created later in
