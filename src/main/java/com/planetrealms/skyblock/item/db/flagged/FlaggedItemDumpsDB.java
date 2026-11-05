@@ -21,11 +21,10 @@ public class FlaggedItemDumpsDB {
 
     public void saveSync(FlaggedItemDump dump) {
         if (Bukkit.isPrimaryThread())
-            if (Bukkit.isPrimaryThread())
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.ITEM_DB,
-                        "save called on main thread for trackedItemId: " + dump.getTrackedItemId() + ". This can cause lag spikes. Consider running this asynchronously."
-                );
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.ITEM_DB,
+                    "save called on main thread for trackedItemId: " + dump.getTrackedItemId() + ". This can cause lag spikes. Consider running this asynchronously."
+            );
 
         datastore.save(dump);
     }
@@ -50,7 +49,7 @@ public class FlaggedItemDumpsDB {
             return cursor.toList();
         }
     }
-    
+
     public @Nullable FlaggedItemDump findByDumpIdSync(ObjectId dumpId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
@@ -62,7 +61,7 @@ public class FlaggedItemDumpsDB {
                 .filter(Filters.eq("_id", dumpId))
                 .first();
     }
-    
+
     public void deleteSync(FlaggedItemDump dump) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(

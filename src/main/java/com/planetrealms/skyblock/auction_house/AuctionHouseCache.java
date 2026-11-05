@@ -84,8 +84,11 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
         return INSTANCE.getCommunicator()
                 .requestProxy(new AuctionListingCreateRequest(item.toProtocol()))
                 .exceptionally(ex -> {
-                    DEBUG_LOGGER.error(DebugSourceImpl.AUCTION_HOUSE,
-                            "Failed to create auction listing " + item.getAuctionId(), ex);
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.AUCTION_HOUSE,
+                            "Failed to create auction listing " + item.getAuctionId(), 
+                            ex
+                    );
                     return false;
                 });
     }
