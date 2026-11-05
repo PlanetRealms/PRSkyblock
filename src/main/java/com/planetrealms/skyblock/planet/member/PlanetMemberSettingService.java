@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.planet.remote.communication.player.member.Plane
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.skyblock.setttings.type.SettingValues;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
@@ -35,14 +36,14 @@ public final class PlanetMemberSettingService {
             UUID actorId,
             UUID memberId,
             PlanetMemberSettingImpl setting,
-            boolean value
+            String valueString
     ) {
         final PlanetPlayerChangeMemberSettingRequest request = new PlanetPlayerChangeMemberSettingRequest(
                 planetId,
                 actorId,
                 memberId,
                 setting,
-                value
+                valueString
         );
         return requestExecutor.execute(
                 server,
@@ -58,7 +59,7 @@ public final class PlanetMemberSettingService {
     public CompletableFuture<Boolean> applyLocally(PlanetPlayerChangeMemberSettingRequest request) {
         return taskScheduler.supplySync(plugin, () -> {
             final PlanetData planetData = planetDataManager.getFromCache(request.getPlanetId());
-            if (planetData == null || !(request.getValue() instanceof Boolean value))
+            if (planetData == null)
                 return false;
 
             if (!request.getPlayerId().equals(request.getPlanetId())) {
@@ -72,7 +73,12 @@ public final class PlanetMemberSettingService {
             if (member == null)
                 return false;
 
-            member.getSettings().getSetting(request.getSetting()).setValue(value);
+            final var storedSetting = member.getSettings().getSetting(request.getSetting());
+            final Object value = SettingValues.parse(
+                    storedSetting,
+                    request.getValueString()
+            );
+            member.getSettings().<Object>getSetting(request.getSetting()).setValue(value);
             planetData.postRemoteChange();
             return true;
         });

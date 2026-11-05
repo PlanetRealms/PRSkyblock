@@ -17,17 +17,17 @@ import java.util.UUID;
 public class PlanetPlayerChangeMemberSettingRequest extends PlanetPlayerRequest<Boolean> {
     private final UUID memberId;
     private final PlanetMemberSettingImpl setting;
-    private final Object value;
+    private final String valueString;
 
     public PlanetPlayerChangeMemberSettingRequest(UUID planetId,
                                                   UUID playerId,
                                                   UUID memberId,
                                                   PlanetMemberSettingImpl setting,
-                                                  Object value) {
+                                                  String valueString) {
         super(planetId, playerId);
         this.memberId = memberId;
         this.setting = setting;
-        this.value = value;
+        this.valueString = valueString;
     }
     @Override
     public Type getResponseType() {

@@ -131,9 +131,9 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                         ))
                             return;
 
-                        final Object nextValue = setting.getNextValue();
-                        if (!(nextValue instanceof Boolean enabled))
-                            return;
+                        // This is a read-only snapshot; getStringRepresentation() is
+                        // the current value, so serialize the requested next value instead.
+                        final String valueString = setting.getNextValue().toString();
 
                         final String hostServer = INSTANCE.getPlanetManager().has(planetId)
                                 ? INSTANCE.getServerId()
@@ -146,7 +146,6 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        final String valueString = enabled.toString();
                         final PRSound sound = state.clickSound();
 
                         settingService.change(
@@ -155,7 +154,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                                 clickerId,
                                 planetMemberId,
                                 settingImpl,
-                                enabled
+                                valueString
                         ).whenComplete((applied, error) -> {
                             if (error != null || !Boolean.TRUE.equals(applied))
                                 return;
