@@ -38,9 +38,9 @@ can safely cache it. `PREconomyType` is a special case: because an enum can be
 loaded before plugin startup, it caches the executor in a nested lazy holder
 which initializes only on first use.
 
-Be mindful of initialization order: `BackendRequestExecutor` is created during
-manager initialization, but `BackendCommunicator` is created later in
-`initializeMessageQueue()`. Classes instantiated before the communication
+Be mindful of initialization order: `BackendRequestExecutor` is created
+as an eager `final` field on the plugin instance, but `BackendCommunicator` is
+created later in `initializeMessageQueue()`. Classes instantiated before the communication
 queue is initialized must not cache `getCommunicator()` in a field, or they
 could retain a `null` reference.
 
