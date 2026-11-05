@@ -1,20 +1,14 @@
 name: Java 25 communication migration compile
 
+# Use the manual trigger until the private PRToolkit-all snapshot and
+# VaultUnlockedAPI dependency are available to the CI runner.
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/proxy-owned-auctions
     paths:
       - .github/workflows/communication-compile.yml
-      - src/main/java/**
-      - build.gradle.kts
-      - settings.gradle.kts
-      - gradle/**
-      - gradlew
-  pull_request:
-    paths:
-      - .github/workflows/communication-compile.yml
-      - src/main/java/**
       - build.gradle.kts
       - settings.gradle.kts
 
