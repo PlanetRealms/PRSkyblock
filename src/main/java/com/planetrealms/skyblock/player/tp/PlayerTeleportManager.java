@@ -306,9 +306,7 @@ public class PlayerTeleportManager {
         if (isMember) return false;
 
         final String ownerName = playerManager.getPlayerNameByIdSafe(remotePlanetData.getPlanetId());
-        final boolean publicWarp = Boolean.TRUE.equals(remotePlanetData.getSettings()
-                .getSetting(PlanetSettingImpl.PUBLIC_WARP)
-                .getValue());
+        final boolean publicWarp = Boolean.TRUE.equals(remotePlanetData.getSettings().getValue(PlanetSettingImpl.PUBLIC_WARP));
         if (!publicWarp) {
             visitor.sendMessage(ColorUtils.color(
                     PRMessages.PLANET_WARP_NOT_PUBLIC.get(),

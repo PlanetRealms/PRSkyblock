@@ -33,6 +33,7 @@ public class PlanetPlayerChangeMemberSettingRequestHandler
             return false;
 
         member.getSettings().getSetting(event.getSetting()).setValue(event.getValue());
+        planetData.postRemoteChange();
         return true;
     }
 }

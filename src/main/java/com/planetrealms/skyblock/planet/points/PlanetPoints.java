@@ -48,6 +48,11 @@ public class PlanetPoints {
         this.sources = new HashMap<>();
     }
 
+    /** Shallow local source map for immediate conversion into detached remote snapshots. */
+    public Map<PlanetPointsSourceType, PlanetPointsSource<?>> getSourcesSnapshot() {
+        return Map.copyOf(sources);
+    }
+
     @SuppressWarnings("unchecked")
     public <T extends PlanetPointsContext> void addPoints(PlanetData data, PlanetPointsSourceType sourceType, T context) {
         // Get or create the source instance

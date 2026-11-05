@@ -100,7 +100,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                     runWarpWithCountdown(
                             sender,
                             planetId,
-                            ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
+                            ((PlanetPVPMode) remotePlanetData.getSettings().getValue(PlanetSettingImpl.PVP)),
                             () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(prPlayer, server, remotePlanetData.getPlanetId())
                     );
                 },

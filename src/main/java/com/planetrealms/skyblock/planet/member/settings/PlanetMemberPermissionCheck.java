@@ -55,7 +55,7 @@ public class PlanetMemberPermissionCheck {
         final RemotePlanetMember remotePlanetMember = remotePlanetData.getMembers().get(playerId);
         if (remotePlanetMember == null) return false;
 
-        final boolean result = Objects.equals(remotePlanetMember.settings().getSetting(setting).getValue(), true);
+        final boolean result = Objects.equals(remotePlanetMember.settings().getValue(setting), true);
 
         if (!result) {
             noPermissionHandle(player);

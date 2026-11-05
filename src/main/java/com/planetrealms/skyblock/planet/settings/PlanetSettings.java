@@ -37,6 +37,7 @@ public class PlanetSettings {
                                      @NotNull Object value) {
         setting.setValue(value);
         new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
+        planetInstance.getPlanetData().postRemoteChange();
     }
 
     public void setNextValueAndCallEvent(@NotNull PlanetInstance planetInstance,
@@ -44,6 +45,7 @@ public class PlanetSettings {
                                          @NotNull AbstractSetting<?> setting) {
         setting.setNextValue();
         new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
+        planetInstance.getPlanetData().postRemoteChange();
     }
 
     public void setPreviousValueAndCallEvent(@NotNull PlanetInstance planetInstance,
@@ -51,5 +53,6 @@ public class PlanetSettings {
                                          @NotNull AbstractSetting<?> setting) {
         setting.setPreviousValue();
         new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
+        planetInstance.getPlanetData().postRemoteChange();
     }
 }

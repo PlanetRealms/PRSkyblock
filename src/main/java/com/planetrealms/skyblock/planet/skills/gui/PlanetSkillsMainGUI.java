@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.skills.gui;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
-import com.planetrealms.skyblock.planet.points.PlanetPoints;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPoints;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -29,7 +29,7 @@ public class PlanetSkillsMainGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        final PlanetPoints points = this.planetData.getPoints();
+        final RemotePlanetPoints points = this.planetData.getPoints();
 
         for (PlanetSkillType skillType : PlanetSkillType.values()) {
             this.setButton(

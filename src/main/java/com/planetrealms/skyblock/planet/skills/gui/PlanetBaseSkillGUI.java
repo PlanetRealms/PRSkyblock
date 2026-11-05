@@ -4,9 +4,9 @@ import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
-import com.planetrealms.skyblock.planet.points.PlanetPoints;
-import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
-import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStats;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPoints;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointSource;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointStats;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.planet.skills.level.PlanetSkillLevelManager;
@@ -20,21 +20,21 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class PlanetBaseSkillGUI extends ConfigChestGUI {
     private final OutlinePane outlinePane;
     private final PlanetSkillType skillType;
-    private final PlanetPlayerPointsSkillSource<String, ?> skillSource;
+    private final RemotePlanetPointSource skillSource;
 
-    public PlanetBaseSkillGUI(@NotNull PlanetPoints points, @NotNull PlanetSkillType skillType) {
+    public PlanetBaseSkillGUI(@NotNull RemotePlanetPoints points, @NotNull PlanetSkillType skillType) {
         super("planet_skills");
         this.skillType = skillType;
         this.outlinePane = new OutlinePane(9, 5);
         this.outlinePane.applyMask(this.mask);
-        this.skillSource = (PlanetPlayerPointsSkillSource<String, ?>) points.getSource(skillType.getSourceType());
+        this.skillSource = points.getSource(skillType.getSourceType());
         this.initialize();
     }
 
     @Override
     protected void fill() {
         for (Map.Entry<String, PlanetSkillSubtypeConfig> entry : INSTANCE.getPlanetSkillManager().get(this.skillType).subtypeConfigs().entrySet()) {
-            final PlayerPointStats stats = this.skillSource.getStatForKey(entry.getKey());
+            final RemotePlanetPointStats stats = this.skillSource.getStatForKey(entry.getKey());
 
             final int blocks = stats.getCount();
             final double points = stats.getPoints();
