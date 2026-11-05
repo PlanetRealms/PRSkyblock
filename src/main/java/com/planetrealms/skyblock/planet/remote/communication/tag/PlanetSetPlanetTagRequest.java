@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.communication.tag;
 
-import com.planetrealms.skyblock.planet.remote.communication.PlanetRPCRequest;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetRequest;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +12,7 @@ import java.util.UUID;
  * Asks the planet host to set or remove the planet tag.
  */
 @Getter
-public class PlanetSetPlanetTagRequest extends PlanetRPCRequest<Boolean> {
+public class PlanetSetPlanetTagRequest extends PlanetRequest<Boolean> {
     private final @Nullable String tag;
 
     public PlanetSetPlanetTagRequest(@NotNull UUID planetId, @Nullable String tag) {

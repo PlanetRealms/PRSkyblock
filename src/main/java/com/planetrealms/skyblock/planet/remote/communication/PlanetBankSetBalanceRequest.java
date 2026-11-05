@@ -10,7 +10,7 @@ import java.util.UUID;
  * Event fired when a planet's bank balance is set remotely.
  */
 @Getter
-public class PlanetBankSetBalanceRequest extends PlanetRPCRequest<Boolean> {
+public class PlanetBankSetBalanceRequest extends PlanetRequest<Boolean> {
     private final long amount;
 
     public PlanetBankSetBalanceRequest(@NotNull UUID planetId, long amount) {

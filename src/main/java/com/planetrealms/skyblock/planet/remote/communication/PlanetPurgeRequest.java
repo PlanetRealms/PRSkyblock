@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * Asks the planet host to purge its world and persistent data, with an acknowledgement.
  */
-public class PlanetPurgeRequest extends PlanetRPCRequest<Boolean> {
+public class PlanetPurgeRequest extends PlanetRequest<Boolean> {
     public PlanetPurgeRequest(@NotNull UUID planetId) {
         super(planetId);
     }

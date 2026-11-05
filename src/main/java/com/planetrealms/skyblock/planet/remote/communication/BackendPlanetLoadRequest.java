@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.reflect.Type;
 import java.util.UUID;
 
-public class BackendPlanetLoadRequest extends PlanetRPCRequest<RemotePlanetData> {
+public class BackendPlanetLoadRequest extends PlanetRequest<RemotePlanetData> {
 
     public BackendPlanetLoadRequest(@NotNull UUID planetId) {
         super(planetId);

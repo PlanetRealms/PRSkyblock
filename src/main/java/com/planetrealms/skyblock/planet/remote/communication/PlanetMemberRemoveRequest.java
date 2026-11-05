@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.communication;
 
-import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRPCRequest;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,7 +11,7 @@ import java.util.UUID;
  * Removes a player from the planet hosted on another server.
  */
 @Getter
-public class PlanetMemberRemoveRequest extends PlanetPlayerRPCRequest<Boolean> {
+public class PlanetMemberRemoveRequest extends PlanetPlayerRequest<Boolean> {
 
     public PlanetMemberRemoveRequest(@NotNull UUID planetId, @NotNull UUID playerId) {
         super(planetId, playerId);
