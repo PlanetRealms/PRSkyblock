@@ -4,7 +4,6 @@ import java.util.concurrent.CompletableFuture;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -22,7 +21,7 @@ public class PlanetVisitorKickAllRequestHandler implements RequestHandler<Planet
 
     @Override
     public CompletableFuture<Boolean> handle(PlanetVisitorKickAllRequest request) {
-        return ForwardRequestExecution.onMainThread(() -> this.execute(request));
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> this.execute(request));
     }
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

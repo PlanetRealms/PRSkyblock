@@ -7,7 +7,6 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.upgrade.PlanetPlayerUpgradeRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -45,7 +44,7 @@ public class PlanetPlayerUpgradeRequestHandler implements RequestHandler<PlanetP
                             return CompletableFuture.completedFuture(false);
                         
                         final PlanetData planetData = planetInstance.getPlanetData();
-                        return ForwardRequestExecution.onMainThread(() -> planetData.upgrade(upgrade));
+                        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> planetData.upgrade(upgrade));
                     })
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(

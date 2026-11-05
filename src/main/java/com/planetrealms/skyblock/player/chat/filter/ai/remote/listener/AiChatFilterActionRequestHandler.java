@@ -4,7 +4,6 @@ import java.util.concurrent.CompletableFuture;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.player.chat.filter.ai.remote.communication.AiChatFilterActionRequest;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +14,7 @@ public class AiChatFilterActionRequestHandler implements RequestHandler<AiChatFi
 
     @Override
     public CompletableFuture<Boolean> handle(AiChatFilterActionRequest request) {
-        return ForwardRequestExecution.onMainThread(() -> {
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> {
             this.execute(request);
             return true;
         });

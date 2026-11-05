@@ -21,7 +21,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.points.PlanetPlayerPurchasePointRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.toolkit.callback.ChatCallback;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -194,7 +193,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                                                     return CompletableFuture.completedFuture(true);
                                                                 }
 
-                                                                return ForwardRequestExecution.onMainThread(() ->
+                                                                return this.taskScheduler.supplySync(INSTANCE, () ->
                                                                         economyType.deposit(
                                                                                 playerId,
                                                                                 context,
@@ -265,7 +264,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
             );
         }
 
-        return ForwardRequestExecution.onMainThread(() -> {
+        return this.taskScheduler.supplySync(INSTANCE, () -> {
             final PlanetData data = this.planetDataManager.getFromCache(planetId);
             if (data == null) {
                 DEBUG_LOGGER.error(
