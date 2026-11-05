@@ -68,10 +68,18 @@ public class PlayerTradeSuccessHandler implements NotificationHandler<PlayerTrad
                         ));
                 }
 
-                this.tradeManager.givePlayerItems(player, opposing.getItems(), opposing.getMoneyOffer(), true);
+                this.tradeManager.givePlayerItems(
+                        player, 
+                        opposing.getItems(),
+                        opposing.getMoneyOffer(), 
+                        true
+                );
             } else {
-                this.tradeManager.givePlayerItems(event.getPlayerId(),
-                        opposing.getItems(), opposing.getMoneyOffer());
+                this.tradeManager.givePlayerItems(
+                        event.getPlayerId(),
+                        opposing.getItems(), 
+                        opposing.getMoneyOffer()
+                );
             }
 
             this.tradeManager.finishSuccessful(event.getTradeId(), event.getPlayerId());
