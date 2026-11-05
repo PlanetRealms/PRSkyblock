@@ -44,11 +44,11 @@ for path in JAVA:
         internal_imports += 1
         fqcn = match.group(2)
         classpath = fqcn.replace(".", "/")
-        target = SRC.parent / classpath
+        target = SRC / classpath
         if not target.with_suffix(".java").exists():
             # Nested Java classes are valid imports. Identify these, but don't reject.
             prefix = target
-            while prefix != SRC.parent and not prefix.with_suffix(".java").exists():
+            while prefix != SRC and not prefix.with_suffix(".java").exists():
                 prefix = prefix.parent
             if not prefix.with_suffix(".java").exists():
                 warnings.append(f"{relative}: internal import may be missing: {fqcn}")
