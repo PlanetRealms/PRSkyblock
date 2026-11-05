@@ -1,3 +1,13 @@
+# 2026-11-05 — Follow-up runtime fix: Gson constructor validates the receiver before hydration
+
+- **Symptom:** Backend deserialization fails for `ServerPingNotification`: `Invalid communication origin for ServerPingNotification: LOBBY / lobby-1`. The class appears in the stack trace under `PRToolkit-0.3-SNAPSHOT-all.jar`.
+- **Root cause:** Gson invokes the concrete message's no-arg constructor on the **receiving** backend. The superclass `PRCommunication()` populated fields with the *receiving* server's context and immediately called `validateOrigin()` **before** Gson could overwrite them with the proxy-origin fields in the JSON payload. Directional validation rejected the incomplete object.
+- **Fix:** [PRProtocol PR #17](https://github.com/PlanetRealms/PRProtocol/pull/17) removes constructor-time validation and keeps it on the communicator send/receive boundaries. Adds Gson deserialization/origin validation JUnit regression tests.
+- **Important rebuild chain:** publish fixed [PREvents #10](https://github.com/PlanetRealms/PREvents/pull/10) -> rebuild/publish `PRProtocol-all` with both fixes -> rebuild/publish **`PRToolkit-all:0.3-SNAPSHOT`** -> rebuild PRSkyblock against it and deploy new **PRToolkit** jar + PRSkyblock jar. Also rebuild/redeploy PRProxy using the updated `PRProtocol-all`. Merely rebuilding PRSkyblock cannot replace shaded `PRCommunication` in the PRToolkit jar.
+- Live RabbitMQ verification and PRProtocol Java 25 tests/build still need to run on the fully published dependency chain.
+
+---
+
 # 2026-11-05 — Runtime blocker: PREvents AMQP header decoding
 
 > **Confirmed transport bug in PREvents, not an exchange-name mismatch in PRInfra.**
