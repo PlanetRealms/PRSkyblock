@@ -8,8 +8,8 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetPlayerLeaveEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
+import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerLeaveRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
@@ -80,7 +80,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                         final BackendCommunicator communicator = INSTANCE.getCommunicator();
                         // FIXME can't this use the same as TP logic and it's classes and we can remove this and RemoteLeaveEvent and Listener? We did the same for join, it was removed 
                         //  (or at least the event is never run now)
-                        communicator.forward(server, new ForwardPlanetPlayerLeaveEvent(planetId, sender.getUniqueId()));
+                        communicator.forward(server, new PlanetPlayerLeaveRequest(planetId, sender.getUniqueId()));
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500),
                     true
@@ -165,6 +165,6 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
-        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
     }
 }

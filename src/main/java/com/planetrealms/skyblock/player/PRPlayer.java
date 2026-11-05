@@ -29,7 +29,7 @@ import com.planetrealms.skyblock.player.pet.PlayerPet;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
+import com.planetrealms.skyblock.player.remote.communication.PlayerDataModifyNotification;
 import com.planetrealms.skyblock.player.vault.PlayerVault;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
@@ -57,7 +57,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * pets, boosters, and server state across sessions.
  *
  * <p><strong>Remote Synchronization:</strong> Fields mirrored in {@link RemotePlayerData} should use manual
- * setters that invoke {@link #postRemoteChange()} to emit {@link RemotePlayerDataModifyEvent}. Getters should return
+ * setters that invoke {@link #postRemoteChange()} to emit {@link PlayerDataModifyNotification}. Getters should return
  * unmodifiable snapshots (e.g., {@code Map.copyOf(currencies)}) to prevent external mutation without events.</p>
  *
  * <p><strong>Local Fields:</strong> Transient or server-specific fields (e.g., spawned pets, AFK status)
@@ -319,7 +319,7 @@ public class PRPlayer {
         if (Bukkit.getPlayer(this.playerId) == null) return;
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.broadcast(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
+        communicator.broadcast(new PlayerDataModifyNotification(RemotePlayerData.of(this)));
     }
 
     public void removeExpiredItem(@NotNull AuctionHouseItem item) {

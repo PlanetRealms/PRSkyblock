@@ -14,10 +14,10 @@ import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerChatMessageSendEvent;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageAcknowledgeEvent;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageEvent;
-import com.planetrealms.skyblock.player.remote.event.chat.ForwardPlayerPrivateMessageSendEvent;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerChatMessageSendNotification;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerPrivateMessageAcknowledgeRequest;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerPrivateMessageNotification;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerPrivateMessageSendRequest;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
 import lombok.Getter;
@@ -191,7 +191,7 @@ public class PlayerChatManager {
             );
         }
 
-        final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
+        final PlayerChatMessageSendNotification event = new PlayerChatMessageSendNotification(
                 player.getUniqueId(),
                 logPrefix,
                 allowedViewers,
@@ -209,7 +209,7 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public static void handleRemoteMessage(@NotNull RemotePlayerChatMessageSendEvent event) {
+    public static void handleRemoteMessage(@NotNull PlayerChatMessageSendNotification event) {
         final Set<UUID> allowedViewers = event.getAllowedViewers();
         final Component message = MiniMessage.miniMessage().deserialize(event.getMessage());
         final UUID senderId = event.getSourcePlayerId();
@@ -301,7 +301,7 @@ public class PlayerChatManager {
                 Placeholder.parsed("player_server", targetServer)
         );
 
-        final ForwardPlayerPrivateMessageSendEvent event = new ForwardPlayerPrivateMessageSendEvent(
+        final PlayerPrivateMessageSendRequest event = new PlayerPrivateMessageSendRequest(
                 player.getUniqueId(),
                 targetId,
                 targetServer,
@@ -309,7 +309,7 @@ public class PlayerChatManager {
                 MiniMessage.miniMessage().serialize(messageComponent)
         );
 
-        final RemotePlayerPrivateMessageEvent notification = new RemotePlayerPrivateMessageEvent(
+        final PlayerPrivateMessageNotification notification = new PlayerPrivateMessageNotification(
                 event.getSourceId(),
                 event.getTargetId(),
                 event.getTargetServer(),
@@ -327,7 +327,7 @@ public class PlayerChatManager {
     /**
      * Notifies servers that a private message was sent for logging and message spying.
      */
-    public void handlePrivateMessageNotification(@NotNull RemotePlayerPrivateMessageEvent event) {
+    public void handlePrivateMessageNotification(@NotNull PlayerPrivateMessageNotification event) {
         final String message = event.getRawMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
@@ -377,7 +377,7 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public void receiveMessage(@NotNull ForwardPlayerPrivateMessageSendEvent event) {
+    public void receiveMessage(@NotNull PlayerPrivateMessageSendRequest event) {
         final String message = event.getRawMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
@@ -419,7 +419,7 @@ public class PlayerChatManager {
                 Placeholder.parsed("target_server", targetServer)
         );
 
-        final RemotePlayerPrivateMessageAcknowledgeEvent acknowledgeEvent = new RemotePlayerPrivateMessageAcknowledgeEvent(
+        final PlayerPrivateMessageAcknowledgeRequest acknowledgeEvent = new PlayerPrivateMessageAcknowledgeRequest(
                 sourceId,
                 MiniMessage.miniMessage().serialize(returnFormat)
         );
@@ -440,7 +440,7 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public static void acknowledgeReplyEvent(@NotNull RemotePlayerPrivateMessageAcknowledgeEvent event) {
+    public static void acknowledgeReplyEvent(@NotNull PlayerPrivateMessageAcknowledgeRequest event) {
         final Player player = Bukkit.getPlayer(event.getTargetId());
         if (player == null) return;
 

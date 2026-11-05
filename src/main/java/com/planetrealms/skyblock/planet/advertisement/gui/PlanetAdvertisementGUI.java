@@ -15,7 +15,7 @@ import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementEntry;
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import com.planetrealms.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
 import com.planetrealms.skyblock.planet.advertisement.config.PlanetAdvertisementConfig;
-import com.planetrealms.skyblock.planet.remote.event.advertisement.RemotePlanetAdvertisementBidEvent;
+import com.planetrealms.skyblock.planet.remote.communication.advertisement.PlanetAdvertisementBidNotification;
 import com.planetrealms.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -201,7 +201,7 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
         this.bidManager.placeBid(this.planetId, newBid);
         INSTANCE.getCommunicator().broadcast(
-                new RemotePlanetAdvertisementBidEvent(
+                new PlanetAdvertisementBidNotification(
                         this.planetId,
                         newBid
                 )

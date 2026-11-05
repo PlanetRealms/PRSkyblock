@@ -5,8 +5,8 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.event.PlanetCreateEvent;
 import com.planetrealms.skyblock.planet.event.PlanetLoadEvent;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetCreateEvent;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetLoadEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetCreateNotification;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetLoadNotification;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -23,7 +23,7 @@ public class RemotePlanetEventConvertor implements Listener {
     private void onPlanetCreate(PlanetCreateEvent event) {
         final RemotePlanetData data = RemotePlanetData.of(event.getPlanetInstance());
 
-        INSTANCE.getCommunicator().broadcast(new RemotePlanetCreateEvent(data));
+        INSTANCE.getCommunicator().broadcast(new PlanetCreateNotification(data));
     }
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
@@ -32,6 +32,6 @@ public class RemotePlanetEventConvertor implements Listener {
         final RemotePlanetData data = RemotePlanetData.of(instance);
 
         INSTANCE.getCommunicator().notifyProxy(new PlanetLoadedNotification(instance.getPlanetId(), data.toProtocolData()));
-        INSTANCE.getCommunicator().broadcast(new RemotePlanetLoadEvent(data));
+        INSTANCE.getCommunicator().broadcast(new PlanetLoadNotification(data));
     }
 }

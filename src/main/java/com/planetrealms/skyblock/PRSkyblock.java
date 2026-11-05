@@ -21,8 +21,8 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.PRProtocolPlatform;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.protocol.communication.server.ServerShutdownNotification;
-import com.planetrealms.skyblock.server.remote.event.RemoteServerStartEvent;
-import com.planetrealms.skyblock.server.remote.event.RemoteServerStopEvent;
+import com.planetrealms.skyblock.server.remote.communication.ServerStartNotification;
+import com.planetrealms.skyblock.server.remote.communication.ServerStopNotification;
 import com.planetrealms.protocol.annotation.reflection.PRCommunicationReflection;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.protocol.server.ProtocolServerType;
@@ -289,7 +289,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                     }
 
                     // Publish backend discovery only after the consumer and handlers are ready.
-                    this.communicator.broadcast(new RemoteServerStartEvent(ProtocolServerData.build()));
+                    this.communicator.broadcast(new ServerStartNotification(ProtocolServerData.build()));
                     this.serverStartupManager.informServerStartup();
                 }));
         }).exceptionally(throwable -> {
@@ -323,7 +323,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
                 .collect(Collectors.toSet());
 
         if (this.communicator != null) {
-            this.communicator.broadcast(new RemoteServerStopEvent(players));
+            this.communicator.broadcast(new ServerStopNotification(players));
             this.communicator.notifyProxy(new ServerShutdownNotification(players));
         }
 

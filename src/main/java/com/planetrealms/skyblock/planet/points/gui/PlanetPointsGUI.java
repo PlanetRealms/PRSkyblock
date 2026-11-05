@@ -19,7 +19,7 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsSource;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.player.points.ForwardPlanetPlayerPurchasePointEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.points.PlanetPlayerPurchasePointRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.callback.ChatCallback;
 import com.planetrealms.protocol.communication.BackendCommunicator;
@@ -152,7 +152,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         final int finalAmount = Math.toIntExact(pointsToPurchase);
 
                                         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-                                            final ForwardPlanetPlayerPurchasePointEvent remoteEvent = new ForwardPlanetPlayerPurchasePointEvent(
+                                            final PlanetPlayerPurchasePointRequest remoteEvent = new PlanetPlayerPurchasePointRequest(
                                                     this.planetId,
                                                     playerId,
                                                     finalAmount

@@ -11,7 +11,7 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetStealPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetStealPlanetTagRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -26,11 +26,11 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
-@PRRequestListener(ForwardPlanetStealPlanetTagEvent.class)
-public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<ForwardPlanetStealPlanetTagEvent, Boolean> {
+@PRRequestListener(PlanetStealPlanetTagRequest.class)
+public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<PlanetStealPlanetTagRequest, Boolean> {
 
     @Override
-    public CompletableFuture<Boolean> handle(ForwardPlanetStealPlanetTagEvent request) {
+    public CompletableFuture<Boolean> handle(PlanetStealPlanetTagRequest request) {
         return ForwardRequestExecution.onMainThread(() -> this.execute(request));
     }
 
@@ -38,7 +38,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
-    private boolean execute(@NotNull ForwardPlanetStealPlanetTagEvent event) {
+    private boolean execute(@NotNull PlanetStealPlanetTagRequest event) {
         final UUID planetId = event.getPlanetId();
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);

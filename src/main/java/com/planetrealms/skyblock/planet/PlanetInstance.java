@@ -18,7 +18,7 @@ import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
+import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdownNotification;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
@@ -368,7 +368,7 @@ public class PlanetInstance {
     /**
      * Shuts down the planet instance, saving all active entities and executing any registered shutdown fallback actions.
      * Also teleports players to the server spawn if the server is not shutting down.
-     * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
+     * Lastly it posts a {@link BackendPlanetShutdownNotification} to the remote event bus to notify other servers of the planet's shutdown.
      * Use {@link PlanetManager#shutdownPlanetSync(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
      *
      * @return A future completing when all requested player transfers have returned.
@@ -399,7 +399,7 @@ public class PlanetInstance {
 
         // Notify other servers regardless of whether only the planet or the whole server is shutting down.
         new PlanetShutdownEvent(this).callEvent();
-        INSTANCE.getCommunicator().broadcast(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
+        INSTANCE.getCommunicator().broadcast(new BackendPlanetShutdownNotification(RemotePlanetData.of(this)));
 
         // Already on the primary thread. Request transfers immediately instead of
         // scheduling another Bukkit task that cannot be awaited by the caller.

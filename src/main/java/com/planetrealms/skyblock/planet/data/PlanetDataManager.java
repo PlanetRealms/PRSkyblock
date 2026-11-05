@@ -13,7 +13,7 @@ import com.planetrealms.morphia.query.updates.UpdateOperators;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.exception.PlanetLockedException;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagNotification;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -225,6 +225,6 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
         planetData.setPlanetTag(tag);
         this.saveValue(planetData);
-        INSTANCE.getRemoteEventBus().post(new RemotePlanetSetPlanetTagEvent(planetId, tag));
+        INSTANCE.getRemoteEventBus().post(new PlanetSetPlanetTagNotification(planetId, tag));
     }
 }

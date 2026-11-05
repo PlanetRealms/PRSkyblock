@@ -12,7 +12,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
-import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetStealPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetStealPlanetTagRequest;
 import com.planetrealms.skyblock.planet.remote.listener.player.tag.ForwardPlanetPlayerStealPlanetTagHandler;
 import com.planetrealms.skyblock.planet.tag.PlanetTagConfig;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -256,7 +256,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
 
     private void postStealTagEvent(UUID planetId, UUID playerId, UUID otherPlanetId, String server) {
 
-        final var event = new ForwardPlanetStealPlanetTagEvent(planetId, otherPlanetId);
+        final var event = new PlanetStealPlanetTagRequest(planetId, otherPlanetId);
 
         if (server.equals(INSTANCE.getServerId()))
             new ForwardPlanetPlayerStealPlanetTagHandler().handle(event);

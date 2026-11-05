@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.event.tag.ForwardPlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagRequest;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,7 +34,7 @@ public final class PlanetTagForwarder {
         return INSTANCE.getCommunicator()
                 .forward(
                         server,
-                        new ForwardPlanetSetPlanetTagEvent(planetId, tag)
+                        new PlanetSetPlanetTagRequest(planetId, tag)
                 )
                 .thenApply(success -> {
                     if (Boolean.TRUE.equals(success))

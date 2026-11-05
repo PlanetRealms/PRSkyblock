@@ -7,8 +7,8 @@ import com.planetrealms.protocol.communication.booster.GlobalBoosterRemoveReques
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
 import com.planetrealms.skyblock.booster.remote.BoosterTarget;
-import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterAddEvent;
-import com.planetrealms.skyblock.booster.remote.event.ForwardBoosterRemoveEvent;
+import com.planetrealms.skyblock.booster.remote.communication.BoosterAddRequest;
+import com.planetrealms.skyblock.booster.remote.communication.BoosterRemoveRequest;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -16,7 +16,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.remote.event.ForwardEvent;
+import com.planetrealms.skyblock.remote.communication.SkyblockForwardRequest;
 import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
@@ -113,7 +113,7 @@ public class BoosterManager {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
 
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
-            return this.forward(new ForwardBoosterAddEvent(BoosterTarget.PLAYER, targetId, booster), targetServer);
+            return this.forward(new BoosterAddRequest(BoosterTarget.PLAYER, targetId, booster), targetServer);
 
         if (targetServer != null) {
             return ForwardRequestExecution.onMainThread(() -> {
@@ -159,7 +159,7 @@ public class BoosterManager {
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
-            return this.forward(new ForwardBoosterAddEvent(BoosterTarget.PLANET, planetId, booster), targetServer);
+            return this.forward(new BoosterAddRequest(BoosterTarget.PLANET, planetId, booster), targetServer);
 
         return CompletableFuture.supplyAsync(() -> {
             final PlanetData planetData = this.planetDataManager.get(planetId, false);
@@ -173,7 +173,7 @@ public class BoosterManager {
     public CompletableFuture<Boolean> removePlayerBooster(UUID targetId, UUID boosterId) {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
-            return this.forward(new ForwardBoosterRemoveEvent(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
+            return this.forward(new BoosterRemoveRequest(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
 
         if (targetServer != null) {
             return ForwardRequestExecution.onMainThread(() -> {
@@ -204,7 +204,7 @@ public class BoosterManager {
                 .thenCompose(planetId -> {
                     final String server = this.remotePlanetManager.getServerByPlanetId(planetId);
                     if (server != null && !server.equals(INSTANCE.getServerId()))
-                        return this.forward(new ForwardBoosterRemoveEvent(BoosterTarget.PLANET, planetId, boosterId), server);
+                        return this.forward(new BoosterRemoveRequest(BoosterTarget.PLANET, planetId, boosterId), server);
 
                     return CompletableFuture.supplyAsync(() -> {
                         final PlanetData planet = this.planetDataManager.get(planetId, false);
@@ -217,7 +217,7 @@ public class BoosterManager {
                 });
     }
 
-    private CompletableFuture<Boolean> forward(ForwardEvent<Boolean> event, String targetServer) {
+    private CompletableFuture<Boolean> forward(SkyblockForwardRequest<Boolean> event, String targetServer) {
         return INSTANCE.getCommunicator().forward(targetServer, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(

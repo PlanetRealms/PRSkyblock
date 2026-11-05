@@ -13,8 +13,8 @@ import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteSentEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteSentRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -101,7 +101,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData,
                                 targetPlayerId
                         )) return;
-                        INSTANCE.getCommunicator().forward(server, new ForwardPlanetPlayerInviteSentEvent(
+                        INSTANCE.getCommunicator().forward(server, new PlanetPlayerInviteSentRequest(
                                                 remotePlanetData.getPlanetId(),
                                                 playerId,
                                                 invite
@@ -293,10 +293,10 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         // if the recipient is on another server, send a remote event to that server so it can update the invites cache
         // for that player and show the invite if they are online
         if (!INSTANCE.getServerId().equals(targetServer) && targetServer != null)
-            INSTANCE.getCommunicator().send(targetServer, new RemotePlanetInviteModificationEvent(
+            INSTANCE.getCommunicator().send(targetServer, new PlanetInviteModificationRequest(
                             invite.getSenderId(),
                             invite,
-                            RemotePlanetInviteModificationEvent.ModificationType.ADDITION
+                            PlanetInviteModificationRequest.ModificationType.ADDITION
                     ));
     }
 }

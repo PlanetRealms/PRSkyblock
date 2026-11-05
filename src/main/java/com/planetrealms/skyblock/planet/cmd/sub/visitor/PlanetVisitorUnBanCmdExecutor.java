@@ -7,7 +7,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import com.planetrealms.skyblock.planet.remote.event.player.visitor.ForwardPlanetVisitorUnBanEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.visitor.PlanetVisitorUnBanRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -62,7 +62,7 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                     planet -> handleVisitorUnBan(planet, playerId, visitorId),
                     (server, remotePlanetData) -> {
                         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        communicator.forward(server, new ForwardPlanetVisitorUnBanEvent(planetId, playerId, visitorId));
+                        communicator.forward(server, new PlanetVisitorUnBanRequest(planetId, playerId, visitorId));
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-unban", 3000),
                     true

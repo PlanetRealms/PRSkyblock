@@ -10,7 +10,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.player.upgrade.ForwardPlanetPlayerUpgradeEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.upgrade.PlanetPlayerUpgradeRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
@@ -39,7 +39,7 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.ForwardPlanetPlayerUpgradeHandler.handleUpgrade;
+import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.PlanetPlayerUpgradeRequestHandler.handleUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
@@ -297,7 +297,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                             return null;
                                         }),
                         (server, _) ->
-                                communicator.forward(server, new ForwardPlanetPlayerUpgradeEvent(
+                                communicator.forward(server, new PlanetPlayerUpgradeRequest(
                                                         planetId,
                                                         playerId,
                                                         upgrade

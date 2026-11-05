@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetCreateRequest;
+import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetLoadRequest;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +19,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class ForwardPlanetManager {
 
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetCreate(@NotNull UUID playerId, @NotNull String server, @NotNull String template) {
-        final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
+        final PlanetCreateRequest event = new PlanetCreateRequest(playerId, template);
 
         return INSTANCE.getCommunicator()
                 .forward(server, event)
@@ -34,7 +34,7 @@ public class ForwardPlanetManager {
     }
 
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull UUID planetId, @NotNull String server) {
-        final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId);
+        final BackendPlanetLoadRequest event = new BackendPlanetLoadRequest(planetId);
 
         return INSTANCE.getCommunicator()
                 .forward(server, event)

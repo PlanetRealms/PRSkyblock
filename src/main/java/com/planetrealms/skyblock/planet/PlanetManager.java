@@ -18,8 +18,8 @@ import com.planetrealms.skyblock.planet.exception.PlanetNotCreatedException;
 import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetBankSetBalanceEvent;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetPurgeEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetBankSetBalanceRequest;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetPurgeNotification;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
@@ -534,7 +534,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                         }
 
                         planetDataManager.setCachedPlanetTag(planetId, null);
-                        plugin.getCommunicator().broadcast(new RemotePlanetPurgeEvent(planetId));
+                        plugin.getCommunicator().broadcast(new PlanetPurgeNotification(planetId));
                         DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
                         return true;
                     });
@@ -573,7 +573,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 );
 
                 final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                final boolean success = communicator.forward(targetServer, new ForwardPlanetBankSetBalanceEvent(planetId, newBalance)).join();
+                final boolean success = communicator.forward(targetServer, new PlanetBankSetBalanceRequest(planetId, newBalance)).join();
                 if (!success) {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.PLANET_BANK,

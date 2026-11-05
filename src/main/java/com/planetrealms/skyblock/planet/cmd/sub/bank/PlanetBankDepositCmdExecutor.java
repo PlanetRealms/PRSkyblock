@@ -14,7 +14,7 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.bank.ForwardPlanetPlayerBankDepositEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.bank.PlanetPlayerBankDepositRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.protocol.communication.BackendCommunicator;
@@ -102,7 +102,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                     }
 
                                     final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                                    communicator.forward(server, new ForwardPlanetPlayerBankDepositEvent(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
+                                    communicator.forward(server, new PlanetPlayerBankDepositRequest(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
                                         if (!Boolean.TRUE.equals(depositSuccess)) {
                                             DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLANET_EVENTS,

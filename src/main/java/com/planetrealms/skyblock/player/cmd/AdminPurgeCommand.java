@@ -9,8 +9,8 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetMemberRemoveEvent;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetMemberRemoveRequest;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetPurgeRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -119,7 +119,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
             final Boolean result = INSTANCE.getCommunicator()
-                    .forward(host, new ForwardPlanetPurgeEvent(planetId))
+                    .forward(host, new PlanetPurgeRequest(planetId))
                     .join();
             return Boolean.TRUE.equals(result);
         }
@@ -130,7 +130,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
             final Boolean result = INSTANCE.getCommunicator()
-                    .forward(host, new ForwardPlanetMemberRemoveEvent(planetId, playerId))
+                    .forward(host, new PlanetMemberRemoveRequest(planetId, playerId))
                     .join();
             return Boolean.TRUE.equals(result);
         }

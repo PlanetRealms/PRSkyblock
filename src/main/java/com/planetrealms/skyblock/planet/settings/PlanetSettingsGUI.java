@@ -15,8 +15,8 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.ForwardPlanetPlayerChangePlanetSettingEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangedPlanetSettingNotification;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangePlanetSettingRequest;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.RemotePlanetPlayerChangedPlanetSettingHandler.notifyMembers;
+import static com.planetrealms.skyblock.planet.remote.listener.player.PlanetPlayerChangedPlanetSettingNotificationHandler.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
@@ -156,12 +156,12 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
 //                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
 //                if (targetServer == null)
 //                    targetServer = INSTANCE.getServerId();
-//                communicator.broadcast(new RemotePlanetDataUpdateEvent(targetServer, planetData));
+//                communicator.broadcast(new PlanetDataUpdateNotification(targetServer, planetData));
 
                         if (!planetManager.has(planetId)) {
                             final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
                             if (hostServer != null)
-                                communicator.forward(hostServer, new ForwardPlanetPlayerChangePlanetSettingEvent(
+                                communicator.forward(hostServer, new PlanetPlayerChangePlanetSettingRequest(
                                         planetId,
                                         clickerId,
                                         settingImpl,
@@ -169,7 +169,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                 ));
                         }
 
-                        communicator.broadcast(new RemotePlanetPlayerChangedPlanetSettingEvent(
+                        communicator.broadcast(new PlanetPlayerChangedPlanetSettingNotification(
                                 planetData.getPlanetId(),
                                 clicker.getUniqueId(),
                                 settingImpl,

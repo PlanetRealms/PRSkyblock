@@ -6,7 +6,7 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.member.event.PlanetMemberRemoveEvent;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
@@ -107,7 +107,7 @@ public class PlanetUtils {
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed, we need to notify other servers about it
-        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
     }
 
     public static void closeMemberSettingsGUI(@NotNull UUID planetId, @NotNull UUID playerId) {

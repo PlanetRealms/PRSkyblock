@@ -15,8 +15,8 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterWordsConfig;
-import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.ForwardAiChatFilterActionEvent;
-import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterLearnedEvent;
+import com.planetrealms.skyblock.player.chat.filter.ai.remote.communication.AiChatFilterActionRequest;
+import com.planetrealms.skyblock.player.chat.filter.ai.remote.communication.AiChatFilterLearnedNotification;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -247,7 +247,7 @@ public final class AiChatFilterManager {
     /**
      * Executes offence actions requested by another server after the player moved here.
      */
-    public void handleRemoteAction(@NotNull final ForwardAiChatFilterActionEvent event) {
+    public void handleRemoteAction(@NotNull final AiChatFilterActionRequest event) {
         DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER,
                 "Received remote AI filter action: player="
                         + event.getPlayerId()
@@ -491,7 +491,7 @@ public final class AiChatFilterManager {
                             + ", offenceCount="
                             + offenceCount
             );
-            INSTANCE.getCommunicator().forward(targetServer, new ForwardAiChatFilterActionEvent(playerId, offenceCount, filter));
+            INSTANCE.getCommunicator().forward(targetServer, new AiChatFilterActionRequest(playerId, offenceCount, filter));
             return;
         }
 
@@ -621,7 +621,7 @@ public final class AiChatFilterManager {
                         + Objects.toString(alias, "")
                         + "\""
         );
-        INSTANCE.getCommunicator().broadcast(new RemoteAiChatFilterLearnedEvent(filter, alias));
+        INSTANCE.getCommunicator().broadcast(new AiChatFilterLearnedNotification(filter, alias));
     }
 
     private synchronized boolean addLocalFilter(

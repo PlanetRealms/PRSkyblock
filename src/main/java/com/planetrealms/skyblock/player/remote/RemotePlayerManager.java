@@ -6,7 +6,7 @@ import com.planetrealms.protocol.communication.player.connection.PlayerRedirectR
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.remote.event.tp.ForwardPlayerTeleportHandleEvent;
+import com.planetrealms.skyblock.player.remote.communication.tp.PlayerTeleportHandleRequest;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
 import com.planetrealms.protocol.communication.BackendCommunicator;
@@ -57,7 +57,7 @@ public class RemotePlayerManager {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(targetServer, new ForwardPlayerTeleportHandleEvent(
+        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerId,
                                 teleportData
                         ))
@@ -80,7 +80,7 @@ public class RemotePlayerManager {
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.PLAYER_TP,
-                        String.format("Error sending ForwardPlayerTeleportHandleEvent for player %s to target server %s", playerId, targetServer),
+                        String.format("Error sending PlayerTeleportHandleRequest for player %s to target server %s", playerId, targetServer),
                         ex
                     );
                     return null;
@@ -110,7 +110,7 @@ public class RemotePlayerManager {
         }
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(targetServer, new ForwardPlayerTeleportHandleEvent(
+        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerToSendId,
                                 teleportData
                         ))
@@ -133,7 +133,7 @@ public class RemotePlayerManager {
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.PLAYER_TP,
-                        String.format("Error sending ForwardPlayerTeleportHandleEvent for player %s to target player %s on server %s", playerToSendId, targetPlayerId, targetServer),
+                        String.format("Error sending PlayerTeleportHandleRequest for player %s to target player %s on server %s", playerToSendId, targetPlayerId, targetServer),
                         ex
                     );
                     return null;

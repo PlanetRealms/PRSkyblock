@@ -9,9 +9,9 @@ import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
-import com.planetrealms.skyblock.planet.remote.listener.player.invite.RemotePlanetInviteModificationHandler;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.ForwardPlanetPlayerInviteRemoveEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
+import com.planetrealms.skyblock.planet.remote.listener.player.invite.PlanetInviteModificationRequestHandler;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteRemoveRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -73,7 +73,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                             SOUNDS.get("planet-sent-invite-not-found").play(sender);
                             return;
                         }
-                        INSTANCE.getCommunicator().forward(server, new ForwardPlanetPlayerInviteRemoveEvent(
+                        INSTANCE.getCommunicator().forward(server, new PlanetPlayerInviteRemoveRequest(
                                         remotePlanetData.getPlanetId(),
                                         playerId,
                                         invite
@@ -131,10 +131,10 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final var event = new RemotePlanetInviteModificationEvent(
+        final var event = new PlanetInviteModificationRequest(
                 inviteSenderId,
                 invite,
-                RemotePlanetInviteModificationEvent.ModificationType.REMOVAL
+                PlanetInviteModificationRequest.ModificationType.REMOVAL
         );
 
         final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
@@ -147,7 +147,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
 
         if (senderOnLocal || targetOnLocal)
-            new RemotePlanetInviteModificationHandler().handle(event);
+            new PlanetInviteModificationRequestHandler().handle(event);
 
         // remote: post to sender server and recipient server, avoid double-posting if same server
         if (senderServer != null && !senderServer.equals(localServerId))

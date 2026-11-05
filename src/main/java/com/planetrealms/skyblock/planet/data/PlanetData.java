@@ -23,7 +23,7 @@ import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -56,7 +56,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * <p><strong>Remote Synchronization:</strong> Fields exposed via {@link RemotePlanetData} need to be immutable
  * in getters (returning unmodifiable copies via {@code Map.copyOf()} or {@code Set.copyOf()}) to prevent
  * external modifications. Setter methods (manual, no Lombok) trigger {@link #postRemoteChange()} to broadcast
- * updates via {@link RemotePlanetDataUpdateEvent} across servers.</p>
+ * updates via {@link PlanetDataUpdateNotification} across servers.</p>
  *
  * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., pet eggs, ore generators)
  * can be accessed directly using Lombok setters, as they are local to the server hosting the planet instance.</p>
@@ -666,7 +666,7 @@ public class PlanetData implements PlanetUpgradeView {
 
         // Notify the remote event bus about the update
         final BackendCommunicator communicator = PRSkyblock.INSTANCE.getCommunicator();
-        communicator.broadcast(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(this)));
 
         new PlanetDataUpdateEvent(this).callEvent();
     }

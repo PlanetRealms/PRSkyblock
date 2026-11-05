@@ -12,8 +12,8 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
-import com.planetrealms.skyblock.planet.remote.event.player.member.ForwardPlanetMemberKickEvent;
-import com.planetrealms.skyblock.planet.remote.listener.player.member.ForwardPlanetMemberKickHandler;
+import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetMemberKickRequest;
+import com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetMemberKickRequestHandler;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -100,11 +100,11 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
-                        INSTANCE.getCommunicator().forward(server, new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLANET))
+                        INSTANCE.getCommunicator().forward(server, new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLANET))
                                 .exceptionally(ex -> {
                                     DEBUG_LOGGER.error(
                                             DebugSourceImpl.PLANET_INSTANCE,
-                                            "Failed to process ForwardPlanetMemberKickEvent for planet: " + planetId + ", target: " + targetId,
+                                            "Failed to process PlanetMemberKickRequest for planet: " + planetId + ", target: " + targetId,
                                             ex
                                     );
                                     return null;
@@ -246,9 +246,9 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     ) {
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
         if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
-            new ForwardPlanetMemberKickHandler().handle(new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
+            new PlanetMemberKickRequestHandler().handle(new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLAYER));
         else
-            INSTANCE.getCommunicator().forward(targetPlayerServer, new ForwardPlanetMemberKickEvent(planetId, senderId, targetId, ForwardPlanetMemberKickEvent.HandlingType.PLAYER));
+            INSTANCE.getCommunicator().forward(targetPlayerServer, new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLAYER));
 
         // new set cuz I need it to be modifiable
         final Set<UUID> filteredMembers = new HashSet<>(members);
