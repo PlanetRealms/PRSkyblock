@@ -245,6 +245,12 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 .build(),
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    if (!this.auctionHouseManager.has(item.getAuctionId())
+                            || item.getExpireTimestamp() <= System.currentTimeMillis()) {
+                        AuctionGuiFeedback.unavailable(player);
+                        return;
+                    }
+
                     this.sounds.get("auction-house-click").play(player);
 
                     final UUID sellerId = item.getSellerId();

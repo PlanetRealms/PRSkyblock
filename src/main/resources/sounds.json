@@ -255,6 +255,7 @@
   "player-nether-tp-countdown-cancelled": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
   "player-nether-tp": {"sound": "minecraft:entity.enderman.teleport", "volume": 0.9, "pitch": 1.4},
   "auction-house-click": {"sound": "minecraft:ui.button.click", "volume": 1.0, "pitch": 1.0},
+  "auction-listing-unavailable": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
   "planet-bid-not-enough-money": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
   "planet-bid-cancelled": {"sound": "minecraft:ui.button.click", "volume": 0.5, "pitch": 1.0},
   "menu-name-invalid": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
