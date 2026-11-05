@@ -78,7 +78,7 @@ public final class PlanetMemberSettingService {
                     storedSetting,
                     request.getValueString()
             );
-            member.getSettings().<Object>getSetting(request.getSetting()).setValue(value);
+            storedSetting.setValue(value);
             planetData.postRemoteChange();
             return true;
         });
