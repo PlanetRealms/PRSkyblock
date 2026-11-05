@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.skyblock.planet.member.PlanetMember;
-import com.planetrealms.skyblock.planet.member.PlanetMemberSettings;
+import com.planetrealms.skyblock.planet.member.RemotePlanetMemberSettings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -12,13 +12,13 @@ import org.jetbrains.annotations.Unmodifiable;
 @Unmodifiable
 public record RemotePlanetMember(
         long joinedPlanetTimestamp,
-        @NotNull PlanetMemberSettings settings
+        @NotNull RemotePlanetMemberSettings settings
 ) {
 
     public static @NotNull RemotePlanetMember of(@NotNull PlanetMember member) {
         return new RemotePlanetMember(
                 member.getJoinedPlanetTimestamp(),
-                member.getSettings()
+                RemotePlanetMemberSettings.of(member.getSettings())
         );
     }
 }

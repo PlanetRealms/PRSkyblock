@@ -7,7 +7,8 @@ import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
-import com.planetrealms.skyblock.planet.settings.PlanetSettings;
+import com.planetrealms.skyblock.planet.settings.PlanetSettingsView;
+import com.planetrealms.skyblock.planet.settings.RemotePlanetSettings;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import lombok.AccessLevel;
@@ -43,10 +44,15 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final Map<Integer, SeasonalPlanetData> seasonalData;
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;
-    private final PlanetSettings settings;
+    @Getter(AccessLevel.NONE)
+    private final RemotePlanetSettings settings;
     private final long lastMemberActivityTimestamp;
     private final Set<UUID> playersInWorld;
     private final Set<UUID> bannedVisitors;
+
+    public PlanetSettingsView getSettings() {
+        return settings;
+    }
 
     public ProtocolPlanetData toProtocolData() {
         return new ProtocolPlanetData(
@@ -83,7 +89,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getSeasonalData(),
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
-                planetData.getSettings(),
+                RemotePlanetSettings.of(planetData.getSettings()),
                 planetData.getLastMemberActivityTimestamp(),
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)

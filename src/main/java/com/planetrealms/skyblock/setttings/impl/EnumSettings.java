@@ -22,6 +22,15 @@ public class EnumSettings<T extends Enum<T>> extends AbstractSetting<T> {
     }
 
     @Override
+    public @NotNull T parseValue(@NotNull String value) {
+        for (T option : this.enumConstants) {
+            if (option.toString().equals(value))
+                return option;
+        }
+        throw new IllegalArgumentException("Invalid " + enumClass.getSimpleName() + " setting value: " + value);
+    }
+
+    @Override
     public @NotNull T getPreviousValue() {
         int currentIndex = this.getValue().ordinal();
         int previousIndex = (currentIndex - 1 + this.enumConstants.length) % this.enumConstants.length;

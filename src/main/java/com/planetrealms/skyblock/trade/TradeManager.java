@@ -17,6 +17,7 @@ import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.trade.remote.RemoteItemStack;
+import com.planetrealms.skyblock.trade.gui.PlayerTradeGUI;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
 import lombok.Getter;
@@ -75,6 +76,39 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
     public void addTradeInstance(PlayerTrade trade) {
         this.playerTradeMap.put(trade.getInfo().playerId(), trade);
+    }
+
+    /**
+     * Opens the local participants' trade inventories. Both locally initiated
+     * and forwarded accepted trades share this UI setup.
+     * Must run on the Bukkit main thread.
+     */
+    public void openTradeInventories(Trade trade) {
+        for (Map.Entry<UUID, PlayerTrade> entry : trade.getTradeInstances().entrySet()) {
+            final Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null)
+                continue;
+
+            final PlayerTradeGUI inventory = new PlayerTradeGUI(player, entry.getValue());
+            entry.getValue().setTradeInventory(inventory);
+            inventory.show(player);
+        }
+    }
+
+    /**
+     * Registers an accepted trade received from another backend.
+     * Must run on the Bukkit main thread.
+     */
+    public boolean acceptRemoteTrade(Trade trade) {
+        final boolean hasLocalParticipant = trade.getTradeInstances().values().stream()
+                .anyMatch(participant -> participant.getInfo().playerServer().equals(INSTANCE.getServerId())
+                        && Bukkit.getPlayer(participant.getInfo().playerId()) != null
+                        && !this.isTradeActive(participant.getInfo().playerId()));
+        if (!hasLocalParticipant || !this.add(trade.getTradeId(), trade))
+            return false;
+
+        this.openTradeInventories(trade);
+        return true;
     }
 
     @Override

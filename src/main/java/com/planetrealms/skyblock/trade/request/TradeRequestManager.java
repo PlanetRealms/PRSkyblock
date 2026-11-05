@@ -32,7 +32,6 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.TradeInviteAcceptRequestHandler.handleRequestAccept;
 
 @NotNullByDefault
 public class TradeRequestManager {
@@ -115,7 +114,7 @@ public class TradeRequestManager {
                                 return;
                             }
 
-                            handleRequestAccept(trade);
+                            this.tradeManager.openTradeInventories(trade);
                             if (sourceInfo.playerServer().equals(INSTANCE.getServerId())) {
                                 initialized.complete(Bukkit.getPlayer(sourceInfo.playerId()) != null);
                                 return;

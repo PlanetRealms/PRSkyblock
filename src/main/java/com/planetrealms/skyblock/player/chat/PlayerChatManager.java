@@ -42,7 +42,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class PlayerChatManager {
     private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
-    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
             .expireAfterAccess(ChatConfig.ANTI_SPAM_COOLDOWN_MS.get(), TimeUnit.MILLISECONDS)
             .build();
@@ -143,7 +143,7 @@ public class PlayerChatManager {
         parsedMsg = ChatFilter.applyAiFilter(player, parsedMsg);
         parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
-        final PRPlayer sendingPlayer = playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer sendingPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
 
         final PRPlayerChatPreProcessEvent chatEvent = new PRPlayerChatPreProcessEvent(
                 sendingPlayer,
@@ -218,7 +218,7 @@ public class PlayerChatManager {
         final Set<String> mentionedPlayerNames = event.getMentionedPlayerNames();
 
         for (Player other : Bukkit.getOnlinePlayers()) {
-            final PRPlayer prPlayer = playerManager.getFromCache(other.getUniqueId());
+            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(other.getUniqueId());
             if (prPlayer == null) continue;
 
             if (prPlayer.getBlockedPlayers().contains(senderId)) continue;
@@ -240,7 +240,7 @@ public class PlayerChatManager {
         DEBUG_LOGGER.info(
                 DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                 logPrefix
-                        + playerManager.getPlayerNameByIdSafe(senderId)
+                        + PLAYER_MANAGER.getPlayerNameByIdSafe(senderId)
                         + ": "
                         + PlainTextComponentSerializer.plainText().serialize(message)
         );
@@ -259,13 +259,13 @@ public class PlayerChatManager {
     public void sendPrivateMessage(final @NotNull Player player,
                                    final @NotNull UUID targetId,
                                    final @NotNull String orgMessage) {
-        if (!this.playerManager.isOnline(targetId)) {
+        if (!PLAYER_MANAGER.isOnline(targetId)) {
             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_OFFLINE.get()));
             return;
         }
 
-        String targetServer = this.playerManager.getServerByPlayerId(targetId);
-        final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(targetId);
+        String targetServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
+        final RemotePlayerData remotePlayer = PLAYER_MANAGER.getRemotePlayerData(targetId);
         if (remotePlayer.getBlockedPlayers().contains(player.getUniqueId())) {
             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_HAS_BLOCKED_YOU.get()));
             return;
@@ -289,7 +289,7 @@ public class PlayerChatManager {
                 parsedMsg
         );
         final Component messageComponent = processed.finalMessageComponent();
-        final String targetName = this.playerManager.getPlayerNameByIdSafe(targetId);
+        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
 
         String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
@@ -349,10 +349,10 @@ public class PlayerChatManager {
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
-        final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
+        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(sourceId);
         final String sourceServer = event.getOriginInstanceId();
         final UUID targetId = event.getTargetId();
-        final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
+        final String targetPlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
 
         final Component spyFormat = ColorUtils.color(
@@ -368,7 +368,7 @@ public class PlayerChatManager {
             final UUID uuid = onlinePlayer.getUniqueId();
             if (uuid.equals(sourceId) || uuid.equals(targetId)) continue;
 
-            final PRPlayer prPlayer = this.playerManager.getFromCache(uuid);
+            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(uuid);
             if (prPlayer == null) continue;
 
             if (prPlayer.isSpying(sourceId) || prPlayer.isSpying(targetId))
@@ -399,16 +399,16 @@ public class PlayerChatManager {
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
-        final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
+        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(sourceId);
         final String sourceServer = event.getOriginInstanceId();
         final UUID targetId = event.getTargetId();
-        final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
+        final String targetPlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
 
         final Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
 
-        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
         if (prPlayer.getBlockedPlayers().contains(sourceId)) return;
 
         final String plainMessage = PlainTextComponentSerializer.plainText().serialize(deserializedMessage);

@@ -10,6 +10,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockService;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.region.PlanetRegionUnlockRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
@@ -43,7 +44,6 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.region.PlanetRegionUnlockRequestHandler.handleUnlock;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**
@@ -52,6 +52,7 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.hand
  */
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final PlanetRegionUnlockService regionUnlockService = INSTANCE.getPlanetRegionUnlockService();
 
     private final PRPlayer player;
     private final UUID planetId;
@@ -362,7 +363,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                         planetId,
                         instance ->
                                 this.finishUnlock(
-                                        handleUnlock(instance, viewerId, regionId),
+                                        regionUnlockService.unlock(instance, viewerId, regionId),
                                         viewerId,
                                         region
                                 ),

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.upgrade.gui;
 
+import com.planetrealms.IF.gui.Gui;
 import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
@@ -13,6 +14,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.upgrade.PlanetPlayerUpgradeRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeService;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
@@ -33,20 +35,19 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.PlanetPlayerUpgradeRequestHandler.handleUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final PlanetUpgradeService upgradeService = INSTANCE.getPlanetUpgradeService();
     private final StaticPane staticPane;
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -287,7 +288,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         player.getOnlinePlayer(),
                         planetId,
                         _ ->
-                                handleUpgrade(playerId, planetId, upgrade)
+                                this.upgradeService.upgrade(playerId, planetId, upgrade)
                                         .thenAccept(result -> handleUpgradeResultSync(upgrade, result))
                                         .exceptionally(ex -> {
                                             DEBUG_LOGGER.error(
@@ -352,8 +353,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         Bukkit.getOnlinePlayers().stream()
                 .map(Player::getOpenInventory)
                 .map(InventoryView::getTopInventory)
-                .filter(inv -> inv.getHolder() instanceof PlanetUpgradeGUI)
-                .map(inv -> (PlanetUpgradeGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PlanetUpgradeGUI.class::isInstance)
+                .map(PlanetUpgradeGUI.class::cast)
                 .flatMap(gui -> gui.getViewers().stream())
                 .forEach(viewer -> {
                     final PRPlayer viewerprPlayer = playerManager.getFromCache(viewer.getUniqueId());
