@@ -32,6 +32,10 @@ public class PlanetPlayerChangedPlanetSettingNotificationHandler implements Noti
 
     @Override
     public void handle(@NotNull PlanetPlayerChangedPlanetSettingNotification event) {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.handleOnMainThread(event)));
+    }
+
+    private void handleOnMainThread(@NotNull PlanetPlayerChangedPlanetSettingNotification event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetSettingImpl settingImpl = event.getSetting();
