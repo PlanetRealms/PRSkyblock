@@ -7,7 +7,6 @@ import com.tngtech.archunit.lang.ArchRule;
 import org.bukkit.entity.Player;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
  * A visitor must be registered when entering a planet even when they are not
@@ -21,7 +20,7 @@ public class VisitorPresenceArchitectureTest {
             .should().callMethod(PlanetData.class, "addPlayerToWorld", Player.class);
 
     @ArchTest
-    static final ArchRule actionBarListenerDoesNotOwnVisitorPresence = noClasses()
-            .that().haveSimpleName("PlanetPlayerVisitorActionBarListener")
-            .should().callMethod(PlanetData.class, "addPlayerToWorld", Player.class);
+    static final ArchRule visitorActionBarTaskReadsTrackedVisitors = classes()
+            .that().haveSimpleName("PlanetVisitorActionBarTask")
+            .should().callMethod(PlanetData.class, "getVisitors");
 }
