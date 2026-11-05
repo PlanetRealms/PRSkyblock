@@ -17,7 +17,12 @@ public class BooleanSettings extends AbstractSetting<Boolean> {
 
     @Override
     public @NotNull Boolean parseValue(@NotNull String value) {
-        return Boolean.parseBoolean(value);
+        if ("true".equalsIgnoreCase(value))
+            return true;
+        if ("false".equalsIgnoreCase(value))
+            return false;
+
+        throw new IllegalArgumentException("Invalid boolean setting value: " + value);
     }
 
     @Override
