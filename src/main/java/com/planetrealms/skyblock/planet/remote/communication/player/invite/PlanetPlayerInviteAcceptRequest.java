@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.remote.communication.player.invite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
@@ -14,18 +14,19 @@ import java.util.UUID;
  * This event is used to notify the remote server that a player has accepted an invitation to a specific planet.
  */
 @Getter
+@NotNullByDefault
 public class PlanetPlayerInviteAcceptRequest extends PlanetPlayerRequest<Boolean> {
-    private final @NotNull PlanetInvite invite;
+    private final PlanetInvite invite;
 
-    public PlanetPlayerInviteAcceptRequest(@NotNull UUID planetId,
-                                               @NotNull UUID playerId,
-                                               @NotNull PlanetInvite invite) {
+    public PlanetPlayerInviteAcceptRequest(UUID planetId,
+                                           UUID playerId,
+                                           PlanetInvite invite) {
         super(planetId, playerId);
         this.invite = invite;
     }
 
     @Override
-    public @NotNull Type getResponseType() {
+    public Type getResponseType() {
         return Boolean.class;
     }
 }
