@@ -22,9 +22,7 @@ public class PlanetDataListener implements Listener {
     private void onPlanetEnter(PlayerPlanetEnterEvent event) {
         final Player bukkitPlayer = event.getPlayer().getOnlinePlayer();
         if (bukkitPlayer == null) return;
-
-        // Presence is planet data, not a side effect of displaying the visitor action bar.
-        // This also tracks arrivals from other worlds and other backend servers.
+        
         event.getPlanetInstance().getPlanetData().addPlayerToWorld(bukkitPlayer);
     }
 
