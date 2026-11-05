@@ -4,6 +4,7 @@ import com.planetrealms.protocol.communication.ForwardRequest;
 import com.planetrealms.protocol.communication.ProxyBoundRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.concurrent.CompletableFuture;
@@ -21,12 +22,9 @@ import java.util.function.Supplier;
  * call the same domain implementation that its remote request handler uses.</p>
  */
 @NotNullByDefault
+@RequiredArgsConstructor
 public final class BackendRequestExecutor {
     private final PRSkyblock plugin;
-
-    public BackendRequestExecutor(PRSkyblock plugin) {
-        this.plugin = plugin;
-    }
 
     public <R> CompletableFuture<R> execute(
             String targetServer,
