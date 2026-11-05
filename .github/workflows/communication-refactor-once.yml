@@ -1,4 +1,4 @@
-name: One-time backend communication rename
+name: One-time forwarded RPC callsite audit
 
 on:
   push:
@@ -8,26 +8,23 @@ on:
       - .github/workflows/communication-refactor-once.yml
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  rename:
+  scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-      - name: Rename legacy event message classes and their imports
-        run: python3 scripts/migrate_backend_communication_names.py
-      - name: Commit the generated Java refactor to the existing PR branch
+      - name: Enumerate all forwarded RPC call sites
         shell: bash
         run: |
-          git add src/main/java
-          if git diff --cached --quiet; then
-            echo "No rename changes"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Rename backend Remote events to notifications and Forward events to requests"
-          git push origin HEAD:refs/heads/feature/proxy-owned-auctions
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for path in sorted(Path("src/main/java").rglob("*.java")):
+              lines = path.read_text(encoding="utf-8").splitlines()
+              for i, line in enumerate(lines):
+                  if re.search(r"\.\s*forward\s*\(", line):
+                      context = " ".join(lines[i:min(len(lines), i+8)]).strip()
+                      print("RPC_CALL", str(path), i + 1, context[:750])
+          PY
