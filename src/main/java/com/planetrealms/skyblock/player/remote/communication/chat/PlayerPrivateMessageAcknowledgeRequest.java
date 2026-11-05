@@ -1,19 +1,22 @@
 package com.planetrealms.skyblock.player.remote.communication.chat;
 
-import com.planetrealms.protocol.communication.RemoteEvent;
+import com.planetrealms.protocol.communication.ForwardRequest;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
-/**
- * Event triggered when a private message was received by a server, and
- * the server sends an acknowledgement back with the message formatted on their side.
- */
+/** Directed acknowledgement of a successfully delivered private message. */
 @Getter
 @RequiredArgsConstructor
-public class PlayerPrivateMessageAcknowledgeRequest extends RemoteEvent {
+public final class PlayerPrivateMessageAcknowledgeRequest extends ForwardRequest<Boolean> {
     private final @NotNull UUID targetId;
     private final @NotNull String message;
+
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
+    }
 }

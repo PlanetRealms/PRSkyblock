@@ -1,30 +1,35 @@
 package com.planetrealms.skyblock.planet.remote.communication.player.invite;
 
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
-import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
-import com.planetrealms.skyblock.player.remote.communication.PlayerNotification;
+import com.planetrealms.skyblock.player.remote.communication.PlayerRequest;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
-
 /**
- * Event triggered when an {@link PlanetInvitesManager} on a remote planet has a modification made.
- * Meaning either a new invite was adder or an invite was removed from the manager. This is used to sync
- * the invites on remote servers which need it (servers which have the recipient or sender of the invite online).
+ * Directed request to synchronize an invite cache on a specific backend.
+ * Broadcasts are unnecessary because only backends hosting the involved players need it.
  */
 @Getter
-public class PlanetInviteModificationRequest extends PlayerNotification {
+public final class PlanetInviteModificationRequest extends PlayerRequest<Boolean> {
     private final @NotNull PlanetInvite invite;
     private final @NotNull ModificationType modificationType;
 
-    public PlanetInviteModificationRequest(@NotNull UUID playerId,
-                                               @NotNull PlanetInvite invite,
-                                               @NotNull ModificationType modificationType) {
+    public PlanetInviteModificationRequest(
+            @NotNull UUID playerId,
+            @NotNull PlanetInvite invite,
+            @NotNull ModificationType modificationType
+    ) {
         super(playerId);
         this.invite = invite;
         this.modificationType = modificationType;
+    }
+
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
     }
 
     public enum ModificationType {

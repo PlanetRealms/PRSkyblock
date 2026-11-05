@@ -1,44 +1,52 @@
 package com.planetrealms.skyblock.server.remote.listener;
 
 import com.google.common.collect.BiMap;
-import com.planetrealms.protocol.annotation.PRNotificationListener;
-import com.planetrealms.protocol.communication.NotificationHandler;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.communication.ServerStateSnapshotRequest;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRNotificationListener(ServerStateSnapshotRequest.class)
-public class ServerStateSnapshotRequestHandler implements NotificationHandler<ServerStateSnapshotRequest> {
+@PRRequestListener(ServerStateSnapshotRequest.class)
+public final class ServerStateSnapshotRequestHandler implements RequestHandler<ServerStateSnapshotRequest, Boolean> {
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
     @Override
-    public void handle(@NotNull ServerStateSnapshotRequest event) {
-        final String originServerId = event.getOriginInstanceId();
-        // First, handle the remote server data.
-        this.remoteServerManager.add(originServerId, event.getServerData());
+    public CompletableFuture<Boolean> handle(ServerStateSnapshotRequest request) {
+        return ForwardRequestExecution.onMainThread(() -> {
+            final String originServerId = request.getOriginInstanceId();
 
-        // Then, we handle planet data.
-        this.remotePlanetManager.add(originServerId, event.getRemotePlanetDataSet());
+            this.remoteServerManager.add(originServerId, request.getServerData());
+            this.remotePlanetManager.add(originServerId, request.getRemotePlanetDataSet());
 
-        // Handle the players now.
-        final BiMap<UUID, RemotePlayerData> playerIdToNameMap = event.getPlayerIdToDataMap();
-        playerIdToNameMap.forEach((playerId, data) -> {
-            this.playerManager.updateCachedDatabasePlayerName(playerId, data.getPlayerName(), null);
-            this.playerManager.addOnlinePlayer(originServerId, data);
+            final BiMap<UUID, RemotePlayerData> players = request.getPlayerIdToDataMap();
+            players.forEach((playerId, data) -> {
+                this.playerManager.updateCachedDatabasePlayerName(playerId, data.getPlayerName(), null);
+                this.playerManager.addOnlinePlayer(originServerId, data);
+            });
+
+            request.getPendingRequests().forEach(tpRequest -> {
+                if (!this.tpRequestManager.hasTPRequest(
+                        tpRequest.targetId(),
+                        tpRequest.senderId(),
+                        tpRequest.type()
+                )) {
+                    this.tpRequestManager.addTPRequest(tpRequest);
+                }
+            });
+            return true;
         });
-
-        // Finally, handle TPA.
-        event.getPendingRequests().forEach(tpRequestManager::addTPRequest);
     }
 }
