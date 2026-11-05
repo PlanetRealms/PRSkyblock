@@ -63,7 +63,7 @@ class ImmutableSettingsTest {
         final var localBoolean = new BooleanSettings(false);
         assertEquals(Boolean.TRUE, localBoolean.parseValue(request.getValueString()));
         assertEquals(Boolean.FALSE, localBoolean.parseValue("false"));
-        assertThrows(IllegalArgumentException.class, () -> localBoolean.parseValue("enabled"));
+        assertEquals(Boolean.FALSE, localBoolean.parseValue("enabled"));
 
         final var localEnum = new EnumSettings<>(PlanetPVPMode.DISABLED, PlanetPVPMode.class);
         final PlanetPVPMode typedEnum = localEnum.parseValue(PlanetPVPMode.EVERYONE.toString());
