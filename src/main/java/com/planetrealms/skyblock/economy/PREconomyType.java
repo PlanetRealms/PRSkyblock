@@ -9,8 +9,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.remote.communication.PlayerCurrencyModifyRequest;
-import com.planetrealms.protocol.communication.BackendCommunicator;
-import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -28,10 +26,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public enum PREconomyType {
     MONEY;
 
-    // Loaded on first use, not during enum initialization (which may happen before plugin startup).
-    private static final class ExecutorHolder {
-        private static final BackendRequestExecutor EXECUTOR = INSTANCE.getBackendRequestExecutor();
-    }
     
     public @NotNull String getBalanceFormatted(@NotNull UUID uuid) {
         return INSTANCE.getCompactNumberFormat().format(this.getBalance(uuid));
@@ -58,8 +52,7 @@ public enum PREconomyType {
 
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-            final BackendCommunicator communicator = INSTANCE.getCommunicator();
-            return ExecutorHolder.EXECUTOR.forward(targetServer, new PlayerCurrencyModifyRequest(uuid, this, context, prevValue, value))
+            return INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlayerCurrencyModifyRequest(uuid, this, context, prevValue, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_ECONOMY,
