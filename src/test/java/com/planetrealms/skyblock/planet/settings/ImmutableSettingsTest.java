@@ -4,6 +4,9 @@ import com.planetrealms.skyblock.planet.member.PlanetMemberSettings;
 import com.planetrealms.skyblock.planet.member.RemotePlanetMemberSettings;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
+import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerChangeMemberSettingRequest;
+import com.planetrealms.skyblock.setttings.impl.EnumSettings;
+import com.planetrealms.skyblock.setttings.type.SettingValues;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +45,27 @@ class ImmutableSettingsTest {
                 remote.getSetting(PlanetSettingImpl.PVP).getValue()
         );
         assertEquals("EVERYONE", remote.getSetting(PlanetSettingImpl.PVP).getStringRepresentation());
+    }
+
+    @Test
+    void settingRequestsCarryTextAndParseTheDeclaredType() {
+        final PlanetPlayerChangeMemberSettingRequest request =
+                new PlanetPlayerChangeMemberSettingRequest(
+                        java.util.UUID.randomUUID(),
+                        java.util.UUID.randomUUID(),
+                        java.util.UUID.randomUUID(),
+                        PlanetMemberSettingImpl.INVITE_MEMBERS,
+                        "true"
+                );
+
+        assertEquals("true", request.getValueString());
+
+        final var localBoolean = new com.planetrealms.skyblock.setttings.impl.BooleanSettings(false);
+        assertEquals(Boolean.TRUE, SettingValues.parse(localBoolean, request.getValueString()));
+
+        final var localEnum = new EnumSettings<>(PlanetPVPMode.DISABLED, PlanetPVPMode.class);
+        final Object typedEnum = SettingValues.parse(localEnum, PlanetPVPMode.EVERYONE.toString());
+        assertEquals(PlanetPVPMode.EVERYONE, typedEnum);
     }
 
     @Test
