@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.remote.communication.player.invite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.player.remote.communication.PlayerRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
@@ -13,14 +13,15 @@ import java.util.UUID;
  * Broadcasts are unnecessary because only backends hosting the involved players need it.
  */
 @Getter
+@NotNullByDefault
 public final class PlanetInviteModificationRequest extends PlayerRequest<Boolean> {
-    private final @NotNull PlanetInvite invite;
-    private final @NotNull ModificationType modificationType;
+    private final PlanetInvite invite;
+    private final ModificationType modificationType;
 
     public PlanetInviteModificationRequest(
-            @NotNull UUID playerId,
-            @NotNull PlanetInvite invite,
-            @NotNull ModificationType modificationType
+            UUID playerId,
+            PlanetInvite invite,
+            ModificationType modificationType
     ) {
         super(playerId);
         this.invite = invite;
