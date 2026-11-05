@@ -128,12 +128,15 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                             return;
                         }
 
+                        AuctionActionUnavailableHandler.handle(player);
+                    }).exceptionally(error -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.AUCTION_HOUSE,
                                 player,
                                 "Failed to purchase auction " + this.item.getAuctionId()
-                                        + " for player " + player.getUniqueId()
+                                        + " for player " + player.getUniqueId() + ": " + error
                         );
+                        return null;
                     });
                 }
         );

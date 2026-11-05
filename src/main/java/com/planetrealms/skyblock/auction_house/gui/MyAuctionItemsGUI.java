@@ -5,7 +5,6 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
@@ -30,7 +29,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class MyAuctionItemsGUI extends ConfigChestGUI {
@@ -114,6 +112,12 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 .build(),
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    if (!this.auctionHouseManager.has(item.getAuctionId())
+                            || item.getExpireTimestamp() <= System.currentTimeMillis()) {
+                        AuctionActionUnavailableHandler.handle(player);
+                        return;
+                    }
+
                     this.sounds.get("auction-house-click").play(player);
                     if (!InvUtils.canFit(player.getInventory(), item.getItemStack())) {
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_INVENTORY_FULL.get()));
@@ -130,11 +134,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        DEBUG_LOGGER.error(
-                                DebugSourceImpl.AUCTION_HOUSE,
-                                player,
-                                "Failed to cancel auction " + item.getAuctionId() + " for player " + player.getUniqueId()
-                        );
+                        AuctionActionUnavailableHandler.handle(player);
                     });
                 });
     }

@@ -278,6 +278,7 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> AUCTION_NO_ITEM = new ConfigProperty<>("auction-no-item");
     public static final ConfigProperty<String> AUCTION_ITEM_PURCHASED = new ConfigProperty<>("auction-item-purchased");
     public static final ConfigProperty<String> AUCTION_PURCHASE_FAILED = new ConfigProperty<>("auction-purchase-failed");
+    public static final ConfigProperty<String> AUCTION_LISTING_UNAVAILABLE = new ConfigProperty<>("auction-listing-unavailable");
     public static final ConfigProperty<String> AUCTION_NOT_ENOUGH_MONEY = new ConfigProperty<>("auction-not-enough-money");
     public static final ConfigProperty<String> AUCTION_ITEM_SOLD = new ConfigProperty<>("auction-item-sold");
     public static final ConfigProperty<String> AUCTION_ITEM_CLAIMED = new ConfigProperty<>("auction-item-claimed");
