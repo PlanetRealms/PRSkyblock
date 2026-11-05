@@ -1,21 +1,14 @@
 package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.protocol.planet.ProtocolPlanetData;
-import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.points.PlanetPoints;
-import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
-import com.planetrealms.skyblock.planet.settings.PlanetSettings;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPoints;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -23,36 +16,40 @@ import java.util.stream.Collectors;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Represents a limited view of {@link PlanetData}, primarily used for sending data about the planet
- * to other servers or clients without sending the entire planet data.
+ * Deeply immutable, detached cross-server snapshot. Every mutable source object is
+ * converted to an immutable value; Gson's record constructor also copies collections.
+ * Updating PlanetData must create and broadcast a new snapshot.
  */
-@Getter
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Unmodifiable
 @NotNullByDefault
-public final class RemotePlanetData implements PlanetUpgradeView {
-    private final String templateName;
-    private final UUID planetId;
-    private final Map<UUID, RemotePlanetMember> members;
-    private final long bankBalance;
-    @Unmodifiable
-    private final Map<PlanetUpgrade, Integer> upgrades;
-    private final Set<String> unlockedRegions;
-    private final PlanetPoints points;
-    private final Set<ProtocolBooster> boosters;
-    private final Map<Integer, SeasonalPlanetData> seasonalData;
-    private final int purchasedPointsToday;
-    private final long purchasePointTimestamp;
-    private final PlanetSettings settings;
-    private final long lastMemberActivityTimestamp;
-    private final Set<UUID> playersInWorld;
-    private final Set<UUID> bannedVisitors;
+public record RemotePlanetData(
+        String templateName,
+        UUID planetId,
+        Map<UUID, RemotePlanetMember> members,
+        long bankBalance,
+        Map<PlanetUpgrade, Integer> upgrades,
+        Set<String> unlockedRegions,
+        RemotePlanetPoints points,
+        Set<RemoteBooster> boosters,
+        Map<Integer, RemoteSeasonalPlanetData> seasonalData,
+        int purchasedPointsToday,
+        long purchasePointTimestamp,
+        RemotePlanetSettings settings,
+        long lastMemberActivityTimestamp,
+        Set<UUID> playersInWorld,
+        Set<UUID> bannedVisitors
+) implements PlanetUpgradeView {
+    public RemotePlanetData {
+        members = Map.copyOf(members);
+        upgrades = Map.copyOf(upgrades);
+        unlockedRegions = Set.copyOf(unlockedRegions);
+        boosters = Set.copyOf(boosters);
+        seasonalData = Map.copyOf(seasonalData);
+        playersInWorld = Set.copyOf(playersInWorld);
+        bannedVisitors = Set.copyOf(bannedVisitors);
+    }
 
     public ProtocolPlanetData toProtocolData() {
-        return new ProtocolPlanetData(
-                planetId,
-                this.getMembersUUIDs(false)
-        );
+        return new ProtocolPlanetData(planetId, getMembersUUIDs(false));
     }
 
     @Override
@@ -64,78 +61,78 @@ public final class RemotePlanetData implements PlanetUpgradeView {
         return of(planetInstance.getPlanetData());
     }
 
-    public static RemotePlanetData of(PlanetData planetData) {
-        final UUID planetId = planetData.getPlanetId();
-
+    public static RemotePlanetData of(PlanetData data) {
         return new RemotePlanetData(
-                planetData.getTemplateName(),
-                planetId,
-                planetData.getMembers().entrySet().stream()
-                        .collect(Collectors.toUnmodifiableMap(
-                                Map.Entry::getKey,
-                                entry -> RemotePlanetMember.of(entry.getValue())
-                        )),
-                planetData.getBankBalance(),
-                Map.copyOf(planetData.getUpgradesMap()),
-                planetData.getUnlockedRegions(),
-                planetData.getPoints(),
-                planetData.getBoosters(),
-                planetData.getSeasonalData(),
-                planetData.getPurchasedPointsToday(),
-                planetData.getPurchasePointTimestamp(),
-                planetData.getSettings(),
-                planetData.getLastMemberActivityTimestamp(),
-                planetData.getPlayersInWorld().stream()
-                        .map(Entity::getUniqueId)
-                        .collect(Collectors.toUnmodifiableSet()),
-                planetData.getBannedVisitors()
+                data.getTemplateName(),
+                data.getPlanetId(),
+                data.getMembers().entrySet().stream().collect(Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey,
+                        entry -> RemotePlanetMember.of(entry.getValue())
+                )),
+                data.getBankBalance(),
+                Map.copyOf(data.getUpgradesMap()),
+                data.getUnlockedRegions(),
+                RemotePlanetPoints.of(data.getPoints()),
+                data.getBoosters().stream().map(RemoteBooster::of).collect(Collectors.toUnmodifiableSet()),
+                data.getSeasonalData().entrySet().stream().collect(Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey,
+                        entry -> RemoteSeasonalPlanetData.of(entry.getValue())
+                )),
+                data.getPurchasedPointsToday(),
+                data.getPurchasePointTimestamp(),
+                RemotePlanetSettings.of(data.getSettings()),
+                data.getLastMemberActivityTimestamp(),
+                data.getPlayersInWorld().stream().map(Entity::getUniqueId).collect(Collectors.toUnmodifiableSet()),
+                data.getBannedVisitors()
         );
     }
 
-    public boolean isMember(UUID playerId, boolean includeOwner) {
-        return (includeOwner && this.planetId.equals(playerId)) || this.members.containsKey(playerId);
+    public String getTemplateName() { return templateName; }
+    public UUID getPlanetId() { return planetId; }
+    public Map<UUID, RemotePlanetMember> getMembers() { return members; }
+    public long getBankBalance() { return bankBalance; }
+    public Map<PlanetUpgrade, Integer> getUpgrades() { return upgrades; }
+    @Override public Set<String> getUnlockedRegions() { return unlockedRegions; }
+    public RemotePlanetPoints getPoints() { return points; }
+    public Set<RemoteBooster> getBoosters() { return boosters; }
+    public Map<Integer, RemoteSeasonalPlanetData> getSeasonalData() { return seasonalData; }
+    public int getPurchasedPointsToday() { return purchasedPointsToday; }
+    public long getPurchasePointTimestamp() { return purchasePointTimestamp; }
+    public RemotePlanetSettings getSettings() { return settings; }
+    public long getLastMemberActivityTimestamp() { return lastMemberActivityTimestamp; }
+    public Set<UUID> getPlayersInWorld() { return playersInWorld; }
+    public Set<UUID> getBannedVisitors() { return bannedVisitors; }
+
+    public boolean isMember(UUID id, boolean includeOwner) {
+        return (includeOwner && planetId.equals(id)) || members.containsKey(id);
     }
 
-    @Unmodifiable
     public Set<UUID> getMembersUUIDs(boolean includeOwner) {
-        if (includeOwner) {
-            final Set<UUID> allMembers = new HashSet<>(members.keySet());
-            allMembers.add(planetId); // Include the owner
-            return Set.copyOf(allMembers);
-        }
-        return Set.copyOf(members.keySet());
+        if (!includeOwner) return Set.copyOf(members.keySet());
+        final Set<UUID> all = new HashSet<>(members.keySet());
+        all.add(planetId);
+        return Set.copyOf(all);
     }
 
-    public boolean isVisitor(UUID playerId) {
-        return this.playersInWorld.contains(playerId) && !this.isMember(playerId, true);
+    public boolean isVisitor(UUID id) {
+        return playersInWorld.contains(id) && !isMember(id, true);
     }
 
     public boolean hasVisitors() {
-        for (UUID playerId : this.playersInWorld)
-            if (!this.isMember(playerId, true)) return true;
-        return false;
+        return playersInWorld.stream().anyMatch(id -> !isMember(id, true));
     }
 
     public int getVisitorCount() {
-        int count = 0;
-        for (UUID playerId : this.playersInWorld)
-            if (!this.isMember(playerId, true)) count++;
-        return count;
+        return (int) playersInWorld.stream().filter(id -> !isMember(id, true)).count();
     }
 
-    /**
-     * Retrieves the UUIDs of all visitors (non-members) currently in the planet's world.
-     *
-     * @return an unmodifiable set of visitor UUIDs
-     */
     public Set<UUID> getVisitorsUUIDs() {
-        return playersInWorld.stream()
-                .filter(uuid -> !this.isMember(uuid, true))
+        return playersInWorld.stream().filter(id -> !isMember(id, true))
                 .collect(Collectors.toUnmodifiableSet());
     }
-    
+
     @Override
-    public int getUpgradeLevel(final PlanetUpgrade upgrade) {
-        return this.upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
+    public int getUpgradeLevel(PlanetUpgrade upgrade) {
+        return upgrades.getOrDefault(upgrade, upgrade.getStartingLevel());
     }
 }
