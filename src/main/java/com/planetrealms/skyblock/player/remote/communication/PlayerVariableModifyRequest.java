@@ -10,7 +10,7 @@ import java.util.UUID;
 /** An RPC to mutate player variables on the server that owns the player's data. */
 @Getter
 @NotNullByDefault
-public class PlayerVariableModifyRequest extends PlayerRPCRequest<Boolean> {
+public class PlayerVariableModifyRequest extends PlayerRequest<Boolean> {
     private final String key;
     private final @Nullable String value;
 

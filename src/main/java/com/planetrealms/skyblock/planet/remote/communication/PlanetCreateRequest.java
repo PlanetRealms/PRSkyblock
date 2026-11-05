@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.communication;
 
-import com.planetrealms.skyblock.player.remote.communication.PlayerRPCRequest;
+import com.planetrealms.skyblock.player.remote.communication.PlayerRequest;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,7 @@ import java.util.UUID;
  * Expects a {@link RemotePlanetData} as a response.
  */
 @Getter
-public class PlanetCreateRequest extends PlayerRPCRequest<RemotePlanetData> {
+public class PlanetCreateRequest extends PlayerRequest<RemotePlanetData> {
     private final @NotNull String template;
 
     public PlanetCreateRequest(@NotNull UUID playerId, @NotNull String template) {

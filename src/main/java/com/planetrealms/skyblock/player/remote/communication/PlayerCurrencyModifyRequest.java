@@ -12,7 +12,7 @@ import java.util.UUID;
  * Represents an event that is triggered when currency is updated on a remote server.
  */
 @Getter
-public class PlayerCurrencyModifyRequest extends PlayerRPCRequest<Boolean> {
+public class PlayerCurrencyModifyRequest extends PlayerRequest<Boolean> {
     private final @NotNull PREconomyType economyType;
     private final @NotNull EconomyContext context;
     private final long previousValue;
