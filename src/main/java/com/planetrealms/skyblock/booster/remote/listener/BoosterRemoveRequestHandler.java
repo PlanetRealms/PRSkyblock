@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.booster.remote.listener;
 
+import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.remote.communication.BoosterRemoveRequest;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -19,6 +19,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @PRRequestListener(BoosterRemoveRequest.class)
 @NotNullByDefault
 public class BoosterRemoveRequestHandler implements RequestHandler<BoosterRemoveRequest, Boolean> {
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
@@ -35,7 +36,7 @@ public class BoosterRemoveRequestHandler implements RequestHandler<BoosterRemove
                         );
                         return false;
                     });
-            case PLANET -> ForwardRequestExecution.onMainThread(() -> {
+            case PLANET -> taskScheduler.supplySync(INSTANCE, () -> {
                         final PlanetData planet = this.planetDataManager.getFromCache(event.getTargetId());
                         if (planet == null) {
                             DEBUG_LOGGER.error(
@@ -64,7 +65,7 @@ public class BoosterRemoveRequestHandler implements RequestHandler<BoosterRemove
                         );
                         return false;
                     });
-            case PLAYER -> ForwardRequestExecution.onMainThread(() -> {
+            case PLAYER -> taskScheduler.supplySync(INSTANCE, () -> {
                         final PRPlayer player = this.playerManager.getFromCache(event.getTargetId());
                         if (player == null) {
                             DEBUG_LOGGER.error(

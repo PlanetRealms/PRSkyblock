@@ -10,7 +10,6 @@ import com.planetrealms.skyblock.economy.context.PaymentEconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.communication.PlayerCurrencyModifyRequest;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +26,7 @@ public class PlayerCurrencyModifyRequestHandler implements RequestHandler<Player
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull PlayerCurrencyModifyRequest event) {
-        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> this.execute(event));
     }
 
     private boolean execute(@NotNull PlayerCurrencyModifyRequest event) {

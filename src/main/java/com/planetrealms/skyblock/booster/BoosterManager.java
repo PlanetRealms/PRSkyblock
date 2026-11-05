@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.booster;
 
+import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.protocol.booster.ProtocolBooster;
@@ -18,7 +19,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -41,6 +41,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class BoosterManager {
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final String serverId = INSTANCE.getServerId();
     private final Map<UUID, ProtocolBooster> globalBoosters = new ConcurrentHashMap<>();
@@ -119,7 +120,7 @@ public class BoosterManager {
             return this.forward(new BoosterAddRequest(BoosterTarget.PLAYER, targetId, booster), targetServer);
 
         if (targetServer != null) {
-            return ForwardRequestExecution.onMainThread(() -> {
+            return taskScheduler.supplySync(INSTANCE, () -> {
                 final PRPlayer player = this.playerManager.getFromCache(targetId);
                 return player != null && this.addPlayerBoosterLocally(player, booster, false);
             });
@@ -179,7 +180,7 @@ public class BoosterManager {
             return this.forward(new BoosterRemoveRequest(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
 
         if (targetServer != null) {
-            return ForwardRequestExecution.onMainThread(() -> {
+            return taskScheduler.supplySync(INSTANCE, () -> {
                 final PRPlayer player = this.playerManager.getFromCache(targetId);
                 return player != null && this.removePlayerBoosterLocally(player, boosterId, false);
             });

@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.player.remote.listener;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -22,7 +21,7 @@ public class PlayerVariableModifyRequestHandler implements RequestHandler<Player
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull PlayerVariableModifyRequest event) {
-        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> this.execute(event));
     }
 
     private boolean execute(@NotNull PlayerVariableModifyRequest event) {

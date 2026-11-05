@@ -8,7 +8,6 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.communication.ServerStateSnapshotRequest;
 
 import java.util.UUID;
@@ -25,7 +24,7 @@ public final class ServerStateSnapshotRequestHandler implements RequestHandler<S
 
     @Override
     public CompletableFuture<Boolean> handle(ServerStateSnapshotRequest request) {
-        return ForwardRequestExecution.onMainThread(() -> {
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> {
             final String originServerId = request.getOriginInstanceId();
 
             this.remoteServerManager.add(originServerId, request.getServerData());
