@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.trade.request;
 
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -34,6 +36,8 @@ import static com.planetrealms.skyblock.trade.remote.listener.TradeInviteAcceptR
 
 @NotNullByDefault
 public class TradeRequestManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final Table<UUID, UUID, ProtocolPlayerTradeInfo> pendingRequests = HashBasedTable.create();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
@@ -53,7 +57,7 @@ public class TradeRequestManager {
         ));
         this.pendingRequests.put(target, tradePlayerId, tradeInfo);
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(
+        taskScheduler.schedule(Tasks.later(
                 INSTANCE,
                 TradeConfig.TRADE_REQUEST_TIME.get() * 20L,
                 _ -> this.pendingRequests.remove(target, tradePlayerId)
@@ -75,7 +79,7 @@ public class TradeRequestManager {
 
         if (targetServer != null) {
             final TradeInviteSendRequest event = new TradeInviteSendRequest(targetPlayerId, info);
-            return INSTANCE.getBackendRequestExecutor().forward(targetServer, event);
+            return requestExecutor.forward(targetServer, event);
         }
 
         return CompletableFuture.completedFuture(false);
@@ -92,7 +96,7 @@ public class TradeRequestManager {
                         return CompletableFuture.completedFuture(false);
 
                     final CompletableFuture<Boolean> initialized = new CompletableFuture<>();
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         try {
                             if (!player.isOnline() || this.tradeManager.isTradeActive(player.getUniqueId())) {
                                 initialized.complete(false);
@@ -153,7 +157,7 @@ public class TradeRequestManager {
                                             "Failed to abort incomplete trade " + tradeId,
                                             ex
                                         );
-                                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                                             this.tradeManager.finishCancelled(tradeId)));
                                     return false;
                                 });

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.cmd;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -26,6 +27,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
 public class AdminPurgeCommand extends PaperUsageCommandTree {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

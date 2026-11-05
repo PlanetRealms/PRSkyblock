@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.booster;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.protocol.communication.ForwardRequest;
@@ -40,6 +41,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class BoosterManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final String serverId = INSTANCE.getServerId();
     private final Map<UUID, ProtocolBooster> globalBoosters = new ConcurrentHashMap<>();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -70,7 +73,7 @@ public class BoosterManager {
      * Only PRProxy may write the global boosters collection.
      */
     public CompletableFuture<Boolean> addGlobalBooster(ProtocolBooster booster) {
-        return INSTANCE.getBackendRequestExecutor().requestProxy(new GlobalBoosterAddRequest(booster))
+        return requestExecutor.requestProxy(new GlobalBoosterAddRequest(booster))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to add global booster " + booster.getUuid(), ex);
                     return false;
@@ -85,7 +88,7 @@ public class BoosterManager {
     }
 
     public CompletableFuture<Boolean> removeGlobalBooster(UUID boosterId) {
-        return INSTANCE.getBackendRequestExecutor().requestProxy(new GlobalBoosterRemoveRequest(boosterId))
+        return requestExecutor.requestProxy(new GlobalBoosterRemoveRequest(boosterId))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to remove global booster " + boosterId, ex);
                     return false;
@@ -112,7 +115,7 @@ public class BoosterManager {
         final UUID targetId = remotePlayer.getPlayerId();
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
 
-        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
+        if (targetServer != null && !targetServer.equals(serverId))
             return this.forward(new BoosterAddRequest(BoosterTarget.PLAYER, targetId, booster), targetServer);
 
         if (targetServer != null) {
@@ -158,7 +161,7 @@ public class BoosterManager {
         final UUID planetId = data.getPlanetId();
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
-        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
+        if (targetServer != null && !targetServer.equals(serverId))
             return this.forward(new BoosterAddRequest(BoosterTarget.PLANET, planetId, booster), targetServer);
 
         return CompletableFuture.supplyAsync(() -> {
@@ -172,7 +175,7 @@ public class BoosterManager {
 
     public CompletableFuture<Boolean> removePlayerBooster(UUID targetId, UUID boosterId) {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
-        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId()))
+        if (targetServer != null && !targetServer.equals(serverId))
             return this.forward(new BoosterRemoveRequest(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
 
         if (targetServer != null) {
@@ -203,7 +206,7 @@ public class BoosterManager {
         return CompletableFuture.supplyAsync(() -> this.playerManager.getPlanetIdForPlayer(playerId))
                 .thenCompose(planetId -> {
                     final String server = this.remotePlanetManager.getServerByPlanetId(planetId);
-                    if (server != null && !server.equals(INSTANCE.getServerId()))
+                    if (server != null && !server.equals(serverId))
                         return this.forward(new BoosterRemoveRequest(BoosterTarget.PLANET, planetId, boosterId), server);
 
                     return CompletableFuture.supplyAsync(() -> {
@@ -218,7 +221,7 @@ public class BoosterManager {
     }
 
     private CompletableFuture<Boolean> forward(ForwardRequest<Boolean> event, String targetServer) {
-        return INSTANCE.getBackendRequestExecutor().forward(targetServer, event)
+        return requestExecutor.forward(targetServer, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.BOOSTER,

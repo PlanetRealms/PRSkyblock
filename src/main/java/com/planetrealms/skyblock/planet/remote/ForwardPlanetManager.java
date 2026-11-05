@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.remote;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetCreateRequest;
 import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetLoadRequest;
@@ -17,6 +18,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Uses RPCs for communicating with another backend server.
  */
 public class ForwardPlanetManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
 
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetCreate(@NotNull UUID playerId, @NotNull String server, @NotNull String template) {
         final PlanetCreateRequest event = new PlanetCreateRequest(playerId, template);

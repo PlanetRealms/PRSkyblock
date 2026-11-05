@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.remote;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
@@ -33,10 +34,12 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
     private final PluginMessagingChannel messenger;
     private final PlanetDataManager planetDataManager;
+    private final BackendRequestExecutor requestExecutor;
 
     public RemotePlanetManager(PRSkyblock plugin) {
         this.messenger = plugin.getPluginMessagingChannel();
         this.planetDataManager = plugin.getPlanetDataManager();
+        this.requestExecutor = plugin.getBackendRequestExecutor();
     }
 
     /**
@@ -154,7 +157,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
             teleportData = new RemoteTeleportPlanetData(planetId, false);
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        INSTANCE.getBackendRequestExecutor().forward(remoteServer, new PlayerTeleportHandleRequest(
+        requestExecutor.forward(remoteServer, new PlayerTeleportHandleRequest(
                                  player.getUniqueId(),
                                 teleportData
                         ))
@@ -192,7 +195,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         );
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        INSTANCE.getBackendRequestExecutor().forward(remoteServer, new PlayerTeleportHandleRequest(
+        requestExecutor.forward(remoteServer, new PlayerTeleportHandleRequest(
                                 prPlayer.getPlayerId(),
                                 data
                         ))
