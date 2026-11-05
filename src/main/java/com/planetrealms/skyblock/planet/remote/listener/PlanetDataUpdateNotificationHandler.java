@@ -28,18 +28,31 @@ public final class PlanetDataUpdateNotificationHandler
         final String originServer = event.getOriginInstanceId();
         final UUID planetId = event.getPlanetId();
 
+        final var previous = remotePlanetManager.getPlanetDataByPlanetId(originServer, planetId);
+        final var updated = event.getPlanetData();
+        final boolean settingsChanged = previous == null
+                || !previous.getSettings().equals(updated.getSettings());
+        final boolean memberSettingsChanged = previous == null
+                || !previous.getMembers().equals(updated.getMembers());
+
         // The snapshot is authoritative for remote readers, including the lobby.
-        remotePlanetManager.add(originServer, event.getPlanetData());
+        remotePlanetManager.add(originServer, updated);
 
         // Never evict the authoritative planet's own live, mutable data.
         if (!originServer.equals(INSTANCE.getServerId()))
             planetDataManager.removeFromCache(planetId);
 
-        // Refresh only after the new snapshot is installed. A separate player
-        // notification may arrive in either order and must not be relied on for cache state.
-        taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
-            PlanetSettingsGUI.updateGUIsFor(planetId);
-            PlanetMemberSettingsGUI.updateGUIsForPlanet(planetId);
-        }));
+        // Refresh after the new snapshot is installed, not after the separate
+        // player notification, which may arrive earlier or later.
+        // Other planet updates (points, boosters, visitors, etc.) should not
+        // repeatedly rebuild setting GUIs.
+        if (settingsChanged || memberSettingsChanged) {
+            taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                if (settingsChanged)
+                    PlanetSettingsGUI.updateGUIsFor(planetId);
+                if (memberSettingsChanged)
+                    PlanetMemberSettingsGUI.updateGUIsForPlanet(planetId);
+            }));
+        }
     }
 }
