@@ -8,6 +8,7 @@ on:
       - src/main/java/**
       - scripts/check_communication_migration.py
       - .github/workflows/communication-audit.yml
+      - scripts/ParseJavaSources.java
   pull_request:
     paths:
       - src/main/java/**
@@ -24,3 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check backend communication message types, imports and routing
         run: python3 scripts/check_communication_migration.py
+      - name: Set up Java 25 for dependency-free syntax parse
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Parse all Java sources without resolving dependencies
+        run: java scripts/ParseJavaSources.java
