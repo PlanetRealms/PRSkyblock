@@ -44,7 +44,6 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPetImplConfigManager().reload();
                             INSTANCE.getPlanetSkillManager().reload();
                             INSTANCE.getPlanetConfigManager().reload(true);
-                            INSTANCE.getPlanetOreGeneratorTypeManager().reload();
                             INSTANCE.getPlanetMemberSettingsConfigManager().reload(true);
                             INSTANCE.getPlanetSettingsConfigManager().reload(true);
                             INSTANCE.getSounds().reload(true);
@@ -52,7 +51,6 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPlanetSpawnerTypeManager().reload();
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);
-                            INSTANCE.getMenuConfigManager().reload();
 
                             FakeItemStackHandler.reload();
 
