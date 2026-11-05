@@ -195,8 +195,15 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                                                     return CompletableFuture.completedFuture(true);
                                                                 }
 
-                                                                return economyType.deposit(playerId, context, finalPrice)
-                                                                        .handle((refunded, refundError) -> {
+                                                                return ForwardRequestExecution.onMainThread(() ->
+                                                                        economyType.deposit(
+                                                                                playerId,
+                                                                                context,
+                                                                                finalPrice
+                                                                        )
+                                                                )
+                                                                .thenCompose(refund -> refund)
+                                                                .handle((refunded, refundError) -> {
                                                                             if (refundError != null) {
                                                                                 DEBUG_LOGGER.error(
                                                                                         DebugSourceImpl.PLANET_POINTS,
