@@ -128,7 +128,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        AuctionGuiFeedback.unavailable(player);
+                        AuctionActionUnavailableHandler.handle(player);
                     }).exceptionally(error -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.AUCTION_HOUSE,

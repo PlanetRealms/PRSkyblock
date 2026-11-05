@@ -10,9 +10,9 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @UtilityClass
-public class AuctionGuiFeedback {
+public class AuctionActionUnavailableHandler {
 
-    public static void unavailable(Player player) {
+    public static void handle(Player player) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             if (!player.isOnline())
                 return;

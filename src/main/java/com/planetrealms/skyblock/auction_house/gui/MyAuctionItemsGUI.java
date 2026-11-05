@@ -114,7 +114,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                     final Player player = (Player) event.getWhoClicked();
                     if (!this.auctionHouseManager.has(item.getAuctionId())
                             || item.getExpireTimestamp() <= System.currentTimeMillis()) {
-                        AuctionGuiFeedback.unavailable(player);
+                        AuctionActionUnavailableHandler.handle(player);
                         return;
                     }
 
@@ -134,7 +134,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        AuctionGuiFeedback.unavailable(player);
+                        AuctionActionUnavailableHandler.handle(player);
                     });
                 });
     }

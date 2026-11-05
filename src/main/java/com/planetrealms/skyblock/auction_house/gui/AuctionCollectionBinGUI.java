@@ -165,7 +165,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
 
                     if (!failedIds.isEmpty())
-                        AuctionGuiFeedback.unavailable(player);
+                        AuctionActionUnavailableHandler.handle(player);
                 });
     }
 
