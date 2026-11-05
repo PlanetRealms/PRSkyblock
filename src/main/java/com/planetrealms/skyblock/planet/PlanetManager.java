@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -56,6 +57,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PRPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull ForwardPlanetManager forwardPlanetManager;
+    private final @NotNull BackendRequestExecutor requestExecutor;
     private final @NotNull Map<UUID, CompletableFuture<Boolean>> ongoingPurges = new ConcurrentHashMap<>();
 
     /**
@@ -72,6 +74,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.playerManager = plugin.getPlayerManager();
         this.taskScheduler = plugin.getTaskScheduler();
         this.forwardPlanetManager = plugin.getForwardPlanetManager();
+        this.requestExecutor = plugin.getBackendRequestExecutor();
 
         this.runActiveCheckTask();
     }
@@ -573,7 +576,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 );
 
                 final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                final boolean success = INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlanetBankSetBalanceRequest(planetId, newBalance)).join();
+                final boolean success = this.requestExecutor.forward(targetServer, new PlanetBankSetBalanceRequest(planetId, newBalance)).join();
                 if (!success) {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.PLANET_BANK,
