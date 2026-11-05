@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.settings;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -38,6 +39,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.remote.listener.player.PlanetPlayerChangedPlanetSettingNotificationHandler.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -178,7 +180,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                 return;
                             }
 
-                            INSTANCE.getBackendRequestExecutor().forwardBoolean(
+                            this.requestExecutor.forwardBoolean(
                                     hostServer,
                                     new PlanetPlayerChangePlanetSettingRequest(
                                             planetId,

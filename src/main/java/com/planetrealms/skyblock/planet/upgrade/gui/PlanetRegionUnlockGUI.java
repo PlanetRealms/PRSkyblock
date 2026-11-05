@@ -19,6 +19,7 @@ import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -50,6 +51,7 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.hand
  * Common status-item styling is shared in this GUI's config.
  */
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
 
     private final PRPlayer player;
     private final UUID planetId;
@@ -366,7 +368,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                 ),
                         (server, _) ->
                                 this.finishUnlock(
-                                        INSTANCE.getBackendRequestExecutor().forward(server, new PlanetRegionUnlockRequest(planetId, viewerId, regionId)),
+                                        this.requestExecutor.forward(server, new PlanetRegionUnlockRequest(planetId, viewerId, regionId)),
                                         viewerId,
                                         region
                                 )

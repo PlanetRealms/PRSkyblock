@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.tp.PlayerTPRequestManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
 import com.planetrealms.skyblock.server.remote.communication.ServerStartNotification;
 import com.planetrealms.skyblock.server.remote.communication.ServerStateSnapshotRequest;
@@ -29,6 +30,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @PRNotificationListener(ServerStartNotification.class)
 public class ServerStartNotificationHandler implements NotificationHandler<ServerStartNotification> {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -64,7 +66,7 @@ public class ServerStartNotificationHandler implements NotificationHandler<Serve
             );
 
             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ ->
-                    INSTANCE.getBackendRequestExecutor()
+                    this.requestExecutor
                             .forward(originServerId, snapshot)
                             .whenComplete((received, error) -> {
                                 if (error != null) {

@@ -21,6 +21,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.points.PlanetPlayerPurchasePointRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.callback.ChatCallback;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -41,6 +42,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetPointsGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
@@ -256,7 +258,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
             String targetServer
     ) {
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-            return INSTANCE.getBackendRequestExecutor().forwardBoolean(
+            return this.requestExecutor.forwardBoolean(
                     targetServer,
                     new PlanetPlayerPurchasePointRequest(planetId, playerId, amount),
                     DebugSourceImpl.PLANET_POINTS,

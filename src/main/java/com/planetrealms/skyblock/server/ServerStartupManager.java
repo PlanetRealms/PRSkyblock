@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.server;
 import com.planetrealms.protocol.communication.server.ServerStartupRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.server.ProtocolServerData;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 
@@ -14,10 +15,11 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Retrying is deliberate: the proxy can restart independently of the backend.
  */
 public class ServerStartupManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public void informServerStartup() {
-        INSTANCE.getBackendRequestExecutor()
+        this.requestExecutor
                 .requestProxy(new ServerStartupRequest(ProtocolServerData.build()))
                 .thenAccept(data -> {
                     if (data == null || !data.accepted()) {
