@@ -13,9 +13,8 @@ import java.util.HashMap;
 
 @RequiredArgsConstructor
 @Entity
-@Getter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
-public class PlanetMemberSettings {
+public class PlanetMemberSettings implements PlanetMemberSettingsView {
     private @NotNull HashMap<@NotNull PlanetMemberSettingImpl, @NotNull AbstractSetting<?>> settingsMap;
 
     @SuppressWarnings("unchecked")

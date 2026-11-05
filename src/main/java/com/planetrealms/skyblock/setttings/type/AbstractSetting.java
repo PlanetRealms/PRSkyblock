@@ -4,7 +4,7 @@ import lombok.Data;
 import org.jetbrains.annotations.NotNull;
 
 @Data
-public abstract class AbstractSetting<T> {
+public abstract class AbstractSetting<T> implements SettingView<T> {
     private final @NotNull AbstractSettingImpl impl;
     private @NotNull T value;
 
