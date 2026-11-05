@@ -44,7 +44,7 @@ public class ForwardPlanetPlayerStealPlanetTagHandler implements RequestHandler<
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not handle steal tag for planet " + planetId + " because planet data is null in cache"
             );
             return false;

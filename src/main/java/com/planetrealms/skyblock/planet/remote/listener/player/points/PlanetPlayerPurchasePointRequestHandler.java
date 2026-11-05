@@ -29,7 +29,7 @@ public class PlanetPlayerPurchasePointRequestHandler
                 final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
                 if (planetData == null) {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_EVENTS,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Cannot purchase points for unloaded planet " + planetId
                     );
                     result.complete(false);
@@ -52,7 +52,7 @@ public class PlanetPlayerPurchasePointRequestHandler
                 result.complete(true);
             } catch (Exception error) {
                 DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLANET_EVENTS,
+                        DebugSourceImpl.PLANET_INSTANCE,
                         "Failed to purchase points for planet " + planetId,
                         error
                 );

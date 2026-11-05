@@ -31,7 +31,7 @@ public class PlanetPlayerBankWithdrawRequestHandler implements RequestHandler<Pl
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not withdraw from bank for planet " + planetId + " because planet data is null in cache"
             );
             return false;
@@ -42,7 +42,7 @@ public class PlanetPlayerBankWithdrawRequestHandler implements RequestHandler<Pl
             return success;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Failed to withdraw from bank for planet " + planetId,
                     ex
             );

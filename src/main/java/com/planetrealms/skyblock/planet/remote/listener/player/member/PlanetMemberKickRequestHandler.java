@@ -43,7 +43,7 @@ public class PlanetMemberKickRequestHandler implements RequestHandler<PlanetMemb
                 final PRPlayer targetPlayer = playerManager.getFromCache(targetId);
                 if (targetPlayer == null) {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_EVENTS,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Could not remove planet " + planetId + " from player " + targetId + " because player data is null in cache"
                     );
                     return false;
@@ -57,7 +57,7 @@ public class PlanetMemberKickRequestHandler implements RequestHandler<PlanetMemb
                 final PlanetData planetData = planetDataManager.getFromCache(planetId);
                 if (planetData == null) {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_EVENTS,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Could not kick player " + targetId + " from planet " + planetId + " because planet data is null in cache"
                     );
                     return false;

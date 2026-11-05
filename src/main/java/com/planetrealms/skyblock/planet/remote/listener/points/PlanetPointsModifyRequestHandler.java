@@ -31,7 +31,7 @@ public class PlanetPointsModifyRequestHandler implements RequestHandler<PlanetPo
         final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not modify points for planet " + planetId + " because planet data is null in cache"
             );
             return false;

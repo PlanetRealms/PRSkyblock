@@ -31,7 +31,7 @@ public class PlanetBankSetBalanceRequestHandler implements RequestHandler<Planet
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not set bank balance for planet " + planetId + " because planet data is null in cache"
             );
             return false;
@@ -42,7 +42,7 @@ public class PlanetBankSetBalanceRequestHandler implements RequestHandler<Planet
             return true;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Failed to set bank balance for planet " + planetId,
                     ex
             );

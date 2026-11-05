@@ -34,7 +34,7 @@ public class PlanetVisitorKickAllRequestHandler implements RequestHandler<Planet
         final PlanetInstance planetInstance = planetManager.get(planetId);
         if (planetInstance == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not kick all visitors from planet " + planetId + " because planet instance is null in cache"
             );
             return false;

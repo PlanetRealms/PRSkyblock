@@ -31,7 +31,7 @@ public class PlanetPlayerBankDepositRequestHandler implements RequestHandler<Pla
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not deposit to bank for planet " + planetId + " because planet data is null in cache"
             );
             return false;
@@ -42,7 +42,7 @@ public class PlanetPlayerBankDepositRequestHandler implements RequestHandler<Pla
             return success;
         } catch (Exception ex) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Failed to deposit to bank for planet " + planetId,
                     ex
             );

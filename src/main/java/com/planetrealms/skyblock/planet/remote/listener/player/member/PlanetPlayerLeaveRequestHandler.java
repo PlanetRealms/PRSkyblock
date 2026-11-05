@@ -35,7 +35,7 @@ public class PlanetPlayerLeaveRequestHandler implements RequestHandler<PlanetPla
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         if (planetData == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_EVENTS,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     "Could not handle player leave for planet " + planetId + " because planet data is null in cache"
             );
             return false;

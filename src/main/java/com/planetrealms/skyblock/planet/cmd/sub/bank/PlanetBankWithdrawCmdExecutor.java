@@ -89,7 +89,7 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
                         communicator.forward(server, new PlanetPlayerBankWithdrawRequest(planetId, sender.getUniqueId(), amount)).thenAccept(success -> {
                             if (!Boolean.TRUE.equals(success)) {
                                 DEBUG_LOGGER.error(
-                                        DebugSourceImpl.PLANET_EVENTS,
+                                        DebugSourceImpl.PLANET_INSTANCE,
                                         sender,
                                         "Failed to withdraw " + amount + " from remote planet bank for planet " + planetId
                                 );
@@ -118,7 +118,7 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
                             );
                         }).exceptionally(ex -> {
                             DEBUG_LOGGER.error(
-                                    DebugSourceImpl.PLANET_EVENTS,
+                                    DebugSourceImpl.PLANET_INSTANCE,
                                     "Exception encountered during remote planet bank withdraw for player " + playerId,
                                     ex
                             );

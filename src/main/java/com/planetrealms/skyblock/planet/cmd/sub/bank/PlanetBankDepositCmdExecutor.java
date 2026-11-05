@@ -105,7 +105,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                     communicator.forward(server, new PlanetPlayerBankDepositRequest(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
                                         if (!Boolean.TRUE.equals(depositSuccess)) {
                                             DEBUG_LOGGER.error(
-                                                    DebugSourceImpl.PLANET_EVENTS,
+                                                    DebugSourceImpl.PLANET_INSTANCE,
                                                     sender,
                                                     "Failed to deposit " + amount + " to remote planet bank for planet " + planetId + ". Refunding player."
                                             );
@@ -130,7 +130,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                         );
                                     }).exceptionally(ex -> {
                                         DEBUG_LOGGER.error(
-                                                DebugSourceImpl.PLANET_EVENTS,
+                                                DebugSourceImpl.PLANET_INSTANCE,
                                                 "Exception encountered during remote planet bank deposit for player " + playerId + ". Refunding player.",
                                                 ex
                                         );
