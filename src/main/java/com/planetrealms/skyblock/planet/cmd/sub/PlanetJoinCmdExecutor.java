@@ -5,6 +5,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -144,11 +145,16 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        communicator.forward(targetServer, new PlanetPlayerInviteAcceptRequest(
+                        ForwardRequestMonitor.forward(
+                                        targetServer,
+                                        new PlanetPlayerInviteAcceptRequest(
                                                 planetId,
                                                 planetInvite.getRecipientId(),
                                                 planetInvite
-                                        ))
+                                        ),
+                                        DebugSourceImpl.PLANET_INVITE,
+                                        "accept invite for planet " + planetId
+                                )
                                 .thenAccept(result -> {
                                     if (result)
                                         PLANET_INVITES_MANAGER.removeFromCache(planetInvite);

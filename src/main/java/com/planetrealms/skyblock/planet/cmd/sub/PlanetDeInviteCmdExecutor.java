@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -74,11 +76,16 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                             SOUNDS.get("planet-sent-invite-not-found").play(sender);
                             return;
                         }
-                        INSTANCE.getCommunicator().forward(server, new PlanetPlayerInviteRemoveRequest(
-                                        remotePlanetData.getPlanetId(),
-                                        playerId,
-                                        invite
-                                )).thenAccept(result -> {
+                        ForwardRequestMonitor.forward(
+                                        server,
+                                        new PlanetPlayerInviteRemoveRequest(
+                                                remotePlanetData.getPlanetId(),
+                                                playerId,
+                                                invite
+                                        ),
+                                        DebugSourceImpl.PLANET_INVITE,
+                                        "remove invite for planet " + remotePlanetData.getPlanetId()
+                                ).thenAccept(result -> {
                             if (result)
                                 PLANET_INVITES_MANAGER.removeFromCache(invite);
                         });

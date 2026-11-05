@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.config.PlanetGlobalConfig;
@@ -102,11 +104,16 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData,
                                 targetPlayerId
                         )) return;
-                        INSTANCE.getCommunicator().forward(server, new PlanetPlayerInviteSentRequest(
+                        ForwardRequestMonitor.forward(
+                                        server,
+                                        new PlanetPlayerInviteSentRequest(
                                                 remotePlanetData.getPlanetId(),
                                                 playerId,
                                                 invite
-                                        ))
+                                        ),
+                                        DebugSourceImpl.PLANET_INVITE,
+                                        "send invite for planet " + remotePlanetData.getPlanetId()
+                                )
                                 .thenAccept(result -> {
                                     if (result)
                                         PLANET_INVITES_MANAGER.addToCache(invite);
