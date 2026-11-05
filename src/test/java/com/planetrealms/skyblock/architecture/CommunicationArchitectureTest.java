@@ -1,9 +1,5 @@
 package com.planetrealms.skyblock.architecture;
 
-import com.planetrealms.protocol.annotation.PRRequestListener;
-import com.planetrealms.protocol.communication.BackendCommunicator;
-import com.planetrealms.protocol.communication.ForwardRequest;
-import com.planetrealms.protocol.communication.ProxyBoundRequest;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -20,23 +16,23 @@ public class CommunicationArchitectureTest {
     static final ArchRule onlyGatewayMayForward = noClasses()
             .that().resideOutsideOfPackage("..skyblock.server.remote..")
             .should().callMethod(
-                    BackendCommunicator.class,
+                    "com.planetrealms.protocol.communication.BackendCommunicator",
                     "forward",
-                    String.class,
-                    ForwardRequest.class
+                    "java.lang.String",
+                    "com.planetrealms.protocol.communication.ForwardRequest"
             );
 
     @ArchTest
     static final ArchRule onlyGatewayMayRequestProxy = noClasses()
             .that().resideOutsideOfPackage("..skyblock.server.remote..")
             .should().callMethod(
-                    BackendCommunicator.class,
+                    "com.planetrealms.protocol.communication.BackendCommunicator",
                     "requestProxy",
-                    ProxyBoundRequest.class
+                    "com.planetrealms.protocol.communication.ProxyBoundRequest"
             );
 
     @ArchTest
     static final ArchRule requestHandlersAreNotApplicationServices = noClasses()
             .that().resideOutsideOfPackage("..listener..")
-            .should().dependOnClassesThat().areAnnotatedWith(PRRequestListener.class);
+            .should().dependOnClassesThat().areAnnotatedWith("com.planetrealms.protocol.annotation.PRRequestListener");
 }
