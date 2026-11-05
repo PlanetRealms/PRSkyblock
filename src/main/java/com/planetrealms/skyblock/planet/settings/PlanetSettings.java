@@ -9,7 +9,9 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Entity
@@ -27,6 +29,16 @@ public class PlanetSettings implements PlanetSettingsView {
         }
 
         return setting;
+    }
+
+    /**
+     * Snapshot only stored values. Missing settings resolve to their defaults
+     * through the remote read-only view; taking a snapshot never mutates this map.
+     */
+    public Map<PlanetSettingImpl, String> snapshotValues() {
+        final Map<PlanetSettingImpl, String> snapshot = new EnumMap<>(PlanetSettingImpl.class);
+        settingsMap.forEach((key, value) -> snapshot.put(key, value.getStringRepresentation()));
+        return Map.copyOf(snapshot);
     }
 
     public void setValueAndCallEvent(@NotNull PlanetInstance planetInstance,

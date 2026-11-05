@@ -7,7 +7,6 @@ import com.planetrealms.skyblock.setttings.type.SettingView;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.EnumMap;
 import java.util.Map;
 
 /**
@@ -24,10 +23,7 @@ public record RemotePlanetSettings(
     }
 
     public static RemotePlanetSettings of(PlanetSettings settings) {
-        final Map<PlanetSettingImpl, String> snapshot = new EnumMap<>(PlanetSettingImpl.class);
-        for (PlanetSettingImpl setting : PlanetSettingImpl.values())
-            snapshot.put(setting, settings.getSetting(setting).getStringRepresentation());
-        return new RemotePlanetSettings(snapshot);
+        return new RemotePlanetSettings(settings.snapshotValues());
     }
 
     @Override

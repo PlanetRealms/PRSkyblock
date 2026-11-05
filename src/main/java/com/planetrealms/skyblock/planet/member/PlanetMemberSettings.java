@@ -8,13 +8,25 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Entity
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class PlanetMemberSettings implements PlanetMemberSettingsView {
     private @NotNull HashMap<@NotNull PlanetMemberSettingImpl, @NotNull AbstractSetting<?>> settingsMap;
+
+    /**
+     * Copy persisted permission values without populating absent defaults.
+     * Remote views resolve those defaults when read.
+     */
+    public Map<PlanetMemberSettingImpl, String> snapshotValues() {
+        final Map<PlanetMemberSettingImpl, String> snapshot = new EnumMap<>(PlanetMemberSettingImpl.class);
+        settingsMap.forEach((key, value) -> snapshot.put(key, value.getStringRepresentation()));
+        return Map.copyOf(snapshot);
+    }
 
     @SuppressWarnings("unchecked")
     public <T> @NotNull AbstractSetting<T> getSetting(@NotNull PlanetMemberSettingImpl settingImpl) {

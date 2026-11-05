@@ -8,7 +8,6 @@ import com.planetrealms.skyblock.setttings.type.SettingView;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.EnumMap;
 import java.util.Map;
 
 /** Immutable and detached member-permission snapshot for remote planet data. */
@@ -22,10 +21,7 @@ public record RemotePlanetMemberSettings(
     }
 
     public static RemotePlanetMemberSettings of(PlanetMemberSettings settings) {
-        final Map<PlanetMemberSettingImpl, String> snapshot = new EnumMap<>(PlanetMemberSettingImpl.class);
-        for (PlanetMemberSettingImpl setting : PlanetMemberSettingImpl.values())
-            snapshot.put(setting, settings.getSetting(setting).getStringRepresentation());
-        return new RemotePlanetMemberSettings(snapshot);
+        return new RemotePlanetMemberSettings(settings.snapshotValues());
     }
 
     @Override
