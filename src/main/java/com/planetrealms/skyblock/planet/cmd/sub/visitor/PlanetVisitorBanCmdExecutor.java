@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -33,6 +34,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.closeMemberSettingsGU
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -207,7 +209,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         
-                        INSTANCE.getBackendRequestExecutor().forwardBoolean(
+                        REQUEST_EXECUTOR.forwardBoolean(
                                 server,
                                 new PlanetVisitorBanRequest(planetId, playerId, visitorId),
                                 DebugSourceImpl.PLANET_INSTANCE,

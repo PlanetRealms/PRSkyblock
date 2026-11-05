@@ -14,6 +14,7 @@ import com.planetrealms.skyblock.planet.remote.communication.player.member.Plane
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -30,6 +31,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.*;
 
 public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -78,7 +80,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                     },
                     (server, remotePlanetData) -> {
                         
-                        INSTANCE.getBackendRequestExecutor().forwardBoolean(
+                        REQUEST_EXECUTOR.forwardBoolean(
                                 server,
                                 new PlanetPlayerLeaveRequest(planetId, sender.getUniqueId()),
                                 DebugSourceImpl.PLANET_INSTANCE,

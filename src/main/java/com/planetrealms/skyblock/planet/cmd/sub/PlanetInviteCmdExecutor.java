@@ -17,6 +17,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteSentRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -34,6 +35,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
@@ -102,7 +104,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData,
                                 targetPlayerId
                         )) return;
-                        INSTANCE.getBackendRequestExecutor().forwardBoolean(
+                        REQUEST_EXECUTOR.forwardBoolean(
                                         server,
                                         new PlanetPlayerInviteSentRequest(
                                                 remotePlanetData.getPlanetId(),

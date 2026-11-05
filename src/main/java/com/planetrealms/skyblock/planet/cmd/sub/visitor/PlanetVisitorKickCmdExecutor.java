@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.visitor.PlanetVisitorKickRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -28,6 +29,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -76,7 +78,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                     },
                     (server, remotePlanetData) -> {
                         
-                        INSTANCE.getBackendRequestExecutor().forwardBoolean(
+                        REQUEST_EXECUTOR.forwardBoolean(
                                 server,
                                 new PlanetVisitorKickRequest(planetId, playerId, visitorId),
                                 DebugSourceImpl.PLANET_INSTANCE,
