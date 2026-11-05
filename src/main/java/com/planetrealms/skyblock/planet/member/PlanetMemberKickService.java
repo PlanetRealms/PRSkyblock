@@ -16,7 +16,7 @@ import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -36,6 +36,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlane
  * Owns both sides of the planet member kick operation. Handlers adapt incoming
  * RPCs to applyLocally; commands never create handlers.
  */
+@NotNullByDefault
 public final class PlanetMemberKickService {
     private final BackendRequestExecutor requestExecutor;
     private final PlanetDataManager planetDataManager;
@@ -43,7 +44,7 @@ public final class PlanetMemberKickService {
     private final PRSounds sounds;
     private final PlayerTeleportManager teleportManager;
 
-    public PlanetMemberKickService(@NotNull PRSkyblock plugin) {
+    public PlanetMemberKickService(PRSkyblock plugin) {
         this.requestExecutor = plugin.getBackendRequestExecutor();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
@@ -51,11 +52,11 @@ public final class PlanetMemberKickService {
         this.teleportManager = plugin.getPlayerTeleportManager();
     }
 
-    public @NotNull CompletableFuture<Boolean> kickOnPlanetOwner(
-            @NotNull String targetServer,
-            @NotNull UUID planetId,
-            @NotNull UUID senderId,
-            @NotNull UUID targetId
+    public CompletableFuture<Boolean> kickOnPlanetOwner(
+            String targetServer,
+            UUID planetId,
+            UUID senderId,
+            UUID targetId
     ) {
         final PlanetMemberKickRequest request = new PlanetMemberKickRequest(
                 planetId,
@@ -74,13 +75,13 @@ public final class PlanetMemberKickService {
         );
     }
 
-    public @NotNull CompletableFuture<Boolean> applyLocally(
-            @NotNull PlanetMemberKickRequest request
+    public CompletableFuture<Boolean> applyLocally(
+            PlanetMemberKickRequest request
     ) {
         return ForwardRequestExecution.onMainThread(() -> this.applyOnMainThread(request));
     }
 
-    private boolean applyOnMainThread(@NotNull PlanetMemberKickRequest request) {
+    private boolean applyOnMainThread(PlanetMemberKickRequest request) {
         final UUID senderId = request.getPlayerId();
         final UUID planetId = request.getPlanetId();
         final UUID targetId = request.getKickedPlayerId();
@@ -130,10 +131,10 @@ public final class PlanetMemberKickService {
      * not an atomic distributed transaction.
      */
     public void handlePlayerKick(
-            @NotNull UUID planetId,
-            @NotNull UUID targetId,
+            UUID planetId,
+            UUID targetId,
             @Nullable UUID senderId,
-            @NotNull Set<UUID> members
+            Set<UUID> members
     ) {
         final PlanetMemberKickRequest request = new PlanetMemberKickRequest(
                 planetId,
@@ -170,9 +171,9 @@ public final class PlanetMemberKickService {
     }
 
     private void notifySenderAboutPlayerKick(
-            @NotNull UUID senderId,
-            @NotNull UUID planetId,
-            @NotNull UUID playerId
+            UUID senderId,
+            UUID planetId,
+            UUID playerId
     ) {
         final String targetName = playerManager.getPlayerNameByIdSafe(playerId);
 
@@ -191,9 +192,9 @@ public final class PlanetMemberKickService {
     }
 
     private void notifyMembersAboutPlayerKick(
-            @NotNull Set<UUID> members,
+            Set<UUID> members,
             @Nullable UUID callerId,
-            @NotNull String targetName
+            String targetName
     ) {
         final String senderName = playerManager.getPlayerNameByIdSafe(callerId);
         final Component message = ColorUtils.color(
@@ -214,8 +215,8 @@ public final class PlanetMemberKickService {
     }
 
     private void notifyKickedPlayerAboutKick(
-            @NotNull UUID playerId,
-            @NotNull UUID planetId
+            UUID playerId,
+            UUID planetId
     ) {
         final Component message = ColorUtils.color(
                 PRMessages.PLANET_KICK_SUCCESS_MEMBER.get(),
@@ -239,11 +240,11 @@ public final class PlanetMemberKickService {
     }
 
     private void notifyEveryoneAboutPlayerKick(
-            @NotNull UUID planetId,
+            UUID planetId,
             @Nullable UUID senderId,
-            @NotNull UUID targetId,
-            @NotNull String targetName,
-            @NotNull Set<UUID> members
+            UUID targetId,
+            String targetName,
+            Set<UUID> members
     ) {
         if (senderId != null)
             this.notifySenderAboutPlayerKick(senderId, planetId, targetId);

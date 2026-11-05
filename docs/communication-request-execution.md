@@ -20,6 +20,12 @@ The migration to typed PRProtocol messages is already merged. This change is abo
 
 ## Code style
 
+New service and request-executor classes use `@NotNullByDefault` to keep
+signatures readable. Mark genuine nullable values with `@Nullable` and avoid
+redundant `Objects.requireNonNull` calls on annotated non-null parameters.
+The annotations document the contract; they do not enforce it at runtime.
+
+
 When a manager, service or executor is used multiple times in a class, store it
 in a descriptively named `final` field rather than repeating
 `INSTANCE.getSomeManager()`. Prefer constructor injection when the class
@@ -50,7 +56,9 @@ The incoming request handler calls `setTagLocally` directly, bypassing routing
 but reusing the identical domain implementation. The executor does not choose
 which server *owns* the planet: that is a domain decision. It also does not
 automatically schedule Bukkit work; each local operation chooses main-thread
-or asynchronous execution with `ForwardRequestExecution`.
+or asynchronous execution with `ForwardRequestExecution` for main-thread actions and
+`TaskScheduler.supplyAsync(plugin, supplier)` for background work that must
+complete a future.
 
 Callers can compose the returned `CompletableFuture<R>`. The executor logs
 failures but **does not swallow exceptions** or translate ambiguous timeouts
@@ -102,3 +110,11 @@ a backend timeout, and proxy restart. Gradle compilation is **not equivalent**
 to end-to-end RabbitMQ verification.
 
 No backwards-compatible forwarding wrappers are retained.
+
+## Cross-repository dependency
+
+`PlanetTagService.setTagLocally()` now calls `TaskScheduler.supplyAsync()`
+from [PRToolkit #43](https://github.com/PlanetRealms/PRToolkit/pull/43).
+Merge/publish that Toolkit change (same `0.3-SNAPSHOT` Maven coordinate)
+**before** building or merging this PRSkyblock branch. No duplicate async
+scheduler wrapper remains in PRSkyblock.

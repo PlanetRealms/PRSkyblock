@@ -3,9 +3,10 @@ package com.planetrealms.skyblock.planet.invite;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.RequestContext;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -13,20 +14,21 @@ import java.util.concurrent.CompletableFuture;
  * One entry point for applying invite cache changes locally or sending an
  * acknowledged modification to another backend.
  */
+@NotNullByDefault
 public final class PlanetInviteService {
-    private final PRSkyblock plugin;
+    private final BackendRequestExecutor requestExecutor;
     private final PlanetInvitesManager invitesManager;
 
-    public PlanetInviteService(@NotNull PRSkyblock plugin) {
-        this.plugin = plugin;
+    public PlanetInviteService(PRSkyblock plugin) {
+        this.requestExecutor = plugin.getBackendRequestExecutor();
         this.invitesManager = plugin.getPlanetInvitesManager();
     }
 
-    public @NotNull CompletableFuture<Boolean> synchronize(
-            @NotNull String targetServer,
-            @NotNull PlanetInviteModificationRequest request
+    public CompletableFuture<Boolean> synchronize(
+            String targetServer,
+            PlanetInviteModificationRequest request
     ) {
-        return plugin.getBackendRequestExecutor().execute(
+        return requestExecutor.execute(
                 targetServer,
                 request,
                 () -> this.applyLocally(request),
@@ -38,8 +40,8 @@ public final class PlanetInviteService {
     }
 
     /** Applies the same cache mutation for an incoming RPC or a local call. */
-    public @NotNull CompletableFuture<Boolean> applyLocally(
-            @NotNull PlanetInviteModificationRequest request
+    public CompletableFuture<Boolean> applyLocally(
+            PlanetInviteModificationRequest request
     ) {
         return ForwardRequestExecution.onMainThread(() -> {
             final PlanetInvite invite = request.getInvite();

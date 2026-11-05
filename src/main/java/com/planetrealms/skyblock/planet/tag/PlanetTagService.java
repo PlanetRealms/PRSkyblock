@@ -15,7 +15,7 @@ import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -31,6 +31,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMember
  * of which backend owns the planet. Incoming RPC handlers only call the local
  * operation; they must not route the same request again.
  */
+@NotNullByDefault
 public final class PlanetTagService {
     private final PRSkyblock plugin;
     private final BackendRequestExecutor requestExecutor;
@@ -38,7 +39,7 @@ public final class PlanetTagService {
     private final PRPlayerManager playerManager;
     private final PRSounds sounds;
 
-    public PlanetTagService(@NotNull PRSkyblock plugin) {
+    public PlanetTagService(PRSkyblock plugin) {
         this.plugin = plugin;
         this.requestExecutor = plugin.getBackendRequestExecutor();
         this.planetDataManager = plugin.getPlanetDataManager();
@@ -46,10 +47,10 @@ public final class PlanetTagService {
         this.sounds = plugin.getSounds();
     }
 
-    public @NotNull CompletableFuture<Boolean> setTag(
-            @NotNull UUID planetId,
+    public CompletableFuture<Boolean> setTag(
+            UUID planetId,
             @Nullable String tag,
-            @NotNull String targetServer
+            String targetServer
     ) {
         return requestExecutor.execute(
                 targetServer,
@@ -66,10 +67,10 @@ public final class PlanetTagService {
         });
     }
 
-    public @NotNull CompletableFuture<Boolean> stealTag(
-            @NotNull UUID planetId,
-            @NotNull UUID newOwnerId,
-            @NotNull String targetServer
+    public CompletableFuture<Boolean> stealTag(
+            UUID planetId,
+            UUID newOwnerId,
+            String targetServer
     ) {
         return requestExecutor.execute(
                 targetServer,
@@ -86,20 +87,20 @@ public final class PlanetTagService {
      * The authoritative operation called by both the local route and the RPC
      * handler. Saving is asynchronous; success is reported after persistence.
      */
-    public @NotNull CompletableFuture<Boolean> setTagLocally(
-            @NotNull UUID planetId,
+    public CompletableFuture<Boolean> setTagLocally(
+            UUID planetId,
             @Nullable String tag
     ) {
-        return ForwardRequestExecution.onAsyncThread(() -> {
+        return plugin.getTaskScheduler().supplyAsync(plugin, () -> {
             final PlanetData planetData = planetDataManager.getFromCache(planetId);
             return planetData != null && planetDataManager.setPlanetTagPersisted(planetData, tag);
         });
     }
 
     /** Local implementation of a tag steal, including the original notification. */
-    public @NotNull CompletableFuture<Boolean> stealTagLocally(
-            @NotNull UUID planetId,
-            @NotNull UUID newOwnerId
+    public CompletableFuture<Boolean> stealTagLocally(
+            UUID planetId,
+            UUID newOwnerId
     ) {
         return this.setTagLocally(planetId, null).thenCompose(success -> {
             if (!Boolean.TRUE.equals(success))
@@ -120,9 +121,9 @@ public final class PlanetTagService {
     }
 
     private void notifyMembersAboutTagSteal(
-            @NotNull UUID planetId,
-            @NotNull Set<@NotNull UUID> members,
-            @NotNull UUID otherPlanetId
+            UUID planetId,
+            Set<UUID> members,
+            UUID otherPlanetId
     ) {
         final Component message = ColorUtils.color(
                 PRMessages.PLANET_TAG_STOLEN_NOTIFY_MEMBERS.get(),

@@ -1,9 +1,8 @@
 package com.planetrealms.skyblock.server.remote;
 
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -11,27 +10,22 @@ import java.util.function.Predicate;
  * and propagated; response validation is explicit because not every response uses
  * Boolean.TRUE to mean success.
  */
+@NotNullByDefault
 public record RequestContext<R>(
-        @NotNull DebugSourceImpl source,
-        @NotNull String description,
-        @NotNull Predicate<? super R> accepted
+        DebugSourceImpl source,
+        String description,
+        Predicate<? super R> accepted
 ) {
-    public RequestContext {
-        Objects.requireNonNull(source, "source");
-        Objects.requireNonNull(description, "description");
-        Objects.requireNonNull(accepted, "accepted");
-    }
-
-    public static <R> @NotNull RequestContext<R> anyReply(
-            @NotNull DebugSourceImpl source,
-            @NotNull String description
+    public static <R> RequestContext<R> anyReply(
+            DebugSourceImpl source,
+            String description
     ) {
         return new RequestContext<>(source, description, _ -> true);
     }
 
-    public static @NotNull RequestContext<Boolean> positiveReply(
-            @NotNull DebugSourceImpl source,
-            @NotNull String description
+    public static RequestContext<Boolean> positiveReply(
+            DebugSourceImpl source,
+            String description
     ) {
         return new RequestContext<>(source, description, Boolean.TRUE::equals);
     }
