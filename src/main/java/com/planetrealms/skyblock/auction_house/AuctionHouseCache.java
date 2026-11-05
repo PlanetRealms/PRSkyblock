@@ -81,7 +81,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> addItem(AuctionHouseItem item) {
-        return INSTANCE.getCommunicator()
+        return INSTANCE.getBackendRequestExecutor()
                 .requestProxy(new AuctionListingCreateRequest(item.toProtocol()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -94,7 +94,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> removeItem(AuctionHouseItem item) {
-        return INSTANCE.getCommunicator().requestProxy(
+        return INSTANCE.getBackendRequestExecutor().requestProxy(
                         new AuctionListingRemoveRequest(item.getAuctionId(), item.getSellerId())
                 )
                 .exceptionally(ex -> {
@@ -105,7 +105,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> purchaseItem(AuctionHouseItem item, UUID buyerId) {
-        return INSTANCE.getCommunicator().requestProxy(
+        return INSTANCE.getBackendRequestExecutor().requestProxy(
                 new AuctionListingPurchaseRequest(item.getAuctionId(), buyerId)
         );
     }
@@ -118,7 +118,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
         if (auctionIds.isEmpty())
             return CompletableFuture.completedFuture(Set.of());
 
-        return INSTANCE.getCommunicator().requestProxy(
+        return INSTANCE.getBackendRequestExecutor().requestProxy(
                         new AuctionExpiredItemsClaimRequest(sellerId, List.copyOf(auctionIds))
                 )
                 .handle((result, ex) -> {

@@ -127,7 +127,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                                                long money, boolean accepted) {
         final var request = new PlayerTradeMutationRequest(trade.getTradeId(), playerId, mutation,
                 item, itemId, money, accepted, trade.getRevision());
-        return INSTANCE.getCommunicator().requestProxy(request)
+        return INSTANCE.getBackendRequestExecutor().requestProxy(request)
                 .thenApply(snapshot -> {
                     if (snapshot == null)
                         return false;
@@ -210,7 +210,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     }
 
     public CompletableFuture<Boolean> cancelTrade(Trade trade, UUID playerId) {
-        return INSTANCE.getCommunicator().requestProxy(
+        return INSTANCE.getBackendRequestExecutor().requestProxy(
                         new PlayerTradeCancelRequest(trade.getTradeId(), playerId))
                 .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {

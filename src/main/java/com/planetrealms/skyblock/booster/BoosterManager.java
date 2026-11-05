@@ -70,7 +70,7 @@ public class BoosterManager {
      * Only PRProxy may write the global boosters collection.
      */
     public CompletableFuture<Boolean> addGlobalBooster(ProtocolBooster booster) {
-        return INSTANCE.getCommunicator().requestProxy(new GlobalBoosterAddRequest(booster))
+        return INSTANCE.getBackendRequestExecutor().requestProxy(new GlobalBoosterAddRequest(booster))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to add global booster " + booster.getUuid(), ex);
                     return false;
@@ -85,7 +85,7 @@ public class BoosterManager {
     }
 
     public CompletableFuture<Boolean> removeGlobalBooster(UUID boosterId) {
-        return INSTANCE.getCommunicator().requestProxy(new GlobalBoosterRemoveRequest(boosterId))
+        return INSTANCE.getBackendRequestExecutor().requestProxy(new GlobalBoosterRemoveRequest(boosterId))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to remove global booster " + boosterId, ex);
                     return false;

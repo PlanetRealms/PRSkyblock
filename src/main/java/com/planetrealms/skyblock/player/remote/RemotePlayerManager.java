@@ -31,7 +31,7 @@ public class RemotePlayerManager {
      * @return CompletableFuture with the server the player got connected to.
      */
     public @NotNull CompletableFuture<@Nullable String> switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
-        return INSTANCE.getCommunicator().requestProxy(new PlayerRedirectRequest(
+        return INSTANCE.getBackendRequestExecutor().requestProxy(new PlayerRedirectRequest(
                         playerId,
                         serverType,
                         true

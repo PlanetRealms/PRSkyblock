@@ -69,7 +69,7 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
                                 if (serverType != ProtocolServerType.PLANETS && serverType != INSTANCE.getServerType()) {
-                                    INSTANCE.getCommunicator().requestProxy(
+                                    INSTANCE.getBackendRequestExecutor().requestProxy(
                                                     new PlayerRedirectRequest(sender.getUniqueId(), serverType, false)
                                             )
                                             .thenAccept(server -> {

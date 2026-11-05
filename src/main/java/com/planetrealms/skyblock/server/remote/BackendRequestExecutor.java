@@ -107,6 +107,19 @@ public final class BackendRequestExecutor {
         );
     }
 
+    /** Default transport observation for backend-to-proxy RPCs. */
+    public <R> @NotNull CompletableFuture<R> requestProxy(
+            @NotNull ProxyBoundRequest<R> request
+    ) {
+        return this.requestProxy(
+                request,
+                RequestContext.anyReply(
+                        DebugSourceImpl.RABBITMQ,
+                        request.getClass().getSimpleName()
+                )
+        );
+    }
+
     private <R> @NotNull CompletableFuture<R> observe(
             @NotNull CompletionStage<R> stage,
             @NotNull RequestContext<R> context,

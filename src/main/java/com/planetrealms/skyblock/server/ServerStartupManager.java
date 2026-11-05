@@ -17,7 +17,7 @@ public class ServerStartupManager {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public void informServerStartup() {
-        INSTANCE.getCommunicator()
+        INSTANCE.getBackendRequestExecutor()
                 .requestProxy(new ServerStartupRequest(ProtocolServerData.build()))
                 .thenAccept(data -> {
                     if (data == null || !data.accepted()) {
