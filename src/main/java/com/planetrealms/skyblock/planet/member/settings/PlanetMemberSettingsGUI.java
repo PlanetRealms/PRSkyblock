@@ -124,6 +124,12 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                         final Player clicker = (Player) event.getWhoClicked();
                         final UUID clickerId = clicker.getUniqueId();
                         final RemotePlanetData planetData = getPlanetData(planetId);
+                        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                clicker,
+                                planetData,
+                                PlanetMemberSettingImpl.MANAGE_PERMISSIONS
+                        ))
+                            return;
 
                         final Object nextValue = setting.getNextValue();
                         if (!(nextValue instanceof Boolean enabled))
