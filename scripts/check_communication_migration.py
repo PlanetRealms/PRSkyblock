@@ -70,6 +70,16 @@ for path in JAVA:
     if re.search(r"\bgetCommunicator\(\)\.post\s*\(", code):
         errors.append(f"{relative}: obsolete communicator post(...) remains")
 
+
+    if re.search(r"\\bgetRemoteEventBus\\s*\\(", code):
+        errors.append(f"{relative}: obsolete remote event bus access remains")
+
+    # Unqualified communicator calls require an actual field/local declaration;
+    # syntax-only Java parsing cannot catch an undefined identifier.
+    if re.search(r"(?<![.\\w])communicator\\.(?:broadcast|forward|notifyProxy|post|send)\\s*\\(", code):
+        if not re.search(r"\\b(?:BackendCommunicator|ProxyCommunicator|var)\\s+communicator\\b", code):
+            errors.append(f"{relative}: unqualified communicator call without a local/field declaration")
+
 print(f"Audited {len(JAVA)} Java files, {internal_imports} internal imports")
 print(f"Found {request_handlers} typed request handlers and {notification_handlers} notification handlers")
 print(f"Directed send(...) calls: {direct_send_calls}")

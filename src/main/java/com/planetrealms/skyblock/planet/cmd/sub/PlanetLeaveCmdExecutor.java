@@ -169,6 +169,6 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
 
         
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
-        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
+        INSTANCE.getCommunicator().broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
     }
 }

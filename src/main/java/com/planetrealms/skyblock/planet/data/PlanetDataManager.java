@@ -219,12 +219,13 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                     "setPlanetTag should not be called from the main thread as it involves database operations."
             );
             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> this.setPlanetTag(planetData, tag)));
+            return;
         }
         final var planetId = planetData.getPlanetId();
         this.setCachedPlanetTag(planetId, tag);
 
         planetData.setPlanetTag(tag);
         this.saveValue(planetData);
-        INSTANCE.getRemoteEventBus().post(new PlanetSetPlanetTagNotification(planetId, tag));
+        INSTANCE.getCommunicator().broadcast(new PlanetSetPlanetTagNotification(planetId, tag));
     }
 }
