@@ -1,3 +1,15 @@
+# 2026-11-05 — Runtime blocker: PREvents AMQP header decoding
+
+> **Confirmed transport bug in PREvents, not an exchange-name mismatch in PRInfra.**
+
+- RabbitMQ returns AMQP string field-table headers as `com.rabbitmq.client.LongString` on receive. PREvents `RabbitMessageBus.acceptMessage()` previously required `x-message-type instanceof String`, rejected/NACKed genuine delivered requests/notifications and caused `ServerStartupManager` proxy RPCs to time out.
+- Fix + String/LongString regression tests: [PREvents PR #10](https://github.com/PlanetRealms/PREvents/pull/10). Its GitHub Actions tests pass.
+- PRInfra templates match: proxy and backend both point to `{{ network.name }}.proxy.events`; routing keys also match `PRProtocol.PROXY_SERVER_ID`. No PRInfra template changes necessary for this issue.
+- **Deployment order:** merge PREvents #10, republish its `0.1-SNAPSHOT`, rebuild/republish `PRProtocol-all:0.1-SNAPSHOT`, then rebuild PRProxy and PRSkyblock and deploy **both**. Check updated PREvents code is actually bundled in the plugin jars; existing shaded artifacts will not change automatically.
+- Still requires real RabbitMQ startup/integration tests. Startup timeout could also have other causes if the old transport is not in use; this code defect is independently real.
+
+---
+
 # 2026-11-05 — COMPLETED NAME/ROUTING MIGRATION; BUILD BLOCKED BY DEPENDENCIES (LATEST)
 
 > **PR #304 remains DRAFT. NOT JAVA-COMPILED or RabbitMQ integration-tested. Do not merge/deploy.**
