@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.remote.communication.player.bank;
 
-import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRPCRequest;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,7 +13,7 @@ import java.util.UUID;
  * into the planet's bank.
  */
 @Getter
-public class PlanetPlayerBankDepositRequest extends PlanetPlayerRPCRequest<Boolean> {
+public class PlanetPlayerBankDepositRequest extends PlanetPlayerRequest<Boolean> {
     private final long amount;
 
     public PlanetPlayerBankDepositRequest(@NotNull UUID planetId,

@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.remote.communication.player.invite;
 
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
-import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRPCRequest;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,7 +14,7 @@ import java.util.UUID;
  * This event is used to notify the remote server that a player has sent an invite to another player.
  */
 @Getter
-public class PlanetPlayerInviteRemoveRequest extends PlanetPlayerRPCRequest<Boolean> {
+public class PlanetPlayerInviteRemoveRequest extends PlanetPlayerRequest<Boolean> {
     private final @NotNull PlanetInvite invite;
 
     public PlanetPlayerInviteRemoveRequest(@NotNull UUID planetId,
