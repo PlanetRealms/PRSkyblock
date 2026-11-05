@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.requirement.planet.impl.points;
 
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
-import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointSource;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.commons.utils.EnumUtils;
@@ -32,8 +32,7 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement<
 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                context.getRemotePlanetData().getPoints().getSource(source);
+        final RemotePlanetPointSource sourceInstance = context.getRemotePlanetData().getPoints().getSource(source);
 
         final double statCount = switch (dataType) {
             case POINTS -> sourceInstance.getTotalPoints();
@@ -48,8 +47,7 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement<
         if (amount <= 0)
             return 1.0f;
 
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                object.getRemotePlanetData().getPoints().getSource(source);
+        final RemotePlanetPointSource sourceInstance = object.getRemotePlanetData().getPoints().getSource(source);
 
         final double statCount = switch (dataType) {
             case POINTS -> sourceInstance.getTotalPoints();
@@ -61,8 +59,7 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement<
 
     @Override
     public @Nullable Integer getCurrentValue(@NotNull RemotePlanetRequirementContext object) {
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                object.getRemotePlanetData().getPoints().getSource(source);
+        final RemotePlanetPointSource sourceInstance = object.getRemotePlanetData().getPoints().getSource(source);
 
         return switch (dataType) {
             case POINTS -> (int) sourceInstance.getTotalPoints();

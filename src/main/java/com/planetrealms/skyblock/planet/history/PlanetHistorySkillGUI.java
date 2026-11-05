@@ -8,10 +8,10 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
-import com.planetrealms.skyblock.planet.points.PlanetPoints;
-import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
-import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStats;
-import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPoints;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointSource;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointStats;
+import com.planetrealms.skyblock.planet.remote.RemoteSeasonalPlanetData;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.task.Tasks;
@@ -27,12 +27,12 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final int season;
-    private final @NotNull SeasonalPlanetData data;
+    private final @NotNull RemoteSeasonalPlanetData data;
     private final @NotNull PlanetSkillType skillType;
     private final @NotNull OutlinePane pane;
     private final @NotNull StaticPane staticPane;
 
-    public PlanetHistorySkillGUI(int season, @NotNull SeasonalPlanetData data, @NotNull PlanetSkillType skillType) {
+    public PlanetHistorySkillGUI(int season, @NotNull RemoteSeasonalPlanetData data, @NotNull PlanetSkillType skillType) {
         super("planet_history_skill");
         this.season = season;
         this.data = data;
@@ -52,12 +52,11 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        final PlanetPoints planetPoints = this.data.getPoints();
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                planetPoints.getSource(this.skillType.getSourceType());
+        final RemotePlanetPoints planetPoints = this.data.getPoints();
+        final RemotePlanetPointSource sourceInstance = planetPoints.getSource(this.skillType.getSourceType());
 
         final Map<UUID, Float> points = new HashMap<>();
-        for (Map.Entry<String, PlayerPointStats> entry : sourceInstance.getStatsMap().entrySet()) {
+        for (Map.Entry<String, RemotePlanetPointStats> entry : sourceInstance.getStatsMap().entrySet()) {
             for (Map.Entry<String, Float> statsEntry : entry.getValue().getPointsFromSources().entrySet()) {
                 final UUID uuid = UUID.fromString(statsEntry.getKey());
                 points.put(uuid, points.getOrDefault(uuid, 0.0f) + statsEntry.getValue());

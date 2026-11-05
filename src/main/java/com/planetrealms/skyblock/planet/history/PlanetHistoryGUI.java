@@ -6,7 +6,7 @@ import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
+import com.planetrealms.skyblock.planet.remote.RemoteSeasonalPlanetData;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -32,13 +32,13 @@ public class PlanetHistoryGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        for (Map.Entry<Integer, SeasonalPlanetData> entry : this.data.getSeasonalData().entrySet())
+        for (Map.Entry<Integer, RemoteSeasonalPlanetData> entry : this.data.getSeasonalData().entrySet())
             this.pane.addItem(this.getSeasonButton(entry.getKey(), entry.getValue()));
 
         this.addPane(Slot.fromIndex(0), this.pane);
     }
 
-    private GuiItem getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
+    private GuiItem getSeasonButton(int season, @NotNull RemoteSeasonalPlanetData data) {
         return GuiButton.of(this.items.get("season")
                 .itemBuilder()
                 .clone()

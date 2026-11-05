@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.boosters.gui;
 import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.commons.utils.NumberUtils;
 import com.planetrealms.commons.utils.TimeUtils;
-import com.planetrealms.protocol.booster.ProtocolBooster;
+import com.planetrealms.skyblock.planet.remote.RemoteBooster;
 import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.IF.pane.Pane;
@@ -38,11 +38,11 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
 
     protected void fill() {
         final List<GuiItem> items = new ArrayList<>();
-        final List<ProtocolBooster> entries = new ArrayList<>(this.remotePlanetData.getBoosters());
-        entries.sort(Comparator.comparingLong(ProtocolBooster::getExpireTime));
+        final List<RemoteBooster> entries = new ArrayList<>(this.remotePlanetData.getBoosters());
+        entries.sort(Comparator.comparingLong(RemoteBooster::expireTime));
 
-        for (@NotNull ProtocolBooster entry : entries)
-            if (entry.getType() == this.boosterType)
+        for (@NotNull RemoteBooster entry : entries)
+            if (entry.type() == this.boosterType)
                 items.add(this.getBoosterItem(entry));
 
         this.resultsPane.populateWithGuiItems(items, this.mask);
@@ -52,19 +52,19 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.buttonsPane);
     }
 
-    private GuiItem getBoosterItem(ProtocolBooster booster) {
+    private GuiItem getBoosterItem(RemoteBooster booster) {
         return GuiButton.of(this.config.getItems().get("entry").itemBuilder()
                 .addTagResolvers(
-                        Placeholder.parsed("type", EnumUtils.getFancyName(booster.getType())),
-                        Placeholder.parsed("starts_in", System.currentTimeMillis() > booster.getStartTime()
+                        Placeholder.parsed("type", EnumUtils.getFancyName(booster.type())),
+                        Placeholder.parsed("starts_in", System.currentTimeMillis() > booster.startTime()
                                 ? "Currently active"
-                                : TimeUtils.formatTime((booster.getStartTime() - System.currentTimeMillis()) / 1000)
+                                : TimeUtils.formatTime((booster.startTime() - System.currentTimeMillis()) / 1000)
                         ),
-                        Placeholder.parsed("ends_in", System.currentTimeMillis() > booster.getExpireTime()
+                        Placeholder.parsed("ends_in", System.currentTimeMillis() > booster.expireTime()
                                 ? "Expired"
-                                : TimeUtils.formatTime((booster.getExpireTime() - System.currentTimeMillis()) / 1000)
+                                : TimeUtils.formatTime((booster.expireTime() - System.currentTimeMillis()) / 1000)
                         ),
-                        Placeholder.parsed("multiplier", NumberUtils.roundBy(booster.getMultiplier(), 2) + "")
+                        Placeholder.parsed("multiplier", NumberUtils.roundBy(booster.multiplier(), 2) + "")
                 )
                 .builder()
         );

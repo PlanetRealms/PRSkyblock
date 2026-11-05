@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.requirement.planet.impl.points;
 
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
-import com.planetrealms.skyblock.planet.points.source.PointStats;
-import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointStats;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPointSource;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
@@ -40,12 +40,11 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                context.getRemotePlanetData().getPoints().getSource(source);
+        final RemotePlanetPointSource sourceInstance = context.getRemotePlanetData().getPoints().getSource(source);
 
         double totalCount = 0;
         for (String subType : subTypes) {
-            final PointStats pointStats = sourceInstance.getStatForKey(subType);
+            final RemotePlanetPointStats pointStats = sourceInstance.getStatForKey(subType);
 
             final double statCount = switch (dataType) {
                 case POINTS -> pointStats.getPoints();
@@ -60,12 +59,11 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
 
     @Override
     public float getProgress(@NotNull RemotePlanetRequirementContext object) {
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                object.getRemotePlanetData().getPoints().getSource(source);
+        final RemotePlanetPointSource sourceInstance = object.getRemotePlanetData().getPoints().getSource(source);
 
         double totalCount = 0;
         for (String subType : subTypes) {
-            final PointStats pointStats = sourceInstance.getStatForKey(subType);
+            final RemotePlanetPointStats pointStats = sourceInstance.getStatForKey(subType);
 
             final double statCount = switch (dataType) {
                 case POINTS -> pointStats.getPoints();
@@ -83,12 +81,11 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
 
     @Override
     public @Nullable Integer getCurrentValue(@NotNull RemotePlanetRequirementContext object) {
-        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
-                object.getRemotePlanetData().getPoints().getSource(source);
+        final RemotePlanetPointSource sourceInstance = object.getRemotePlanetData().getPoints().getSource(source);
 
         double totalCount = 0;
         for (String subType : subTypes) {
-            final PointStats pointStats = sourceInstance.getStatForKey(subType);
+            final RemotePlanetPointStats pointStats = sourceInstance.getStatForKey(subType);
 
             final double statCount = switch (dataType) {
                 case POINTS -> pointStats.getPoints();

@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.leaderboard.entry;
 
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
+import com.planetrealms.skyblock.planet.remote.points.RemotePlanetPoints;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
@@ -44,6 +45,18 @@ public class PlanetLeaderboardEntry extends LeaderboardEntry {
 
     public static PlanetLeaderboardEntry forPlanetPoints(RemotePlanetData entry, PlanetSkillType skillType) {
         return create(entry.getPlanetId(), entry.getMembersUUIDs(true), entry.getPoints(), skillType);
+    }
+
+    private static PlanetLeaderboardEntry create(UUID planetId, Set<UUID> members, RemotePlanetPoints points, @Nullable PlanetSkillType skillType) {
+        final double value = skillType == null
+                ? points.getTotalPoints()
+                : points.getSource(skillType.getSourceType()).getTotalPoints();
+        return new PlanetLeaderboardEntry(
+                planetId,
+                members,
+                value,
+                points.getPlayerContributions(members, skillType)
+        );
     }
 
     private static PlanetLeaderboardEntry create(UUID planetId, Set<UUID> members, PlanetPoints points, @Nullable PlanetSkillType skillType) {
