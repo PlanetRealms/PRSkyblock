@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.upgrade.PlanetPlayerUpgradeRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeService;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
@@ -40,13 +41,13 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.PlanetPlayerUpgradeRequestHandler.handleUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final PlanetUpgradeService upgradeService = INSTANCE.getPlanetUpgradeService();
     private final StaticPane staticPane;
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -287,7 +288,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         player.getOnlinePlayer(),
                         planetId,
                         _ ->
-                                handleUpgrade(playerId, planetId, upgrade)
+                                this.upgradeService.upgrade(playerId, planetId, upgrade)
                                         .thenAccept(result -> handleUpgradeResultSync(upgrade, result))
                                         .exceptionally(ex -> {
                                             DEBUG_LOGGER.error(
