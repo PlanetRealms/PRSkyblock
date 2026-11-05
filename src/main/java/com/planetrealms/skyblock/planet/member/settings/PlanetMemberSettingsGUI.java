@@ -4,8 +4,10 @@ import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -29,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetPlayerChangedMemberSettingNotificationHandler.notifyMembers;
 
@@ -136,43 +139,58 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                         );
 
                         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-
-//            // FIXME WE NEED TO REMOVE THE PLANET SETTINGS SO THAT WE DON'T HAVE THE EXACT SAME CLASS IN THE REMOTE DATA AND WE CANNOT CHANGE IT THERE! SOMETHING LIKE THE PlanetUpgradeView class
-                        // kind of a workaround, since if the planet is on a remote server but we are modifying it here
-                        // we want to send the event as if it was sent from the server where the planet is located
-//                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
-//                if (targetServer == null)
-//                    targetServer = INSTANCE.getServerId();
-//                communicator.broadcast(new PlanetDataUpdateNotification(targetServer, planetData));
-
-                        final var forwardEvent = new PlanetPlayerChangeMemberSettingRequest(
+                        final String valueString = setting.getStringRepresentation();
+                        final var request = new PlanetPlayerChangeMemberSettingRequest(
                                 planetData.getPlanetId(),
                                 clickerId,
                                 planetMemberId,
                                 settingImpl,
                                 setting.getValue()
                         );
-                        if (INSTANCE.getPlanetManager().has(planetId))
-                            new com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetPlayerChangeMemberSettingRequestHandler().handle(forwardEvent);
-                        else {
+                        final Runnable publish = () -> {
+                            communicator.broadcast(new PlanetPlayerChangedMemberSettingNotification(
+                                    planetData.getPlanetId(),
+                                    clickerId,
+                                    planetMemberId,
+                                    settingImpl,
+                                    valueString,
+                                    planetData.getMembersUUIDs(true),
+                                    sound
+                            ));
+                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                    updateGUIsFor(planetMemberId)
+                            ));
+                        };
+
+                        if (INSTANCE.getPlanetManager().has(planetId)) {
+                            new com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetPlayerChangeMemberSettingRequestHandler()
+                                    .handle(request)
+                                    .whenComplete((applied, error) -> {
+                                        if (error == null && Boolean.TRUE.equals(applied)) {
+                                            publish.run();
+                                        }
+                                    });
+                        } else {
                             final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
-                            if (hostServer != null)
-                                communicator.forward(hostServer, forwardEvent);
+                            if (hostServer == null) {
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PLANET_INSTANCE,
+                                        "No host found for planet member setting change on " + planetId
+                                );
+                                return;
+                            }
+
+                            ForwardRequestMonitor.forward(
+                                    hostServer,
+                                    request,
+                                    DebugSourceImpl.PLANET_INSTANCE,
+                                    "member setting " + settingImpl + " on planet " + planetId
+                            ).whenComplete((applied, error) -> {
+                                if (error == null && Boolean.TRUE.equals(applied)) {
+                                    publish.run();
+                                }
+                            });
                         }
-
-                        communicator.broadcast(new PlanetPlayerChangedMemberSettingNotification(
-                                planetData.getPlanetId(),
-                                clickerId,
-                                planetMemberId,
-                                settingImpl,
-                                setting.getStringRepresentation(),
-                                planetData.getMembersUUIDs(true),
-                                sound
-                        ));
-
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                updateGUIsFor(planetMemberId)
-                        ));
                     }));
         });
     }
