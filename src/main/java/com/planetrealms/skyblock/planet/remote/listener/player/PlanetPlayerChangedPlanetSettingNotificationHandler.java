@@ -8,9 +8,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetUtils;
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangedPlanetSettingNotification;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
-import com.planetrealms.skyblock.planet.settings.PlanetSettingsGUI;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +21,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @PRNotificationListener(PlanetPlayerChangedPlanetSettingNotification.class)
 public class PlanetPlayerChangedPlanetSettingNotificationHandler implements NotificationHandler<PlanetPlayerChangedPlanetSettingNotification> {
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
     public void handle(@NotNull PlanetPlayerChangedPlanetSettingNotification event) {
@@ -32,12 +29,11 @@ public class PlanetPlayerChangedPlanetSettingNotificationHandler implements Noti
 
     private void handleOnMainThread(@NotNull PlanetPlayerChangedPlanetSettingNotification event) {
         final UUID playerId = event.getPlayerId();
-        final UUID planetId = event.getPlanetId();
         final PlanetSettingImpl settingImpl = event.getSetting();
         final PRSound sound = event.getSound();
 
         // The authoritative state is distributed through PlanetDataUpdateNotification.
-        // This notification only handles member messages and GUI refreshes.
+        // This notification only informs members; the snapshot update refreshes GUIs.
         notifyMembers(
                 event.getMembers(),
                 playerId,
@@ -45,13 +41,6 @@ public class PlanetPlayerChangedPlanetSettingNotificationHandler implements Noti
                 settingImpl,
                 event.getValueString()
         );
-        updateGuis(planetId);
-    }
-
-    private void updateGuis(UUID planetId) {
-        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                PlanetSettingsGUI.updateGUIsFor(planetId)
-        ));
     }
 
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
