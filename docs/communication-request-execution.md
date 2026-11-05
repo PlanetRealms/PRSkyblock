@@ -18,6 +18,20 @@ The migration to typed PRProtocol messages is already merged. This change is abo
   They never call other handlers, and never forward the same incoming RPC again.
 - **Commands and GUIs** call domain operations, not RPC handler constructors.
 
+## Code style
+
+When a manager, service or executor is used multiple times in a class, store it
+in a descriptively named `final` field rather than repeating
+`INSTANCE.getSomeManager()`. Prefer constructor injection when the class
+already receives `PRSkyblock`, and follow the existing upper-case static field
+convention in command executors.
+
+Be mindful of initialization order: `BackendRequestExecutor` is created during
+manager initialization, but `BackendCommunicator` is created later in
+`initializeMessageQueue()`. Classes instantiated before the communication
+queue is initialized must not cache `getCommunicator()` in a field, or they
+could retain a `null` reference.
+
 ## Example
 
 ```java
