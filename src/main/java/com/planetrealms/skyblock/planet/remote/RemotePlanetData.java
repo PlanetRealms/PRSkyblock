@@ -48,6 +48,21 @@ public record RemotePlanetData(
         bannedVisitors = Set.copyOf(bannedVisitors);
     }
 
+    /**
+     * Preserve the class's former identity semantics. RemotePlanetManager keeps
+     * snapshots in HashSet instances, so deep record hashCode/equals would hash
+     * the entire planet history and statistics on every cache replacement.
+     */
+    @Override
+    public boolean equals(Object other) {
+        return this == other;
+    }
+
+    @Override
+    public int hashCode() {
+        return System.identityHashCode(this);
+    }
+
     public ProtocolPlanetData toProtocolData() {
         return new ProtocolPlanetData(planetId, getMembersUUIDs(false));
     }
