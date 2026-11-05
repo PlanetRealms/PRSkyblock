@@ -7,7 +7,6 @@ import com.planetrealms.protocol.annotation.PRNotificationListener;
 import com.planetrealms.protocol.communication.NotificationHandler;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetUtils;
-import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerChangedMemberSettingNotification;
@@ -27,42 +26,24 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRNotificationListener(PlanetPlayerChangedMemberSettingNotification.class)
 public class PlanetPlayerChangedMemberSettingNotificationHandler implements NotificationHandler<PlanetPlayerChangedMemberSettingNotification> {
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
     public void handle(@NotNull PlanetPlayerChangedMemberSettingNotification event) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.handleOnMainThread(event)));
+        taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> this.handleOnMainThread(event)));
     }
 
     private void handleOnMainThread(@NotNull PlanetPlayerChangedMemberSettingNotification event) {
-        final UUID memberId = event.getMemberId();
-        final UUID planetId = event.getPlanetId();
-        final PlanetMemberSettingImpl settingImpl = event.getSetting();
-
-        if (!planetDataManager.has(planetId)) {
-            notifyMembers(
-                    event.getMembers(),
-                    event.getPlayerId(),
-                    memberId,
-                    event.getSound(),
-                    settingImpl,
-                    event.getValueString()
-            );
-            this.updateGuis(memberId);
-            return;
-        }
-
         notifyMembers(
                 event.getMembers(),
                 event.getPlayerId(),
-                memberId,
+                event.getMemberId(),
                 event.getSound(),
-                settingImpl,
+                event.getSetting(),
                 event.getValueString()
         );
-        this.updateGuis(memberId);
+        this.updateGuis(event.getMemberId());
     }
 
     private void updateGuis(UUID memberId) {
