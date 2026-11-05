@@ -4,17 +4,18 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import lombok.Getter;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 
 @Getter
+@NotNullByDefault
 public class StackableMobLootDropEvent extends LootDropEvent {
-    private final @NotNull LivingEntity entity;
+    private final LivingEntity entity;
 
-    public StackableMobLootDropEvent(@NotNull PRPlayer player,
-                                     @NotNull List<@NotNull ItemStack> drops,
-                                     @NotNull LivingEntity entity
+    public StackableMobLootDropEvent(PRPlayer player,
+                                     List<ItemStack> drops,
+                                     LivingEntity entity
     ) {
         super(player, DropCause.SLAYING, drops);
         this.entity = entity;

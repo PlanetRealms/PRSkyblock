@@ -6,10 +6,9 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -75,13 +74,7 @@ public class AdminPlanetTagSetCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postSetTagEvent(UUID planetId, Set<UUID> members, Player sender, String targetName, String tag, String server) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final var localEventBus = INSTANCE.getLocalEventBus();
-
-        final var event = new RemotePlanetSetPlanetTagEvent(planetId, tag, server);
-
-        localEventBus.post(event);
-        remoteEventBus.post(event);
+        PlanetTagForwarder.setTag(planetId, tag, server);
 
         sender.sendMessage(ColorUtils.color(
                 PRMessages.ADMIN_PLANET_TAG_SET.get(),

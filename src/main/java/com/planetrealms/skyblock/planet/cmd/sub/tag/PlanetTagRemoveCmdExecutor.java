@@ -10,10 +10,9 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -84,13 +83,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postTagRemoveEvent(UUID planetId, Set<UUID> members, Player sender, String server) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final var localEventBus = INSTANCE.getLocalEventBus();
-
-        final var event = new RemotePlanetSetPlanetTagEvent(planetId, null, server);
-
-        localEventBus.post(event);
-        remoteEventBus.post(event);
+        PlanetTagForwarder.setTag(planetId, null, server);
 
         notifyEveryoneAboutTagRemove(
                 sender,

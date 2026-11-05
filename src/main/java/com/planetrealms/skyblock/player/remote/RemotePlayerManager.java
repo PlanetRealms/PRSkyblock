@@ -1,15 +1,15 @@
 package com.planetrealms.skyblock.player.remote;
 
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.protocol.event.player.connection.UpstreamPlayerDirectConnectServerEvent;
-import com.planetrealms.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
+import com.planetrealms.protocol.communication.player.connection.PlayerDirectConnectNotification;
+import com.planetrealms.protocol.communication.player.connection.PlayerRedirectRequest;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
+import com.planetrealms.skyblock.player.remote.communication.tp.PlayerTeleportHandleRequest;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,16 +31,16 @@ public class RemotePlayerManager {
      * @return CompletableFuture with the server the player got connected to.
      */
     public @NotNull CompletableFuture<@Nullable String> switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
-        return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamPlayerRedirectRequestEvent(
+        return INSTANCE.getCommunicator().requestProxy(new PlayerRedirectRequest(
                         playerId,
                         serverType,
                         true
                 ))
                 .exceptionally(throwable -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_CONNECTION,
-                            "Unable to request a remote server type",
-                            throwable
+                        DebugSourceImpl.PLAYER_CONNECTION,
+                        "Unable to request a remote server type",
+                        throwable
                     );
                     return null;
                 }); // we don't care about the response here since it's set to true
@@ -56,25 +56,22 @@ public class RemotePlayerManager {
     public void teleportToRemoteLocation(@NotNull UUID playerId, @NotNull String targetServer, @NotNull LocationData locationData) {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServerAndWaitForResponse(
-                        new RemotePlayerTeleportHandleEvent(
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerId,
                                 teleportData
-                        ),
-                        targetServer
-                )
+                        ))
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to set remote teleport data for player %s on target server %s (response: %s)", playerId, targetServer, response)
+                            DebugSourceImpl.PLAYER_TP,
+                            String.format("Failed to set remote teleport data for player %s on target server %s (response: %s)", playerId, targetServer, response)
                         );
                         return;
                     }
 
-                    INSTANCE.getProxyEventBus().postToUpstream(
-                            new UpstreamPlayerDirectConnectServerEvent(
+                    INSTANCE.getCommunicator().notifyProxy(
+                            new PlayerDirectConnectNotification(
                                     playerId,
                                     targetServer
                             )
@@ -82,9 +79,9 @@ public class RemotePlayerManager {
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending RemotePlayerTeleportHandleEvent for player %s to target server %s", playerId, targetServer),
-                            ex
+                        DebugSourceImpl.PLAYER_TP,
+                        String.format("Error sending PlayerTeleportHandleRequest for player %s to target server %s", playerId, targetServer),
+                        ex
                     );
                     return null;
                 });
@@ -103,8 +100,8 @@ public class RemotePlayerManager {
 
         if (targetServer.equals(INSTANCE.getServerId())) {
             INSTANCE.getPlayerTeleportManager().addTeleportData(playerToSendId, teleportData);
-            INSTANCE.getProxyEventBus().postToUpstream(
-                    new UpstreamPlayerDirectConnectServerEvent(
+            INSTANCE.getCommunicator().notifyProxy(
+                    new PlayerDirectConnectNotification(
                             playerToSendId,
                             targetServer
                     )
@@ -112,25 +109,22 @@ public class RemotePlayerManager {
             return;
         }
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServerAndWaitForResponse(
-                        new RemotePlayerTeleportHandleEvent(
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerToSendId,
                                 teleportData
-                        ),
-                        targetServer
-                )
+                        ))
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to set remote teleport data for player %s to target player %s on server %s (response: %s)", playerToSendId, targetPlayerId, targetServer, response)
+                            DebugSourceImpl.PLAYER_TP,
+                            String.format("Failed to set remote teleport data for player %s to target player %s on server %s (response: %s)", playerToSendId, targetPlayerId, targetServer, response)
                         );
                         return;
                     }
 
-                    INSTANCE.getProxyEventBus().postToUpstream(
-                            new UpstreamPlayerDirectConnectServerEvent(
+                    INSTANCE.getCommunicator().notifyProxy(
+                            new PlayerDirectConnectNotification(
                                     playerToSendId,
                                     targetServer
                             )
@@ -138,9 +132,9 @@ public class RemotePlayerManager {
                 })
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending RemotePlayerTeleportHandleEvent for player %s to target player %s on server %s", playerToSendId, targetPlayerId, targetServer),
-                            ex
+                        DebugSourceImpl.PLAYER_TP,
+                        String.format("Error sending PlayerTeleportHandleRequest for player %s to target player %s on server %s", playerToSendId, targetPlayerId, targetServer),
+                        ex
                     );
                     return null;
                 });

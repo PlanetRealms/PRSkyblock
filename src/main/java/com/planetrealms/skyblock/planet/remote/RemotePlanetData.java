@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.protocol.planet.ProtocolPlanetData;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -39,7 +39,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final Map<PlanetUpgrade, Integer> upgrades;
     private final Set<String> unlockedRegions;
     private final PlanetPoints points;
-    private final Set<Booster> boosters;
+    private final Set<ProtocolBooster> boosters;
     private final Map<Integer, SeasonalPlanetData> seasonalData;
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;

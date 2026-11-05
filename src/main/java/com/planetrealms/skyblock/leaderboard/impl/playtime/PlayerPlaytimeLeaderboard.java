@@ -7,18 +7,19 @@ import com.planetrealms.skyblock.leaderboard.entry.LeaderboardEntry;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public @NotNull String getLeaderboardName() {
+    public String getLeaderboardName() {
         return "PLAYER_PLAYTIME";
     }
 
@@ -35,7 +36,7 @@ public class PlayerPlaytimeLeaderboard extends AbstractLeaderboard {
     }
 
     @Override
-    public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
+    public @Nullable LeaderboardEntry getEntry(Player player) {
         final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
         return prPlayer == null ? null : LeaderboardEntry.forPlayerPlaytime(prPlayer);
     }

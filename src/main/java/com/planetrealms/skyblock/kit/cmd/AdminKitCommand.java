@@ -12,10 +12,12 @@ import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Arrays;
 
 @PRCommand
+@NotNullByDefault
 public class AdminKitCommand extends PaperUsageCommandTree {
     private final PRPlayerManager playerManager = PRSkyblock.INSTANCE.getPlayerManager();
     private final KitConfigManager kitConfigManager = PRSkyblock.INSTANCE.getKitConfigManager();
@@ -30,7 +32,7 @@ public class AdminKitCommand extends PaperUsageCommandTree {
                                 .executesPlayer((sender, args) -> {
                                     final KitConfig kit = args.getUnchecked(0);
                                     
-                                    final @NotNull ItemStack @NotNull [] newContents = Arrays.stream(sender.getInventory().getContents())
+                                    final @NotNull ItemStack[] newContents = Arrays.stream(sender.getInventory().getContents())
                                             .filter(itemStack -> itemStack != null && !itemStack.isEmpty())
                                             .toArray(ItemStack[]::new);
                                     kitConfigManager.setKitContents(kit.getId(), newContents);
@@ -58,6 +60,8 @@ public class AdminKitCommand extends PaperUsageCommandTree {
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final String kitId = args.getRaw(1);
+                                    assert kitId != null;
+                                    
                                     final var prPlayer = playerManager.getFromCache(target.getUniqueId());
                                     prPlayer.getLastKitUsage().remove(kitId);
 

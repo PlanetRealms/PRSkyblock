@@ -5,11 +5,11 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
-import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingRemoveEvent;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -30,11 +30,12 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class MyAuctionItemsGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;
@@ -69,7 +70,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "return",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sounds.get("auction-house-click").play(player);
                     new AuctionHouseGUI(this.player, null).show(event.getWhoClicked());
@@ -80,7 +81,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                event -> {
+                _ -> {
                 }
         );
 
@@ -119,18 +120,21 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    this.auctionHouseManager.removeItemAsync(item, result -> {
+                    this.auctionHouseManager.removeItem(item).thenAccept(result -> {
                         if (result) {
-                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                             ));
                             player.getInventory().addItem(item.getItemStack());
                             player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
-                            INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
                             return;
                         }
 
-                        player.sendMessage(ColorUtils.color(PRMessages.AUCTION_CLAIM_FAILED.get()));
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.AUCTION_HOUSE,
+                                player,
+                                "Failed to cancel auction " + item.getAuctionId() + " for player " + player.getUniqueId()
+                        );
                     });
                 });
     }

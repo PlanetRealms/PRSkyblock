@@ -5,14 +5,14 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorKickEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.visitor.PlanetVisitorKickRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -76,8 +76,13 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                         );
                     },
                     (server, remotePlanetData) -> {
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetVisitorKickEvent(planetId, playerId, visitorId), server);
+                        
+                        ForwardRequestMonitor.forward(
+                                server,
+                                new PlanetVisitorKickRequest(planetId, playerId, visitorId),
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "visitor kick for " + visitorId + " on planet " + planetId
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-kick", 3000),
                     true

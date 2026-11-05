@@ -7,7 +7,7 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
@@ -36,7 +36,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class AuctionHouseGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;
@@ -62,7 +62,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
         this.optionsPane = new StaticPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
-        this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
+        this.addResolver(Placeholder.parsed("items", (this.player.getExpiredAuctionItems().size() + this.auctionHouseManager.getExpiredItems(this.player.getPlayerId()).size()) + ""));
 
         this.initialize();
     }
@@ -227,7 +227,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
             this.itemsPane.setPage(0);
         this.clearResolvers();
         this.addResolver(Placeholder.parsed("search_term", this.getSearchDisplay()));
-        this.addResolver(Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + ""));
+        this.addResolver(Placeholder.parsed("items", (this.player.getExpiredAuctionItems().size() + this.auctionHouseManager.getExpiredItems(this.player.getPlayerId()).size()) + ""));
         this.updateTitle();
         this.updateDefaults();
     }

@@ -4,9 +4,11 @@ import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
@@ -15,12 +17,13 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangedPlanetSettingNotification;
+import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerChangePlanetSettingRequest;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -31,8 +34,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
+import static com.planetrealms.skyblock.planet.remote.listener.player.PlanetPlayerChangedPlanetSettingNotificationHandler.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
@@ -147,29 +151,50 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                                 setting.getStringRepresentation()
                         );
 
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                        final String valueString = setting.getStringRepresentation();
+                        final Runnable publish = () -> {
+                            communicator.broadcast(new PlanetPlayerChangedPlanetSettingNotification(
+                                    planetData.getPlanetId(),
+                                    clickerId,
+                                    settingImpl,
+                                    valueString,
+                                    planetData.getMembersUUIDs(true),
+                                    sound
+                            ));
+                            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                                    updateGUIsFor(planetData.getPlanetId())
+                            ));
+                        };
 
-//            // FIXME WE NEED TO REMOVE THE PLANET SETTINGS SO THAT WE DON'T HAVE THE EXACT SAME CLASS IN THE REMOTE DATA AND WE CANNOT CHANGE IT THERE! SOMETHING LIKE THE PlanetUpgradeView class
-                        // kind of a workaround, since if the planet is on a remote server but we are modifying it here
-                        // we want to send the event as if it was sent from the server where the planet is located
-//                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
-//                if (targetServer == null)
-//                    targetServer = INSTANCE.getServerId();
-//                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
+                        if (planetManager.has(planetId)) {
+                            publish.run();
+                        } else {
+                            final String hostServer = remotePlanetManager.getServerByPlanetId(planetId);
+                            if (hostServer == null) {
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PLANET_INSTANCE,
+                                        "No host found for planet setting change on " + planetId
+                                );
+                                return;
+                            }
 
-                        remoteEventBus.post(new RemotePlanetPlayerChangedPlanetSettingEvent(
-                                planetData.getPlanetId(),
-                                clicker.getUniqueId(),
-                                settingImpl,
-                                setting.getValue(),
-                                setting.getStringRepresentation(),
-                                planetData.getMembersUUIDs(true),
-                                sound
-                        ));
-
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                updateGUIsFor(planetData.getPlanetId())
-                        ));
+                            ForwardRequestMonitor.forward(
+                                    hostServer,
+                                    new PlanetPlayerChangePlanetSettingRequest(
+                                            planetId,
+                                            clickerId,
+                                            settingImpl,
+                                            valueString
+                                    ),
+                                    DebugSourceImpl.PLANET_INSTANCE,
+                                    "planet setting " + settingImpl + " on planet " + planetId
+                            ).whenComplete((applied, error) -> {
+                                if (error == null && Boolean.TRUE.equals(applied)) {
+                                    publish.run();
+                                }
+                            });
+                        }
                     }));
         });
     }

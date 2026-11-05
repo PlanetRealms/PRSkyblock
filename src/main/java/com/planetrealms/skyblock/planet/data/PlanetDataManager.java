@@ -13,6 +13,7 @@ import com.planetrealms.morphia.query.updates.UpdateOperators;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.exception.PlanetLockedException;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagNotification;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -218,11 +219,13 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                     "setPlanetTag should not be called from the main thread as it involves database operations."
             );
             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> this.setPlanetTag(planetData, tag)));
+            return;
         }
         final var planetId = planetData.getPlanetId();
         this.setCachedPlanetTag(planetId, tag);
 
         planetData.setPlanetTag(tag);
         this.saveValue(planetData);
+        INSTANCE.getCommunicator().broadcast(new PlanetSetPlanetTagNotification(planetId, tag));
     }
 }

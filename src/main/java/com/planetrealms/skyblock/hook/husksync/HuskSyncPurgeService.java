@@ -1,15 +1,16 @@
 package com.planetrealms.skyblock.hook.husksync;
 
 import net.william278.husksync.api.HuskSyncAPI;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+@NotNullByDefault
 public class HuskSyncPurgeService {
 
-    public @NotNull CompletableFuture<@NotNull SnapshotPurgeResult> purgeSnapshots(UUID playerId) {
+    public CompletableFuture<SnapshotPurgeResult> purgeSnapshots(UUID playerId) {
         return HuskSyncAPI.getInstance().getUser(playerId).thenCompose(optUser -> {
             if (optUser.isEmpty()) 
                 return CompletableFuture.completedFuture(new SnapshotPurgeResult(0, 0, 0));

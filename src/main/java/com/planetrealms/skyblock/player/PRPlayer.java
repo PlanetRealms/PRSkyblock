@@ -11,9 +11,9 @@ import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.booster.BoosterManager;
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.player.attribute.PlayerAttributes;
@@ -29,9 +29,9 @@ import com.planetrealms.skyblock.player.pet.PlayerPet;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
+import com.planetrealms.skyblock.player.remote.communication.PlayerDataModifyNotification;
 import com.planetrealms.skyblock.player.vault.PlayerVault;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
 import lombok.*;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -57,7 +57,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * pets, boosters, and server state across sessions.
  *
  * <p><strong>Remote Synchronization:</strong> Fields mirrored in {@link RemotePlayerData} should use manual
- * setters that invoke {@link #postRemoteChange()} to emit {@link RemotePlayerDataModifyEvent}. Getters should return
+ * setters that invoke {@link #postRemoteChange()} to emit {@link PlayerDataModifyNotification}. Getters should return
  * unmodifiable snapshots (e.g., {@code Map.copyOf(currencies)}) to prevent external mutation without events.</p>
  *
  * <p><strong>Local Fields:</strong> Transient or server-specific fields (e.g., spawned pets, AFK status)
@@ -108,7 +108,8 @@ public class PRPlayer {
     /**
      * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
      */
-    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
+    @Getter(value = AccessLevel.NONE)
+    private @NotNull Set<@NotNull ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private transient boolean afk = false;
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
     private transient final Object lostItemsLock = new Object();
@@ -185,10 +186,11 @@ public class PRPlayer {
     }
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
-        item.setExpireTimestamp(System.currentTimeMillis() + AuctionHouseConfig.COLLECTION_BIN_TIME.get());
         if (this.expiredAuctionItems.contains(item)) return;
 
-        this.expiredAuctionItems.add(item);
+        this.expiredAuctionItems.add(item.withExpireTimestamp(
+                System.currentTimeMillis() + AuctionHouseConfig.COLLECTION_BIN_TIME.get()
+        ));
     }
 
     /**
@@ -303,15 +305,21 @@ public class PRPlayer {
         this.postRemoteChange();
     }
 
-    public void postRemoteChange() {
+    /**
+     * This method should be called only internally. All changes to the data here should be done through public methods only here.
+     * If there is a case where we need to run this externally, then the structure is most likely broken and there should be a method
+     * added here instead for the modification.
+     * This is to ensure that all modifications are properly synchronized and events are posted when necessary.
+     */
+    private void postRemoteChange() {
         /*
          Don't post remote changes if player is not online
          This can happen when we do a modification on an offline player and we don't need to notify other servers about it
         */
         if (Bukkit.getPlayer(this.playerId) == null) return;
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(new PlayerDataModifyNotification(RemotePlayerData.of(this)));
     }
 
     public void removeExpiredItem(@NotNull AuctionHouseItem item) {
@@ -347,15 +355,35 @@ public class PRPlayer {
     public float getBooster(final @NotNull BoosterType type) {
         final BoosterManager boosterManager = PRSkyblock.INSTANCE.getBoosterManager();
 
-        boosterManager.removeExpiredBoosters(boosters);
+        if (boosterManager.removeExpiredBoosters(boosters))
+            this.postRemoteChange();
+
         float globalMultiplier = boosterManager.getGlobalBooster(type);
         float planetMultiplier = boosterManager.getPlanetBooster(this.playerId, type);
 
-        double multiplier = boosters.stream()
-                .filter(booster -> booster.getType() == type)
-                .mapToDouble(Booster::getMultiplier)
-                .sum();
-        return (float) multiplier + globalMultiplier + planetMultiplier + 1;
+        final float personalMultiplier = boosterManager.getMultiplier(type, boosters);
+        return personalMultiplier + globalMultiplier + planetMultiplier + 1;
+    }
+
+    @UnmodifiableView
+    public @NotNull Set<@NotNull ProtocolBooster> getBoosters() {
+        return Collections.unmodifiableSet(this.boosters);
+    }
+
+    public boolean addBooster(@NotNull ProtocolBooster booster) {
+        if (this.boosters.add(booster)) {
+            this.postRemoteChange();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean removeBooster(@NotNull UUID boosterId) {
+        if (this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId))) {
+            this.postRemoteChange();
+            return true;
+        }
+        return false;
     }
 
     /**

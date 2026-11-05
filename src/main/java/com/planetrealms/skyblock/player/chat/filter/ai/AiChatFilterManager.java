@@ -11,12 +11,13 @@ import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.ai.chat.ProtocolAiChatUsageData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.chat.config.ChatConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterAliasesConfig;
 import com.planetrealms.skyblock.player.chat.filter.ai.config.AiChatFilterWordsConfig;
-import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterActionEvent;
-import com.planetrealms.skyblock.player.chat.filter.ai.remote.event.RemoteAiChatFilterLearnedEvent;
+import com.planetrealms.skyblock.player.chat.filter.ai.remote.communication.AiChatFilterActionRequest;
+import com.planetrealms.skyblock.player.chat.filter.ai.remote.communication.AiChatFilterLearnedNotification;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -247,7 +248,7 @@ public final class AiChatFilterManager {
     /**
      * Executes offence actions requested by another server after the player moved here.
      */
-    public void handleRemoteAction(@NotNull final RemoteAiChatFilterActionEvent event) {
+    public void handleRemoteAction(@NotNull final AiChatFilterActionRequest event) {
         DEBUG_LOGGER.debug(DebugSourceImpl.PLAYER_CHAT_AI_FILTER,
                 "Received remote AI filter action: player="
                         + event.getPlayerId()
@@ -491,9 +492,11 @@ public final class AiChatFilterManager {
                             + ", offenceCount="
                             + offenceCount
             );
-            INSTANCE.getRemoteEventBus().postToServer(
-                    new RemoteAiChatFilterActionEvent(playerId, offenceCount, filter),
-                    targetServer
+            ForwardRequestMonitor.forward(
+                    targetServer,
+                    new AiChatFilterActionRequest(playerId, offenceCount, filter),
+                    DebugSourceImpl.PLAYER_CHAT_AI_FILTER,
+                    "AI chat filter action for " + playerId + " (offence " + offenceCount + ")"
             );
             return;
         }
@@ -624,7 +627,7 @@ public final class AiChatFilterManager {
                         + Objects.toString(alias, "")
                         + "\""
         );
-        INSTANCE.getRemoteEventBus().post(new RemoteAiChatFilterLearnedEvent(filter, alias));
+        INSTANCE.getCommunicator().broadcast(new AiChatFilterLearnedNotification(filter, alias));
     }
 
     private synchronized boolean addLocalFilter(

@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.cmd.sub.tag;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -11,14 +13,14 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
-import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetStealPlanetTagEvent;
+import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetStealPlanetTagRequest;
+import com.planetrealms.skyblock.planet.remote.listener.player.tag.ForwardPlanetPlayerStealPlanetTagHandler;
 import com.planetrealms.skyblock.planet.tag.PlanetTagConfig;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.callback.AbstractCallback.Parser;
 import com.planetrealms.toolkit.callback.ChatCallback;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -193,13 +195,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postSetTagEvent(UUID planetId, Set<UUID> members, Player sender, String tag, String server) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final var localEventBus = INSTANCE.getLocalEventBus();
-
-        final var event = new RemotePlanetSetPlanetTagEvent(planetId, tag, server);
-
-        localEventBus.post(event);
-        remoteEventBus.post(event);
+        PlanetTagForwarder.setTag(planetId, tag, server);
 
         notifyEveryoneAboutTagSet(
                 sender,
@@ -261,12 +257,17 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postStealTagEvent(UUID planetId, UUID playerId, UUID otherPlanetId, String server) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new RemotePlanetStealPlanetTagEvent(planetId, otherPlanetId, server);
+        final var event = new PlanetStealPlanetTagRequest(planetId, otherPlanetId);
 
-        localEventBus.post(event);
-        remoteEventBus.postToServer(event, server);
+        if (server.equals(INSTANCE.getServerId()))
+            new ForwardPlanetPlayerStealPlanetTagHandler().handle(event);
+        else
+            ForwardRequestMonitor.forward(
+                    server,
+                    event,
+                    DebugSourceImpl.PLANET_TAG,
+                    "planet tag transfer for " + planetId + " from " + otherPlanetId
+            );
     }
 }

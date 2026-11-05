@@ -1,11 +1,13 @@
 package com.planetrealms.skyblock.planet.points;
 
 import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.points.RemotePlanetPointsModifyEvent;
+import com.planetrealms.skyblock.planet.remote.communication.points.PlanetPointsModifyRequest;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -27,9 +29,11 @@ public class PlanetPointsUtils {
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new RemotePlanetPointsModifyEvent(planetId, sourceType, context),
-                        targetServer
+                ForwardRequestMonitor.forward(
+                        targetServer,
+                        new PlanetPointsModifyRequest(planetId, sourceType, context),
+                        DebugSourceImpl.PLANET_POINTS,
+                        "point award for planet " + planetId + " from " + sourceType
                 );
                 return;
             }

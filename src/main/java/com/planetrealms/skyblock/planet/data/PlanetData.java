@@ -9,7 +9,7 @@ import com.planetrealms.morphia.annotations.Transient;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.bin.BinnedItem;
 import com.planetrealms.skyblock.planet.bin.PlanetBinConfig;
@@ -19,13 +19,11 @@ import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.member.PlanetMember;
-import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -34,7 +32,7 @@ import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -58,7 +56,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * <p><strong>Remote Synchronization:</strong> Fields exposed via {@link RemotePlanetData} need to be immutable
  * in getters (returning unmodifiable copies via {@code Map.copyOf()} or {@code Set.copyOf()}) to prevent
  * external modifications. Setter methods (manual, no Lombok) trigger {@link #postRemoteChange()} to broadcast
- * updates via {@link RemotePlanetDataUpdateEvent} across servers.</p>
+ * updates via {@link PlanetDataUpdateNotification} across servers.</p>
  *
  * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., pet eggs, ore generators)
  * can be accessed directly using Lombok setters, as they are local to the server hosting the planet instance.</p>
@@ -107,12 +105,9 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     @UnknownNullability
     private Set<String> unlockedRegions;
-    private Set<Booster> boosters = Sets.newConcurrentHashSet();
+    private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
-    private Set<PlanetOreGenerator> oreGenerators = Sets.newConcurrentHashSet();
-    @Getter
-    private int oreGeneratorSlots;
     @Getter
     private int purchasedPointsToday;
     @Getter
@@ -137,7 +132,6 @@ public class PlanetData implements PlanetUpgradeView {
         this.templateName = templateName;
         this.upgrades = new PlanetUpgrades(templateName);
         this.unlockedRegions = Set.of(this.getPlanetConfig().regionsConfig().getStartingRegion());
-        this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
 
     public void savePlayerLocation(UUID playerId, LocationData locationData) {
@@ -365,7 +359,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
 
-    public void addBooster(Booster booster) {
+    public void addBooster(ProtocolBooster booster) {
         this.boosters.add(booster);
         this.postRemoteChange();
     }
@@ -377,7 +371,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @UnmodifiableView
-    public Set<Booster> getBoosters() {
+    public Set<ProtocolBooster> getBoosters() {
         return Collections.unmodifiableSet(boosters);
     }
 
@@ -408,29 +402,6 @@ public class PlanetData implements PlanetUpgradeView {
     @UnmodifiableView
     public Set<PetEgg> getPetEggs() {
         return Collections.unmodifiableSet(petEggs);
-    }
-
-    public void addOreGenerator(PlanetOreGenerator oreGenerator) {
-        this.oreGenerators.add(oreGenerator);
-        // postRemote not needed because it's not in RemotePlanetData
-    }
-
-    public void removeOreGenerator(PlanetOreGenerator oreGenerator) {
-        this.oreGenerators.remove(oreGenerator);
-        // postRemote not needed because it's not in RemotePlanetData
-    }
-
-    public int getOreGeneratorCount() {
-        return this.oreGenerators.size();
-    }
-
-    public boolean hasOreGenerator(PlanetOreGenerator generator) {
-        return this.oreGenerators.contains(generator);
-    }
-
-    @UnmodifiableView
-    public Set<PlanetOreGenerator> getOreGenerators() {
-        return Collections.unmodifiableSet(oreGenerators);
     }
 
     public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {
@@ -534,14 +505,6 @@ public class PlanetData implements PlanetUpgradeView {
     public void setBankBalance(long amount) {
         this.bankBalance = amount;
         this.postRemoteChange();
-    }
-
-    public void modifySlots(RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
-        switch (operation) {
-            case ADD -> this.oreGeneratorSlots += slots;
-            case SET -> this.oreGeneratorSlots = slots;
-            case REMOVE -> this.oreGeneratorSlots -= Math.min(slots, this.oreGeneratorSlots);
-        }
     }
 
     @PostLoad
@@ -702,8 +665,8 @@ public class PlanetData implements PlanetUpgradeView {
         if (this.templateName == null) return;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = PRSkyblock.INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        final BackendCommunicator communicator = PRSkyblock.INSTANCE.getCommunicator();
+        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(this)));
 
         new PlanetDataUpdateEvent(this).callEvent();
     }

@@ -1,0 +1,59 @@
+package com.planetrealms.skyblock.planet.remote.listener.player.upgrade;
+
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.protocol.annotation.PRRequestListener;
+import com.planetrealms.protocol.communication.RequestHandler;
+import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.remote.communication.player.upgrade.PlanetPlayerUpgradeRequest;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
+import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+@PRRequestListener(PlanetPlayerUpgradeRequest.class)
+public class PlanetPlayerUpgradeRequestHandler implements RequestHandler<PlanetPlayerUpgradeRequest, Boolean> {
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+
+    @Override
+    public @NotNull CompletableFuture<Boolean> handle(@NotNull PlanetPlayerUpgradeRequest event) {
+        final UUID playerId = event.getPlayerId();
+        final UUID planetId = event.getPlanetId();
+        final PlanetUpgrade upgrade = event.getPlanetUpgrade();
+
+        return handleUpgrade(playerId, planetId, upgrade)
+                .<Boolean>thenCompose(upgradeResult -> CompletableFuture.completedFuture(upgradeResult))
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_UPGRADES,
+                            "Failed to handle a planet upgrade",
+                            ex
+                    );
+                    return false;
+                });
+    }
+
+    public static CompletableFuture<Boolean> handleUpgrade(UUID playerId, UUID planetId, PlanetUpgrade upgrade) {
+        return PLANET_MANAGER.resolveLocalPlanetInstanceAsync(null, planetId)
+                    .thenCompose(planetInstance -> {
+                        if (planetInstance == null)
+                            return CompletableFuture.completedFuture(false);
+                        
+                        final PlanetData planetData = planetInstance.getPlanetData();
+                        return ForwardRequestExecution.onMainThread(() -> planetData.upgrade(upgrade));
+                    })
+                    .exceptionally(ex -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_UPGRADES,
+                                "Failed to handle a planet upgrade",
+                                ex
+                        );
+                        return false;
+                    });
+    }
+}

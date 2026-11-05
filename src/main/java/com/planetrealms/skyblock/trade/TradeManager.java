@@ -2,9 +2,12 @@ package com.planetrealms.skyblock.trade;
 
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.communication.trade.PlayerTradeCancelRequest;
+import com.planetrealms.protocol.communication.trade.PlayerTradeMutationRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
+import com.planetrealms.protocol.trade.ProtocolTradeItem;
+import com.planetrealms.protocol.trade.ProtocolTradeSnapshot;
+import com.planetrealms.protocol.trade.TradeMutation;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.economy.context.EconomyAction;
@@ -12,224 +15,382 @@ import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.trade.remote.RemoteItemStack;
-import com.planetrealms.skyblock.trade.remote.event.*;
+import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
-import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeSetAcceptListener.handleAcceptSet;
 
 /**
- * Handles trading instance on this local server.
- * Indexed by trade ID. Trade will only exist if this server is involved.
+ * Backend view of proxy-owned sessions. Only this backend holds physical item
+ * and money escrow for its own players; the proxy owns offers and acceptance.
  */
+@NotNullByDefault
 public class TradeManager extends DataMapManager<UUID, Trade> {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Getter
-    private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> playerTradeMap = new HashMap<>();
+    private final Map<UUID, PlayerTrade> playerTradeMap = new HashMap<>();
+    private final Map<UUID, Escrow> escrows = new HashMap<>();
+    private final Map<UUID, Set<UUID>> settledPlayers = new HashMap<>();
 
-    public boolean isTradeActive(@NotNull UUID playerId) {
+    private static final class Escrow {
+        private final Map<UUID, ItemStack> items = new LinkedHashMap<>();
+        private long money;
+    }
+
+    public boolean isTradeActive(UUID playerId) {
         return this.playerTradeMap.containsKey(playerId);
     }
 
-    public @Nullable PlayerTrade getTradeInstance(@NotNull Player player) {
+    public @Nullable PlayerTrade getTradeInstance(Player player) {
         return this.playerTradeMap.get(player.getUniqueId());
     }
 
-    public @NotNull Collection<@NotNull PlayerTrade> getTradeInstances() {
+    public Collection<PlayerTrade> getTradeInstances() {
         return this.playerTradeMap.values();
     }
 
-    public void addTradeInstance(@NotNull PlayerTrade trade) {
+    public void addTradeInstance(PlayerTrade trade) {
         this.playerTradeMap.put(trade.getInfo().playerId(), trade);
     }
 
     @Override
-    public boolean add(@NonNull UUID key, @NonNull Trade value) {
-        final boolean result = super.add(key, value);
-        value.getTradeInstances().values().forEach(this::addTradeInstance);
-
-        return result;
+    public boolean add(UUID key, Trade value) {
+        final boolean added = super.add(key, value);
+        if (added)
+            value.getTradeInstances().values().forEach(this::addTradeInstance);
+        return added;
     }
 
     @Override
-    public boolean remove(@NonNull UUID key) {
+    public boolean remove(UUID key) {
         final Trade trade = this.getAndRemove(key);
-        if (trade != null) {
-            trade.getTradeInstances().values().forEach(info -> this.playerTradeMap.remove(info.getInfo().playerId()));
-            return true;
-        }
+        if (trade == null)
+            return false;
 
-        return false;
+        trade.getTradeInstances().values().forEach(info ->
+                this.playerTradeMap.remove(info.getInfo().playerId()));
+        return true;
     }
 
-    /**
-     * Adds a local item into a trade instance, and propagates it to remote.
-     * @param trade     Trade instance
-     * @param playerId  Player who added the item
-     * @param itemStack Remote itemstack instance
-     */
-    public void addLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
-        trade.getPlayerInstance(playerId).getItems().add(itemStack);
-        trade.redraw();
-
-        final UUID tradeId = trade.getTradeId();
-        if (trade.isSameServerTrade()) return;
-
-        final RemotePlayerTradeItemAddEvent event = new RemotePlayerTradeItemAddEvent(tradeId, playerId, itemStack);
-        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
-    }
-
-    /**
-     * Remove a local item from the trade instance, and propagate it to remote.
-     * @param trade     Trade instance
-     * @param playerId  Player who removed the item
-     * @param itemStack Remote itemstack instance
-     */
-    public void removeLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
-        trade.getPlayerInstance(playerId).getItems().remove(itemStack);
-        trade.redraw();
-
-        final UUID tradeId = trade.getTradeId();
-        if (trade.isSameServerTrade()) return;
-
-        final RemotePlayerTradeItemRemoveEvent event = new RemotePlayerTradeItemRemoveEvent(tradeId, playerId, itemStack.uniqueId());
-        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
-    }
-
-    /**
-     * Change the money offer from a trade instance, and propagate it to remote.
-     * @param trade      Trade instance
-     * @param playerId   Player who changed the money offer
-     * @param moneyOffer New money offer
-     */
-    public void changeMoneyOffer(@NotNull Trade trade, @NotNull UUID playerId, long moneyOffer) {
-        trade.getPlayerInstance(playerId).setMoneyOffer(moneyOffer);
-        trade.redraw();
-
-        final UUID tradeId = trade.getTradeId();
-        if (trade.isSameServerTrade()) return;
-
-        final RemotePlayerTradeMoneyOfferEvent event = new RemotePlayerTradeMoneyOfferEvent(tradeId, playerId, moneyOffer);
-        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
-    }
-
-    /**
-     * Communicate the state of accepted in a trade instance to upstream and remote.
-     * @param trade Trade instance
-     */
-    public void communicateTradeAccepted(@NotNull PlayerTrade trade) {
-        final UpstreamPlayerTradeSetAcceptEvent event = new UpstreamPlayerTradeSetAcceptEvent(
-                trade.getParentTradeId(),
-                trade.getInfo().playerId(),
-                trade.isAccepted()
-        );
-
-        INSTANCE.getProxyEventBus().postToUpstream(event);
-
-        final Trade mainTrade = this.get(trade.getParentTradeId());
-        if (mainTrade.isSameServerTrade()) {
-            handleAcceptSet(
-                    mainTrade.getTradeId(),
-                    trade.getInfo().playerId(),
-                    trade.isAccepted()
-            );
+    public void applySnapshot(ProtocolTradeSnapshot snapshot) {
+        final Trade trade = this.get(snapshot.tradeId());
+        if (trade == null || trade.isCompleted() || snapshot.revision() < trade.getRevision())
             return;
+
+        for (var offer : snapshot.offers()) {
+            final PlayerTrade participant = trade.getPlayerInstance(offer.playerId());
+            if (participant == null)
+                continue;
+
+            participant.getItems().clear();
+            for (ProtocolTradeItem item : offer.items()) {
+                final ItemStack stack = ItemStackUtils.fromNBTString(item.itemNbt());
+                if (stack == null) {
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Invalid item NBT in trade " + trade.getTradeId() + " for item " + item.itemId()
+                    );
+                    continue;
+                }
+                participant.getItems().add(new RemoteItemStack(item.itemId(), stack));
+            }
+            participant.setMoneyOffer(offer.money());
+            participant.setAccepted(offer.accepted());
         }
 
-        final RemotePlayerTradeSetAcceptEvent remoteEvent = new RemotePlayerTradeSetAcceptEvent(
-                trade.getInfo().playerId(),
-                trade.getParentTradeId(),
-                trade.isAccepted()
-        );
-
-        INSTANCE.getRemoteEventBus().postToServer(remoteEvent, mainTrade.getRemoteServer());
+        trade.setRevision(snapshot.revision());
+        trade.redraw();
     }
 
-    /**
-     * Cancel the trade and propagate it to remote.
-     * @param trade    Trade instance
-     * @param playerId Player who canceled it
-     */
-    public void cancelTrade(@NotNull Trade trade, @NotNull UUID playerId) {
-        final UUID tradeId = trade.getTradeId();
-
-        INSTANCE.getProxyEventBus()
-                .postToUpstreamAndWaitForResponse(new UpstreamPlayerTradeCancelEvent(tradeId))
-                .thenAccept(response -> {
-                    if (!response)
-                        return;
-
-                    handleTradeCancel(tradeId, playerId);
-                    if (trade.isSameServerTrade())
-                        return;
-
-                    final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(playerId, tradeId);
-                    INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
-                })
-                .exceptionally(throwable -> {
+    private CompletableFuture<Boolean> mutate(Trade trade, UUID playerId, TradeMutation mutation,
+                                               @Nullable ProtocolTradeItem item, @Nullable UUID itemId,
+                                               long money, boolean accepted) {
+        final var request = new PlayerTradeMutationRequest(trade.getTradeId(), playerId, mutation,
+                item, itemId, money, accepted, trade.getRevision());
+        return INSTANCE.getCommunicator().requestProxy(request)
+                .thenApply(snapshot -> {
+                    if (snapshot == null)
+                        return false;
+                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.applySnapshot(snapshot)));
+                    return snapshot.accepted();
+                }).exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TRADE,
-                            "Unable to cancel player trade",
-                            throwable
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Failed to update proxy-owned trade " + trade.getTradeId(),
+                        ex
                     );
-                    return null;
+                    return false;
                 });
     }
 
-    public void shutdown() {
-        this.playerTradeMap.values().forEach(trade -> {
-            if (!trade.getInfo().playerServer().equals(INSTANCE.getServerId())) return;
+    /** Called after the GUI has reserved the item from the player's inventory. */
+    public CompletableFuture<Boolean> addLocalItem(Trade trade, UUID playerId, RemoteItemStack item) {
+        final Escrow escrow = this.escrows.computeIfAbsent(playerId, _ -> new Escrow());
+        escrow.items.put(item.uniqueId(), item.itemStack().clone());
+        trade.getPlayerInstance(playerId).getItems().add(item);
+        trade.redraw();
 
-            final PRPlayer prPlayer = INSTANCE.getPlayerManager().get(trade.getInfo().playerId());
-            prPlayer.addLostItems(
-                    trade.getItems().stream()
-                            .map(RemoteItemStack::itemStack)
-                            .toList()
-            );
+        return this.mutate(trade, playerId, TradeMutation.ADD_ITEM,
+                new ProtocolTradeItem(item.uniqueId(), ItemStackUtils.toNBTString(item.itemStack())),
+                null, 0, false).thenApply(success -> {
+            if (!success)
+                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                        this.refundEscrowItem(playerId, item.uniqueId())));
+            return success;
         });
     }
 
-    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
+    public CompletableFuture<Boolean> removeLocalItem(Trade trade, UUID playerId, RemoteItemStack item) {
+        return this.mutate(trade, playerId, TradeMutation.REMOVE_ITEM, null,
+                item.uniqueId(), 0, false).thenApply(success -> {
+            if (success)
+                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                        this.refundEscrowItem(playerId, item.uniqueId())));
+            return success;
+        });
+    }
+
+    /** Changes the locally reserved balance only after a successful balance check. */
+    public CompletableFuture<Boolean> changeMoneyOffer(Trade trade, UUID playerId, long moneyOffer) {
+        final Escrow escrow = this.escrows.computeIfAbsent(playerId, _ -> new Escrow());
+        final long previous = escrow.money;
+        if (moneyOffer < 0 || (moneyOffer > previous &&
+                PREconomyType.MONEY.getBalance(playerId) < moneyOffer - previous))
+            return CompletableFuture.completedFuture(false);
+
+        this.moveEscrowMoney(playerId, previous, moneyOffer);
+        escrow.money = moneyOffer;
+        return this.mutate(trade, playerId, TradeMutation.SET_MONEY, null, null, moneyOffer, false)
+                .thenApply(success -> {
+                    if (!success)
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                            if (this.escrows.get(playerId) == escrow) {
+                                this.moveEscrowMoney(playerId, escrow.money, previous);
+                                escrow.money = previous;
+                            }
+                        }));
+                    return success;
+                });
+    }
+
+    private void moveEscrowMoney(UUID playerId, long before, long after) {
+        final EconomyContext context = new EconomyContext(EconomyAction.PLAYER_TRADE);
+        if (after > before)
+            PREconomyType.MONEY.withdraw(playerId, context, after - before);
+        else if (after < before)
+            PREconomyType.MONEY.deposit(playerId, context, before - after);
+    }
+
+    public CompletableFuture<Boolean> communicateTradeAccepted(PlayerTrade trade) {
+        final Trade session = this.get(trade.getParentTradeId());
+        if (session == null || session.isCompleted())
+            return CompletableFuture.completedFuture(false);
+        return this.mutate(session, trade.getInfo().playerId(), TradeMutation.SET_ACCEPT,
+                null, null, 0, !trade.isAccepted());
+    }
+
+    public CompletableFuture<Boolean> cancelTrade(Trade trade, UUID playerId) {
+        return INSTANCE.getCommunicator().requestProxy(
+                        new PlayerTradeCancelRequest(trade.getTradeId(), playerId))
+                .thenApply(Boolean.TRUE::equals)
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        "Failed to cancel trade " + trade.getTradeId(),
+                        ex
+                    );
+                    return false;
+                });
+    }
+
+    /**
+     * Validate the frozen proxy offer against assets held by the local backend.
+     * A proxy snapshot alone must never authorize an item or currency payout.
+     * Called on the Bukkit main thread by the prepare RPC listener.
+     */
+    public boolean verifyEscrow(UUID tradeId, UUID playerId, ProtocolTradeSnapshot snapshot) {
+        final Trade trade = this.get(tradeId);
+        if (trade == null || trade.isCompleted() || !snapshot.accepted()
+                || !tradeId.equals(snapshot.tradeId()) || snapshot.revision() < trade.getRevision()
+                || snapshot.offers().size() != 2
+                || snapshot.offers().stream().anyMatch(offer -> !offer.accepted()))
+            return false;
+
+        final PlayerTrade participant = trade.getPlayerInstance(playerId);
+        if (participant == null || !participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
+            return false;
+
+        final var offers = snapshot.offers().stream()
+                .filter(offer -> offer.playerId().equals(playerId))
+                .toList();
+        if (offers.size() != 1)
+            return false;
+
+        final var offer = offers.getFirst();
+        final Escrow escrow = this.escrows.get(playerId);
+        if (escrow == null)
+            return offer.money() == 0 && offer.items().isEmpty();
+
+        if (escrow.money != offer.money() || escrow.items.size() != offer.items().size())
+            return false;
+
+        for (ProtocolTradeItem item : offer.items()) {
+            final ItemStack stack = escrow.items.get(item.itemId());
+            if (stack == null || !ItemStackUtils.toNBTString(stack).equals(item.itemNbt()))
+                return false;
+        }
+
+        return true;
+    }
+
+    /** Each backend releases escrow exclusively for its own player. */
+    public void finishCancelled(UUID tradeId) {
+        final Trade trade = this.get(tradeId);
+        if (trade == null || trade.isCompleted())
+            return;
+
+        trade.setCompleted(true);
+        for (PlayerTrade participant : trade.getTradeInstances().values()) {
+            if (!participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
+                continue;
+            final UUID playerId = participant.getInfo().playerId();
+            final Escrow escrow = this.escrows.remove(playerId);
+            if (escrow != null) {
+                for (Map.Entry<UUID, ItemStack> item : escrow.items.entrySet())
+                    this.deliverItem(playerId, item.getValue());
+                this.moveEscrowMoney(playerId, escrow.money, 0);
+            }
+            final Player player = Bukkit.getPlayer(playerId);
+            if (player != null)
+                player.closeInventory();
+        }
+        this.remove(tradeId);
+    }
+
+    /** Each participant must be paid once, including when both are on this same server. */
+    public boolean beginSettlement(UUID tradeId, UUID playerId) {
+        return this.settledPlayers.computeIfAbsent(tradeId, _ -> new HashSet<>()).add(playerId);
+    }
+
+    public void finishSuccessful(UUID tradeId, UUID playerId) {
+        final Trade trade = this.get(tradeId);
+        if (trade == null)
+            return;
+        this.escrows.remove(playerId);
+        final Set<UUID> paid = this.settledPlayers.get(tradeId);
+        if (paid != null && trade.getTradeInstances().values().stream()
+                .filter(participant -> participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
+                .allMatch(participant -> paid.contains(participant.getInfo().playerId()))) {
+            INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3L, _ -> {
+                this.remove(tradeId);
+                this.settledPlayers.remove(tradeId);
+            }));
+        }
+    }
+
+    private void refundEscrowItem(UUID playerId, UUID itemId) {
+        final Escrow escrow = this.escrows.get(playerId);
+        if (escrow == null)
+            return;
+        final ItemStack item = escrow.items.remove(itemId);
+        if (item != null)
+            this.deliverItem(playerId, item);
+    }
+
+    private void deliverItem(UUID playerId, ItemStack item) {
+        final Player player = Bukkit.getPlayer(playerId);
+        if (player == null) {
+            this.storeUndeliveredItems(playerId, List.of(item.clone()));
+            return;
+        }
+
+        final Collection<ItemStack> leftovers = player.getInventory().addItem(item.clone()).values();
+        if (!leftovers.isEmpty())
+            this.storeUndeliveredItems(playerId, leftovers);
+    }
+
+    /** A participant may have disconnected before the proxy's cancellation/settlement event arrives. */
+    private void storeUndeliveredItems(UUID playerId, Collection<ItemStack> items) {
+        final List<ItemStack> copies = items.stream().map(ItemStack::clone).toList();
+        final PRPlayer cached = this.playerManager.getFromCache(playerId);
+        if (cached != null) {
+            cached.addLostItems(copies);
+            return;
+        }
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+            final PRPlayer offline = this.playerManager.get(playerId, false);
+            if (offline == null) {
+                DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_TRADE,
+                    "Could not load offline player " + playerId + " to return reserved trade items"
+                );
+                return;
+            }
+
+            offline.addLostItems(copies);
+            if (!this.playerManager.saveValue(offline))
+                DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_TRADE,
+                    "Failed to persist returned trade items for offline player " + playerId
+                );
+        }));
+    }
+
+    public void shutdown() {
+        for (Trade trade : new ArrayList<>(this.getValues()))
+            this.finishCancelled(trade.getTradeId());
+    }
+
+    public void givePlayerItems(UUID playerId, Collection<RemoteItemStack> items, long moneyOffer) {
+        for (RemoteItemStack item : items)
+            this.deliverItem(playerId, item.itemStack());
+        if (moneyOffer > 0)
+            PREconomyType.MONEY.deposit(playerId,
+                    new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
+    }
+
+    public void givePlayerItems(Player player, Collection<RemoteItemStack> items, long moneyOffer, boolean notify) {
         items.forEach(remoteItemStack -> {
             final ItemStack itemStack = remoteItemStack.itemStack();
-            if (notify) {
+            if (notify)
                 player.sendMessage(ColorUtils.color(
                         PRMessages.TRADE_SUMMARY_RECEIVED_ENTRY.get(),
-                        Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
-                                .hoverEvent(itemStack)
-                        ),
-                        Placeholder.parsed("amount", itemStack.getAmount() + "")
+                        Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack).hoverEvent(itemStack)),
+                        Placeholder.parsed("amount", String.valueOf(itemStack.getAmount()))
                 ));
-            }
 
-            final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
-            if (!unAdded.isEmpty()) {
-                final PRPlayer prPlayer = this.playerManager.get(player);
-                prPlayer.addLostItems(unAdded);
-            }
+            this.deliverItem(player.getUniqueId(), itemStack);
         });
 
-        if (moneyOffer > 0)
-            player.sendMessage(ColorUtils.color(
-                    PRMessages.TRADE_SUMMARY_RECEIVED_MONEY.get(),
-                    Placeholder.parsed("amount", moneyOffer + "")
-            ));
-
-        PREconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
+        if (moneyOffer > 0) {
+            if (notify)
+                player.sendMessage(ColorUtils.color(
+                        PRMessages.TRADE_SUMMARY_RECEIVED_MONEY.get(),
+                        Placeholder.parsed("amount", String.valueOf(moneyOffer))
+                ));
+            PREconomyType.MONEY.deposit(player.getUniqueId(),
+                    new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
+        }
     }
 }

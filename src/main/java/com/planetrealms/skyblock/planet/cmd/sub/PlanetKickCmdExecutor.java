@@ -2,10 +2,10 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.event.bus.EventBus;
-import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -13,11 +13,11 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetMemberKickRequest;
+import com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetMemberKickRequestHandler;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.*;
 
@@ -40,8 +41,6 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
-    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
-    private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
@@ -65,7 +64,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-kick"))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(senderId);
 
             // owner of the planet cannot be kicked
@@ -102,7 +101,15 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
-                        REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
+                        INSTANCE.getCommunicator().forward(server, new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLANET))
+                                .exceptionally(ex -> {
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.PLANET_INSTANCE,
+                                            "Failed to process PlanetMemberKickRequest for planet: " + planetId + ", target: " + targetId,
+                                            ex
+                                    );
+                                    return null;
+                                });
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500),
                     true
@@ -240,12 +247,19 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     ) {
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
         if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
-            LOCAL_EVENT_BUS.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetId, RemotePlanetMemberKickEvent.HandlingType.PLAYER));
+            new PlanetMemberKickRequestHandler().handle(new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLAYER));
         else
-            REMOTE_EVENT_BUS.postToServer(
-                    new RemotePlanetMemberKickEvent(planetId, senderId, targetId, RemotePlanetMemberKickEvent.HandlingType.PLAYER),
-                    targetPlayerServer
-            );
+            ForwardRequestMonitor.forward(
+                targetPlayerServer,
+                new PlanetMemberKickRequest(
+                        planetId,
+                        senderId,
+                        targetId,
+                        PlanetMemberKickRequest.HandlingType.PLAYER
+                ),
+                DebugSourceImpl.PLANET_INSTANCE,
+                "player-side planet kick for " + targetId + " from " + planetId
+        );
 
         // new set cuz I need it to be modifiable
         final Set<UUID> filteredMembers = new HashSet<>(members);

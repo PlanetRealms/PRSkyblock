@@ -54,9 +54,12 @@ public class TradeCommand extends PaperUsageCommandTree {
                     Placeholder.parsed("player", targetName)
             ));
 
-            if (!this.tradeRequestManager.createTradeRequest(player, uuid))
-                player.sendMessage(ColorUtils.color(PRMessages.PLAYER_OFFLINE.get()));
-
+            this.tradeRequestManager.createTradeRequest(player, uuid)
+                    .thenAccept(success -> {
+                        if (!success) {
+                            player.sendMessage(ColorUtils.color(PRMessages.PLAYER_OFFLINE.get()));
+                        }
+                    });
             return;
         }
 

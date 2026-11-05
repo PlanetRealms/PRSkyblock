@@ -10,7 +10,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.upgrade.PlanetPlayerUpgradeRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
@@ -24,7 +24,7 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -39,7 +39,7 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.RemotePlanetPlayerUpgradeListener.handleUpgrade;
+import static com.planetrealms.skyblock.planet.remote.listener.player.upgrade.PlanetPlayerUpgradeRequestHandler.handleUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
@@ -50,7 +50,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final BackendCommunicator communicator = INSTANCE.getCommunicator();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final PRPlayer player;
@@ -297,14 +297,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                             return null;
                                         }),
                         (server, _) ->
-                                remoteEventBus.postToServerAndWaitForResponse(
-                                                new RemotePlanetPlayerUpgradeEvent(
+                                communicator.forward(server, new PlanetPlayerUpgradeRequest(
                                                         planetId,
                                                         playerId,
                                                         upgrade
-                                                ),
-                                                server
-                                        )
+                                                ))
                                         .thenAccept(result -> handleUpgradeResultSync(upgrade, Boolean.TRUE.equals(result)))
                                         .exceptionally(ex -> {
                                             DEBUG_LOGGER.error(

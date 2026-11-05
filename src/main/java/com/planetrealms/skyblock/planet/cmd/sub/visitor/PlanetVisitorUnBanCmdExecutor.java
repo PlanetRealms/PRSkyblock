@@ -1,19 +1,20 @@
 package com.planetrealms.skyblock.planet.cmd.sub.visitor;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import com.planetrealms.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorUnBanEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.visitor.PlanetVisitorUnBanRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -61,8 +62,13 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                     planetId,
                     planet -> handleVisitorUnBan(planet, playerId, visitorId),
                     (server, remotePlanetData) -> {
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetVisitorUnBanEvent(planetId, playerId, visitorId), server);
+                        
+                        ForwardRequestMonitor.forward(
+                                server,
+                                new PlanetVisitorUnBanRequest(planetId, playerId, visitorId),
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "visitor unban for " + visitorId + " on planet " + planetId
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-unban", 3000),
                     true

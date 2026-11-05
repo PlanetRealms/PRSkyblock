@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.cmd.impl;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
+import com.planetrealms.protocol.communication.player.connection.PlayerRedirectRequest;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.protocol.sound.PRSounds;
@@ -69,8 +69,8 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
                                 if (serverType != ProtocolServerType.PLANETS && serverType != INSTANCE.getServerType()) {
-                                    INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
-                                                    new UpstreamPlayerRedirectRequestEvent(sender.getUniqueId(), serverType, false)
+                                    INSTANCE.getCommunicator().requestProxy(
+                                                    new PlayerRedirectRequest(sender.getUniqueId(), serverType, false)
                                             )
                                             .thenAccept(server -> {
                                                 if (server == null) {
