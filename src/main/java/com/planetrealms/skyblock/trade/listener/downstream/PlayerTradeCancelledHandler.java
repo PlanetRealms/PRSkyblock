@@ -16,6 +16,7 @@ public class PlayerTradeCancelledHandler implements NotificationHandler<PlayerTr
     @Override
     public void handle(@NotNull PlayerTradeCancelledNotification event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
-                this.tradeManager.finishCancelled(event.getTradeId())));
+                this.tradeManager.finishCancelled(event.getTradeId())
+        ));
     }
 }
