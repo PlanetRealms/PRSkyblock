@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.player.pet.egg;
 
-import com.planetrealms.IF.gui.Gui;
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
@@ -76,7 +76,7 @@ public class PetEggInstance {
                 .filter(PetEggGUI.class::isInstance)
                 .map(PetEggGUI.class::cast)
                 .forEach(petEggGUI ->
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
                                 petEggGUI.reload()
                         ))
                 );

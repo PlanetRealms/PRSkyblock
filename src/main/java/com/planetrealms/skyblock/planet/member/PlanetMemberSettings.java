@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -22,6 +23,7 @@ public class PlanetMemberSettings implements PlanetMemberSettingsView {
      * Copy persisted permission values without populating absent defaults.
      * Remote views resolve those defaults when read.
      */
+    @Unmodifiable
     public Map<PlanetMemberSettingImpl, String> snapshotValues() {
         final Map<PlanetMemberSettingImpl, String> snapshot = new EnumMap<>(PlanetMemberSettingImpl.class);
         settingsMap.forEach((key, value) -> snapshot.put(key, value.getStringRepresentation()));
