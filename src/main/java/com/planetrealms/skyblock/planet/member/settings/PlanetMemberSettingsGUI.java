@@ -108,7 +108,8 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
             final RemotePlanetMember member = this.getMember();
             if (member == null) {
                 this.getViewers().forEach(viewer ->
-                        viewer.closeInventory(InventoryCloseEvent.Reason.PLUGIN));
+                        viewer.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+                );
                 return;
             }
 
