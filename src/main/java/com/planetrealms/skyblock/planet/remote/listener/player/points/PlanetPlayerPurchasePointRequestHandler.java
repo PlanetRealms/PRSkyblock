@@ -36,6 +36,14 @@ public class PlanetPlayerPurchasePointRequestHandler
                     return;
                 }
 
+                final int requested = request.getPointsPurchased();
+                final long remaining = planetData.getPlanetConfig().pointPurchaseConfig().maxPlanetPoints()
+                        - planetData.getPurchasedPointsToday();
+                if (requested <= 0 || requested > remaining) {
+                    result.complete(false);
+                    return;
+                }
+
                 PlanetPointsGUI.handlePurchasePoints(
                         planetData,
                         request.getPlayerId(),
