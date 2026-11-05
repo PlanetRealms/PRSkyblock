@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.cmd.sub.tag;
 
+import com.planetrealms.skyblock.planet.tag.PlanetTagService;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -41,6 +42,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final PlanetTagService TAG_SERVICE = INSTANCE.getPlanetTagService();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
 
     @Override
@@ -58,7 +60,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
         if (remotePlanetData == null) {
             sender.sendMessage(ColorUtils.color(PRMessages.PLANET_NOT_CREATED.get()));
-            INSTANCE.getSounds().get("planet-not-created").play(sender);
+            SOUNDS.get("planet-not-created").play(sender);
             return;
         }
 
@@ -192,7 +194,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postSetTagEvent(UUID planetId, Set<UUID> members, Player sender, String tag, String server) {
-        INSTANCE.getPlanetTagService().setTag(
+        TAG_SERVICE.setTag(
                 planetId,
                 tag,
                 server
@@ -263,7 +265,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postStealTagEvent(UUID planetId, UUID playerId, UUID otherPlanetId, String server) {
-        INSTANCE.getPlanetTagService().stealTag(
+        TAG_SERVICE.stealTag(
                 planetId,
                 otherPlanetId,
                 server

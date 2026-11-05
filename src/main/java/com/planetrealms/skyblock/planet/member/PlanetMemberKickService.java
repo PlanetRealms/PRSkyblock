@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.member;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
@@ -36,14 +37,14 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlane
  * RPCs to applyLocally; commands never create handlers.
  */
 public final class PlanetMemberKickService {
-    private final PRSkyblock plugin;
+    private final BackendRequestExecutor requestExecutor;
     private final PlanetDataManager planetDataManager;
     private final PRPlayerManager playerManager;
     private final PRSounds sounds;
     private final PlayerTeleportManager teleportManager;
 
     public PlanetMemberKickService(@NotNull PRSkyblock plugin) {
-        this.plugin = plugin;
+        this.requestExecutor = plugin.getBackendRequestExecutor();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
         this.sounds = plugin.getSounds();
@@ -62,7 +63,7 @@ public final class PlanetMemberKickService {
                 targetId,
                 PlanetMemberKickRequest.HandlingType.PLANET
         );
-        return plugin.getBackendRequestExecutor().execute(
+        return requestExecutor.execute(
                 targetServer,
                 request,
                 () -> this.applyLocally(request),
@@ -144,7 +145,7 @@ public final class PlanetMemberKickService {
         if (targetServer == null) {
             this.applyLocally(request);
         } else {
-            plugin.getBackendRequestExecutor().execute(
+            requestExecutor.execute(
                     targetServer,
                     request,
                     () -> this.applyLocally(request),

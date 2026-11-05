@@ -96,6 +96,7 @@ import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.skyblock.requirement.template.RequirementTemplateManager;
 import com.planetrealms.skyblock.season.GlobalSeasonManager;
 import com.planetrealms.skyblock.season.info.SeasonInfoManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
 import com.planetrealms.skyblock.setttings.type.AbstractSettingCodec;
 import com.planetrealms.skyblock.task.tick.TickBalancedTasks;
@@ -171,6 +172,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetSettingsConfigManager planetSettingsConfigManager;
     private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
     private PlanetMemberKickService planetMemberKickService;
+    private BackendRequestExecutor backendRequestExecutor;
     private PlanetDataManager planetDataManager;
     private PlanetTagService planetTagService;
     private PlanetInvitesManager planetInvitesManager;
@@ -408,6 +410,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
+        this.backendRequestExecutor = new BackendRequestExecutor(this);
         this.planetDataManager = new PlanetDataManager(mongoDatastore);
         this.planetTagService = new PlanetTagService(this);
         this.planetInvitesManager = new PlanetInvitesManager(mongoDatastore);

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.tag;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
@@ -32,12 +33,14 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMember
  */
 public final class PlanetTagService {
     private final PRSkyblock plugin;
+    private final BackendRequestExecutor requestExecutor;
     private final PlanetDataManager planetDataManager;
     private final PRPlayerManager playerManager;
     private final PRSounds sounds;
 
     public PlanetTagService(@NotNull PRSkyblock plugin) {
         this.plugin = plugin;
+        this.requestExecutor = plugin.getBackendRequestExecutor();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
         this.sounds = plugin.getSounds();
@@ -48,7 +51,7 @@ public final class PlanetTagService {
             @Nullable String tag,
             @NotNull String targetServer
     ) {
-        return plugin.getBackendRequestExecutor().execute(
+        return requestExecutor.execute(
                 targetServer,
                 new PlanetSetPlanetTagRequest(planetId, tag),
                 () -> this.setTagLocally(planetId, tag),
@@ -68,7 +71,7 @@ public final class PlanetTagService {
             @NotNull UUID newOwnerId,
             @NotNull String targetServer
     ) {
-        return plugin.getBackendRequestExecutor().execute(
+        return requestExecutor.execute(
                 targetServer,
                 new PlanetStealPlanetTagRequest(planetId, newOwnerId),
                 () -> this.stealTagLocally(planetId, newOwnerId),

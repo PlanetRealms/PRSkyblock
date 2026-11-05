@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
+import com.planetrealms.skyblock.planet.invite.PlanetInviteService;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -32,6 +33,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMember
 
 public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
+    private static final PlanetInviteService PLANET_INVITE_SERVICE = INSTANCE.getPlanetInviteService();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -151,13 +153,13 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
 
         if (senderOnLocal || targetOnLocal)
-            INSTANCE.getPlanetInviteService().applyLocally(event);
+            PLANET_INVITE_SERVICE.applyLocally(event);
 
         // remote: post to sender server and recipient server, avoid double-posting if same server
         if (senderServer != null && !senderServer.equals(localServerId))
-            INSTANCE.getPlanetInviteService().synchronize(senderServer, event);
+            PLANET_INVITE_SERVICE.synchronize(senderServer, event);
         if (targetServer != null && !targetServer.equals(senderServer) && !targetServer.equals(localServerId))
-            INSTANCE.getPlanetInviteService().synchronize(targetServer, event);
+            PLANET_INVITE_SERVICE.synchronize(targetServer, event);
 
         return true;
     }

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
+import com.planetrealms.skyblock.planet.member.PlanetMemberKickService;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -40,6 +41,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final PlanetMemberKickService PLANET_MEMBER_KICK_SERVICE = INSTANCE.getPlanetMemberKickService();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
     @Override
@@ -87,7 +89,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                                 planetData
                         );
 
-                        INSTANCE.getPlanetMemberKickService().handlePlayerKick(
+                        PLANET_MEMBER_KICK_SERVICE.handlePlayerKick(
                                 planetId,
                                 targetId,
                                 senderId,
@@ -98,7 +100,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
-                        INSTANCE.getPlanetMemberKickService().kickOnPlanetOwner(
+                        PLANET_MEMBER_KICK_SERVICE.kickOnPlanetOwner(
                                 server,
                                 planetId,
                                 senderId,
