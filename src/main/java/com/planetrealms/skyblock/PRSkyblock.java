@@ -60,6 +60,7 @@ import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementManager
 import com.planetrealms.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
 import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
+import com.planetrealms.skyblock.planet.tag.PlanetTagService;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceCodec;
@@ -93,7 +94,6 @@ import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.skyblock.requirement.template.RequirementTemplateManager;
 import com.planetrealms.skyblock.season.GlobalSeasonManager;
 import com.planetrealms.skyblock.season.info.SeasonInfoManager;
-import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
 import com.planetrealms.skyblock.setttings.type.AbstractSettingCodec;
 import com.planetrealms.skyblock.task.tick.TickBalancedTasks;
@@ -168,8 +168,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetWorldManager planetWorldManager;
     private PlanetSettingsConfigManager planetSettingsConfigManager;
     private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
-    private BackendRequestExecutor backendRequestExecutor;
     private PlanetDataManager planetDataManager;
+    private PlanetTagService planetTagService;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
     private PluginMessagingChannel pluginMessagingChannel;
@@ -404,8 +404,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetWorldManager = new PlanetWorldManager(this, this.taskScheduler, this.slimeLoader, this.slimePaperAPI, this.playerManager, this.planetConfigManager);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
-        this.backendRequestExecutor = new BackendRequestExecutor(this);
         this.planetDataManager = new PlanetDataManager(mongoDatastore);
+        this.planetTagService = new PlanetTagService(this);
         this.planetInvitesManager = new PlanetInvitesManager(mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.forwardPlanetManager = new ForwardPlanetManager();

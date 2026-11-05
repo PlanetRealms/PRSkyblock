@@ -37,4 +37,21 @@ public final class ForwardRequestExecution {
         }
         return response;
     }
+
+    /** Runs blocking, non-Bukkit work on the plugin scheduler and replies only once it finishes. */
+    public static <R> CompletableFuture<R> onAsyncThread(@NotNull Supplier<R> action) {
+        final CompletableFuture<R> response = new CompletableFuture<>();
+        try {
+            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+                try {
+                    response.complete(action.get());
+                } catch (Exception error) {
+                    response.completeExceptionally(error);
+                }
+            }));
+        } catch (Exception error) {
+            response.completeExceptionally(error);
+        }
+        return response;
+    }
 }
