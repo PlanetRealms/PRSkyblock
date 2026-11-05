@@ -17,7 +17,6 @@ import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.SettingView;
 import com.planetrealms.skyblock.planet.member.PlanetMemberSettingService;
-import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import lombok.Getter;

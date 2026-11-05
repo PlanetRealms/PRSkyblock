@@ -5,7 +5,6 @@ import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.settings.event.PlanetSettingChangeEvent;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import lombok.AccessLevel;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
