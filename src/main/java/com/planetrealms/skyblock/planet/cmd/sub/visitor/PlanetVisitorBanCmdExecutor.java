@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.cmd.sub.visitor;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -13,7 +15,6 @@ import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -206,8 +207,13 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData.getBannedVisitors()
                         )) return;
 
-                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        communicator.forward(server, new PlanetVisitorBanRequest(planetId, playerId, visitorId));
+                        
+                        ForwardRequestMonitor.forward(
+                                server,
+                                new PlanetVisitorBanRequest(planetId, playerId, visitorId),
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "visitor ban for " + visitorId + " on planet " + planetId
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-ban", 3000),
                     true

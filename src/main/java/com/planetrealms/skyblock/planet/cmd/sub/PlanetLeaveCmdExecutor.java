@@ -1,9 +1,11 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -14,7 +16,6 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -77,10 +78,13 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                         handlePlayerLeavePlanet(planetData, playerId);
                     },
                     (server, remotePlanetData) -> {
-                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        // FIXME can't this use the same as TP logic and it's classes and we can remove this and RemoteLeaveEvent and Listener? We did the same for join, it was removed 
-                        //  (or at least the event is never run now)
-                        communicator.forward(server, new PlanetPlayerLeaveRequest(planetId, sender.getUniqueId()));
+                        
+                        ForwardRequestMonitor.forward(
+                                server,
+                                new PlanetPlayerLeaveRequest(planetId, sender.getUniqueId()),
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "planet leave for " + planetId + " by " + playerId
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500),
                     true
@@ -163,7 +167,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
         communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
     }
