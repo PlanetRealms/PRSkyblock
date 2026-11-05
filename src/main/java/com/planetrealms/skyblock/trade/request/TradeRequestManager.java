@@ -89,7 +89,7 @@ public class TradeRequestManager {
         this.pendingRequests.remove(player.getUniqueId(), sourceInfo.playerId());
         final ProtocolPlayerTradeInfo targetInfo = this.createInfo(player);
 
-        return INSTANCE.getBackendRequestExecutor()
+        return requestExecutor
                 .requestProxy(new PlayerTradeStartRequest(Set.of(sourceInfo, targetInfo)))
                 .thenCompose(tradeId -> {
                     if (tradeId == null)
@@ -121,7 +121,7 @@ public class TradeRequestManager {
                                 return;
                             }
 
-                            INSTANCE.getBackendRequestExecutor()
+                            requestExecutor
                                     .forward(sourceInfo.playerServer(), new TradeInviteAcceptRequest(trade))
                                     .whenComplete((response, ex) -> {
                                         if (ex != null)
@@ -147,7 +147,7 @@ public class TradeRequestManager {
                             return CompletableFuture.completedFuture(true);
 
                         // Proxy session was created; release it if either backend could not initialize.
-                        return INSTANCE.getBackendRequestExecutor()
+                        return requestExecutor
                                 .requestProxy(
                                         new PlayerTradeCancelRequest(tradeId, targetInfo.playerId()))
                                 .handle((cancelled, ex) -> {

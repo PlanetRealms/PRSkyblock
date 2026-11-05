@@ -83,7 +83,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> addItem(AuctionHouseItem item) {
-        return INSTANCE.getBackendRequestExecutor()
+        return requestExecutor
                 .requestProxy(new AuctionListingCreateRequest(item.toProtocol()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
