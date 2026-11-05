@@ -75,7 +75,7 @@ public class TradeRequestManager {
 
         if (targetServer != null) {
             final TradeInviteSendRequest event = new TradeInviteSendRequest(targetPlayerId, info);
-            return INSTANCE.getCommunicator().forward(targetServer, event);
+            return INSTANCE.getBackendRequestExecutor().forward(targetServer, event);
         }
 
         return CompletableFuture.completedFuture(false);
@@ -117,7 +117,7 @@ public class TradeRequestManager {
                                 return;
                             }
 
-                            INSTANCE.getCommunicator()
+                            INSTANCE.getBackendRequestExecutor()
                                     .forward(sourceInfo.playerServer(), new TradeInviteAcceptRequest(trade))
                                     .whenComplete((response, ex) -> {
                                         if (ex != null)

@@ -21,7 +21,7 @@ public class ForwardPlanetManager {
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetCreate(@NotNull UUID playerId, @NotNull String server, @NotNull String template) {
         final PlanetCreateRequest event = new PlanetCreateRequest(playerId, template);
 
-        return INSTANCE.getCommunicator()
+        return INSTANCE.getBackendRequestExecutor()
                 .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -36,7 +36,7 @@ public class ForwardPlanetManager {
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull UUID planetId, @NotNull String server) {
         final BackendPlanetLoadRequest event = new BackendPlanetLoadRequest(planetId);
 
-        return INSTANCE.getCommunicator()
+        return INSTANCE.getBackendRequestExecutor()
                 .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(

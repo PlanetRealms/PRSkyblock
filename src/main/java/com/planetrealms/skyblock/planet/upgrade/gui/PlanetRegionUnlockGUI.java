@@ -366,7 +366,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                 ),
                         (server, _) ->
                                 this.finishUnlock(
-                                        INSTANCE.getCommunicator().forward(server, new PlanetRegionUnlockRequest(planetId, viewerId, regionId)),
+                                        INSTANCE.getBackendRequestExecutor().forward(server, new PlanetRegionUnlockRequest(planetId, viewerId, regionId)),
                                         viewerId,
                                         region
                                 )

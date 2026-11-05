@@ -104,7 +104,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         final String server = this.getServerByPlayerId(playerId);
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {
-            return INSTANCE.getCommunicator().forward(server, new PlayerVariableModifyRequest(playerId, key, value))
+            return INSTANCE.getBackendRequestExecutor().forward(server, new PlayerVariableModifyRequest(playerId, key, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_DATA,

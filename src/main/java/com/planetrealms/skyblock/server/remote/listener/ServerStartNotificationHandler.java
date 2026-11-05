@@ -64,7 +64,7 @@ public class ServerStartNotificationHandler implements NotificationHandler<Serve
             );
 
             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ ->
-                    INSTANCE.getCommunicator()
+                    INSTANCE.getBackendRequestExecutor()
                             .forward(originServerId, snapshot)
                             .whenComplete((received, error) -> {
                                 if (error != null) {

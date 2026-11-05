@@ -118,7 +118,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private boolean purgeOwnedPlanet(@NotNull UUID planetId) {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
-            final Boolean result = INSTANCE.getCommunicator()
+            final Boolean result = INSTANCE.getBackendRequestExecutor()
                     .forward(host, new PlanetPurgeRequest(planetId))
                     .join();
             return Boolean.TRUE.equals(result);
@@ -129,7 +129,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private boolean purgeOtherPlanetMembership(@NotNull UUID planetId, @NotNull UUID playerId) {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
-            final Boolean result = INSTANCE.getCommunicator()
+            final Boolean result = INSTANCE.getBackendRequestExecutor()
                     .forward(host, new PlanetMemberRemoveRequest(planetId, playerId))
                     .join();
             return Boolean.TRUE.equals(result);

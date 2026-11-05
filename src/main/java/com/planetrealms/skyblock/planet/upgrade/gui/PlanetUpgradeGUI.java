@@ -297,7 +297,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                             return null;
                                         }),
                         (server, _) ->
-                                communicator.forward(server, new PlanetPlayerUpgradeRequest(
+                                INSTANCE.getBackendRequestExecutor().forward(server, new PlanetPlayerUpgradeRequest(
                                                         planetId,
                                                         playerId,
                                                         upgrade

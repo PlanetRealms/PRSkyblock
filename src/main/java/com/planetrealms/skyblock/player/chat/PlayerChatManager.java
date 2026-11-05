@@ -321,7 +321,7 @@ public class PlayerChatManager {
         if (targetServer.equals(INSTANCE.getServerId()))
             receiveMessage(event);
         else
-            INSTANCE.getCommunicator()
+            INSTANCE.getBackendRequestExecutor()
                     .forward(targetServer, event)
                     .whenComplete((delivered, error) -> {
                         if (error != null) {
@@ -442,7 +442,7 @@ public class PlayerChatManager {
         if (sourceServer.equals(INSTANCE.getServerId())) {
             acknowledgeReplyEvent(acknowledgeEvent);
         } else {
-            INSTANCE.getCommunicator()
+            INSTANCE.getBackendRequestExecutor()
                     .forward(sourceServer, acknowledgeEvent)
                     .whenComplete((acknowledged, error) -> {
                         if (error != null) {

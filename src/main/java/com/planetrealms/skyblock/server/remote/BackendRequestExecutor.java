@@ -66,6 +66,21 @@ public final class BackendRequestExecutor {
         );
     }
 
+    /** Default transport observation for typed backend RPCs. */
+    public <R> @NotNull CompletableFuture<R> forward(
+            @NotNull String targetServer,
+            @NotNull ForwardRequest<R> request
+    ) {
+        return this.forward(
+                targetServer,
+                request,
+                RequestContext.anyReply(
+                        DebugSourceImpl.RABBITMQ,
+                        request.getClass().getSimpleName()
+                )
+        );
+    }
+
     public @NotNull CompletableFuture<Boolean> forwardBoolean(
             @NotNull String targetServer,
             @NotNull ForwardRequest<Boolean> request,

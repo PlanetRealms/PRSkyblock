@@ -573,7 +573,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 );
 
                 final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                final boolean success = communicator.forward(targetServer, new PlanetBankSetBalanceRequest(planetId, newBalance)).join();
+                final boolean success = INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlanetBankSetBalanceRequest(planetId, newBalance)).join();
                 if (!success) {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.PLANET_BANK,

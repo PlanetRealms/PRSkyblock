@@ -218,7 +218,7 @@ public class BoosterManager {
     }
 
     private CompletableFuture<Boolean> forward(ForwardRequest<Boolean> event, String targetServer) {
-        return INSTANCE.getCommunicator().forward(targetServer, event)
+        return INSTANCE.getBackendRequestExecutor().forward(targetServer, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                         DebugSourceImpl.BOOSTER,

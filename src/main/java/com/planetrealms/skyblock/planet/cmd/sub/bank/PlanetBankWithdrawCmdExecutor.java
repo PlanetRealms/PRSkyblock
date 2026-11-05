@@ -86,7 +86,7 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
                         final long planetBankBalance = remotePlanetData.getBankBalance();
 
                         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        communicator.forward(server, new PlanetPlayerBankWithdrawRequest(planetId, sender.getUniqueId(), amount)).thenAccept(success -> {
+                        INSTANCE.getBackendRequestExecutor().forward(server, new PlanetPlayerBankWithdrawRequest(planetId, sender.getUniqueId(), amount)).thenAccept(success -> {
                             if (!Boolean.TRUE.equals(success)) {
                                 DEBUG_LOGGER.error(
                                         DebugSourceImpl.PLANET_INSTANCE,

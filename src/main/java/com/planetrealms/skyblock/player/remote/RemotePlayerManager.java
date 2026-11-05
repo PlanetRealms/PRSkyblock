@@ -57,7 +57,7 @@ public class RemotePlayerManager {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
+        INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerId,
                                 teleportData
                         ))
@@ -110,7 +110,7 @@ public class RemotePlayerManager {
         }
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
+        INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerToSendId,
                                 teleportData
                         ))

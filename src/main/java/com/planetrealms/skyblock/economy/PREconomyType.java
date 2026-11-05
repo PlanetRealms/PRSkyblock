@@ -53,7 +53,7 @@ public enum PREconomyType {
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final BackendCommunicator communicator = INSTANCE.getCommunicator();
-            return communicator.forward(targetServer, new PlayerCurrencyModifyRequest(uuid, this, context, prevValue, value))
+            return INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlayerCurrencyModifyRequest(uuid, this, context, prevValue, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_ECONOMY,

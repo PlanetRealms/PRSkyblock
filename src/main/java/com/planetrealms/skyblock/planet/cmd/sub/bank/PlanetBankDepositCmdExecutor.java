@@ -102,7 +102,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                     }
 
                                     final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                                    communicator.forward(server, new PlanetPlayerBankDepositRequest(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
+                                    INSTANCE.getBackendRequestExecutor().forward(server, new PlanetPlayerBankDepositRequest(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
                                         if (!Boolean.TRUE.equals(depositSuccess)) {
                                             DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLANET_INSTANCE,

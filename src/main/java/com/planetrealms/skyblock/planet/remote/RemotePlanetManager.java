@@ -154,7 +154,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
             teleportData = new RemoteTeleportPlanetData(planetId, false);
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(remoteServer, new PlayerTeleportHandleRequest(
+        INSTANCE.getBackendRequestExecutor().forward(remoteServer, new PlayerTeleportHandleRequest(
                                  player.getUniqueId(),
                                 teleportData
                         ))
@@ -192,7 +192,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         );
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(remoteServer, new PlayerTeleportHandleRequest(
+        INSTANCE.getBackendRequestExecutor().forward(remoteServer, new PlayerTeleportHandleRequest(
                                 prPlayer.getPlayerId(),
                                 data
                         ))
