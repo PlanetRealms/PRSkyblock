@@ -2,10 +2,10 @@ package com.planetrealms.skyblock.player.remote.communication.chat;
 
 import java.lang.reflect.Type;
 
-import com.planetrealms.skyblock.remote.communication.SkyblockForwardRequest;
+import com.planetrealms.protocol.communication.ForwardRequest;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
 
@@ -15,12 +15,14 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class PlayerPrivateMessageSendRequest extends SkyblockForwardRequest<Boolean> {
-    private final @NotNull UUID sourceId;
-    private final @NotNull UUID targetId;
-    private final @NotNull String targetServer;
-    private final @NotNull String formattedMessage;
-    private final @NotNull String rawMessage;
+@NotNullByDefault
+public class PlayerPrivateMessageSendRequest extends ForwardRequest<Boolean> {
+    private final UUID sourceId;
+    private final UUID targetId;
+    private final String targetServer;
+    private final String formattedMessage;
+    private final String rawMessage;
+
     @Override
     public Type getResponseType() {
         return Boolean.class;

@@ -21,8 +21,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRequestListener(TradeInviteAcceptRequest.class)
-public class TradeInviteAcceptRequestHandler
-        implements RequestHandler<TradeInviteAcceptRequest, Boolean> {
+public class TradeInviteAcceptRequestHandler implements RequestHandler<TradeInviteAcceptRequest, Boolean> {
     private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
 
     @Override

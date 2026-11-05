@@ -2,11 +2,12 @@ package com.planetrealms.skyblock.player.chat.filter.ai.remote.communication;
 
 import java.lang.reflect.Type;
 
-import com.planetrealms.skyblock.remote.communication.SkyblockForwardRequest;
+import com.planetrealms.protocol.communication.ForwardRequest;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.UUID;
 
@@ -15,12 +16,12 @@ import java.util.UUID;
  */
 @Getter
 @RequiredArgsConstructor
-public class AiChatFilterActionRequest extends SkyblockForwardRequest<Boolean> {
+public class AiChatFilterActionRequest extends ForwardRequest<Boolean> {
     private final @NotNull UUID playerId;
     private final int offenceCount;
     private final @Nullable String filter;
     @Override
-    public Type getResponseType() {
+    public @NonNull Type getResponseType() {
         return Boolean.class;
     }
 }

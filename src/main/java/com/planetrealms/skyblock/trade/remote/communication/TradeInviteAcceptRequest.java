@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.trade.remote.communication;
 
+import com.planetrealms.protocol.communication.ForwardRequest;
 import com.planetrealms.skyblock.trade.Trade;
-import com.planetrealms.skyblock.remote.communication.SkyblockForwardRequest;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +14,7 @@ import java.lang.reflect.Type;
  */
 @Getter
 @RequiredArgsConstructor
-public class TradeInviteAcceptRequest extends SkyblockForwardRequest<Boolean> {
+public class TradeInviteAcceptRequest extends ForwardRequest<Boolean> {
     private final @NotNull Trade trade;
 
     @Override

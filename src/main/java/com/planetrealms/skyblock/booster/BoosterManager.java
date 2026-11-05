@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.booster;
 
 import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.protocol.booster.ProtocolBooster;
+import com.planetrealms.protocol.communication.ForwardRequest;
 import com.planetrealms.protocol.communication.booster.GlobalBoosterAddRequest;
 import com.planetrealms.protocol.communication.booster.GlobalBoosterRemoveRequest;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -16,7 +17,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.remote.communication.SkyblockForwardRequest;
 import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
@@ -217,7 +217,7 @@ public class BoosterManager {
                 });
     }
 
-    private CompletableFuture<Boolean> forward(SkyblockForwardRequest<Boolean> event, String targetServer) {
+    private CompletableFuture<Boolean> forward(ForwardRequest<Boolean> event, String targetServer) {
         return INSTANCE.getCommunicator().forward(targetServer, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
