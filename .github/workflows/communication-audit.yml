@@ -1,0 +1,26 @@
+name: Typed backend communication source audit
+
+on:
+  push:
+    branches:
+      - feature/proxy-owned-auctions
+    paths:
+      - src/main/java/**
+      - scripts/check_communication_migration.py
+      - .github/workflows/communication-audit.yml
+  pull_request:
+    paths:
+      - src/main/java/**
+      - scripts/check_communication_migration.py
+      - .github/workflows/communication-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check backend communication message types, imports and routing
+        run: python3 scripts/check_communication_migration.py
