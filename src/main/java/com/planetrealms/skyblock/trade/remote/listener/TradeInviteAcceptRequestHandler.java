@@ -11,7 +11,7 @@ import com.planetrealms.skyblock.trade.remote.communication.TradeInviteAcceptReq
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
 import java.util.UUID;
@@ -21,11 +21,12 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRRequestListener(TradeInviteAcceptRequest.class)
+@NotNullByDefault
 public class TradeInviteAcceptRequestHandler implements RequestHandler<TradeInviteAcceptRequest, Boolean> {
     private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
 
     @Override
-    public @NotNull CompletableFuture<Boolean> handle(@NotNull TradeInviteAcceptRequest event) {
+    public CompletableFuture<Boolean> handle(TradeInviteAcceptRequest event) {
         final CompletableFuture<Boolean> response = new CompletableFuture<>();
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             try {
@@ -50,8 +51,8 @@ public class TradeInviteAcceptRequestHandler implements RequestHandler<TradeInvi
         return response;
     }
 
-    public static void handleRequestAccept(@NotNull Trade trade) {
-        for (Map.Entry<@NotNull UUID, @NotNull PlayerTrade> entry : trade.getTradeInstances().entrySet()) {
+    public static void handleRequestAccept(Trade trade) {
+        for (Map.Entry<UUID, PlayerTrade> entry : trade.getTradeInstances().entrySet()) {
             final Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null)
                 continue;
