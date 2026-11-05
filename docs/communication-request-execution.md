@@ -56,9 +56,10 @@ The incoming request handler calls `setTagLocally` directly, bypassing routing
 but reusing the identical domain implementation. The executor does not choose
 which server *owns* the planet: that is a domain decision. It also does not
 automatically schedule Bukkit work; each local operation chooses main-thread
-or asynchronous execution with `ForwardRequestExecution` for main-thread actions and
-`TaskScheduler.supplyAsync(plugin, supplier)` for background work that must
-complete a future.
+or asynchronous execution via `TaskScheduler.supplySync(plugin, supplier)`
+for Bukkit main-thread operations and `TaskScheduler.supplyAsync(plugin, supplier)`
+for background operations. Both methods complete a future; `supplySync` executes
+immediately if the current thread is already the main thread.
 
 Callers can compose the returned `CompletableFuture<R>`. The executor logs
 failures but **does not swallow exceptions** or translate ambiguous timeouts
@@ -113,8 +114,12 @@ No backwards-compatible forwarding wrappers are retained.
 
 ## Cross-repository dependency
 
-`PlanetTagService.setTagLocally()` now calls `TaskScheduler.supplyAsync()`
-from [PRToolkit #43](https://github.com/PlanetRealms/PRToolkit/pull/43).
-Merge/publish that Toolkit change (same `0.3-SNAPSHOT` Maven coordinate)
-**before** building or merging this PRSkyblock branch. No duplicate async
-scheduler wrapper remains in PRSkyblock.
+The shared `TaskScheduler.supplyAsync()` method was merged in
+[PRToolkit #43](https://github.com/PlanetRealms/PRToolkit/pull/43).
+The `TaskScheduler.supplySync()` addition is in
+[PRToolkit #44](https://github.com/PlanetRealms/PRToolkit/pull/44).
+
+Merge/publish PRToolkit #44 with the same `0.3-SNAPSHOT` Maven coordinate
+**before** building or merging this PRSkyblock branch. Both generic scheduling
+helpers now live in Toolkit, and `ForwardRequestExecution` is deleted from
+PRSkyblock.

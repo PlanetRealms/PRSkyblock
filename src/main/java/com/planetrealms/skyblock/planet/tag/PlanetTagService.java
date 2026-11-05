@@ -11,8 +11,8 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagRequest;
 import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetStealPlanetTagRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.RequestContext;
+import com.planetrealms.toolkit.task.TaskScheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -35,6 +35,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMember
 public final class PlanetTagService {
     private final PRSkyblock plugin;
     private final BackendRequestExecutor requestExecutor;
+    private final TaskScheduler taskScheduler;
     private final PlanetDataManager planetDataManager;
     private final PRPlayerManager playerManager;
     private final PRSounds sounds;
@@ -42,6 +43,7 @@ public final class PlanetTagService {
     public PlanetTagService(PRSkyblock plugin) {
         this.plugin = plugin;
         this.requestExecutor = plugin.getBackendRequestExecutor();
+        this.taskScheduler = plugin.getTaskScheduler();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
         this.sounds = plugin.getSounds();
@@ -91,7 +93,7 @@ public final class PlanetTagService {
             UUID planetId,
             @Nullable String tag
     ) {
-        return plugin.getTaskScheduler().supplyAsync(plugin, () -> {
+        return taskScheduler.supplyAsync(plugin, () -> {
             final PlanetData planetData = planetDataManager.getFromCache(planetId);
             return planetData != null && planetDataManager.setPlanetTagPersisted(planetData, tag);
         });
@@ -106,7 +108,7 @@ public final class PlanetTagService {
             if (!Boolean.TRUE.equals(success))
                 return CompletableFuture.completedFuture(false);
 
-            return ForwardRequestExecution.onMainThread(() -> {
+            return taskScheduler.supplySync(plugin, () -> {
                 final PlanetData planetData = planetDataManager.getFromCache(planetId);
                 if (planetData == null)
                     return false;

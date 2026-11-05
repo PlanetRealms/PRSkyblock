@@ -12,8 +12,8 @@ import com.planetrealms.skyblock.planet.remote.communication.player.member.Plane
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.server.remote.RequestContext;
+import com.planetrealms.toolkit.task.TaskScheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -38,6 +38,8 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlane
  */
 @NotNullByDefault
 public final class PlanetMemberKickService {
+    private final PRSkyblock plugin;
+    private final TaskScheduler taskScheduler;
     private final BackendRequestExecutor requestExecutor;
     private final PlanetDataManager planetDataManager;
     private final PRPlayerManager playerManager;
@@ -45,6 +47,8 @@ public final class PlanetMemberKickService {
     private final PlayerTeleportManager teleportManager;
 
     public PlanetMemberKickService(PRSkyblock plugin) {
+        this.plugin = plugin;
+        this.taskScheduler = plugin.getTaskScheduler();
         this.requestExecutor = plugin.getBackendRequestExecutor();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
@@ -78,7 +82,7 @@ public final class PlanetMemberKickService {
     public CompletableFuture<Boolean> applyLocally(
             PlanetMemberKickRequest request
     ) {
-        return ForwardRequestExecution.onMainThread(() -> this.applyOnMainThread(request));
+        return taskScheduler.supplySync(plugin, () -> this.applyOnMainThread(request));
     }
 
     private boolean applyOnMainThread(PlanetMemberKickRequest request) {
