@@ -11,11 +11,8 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.economy.PREconomyType;
-import com.planetrealms.skyblock.economy.context.EconomyAction;
-import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.gui.GUIConfig;
-import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
@@ -30,7 +27,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.*;
@@ -118,11 +114,15 @@ public class PlayerTradeGUI extends ConfigChestGUI {
             itemStack.setAmount(0);
             this.pendingMutation = true;
             this.tradeManager.addLocalItem(this.trade, player.getUniqueId(), reserved)
-                    .whenComplete((success, error) -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                    .whenComplete((_, error) -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                         this.pendingMutation = false;
                         if (error != null)
-                            DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE, player,
-                                    "Could not add item to trade " + this.trade.getTradeId(), error);
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_TRADE, 
+                                    player,
+                                    "Could not add item to trade " + this.trade.getTradeId(), 
+                                    error
+                            );
                         if (this.isTradeActive())
                             this.redraw();
                     })));
@@ -143,11 +143,15 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                         return;
                     this.pendingMutation = true;
                     this.tradeManager.communicateTradeAccepted(this.localTradeInstance)
-                            .whenComplete((success, error) -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                            .whenComplete((_, error) -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                                 this.pendingMutation = false;
                                 if (error != null)
-                                    DEBUG_LOGGER.error(DebugSourceImpl.PLAYER_TRADE, this.player,
-                                            "Could not accept trade " + this.trade.getTradeId(), error);
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.PLAYER_TRADE, 
+                                            this.player,
+                                            "Could not accept trade " + this.trade.getTradeId(), 
+                                            error
+                                    );
                                 if (this.isTradeActive())
                                     this.redraw();
                             })));
@@ -161,10 +165,10 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 }
         );
 
-        for (@NotNull RemoteItemStack itemStack : new ArrayList<>(this.localTradeInstance.getItems()))
+        for (RemoteItemStack itemStack : new ArrayList<>(this.localTradeInstance.getItems()))
             this.sourcePane.addItem(this.getLocalItem(itemStack));
 
-        for (@NotNull RemoteItemStack itemStack : new ArrayList<>(this.remoteTradeInstance.getItems()))
+        for (RemoteItemStack itemStack : new ArrayList<>(this.remoteTradeInstance.getItems()))
             this.targetPane.addItem(this.getRemoteItem(itemStack));
 
         this.setButton(
