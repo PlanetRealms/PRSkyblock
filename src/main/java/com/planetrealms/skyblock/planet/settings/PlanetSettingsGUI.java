@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.settings;
 
+import com.planetrealms.IF.gui.Gui;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -68,8 +69,9 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     public static void updateGUIsFor(@NotNull UUID planetId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv.getHolder() instanceof PlanetSettingsGUI)
-                .map(inv -> (PlanetSettingsGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PlanetSettingsGUI.class::isInstance)
+                .map(PlanetSettingsGUI.class::cast)
                 .filter(gui -> gui.getPlanetId().equals(planetId))
                 .forEach(PlanetSettingsGUI::reload);
     }

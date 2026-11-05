@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet;
 
+import com.planetrealms.IF.gui.Gui;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -113,8 +114,9 @@ public class PlanetUtils {
     public static void closeMemberSettingsGUI(@NotNull UUID planetId, @NotNull UUID playerId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
-                .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PlanetMemberSettingsGUI.class::isInstance)
+                .map(PlanetMemberSettingsGUI.class::cast)
                 .filter(gui -> gui.getPlanetId().equals(planetId) && gui.getPlanetMemberId().equals(playerId))
                 .forEach(gui ->
                         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx ->

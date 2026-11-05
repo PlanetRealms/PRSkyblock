@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.member.settings;
 
+import com.planetrealms.IF.gui.Gui;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -77,8 +78,9 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     public static void updateGUIsFor(@NotNull UUID memberId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
-                .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PlanetMemberSettingsGUI.class::isInstance)
+                .map(PlanetMemberSettingsGUI.class::cast)
                 .filter(gui -> gui.getPlanetMemberId().equals(memberId))
                 .forEach(PlanetMemberSettingsGUI::reload);
     }
@@ -86,8 +88,9 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     public static void updateGUIsForPlanet(@NotNull UUID planetId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
-                .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PlanetMemberSettingsGUI.class::isInstance)
+                .map(PlanetMemberSettingsGUI.class::cast)
                 .filter(gui -> gui.getPlanetId().equals(planetId))
                 .forEach(PlanetMemberSettingsGUI::reload);
     }
