@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.upgrade.gui;
 
-import com.planetrealms.IF.gui.Gui;
 import com.planetrealms.IF.gui.GuiItem;
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.Pane;
@@ -35,6 +35,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;

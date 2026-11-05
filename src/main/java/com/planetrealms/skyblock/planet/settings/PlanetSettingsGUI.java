@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.planet.settings;
 
-import com.planetrealms.IF.gui.Gui;
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;

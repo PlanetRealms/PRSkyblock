@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.item.fake.impl.sell;
 
-import com.planetrealms.IF.gui.Gui;
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.item.fake.FakeItemData;
 import com.planetrealms.skyblock.item.fake.FakeItemModification;
