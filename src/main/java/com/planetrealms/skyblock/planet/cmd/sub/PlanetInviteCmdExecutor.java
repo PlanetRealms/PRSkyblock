@@ -14,6 +14,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
+import com.planetrealms.skyblock.planet.remote.PlanetInviteSyncForwarder;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteSentRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -277,8 +278,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
             @NotNull PlanetData planetData,
             @NotNull PlanetInvite invite
     ) {
-        System.out.println("HANDLE INVITE SENT FOR INVITE = " + invite);
-
         PLANET_INVITES_MANAGER.add(invite);
         // make sure to save the changes to the DB so other servers can re-fetch the invites appropriately
         PLANET_INVITES_MANAGER.saveAction();
@@ -290,10 +289,9 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
 
-        // if the recipient is on another server, send a remote event to that server so it can update the invites cache
-        // for that player and show the invite if they are online
+        // Synchronize the recipient's owning backend and record failures via the RPC result.
         if (!INSTANCE.getServerId().equals(targetServer) && targetServer != null)
-            INSTANCE.getCommunicator().send(targetServer, new PlanetInviteModificationRequest(
+            PlanetInviteSyncForwarder.forward(targetServer, new PlanetInviteModificationRequest(
                             invite.getSenderId(),
                             invite,
                             PlanetInviteModificationRequest.ModificationType.ADDITION

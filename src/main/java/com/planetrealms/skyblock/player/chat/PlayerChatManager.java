@@ -321,7 +321,22 @@ public class PlayerChatManager {
         if (targetServer.equals(INSTANCE.getServerId()))
             receiveMessage(event);
         else
-            INSTANCE.getCommunicator().forward(targetServer, event);
+            INSTANCE.getCommunicator()
+                    .forward(targetServer, event)
+                    .whenComplete((delivered, error) -> {
+                        if (error != null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Unable to deliver private message to backend " + targetServer,
+                                    error
+                            );
+                        } else if (!Boolean.TRUE.equals(delivered)) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Destination backend " + targetServer + " rejected private message"
+                            );
+                        }
+                    });
     }
 
     /**
@@ -427,10 +442,22 @@ public class PlayerChatManager {
         if (sourceServer.equals(INSTANCE.getServerId())) {
             acknowledgeReplyEvent(acknowledgeEvent);
         } else {
-            INSTANCE.getCommunicator().send(
-                    sourceServer,
-                    acknowledgeEvent
-            );
+            INSTANCE.getCommunicator()
+                    .forward(sourceServer, acknowledgeEvent)
+                    .whenComplete((acknowledged, error) -> {
+                        if (error != null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Unable to acknowledge private message to backend " + sourceServer,
+                                    error
+                            );
+                        } else if (!Boolean.TRUE.equals(acknowledged)) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Private message acknowledgement was not delivered to player " + sourceId
+                            );
+                        }
+                    });
         }
     }
 
@@ -440,10 +467,13 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public static void acknowledgeReplyEvent(@NotNull PlayerPrivateMessageAcknowledgeRequest event) {
+    public static boolean acknowledgeReplyEvent(@NotNull PlayerPrivateMessageAcknowledgeRequest event) {
         final Player player = Bukkit.getPlayer(event.getTargetId());
-        if (player == null) return;
+        if (player == null) {
+            return false;
+        }
 
         player.sendMessage(ColorUtils.color(event.getMessage()));
+        return true;
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.planetrealms.protocol.annotation.PRNotificationListener;
 import com.planetrealms.protocol.communication.NotificationHandler;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.server.ProtocolServerData;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @PRNotificationListener(ServerStartNotification.class)
 public class ServerStartNotificationHandler implements NotificationHandler<ServerStartNotification> {
@@ -61,12 +63,24 @@ public class ServerStartNotificationHandler implements NotificationHandler<Serve
                     this.tpRequestManager.getPendingRequests()
             );
 
-            INSTANCE.getTaskScheduler().schedule(
-                    Tasks.async(INSTANCE, _ -> INSTANCE.getCommunicator().send(
-                            originServerId,
-                            snapshot
-                    ))
-            );
+            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ ->
+                    INSTANCE.getCommunicator()
+                            .forward(originServerId, snapshot)
+                            .whenComplete((received, error) -> {
+                                if (error != null) {
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.SERVER_CONNECTION,
+                                            "Could not deliver startup snapshot to backend " + originServerId,
+                                            error
+                                    );
+                                } else if (!Boolean.TRUE.equals(received)) {
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.SERVER_CONNECTION,
+                                            "Backend " + originServerId + " rejected startup snapshot"
+                                    );
+                                }
+                            })
+            ));
         }));
     }
 }

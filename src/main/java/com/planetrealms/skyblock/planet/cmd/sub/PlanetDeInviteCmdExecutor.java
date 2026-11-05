@@ -10,6 +10,7 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.invite.PlanetInvite;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
+import com.planetrealms.skyblock.planet.remote.PlanetInviteSyncForwarder;
 import com.planetrealms.skyblock.planet.remote.listener.player.invite.PlanetInviteModificationRequestHandler;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteRemoveRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -140,8 +141,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
         final String senderServer = PLAYER_MANAGER.getServerByPlayerId(invite.getSenderId());
 
-        // only post locally if at least one of the involved players is on this proxy
-        // replace `getLocalServerId()` with your actual method to obtain this server's id if different
+        // Apply locally if either participant is on this backend.
         final String localServerId = INSTANCE.getServerId();
         final boolean senderOnLocal = senderServer != null && senderServer.equals(localServerId);
         final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
@@ -151,9 +151,9 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         // remote: post to sender server and recipient server, avoid double-posting if same server
         if (senderServer != null && !senderServer.equals(localServerId))
-            INSTANCE.getCommunicator().send(senderServer, event);
+            PlanetInviteSyncForwarder.forward(senderServer, event);
         if (targetServer != null && !targetServer.equals(senderServer) && !targetServer.equals(localServerId))
-            INSTANCE.getCommunicator().send(targetServer, event);
+            PlanetInviteSyncForwarder.forward(targetServer, event);
 
         return true;
     }
