@@ -45,6 +45,28 @@ class ImmutableSettingsTest {
     }
 
     @Test
+    void snapshottingMissingDefaultsDoesNotMutateTheStoredSettings() {
+        final PlanetSettings local = new PlanetSettings(new HashMap<>());
+        final RemotePlanetSettings remote = RemotePlanetSettings.of(local);
+
+        assertTrue(local.snapshotValues().isEmpty());
+        assertEquals(
+                Boolean.FALSE,
+                remote.getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue()
+        );
+        assertTrue(local.snapshotValues().isEmpty());
+
+        final PlanetMemberSettings member = new PlanetMemberSettings(new HashMap<>());
+        final RemotePlanetMemberSettings memberRemote = RemotePlanetMemberSettings.of(member);
+        assertTrue(member.snapshotValues().isEmpty());
+        assertEquals(
+                Boolean.FALSE,
+                memberRemote.getSetting(PlanetMemberSettingImpl.MANAGE_PERMISSIONS).getValue()
+        );
+        assertTrue(member.snapshotValues().isEmpty());
+    }
+
+    @Test
     void memberSettingsAreAlsoDetachedAndReadOnly() {
         final PlanetMemberSettings local = new PlanetMemberSettings(new HashMap<>());
         local.getSetting(PlanetMemberSettingImpl.INVITE_MEMBERS).setValue(true);
