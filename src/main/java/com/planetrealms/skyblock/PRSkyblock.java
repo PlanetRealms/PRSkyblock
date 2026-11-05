@@ -72,6 +72,8 @@ import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingService;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockService;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeService;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillManager;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypeManager;
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
@@ -177,6 +179,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetMemberKickService planetMemberKickService;
     private PlanetMemberSettingService planetMemberSettingService;
     private PlanetSettingService planetSettingService;
+    private PlanetRegionUnlockService planetRegionUnlockService;
+    private PlanetUpgradeService planetUpgradeService;
     private PlanetDataManager planetDataManager;
     private PlanetTagService planetTagService;
     private PlanetInvitesManager planetInvitesManager;
@@ -422,6 +426,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.forwardPlanetManager = new ForwardPlanetManager();
         this.planetManager = new PlanetManager(this);
         this.planetSettingService = new PlanetSettingService(this);
+        this.planetRegionUnlockService = new PlanetRegionUnlockService(this);
+        this.planetUpgradeService = new PlanetUpgradeService(this);
         this.planetMemberSettingService = new PlanetMemberSettingService(this);
         this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
