@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.remote.communication;
 import com.planetrealms.skyblock.player.remote.communication.PlayerRequest;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
@@ -13,16 +13,17 @@ import java.util.UUID;
  * Expects a {@link RemotePlanetData} as a response.
  */
 @Getter
+@NotNullByDefault
 public class PlanetCreateRequest extends PlayerRequest<RemotePlanetData> {
-    private final @NotNull String template;
+    private final String template;
 
-    public PlanetCreateRequest(@NotNull UUID playerId, @NotNull String template) {
+    public PlanetCreateRequest(UUID playerId, String template) {
         super(playerId);
         this.template = template;
     }
 
     @Override
-    public @NotNull Type getResponseType() {
+    public Type getResponseType() {
         return RemotePlanetData.class;
     }
 }

@@ -6,7 +6,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerNotification;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Set;
 import java.util.UUID;
@@ -17,20 +17,21 @@ import java.util.UUID;
  * The authoritative update uses a separate Forward event.
  */
 @Getter
+@NotNullByDefault
 public class PlanetPlayerChangedMemberSettingNotification extends PlanetPlayerNotification {
-    private final @NotNull PlanetMemberSettingImpl setting;
-    private final @NotNull UUID memberId;
-    private final @NotNull String valueString;
-    private final @NotNull Set<@NotNull UUID> members;
-    private final @NotNull PRSound sound;
+    private final PlanetMemberSettingImpl setting;
+    private final UUID memberId;
+    private final String valueString;
+    private final Set<UUID> members;
+    private final PRSound sound;
 
-    public PlanetPlayerChangedMemberSettingNotification(@NotNull UUID planetId,
-                                                       @NotNull UUID playerId,
-                                                       @NotNull UUID memberId,
-                                                       @NotNull PlanetMemberSettingImpl setting,
-                                                       @NotNull String valueString,
-                                                       @NotNull Set<@NotNull UUID> members,
-                                                       @NotNull PRSound sound) {
+    public PlanetPlayerChangedMemberSettingNotification(UUID planetId,
+                                                        UUID playerId,
+                                                        UUID memberId,
+                                                        PlanetMemberSettingImpl setting,
+                                                        String valueString,
+                                                        Set<UUID> members,
+                                                        PRSound sound) {
         super(planetId, playerId);
         this.memberId = memberId;
         this.setting = setting;

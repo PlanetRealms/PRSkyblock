@@ -4,7 +4,7 @@ import java.lang.reflect.Type;
 
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
 
@@ -13,10 +13,11 @@ import java.util.UUID;
  * This event is used to notify the system that all visitors have been kicked from a specific remote planet world.
  */
 @Getter
+@NotNullByDefault
 public class PlanetVisitorKickAllRequest extends PlanetPlayerRequest<Boolean> {
 
-    public PlanetVisitorKickAllRequest(@NotNull UUID planetId,
-                                           @NotNull UUID playerId) {
+    public PlanetVisitorKickAllRequest(UUID planetId,
+                                       UUID playerId) {
         super(planetId, playerId);
     }
     @Override

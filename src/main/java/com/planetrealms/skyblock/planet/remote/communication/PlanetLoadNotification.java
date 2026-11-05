@@ -2,17 +2,18 @@ package com.planetrealms.skyblock.planet.remote.communication;
 
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 /**
  * Event triggered when a remote planet is loaded.
  * This event is used to notify the remote server about the loading of a planet.
  */
 @Getter
+@NotNullByDefault
 public class PlanetLoadNotification extends PlanetNotification {
-    private final @NotNull RemotePlanetData planetData;
+    private final RemotePlanetData planetData;
 
-    public PlanetLoadNotification(@NotNull RemotePlanetData planetData) {
+    public PlanetLoadNotification(RemotePlanetData planetData) {
         super(planetData.getPlanetId());
         this.planetData = planetData;
     }

@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.remote.communication.player.member;
 
 import com.planetrealms.skyblock.planet.remote.communication.PlanetRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
@@ -13,15 +13,16 @@ import java.util.UUID;
  * This event is used to notify the system that a player has been removed from a specific remote planet.
  */
 @Getter
+@NotNullByDefault
 public class PlanetMemberKickRequest extends PlanetRequest<Boolean> {
     private final @Nullable UUID playerId;
-    private final @NotNull UUID kickedPlayerId;
-    private final @NotNull HandlingType handlingType;
+    private final UUID kickedPlayerId;
+    private final HandlingType handlingType;
 
-    public PlanetMemberKickRequest(@NotNull UUID planetId,
-                                       @Nullable UUID playerId,
-                                       @NotNull UUID kickedPlayerId,
-                                       @NotNull HandlingType handlingType) {
+    public PlanetMemberKickRequest(UUID planetId,
+                                   @Nullable UUID playerId,
+                                   UUID kickedPlayerId,
+                                   HandlingType handlingType) {
         super(planetId);
         this.playerId = playerId;
         this.kickedPlayerId = kickedPlayerId;
@@ -29,7 +30,7 @@ public class PlanetMemberKickRequest extends PlanetRequest<Boolean> {
     }
 
     @Override
-    public @NotNull Type getResponseType() {
+    public Type getResponseType() {
         return Boolean.class;
     }
 

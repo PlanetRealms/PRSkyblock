@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.remote.communication.player;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Set;
 import java.util.UUID;
@@ -14,18 +14,19 @@ import java.util.UUID;
  * The authoritative update uses a separate Forward event.
  */
 @Getter
+@NotNullByDefault
 public class PlanetPlayerChangedPlanetSettingNotification extends PlanetPlayerNotification {
-    private final @NotNull PlanetSettingImpl setting;
-    private final @NotNull String valueString;
-    private final @NotNull Set<@NotNull UUID> members;
-    private final @NotNull PRSound sound;
+    private final PlanetSettingImpl setting;
+    private final String valueString;
+    private final Set<UUID> members;
+    private final PRSound sound;
 
-    public PlanetPlayerChangedPlanetSettingNotification(@NotNull UUID planetId,
-                                                       @NotNull UUID playerId,
-                                                       @NotNull PlanetSettingImpl setting,
-                                                       @NotNull String valueString,
-                                                       @NotNull Set<@NotNull UUID> members,
-                                                       @NotNull PRSound sound) {
+    public PlanetPlayerChangedPlanetSettingNotification(UUID planetId,
+                                                        UUID playerId,
+                                                        PlanetSettingImpl setting,
+                                                        String valueString,
+                                                        Set<UUID> members,
+                                                        PRSound sound) {
         super(planetId, playerId);
         this.setting = setting;
         this.valueString = valueString;

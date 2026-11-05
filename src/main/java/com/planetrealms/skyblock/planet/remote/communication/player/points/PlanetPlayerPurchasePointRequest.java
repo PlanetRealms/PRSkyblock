@@ -4,7 +4,7 @@ import java.lang.reflect.Type;
 
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
 
@@ -14,15 +14,17 @@ import java.util.UUID;
  * so that it can handle it accordingly.
  */
 @Getter
+@NotNullByDefault
 public class PlanetPlayerPurchasePointRequest extends PlanetPlayerRequest<Boolean> {
     private final int pointsPurchased;
 
-    public PlanetPlayerPurchasePointRequest(@NotNull UUID planetId,
-                                                @NotNull UUID playerId,
-                                                int pointsPurchased) {
+    public PlanetPlayerPurchasePointRequest(UUID planetId,
+                                            UUID playerId,
+                                            int pointsPurchased) {
         super(planetId, playerId);
         this.pointsPurchased = pointsPurchased;
     }
+
     @Override
     public Type getResponseType() {
         return Boolean.class;

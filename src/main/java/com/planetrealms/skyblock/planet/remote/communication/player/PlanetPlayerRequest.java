@@ -2,15 +2,16 @@ package com.planetrealms.skyblock.planet.remote.communication.player;
 
 import com.planetrealms.skyblock.planet.remote.communication.PlanetRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
 
 @Getter
+@NotNullByDefault
 public abstract class PlanetPlayerRequest<T> extends PlanetRequest<T> {
-    private final @NotNull UUID playerId;
+    private final UUID playerId;
 
-    public PlanetPlayerRequest(@NotNull UUID planetId, @NotNull UUID playerId) {
+    public PlanetPlayerRequest(UUID planetId, UUID playerId) {
         super(planetId);
         this.playerId = playerId;
     }

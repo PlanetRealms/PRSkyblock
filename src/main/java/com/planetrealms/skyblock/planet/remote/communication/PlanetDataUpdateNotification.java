@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.planet.remote.communication;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 /**
  * Event triggered when the {@link PlanetData} of a remote planet is updated.
@@ -11,10 +11,11 @@ import org.jetbrains.annotations.NotNull;
  * should be used to synchronize the planet's state across different servers.
  */
 @Getter
+@NotNullByDefault
 public class PlanetDataUpdateNotification extends PlanetNotification {
-    private final @NotNull RemotePlanetData planetData;
+    private final RemotePlanetData planetData;
 
-    public PlanetDataUpdateNotification(@NotNull RemotePlanetData planetData) {
+    public PlanetDataUpdateNotification(RemotePlanetData planetData) {
         super(planetData.getPlanetId());
         this.planetData = planetData;
     }

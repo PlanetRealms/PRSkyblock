@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.planet.remote.communication.player.bank;
 
 import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayerRequest;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
@@ -12,18 +12,19 @@ import java.util.UUID;
  * This event is used to notify the system that a player has withdrawn a specific amount of money from the planet's bank.
  */
 @Getter
+@NotNullByDefault
 public class PlanetPlayerBankWithdrawRequest extends PlanetPlayerRequest<Boolean> {
     private final long amount;
 
-    public PlanetPlayerBankWithdrawRequest(@NotNull UUID planetId,
-                                               @NotNull UUID playerId,
-                                               long amount) {
+    public PlanetPlayerBankWithdrawRequest(UUID planetId,
+                                           UUID playerId,
+                                           long amount) {
         super(planetId, playerId);
         this.amount = amount;
     }
 
     @Override
-    public @NotNull Type getResponseType() {
+    public Type getResponseType() {
         return Boolean.class;
     }
 }
