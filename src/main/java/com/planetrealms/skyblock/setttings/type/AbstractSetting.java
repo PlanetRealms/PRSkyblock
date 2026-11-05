@@ -10,6 +10,12 @@ public abstract class AbstractSetting<T> implements SettingView<T> {
 
     public abstract @NotNull String getStringRepresentation();
 
+    /**
+     * Convert the setting's wire/display representation back into its typed value.
+     * Parsing belongs to the concrete setting, which knows the value type.
+     */
+    public abstract @NotNull T parseValue(@NotNull String value);
+
     public void setNextValue() {
         this.setValue(this.getNextValue());
     }

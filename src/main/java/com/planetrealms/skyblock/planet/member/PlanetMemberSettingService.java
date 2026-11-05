@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.planet.remote.communication.player.member.Plane
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import com.planetrealms.toolkit.task.TaskScheduler;
-import com.planetrealms.skyblock.setttings.type.SettingValues;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.UUID;
@@ -74,10 +73,7 @@ public final class PlanetMemberSettingService {
                 return false;
 
             final var storedSetting = member.getSettings().getSetting(request.getSetting());
-            final Object value = SettingValues.parse(
-                    storedSetting,
-                    request.getValueString()
-            );
+            final Object value = storedSetting.parseValue(request.getValueString());
             storedSetting.setValue(value);
             planetData.postRemoteChange();
             return true;

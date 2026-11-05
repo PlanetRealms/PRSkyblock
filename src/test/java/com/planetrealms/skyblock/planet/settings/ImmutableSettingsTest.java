@@ -6,7 +6,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerChangeMemberSettingRequest;
 import com.planetrealms.skyblock.setttings.impl.EnumSettings;
-import com.planetrealms.skyblock.setttings.type.SettingValues;
+import com.planetrealms.skyblock.setttings.impl.BooleanSettings;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import org.junit.jupiter.api.Test;
 
@@ -60,12 +60,15 @@ class ImmutableSettingsTest {
 
         assertEquals("true", request.getValueString());
 
-        final var localBoolean = new com.planetrealms.skyblock.setttings.impl.BooleanSettings(false);
-        assertEquals(Boolean.TRUE, SettingValues.parse(localBoolean, request.getValueString()));
+        final var localBoolean = new BooleanSettings(false);
+        assertEquals(Boolean.TRUE, localBoolean.parseValue(request.getValueString()));
+        assertEquals(Boolean.FALSE, localBoolean.parseValue("false"));
+        assertThrows(IllegalArgumentException.class, () -> localBoolean.parseValue("enabled"));
 
         final var localEnum = new EnumSettings<>(PlanetPVPMode.DISABLED, PlanetPVPMode.class);
-        final Object typedEnum = SettingValues.parse(localEnum, PlanetPVPMode.EVERYONE.toString());
+        final PlanetPVPMode typedEnum = localEnum.parseValue(PlanetPVPMode.EVERYONE.toString());
         assertEquals(PlanetPVPMode.EVERYONE, typedEnum);
+        assertThrows(IllegalArgumentException.class, () -> localEnum.parseValue("INVALID"));
     }
 
     @Test

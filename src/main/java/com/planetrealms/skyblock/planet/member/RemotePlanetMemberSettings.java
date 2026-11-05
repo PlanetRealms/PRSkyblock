@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.planet.member;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
 import com.planetrealms.skyblock.setttings.type.ImmutableSettingView;
-import com.planetrealms.skyblock.setttings.type.SettingValues;
 import com.planetrealms.skyblock.setttings.type.SettingView;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
@@ -31,7 +30,7 @@ public record RemotePlanetMemberSettings(
                 (AbstractSetting<T>) settingImpl.getDefaultValueSupplier().get();
         final String savedValue = values.get(settingImpl);
         if (savedValue != null)
-            defaultSetting.setValue((T) SettingValues.parse(defaultSetting, savedValue));
+            defaultSetting.setValue(defaultSetting.parseValue(savedValue));
         return ImmutableSettingView.of(defaultSetting);
     }
 }

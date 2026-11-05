@@ -12,7 +12,6 @@ import com.planetrealms.skyblock.planet.remote.communication.player.PlanetPlayer
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import com.planetrealms.skyblock.setttings.type.AbstractSetting;
-import com.planetrealms.skyblock.setttings.type.SettingValues;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import org.jetbrains.annotations.NotNullByDefault;
 
@@ -70,7 +69,7 @@ public final class PlanetSettingService {
 
             final PlanetSettings settings = data.getSettings();
             final AbstractSetting<?> setting = settings.getSetting(request.getSetting());
-            final Object value = SettingValues.parse(setting, request.getValueString());
+            final Object value = setting.parseValue(request.getValueString());
 
             if (request.getSetting() == PlanetSettingImpl.PVP
                     && value == PlanetPVPMode.EVERYONE
