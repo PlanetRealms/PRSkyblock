@@ -10,7 +10,6 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -83,13 +82,22 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postTagRemoveEvent(UUID planetId, Set<UUID> members, Player sender, String server) {
-        PlanetTagForwarder.setTag(planetId, null, server);
-
-        notifyEveryoneAboutTagRemove(
-                sender,
+        INSTANCE.getPlanetTagService().setTag(
                 planetId,
-                members
-        );
+                null,
+                server
+        ).thenAccept(success -> {
+            if (!Boolean.TRUE.equals(success))
+                return;
+
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ ->
+                    notifyEveryoneAboutTagRemove(
+                            sender,
+                            planetId,
+                            members
+                    )
+            ));
+        });
     }
 
     private void notifyEveryoneAboutTagRemove(

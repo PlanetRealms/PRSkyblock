@@ -6,7 +6,6 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -74,20 +73,28 @@ public class AdminPlanetTagSetCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postSetTagEvent(UUID planetId, Set<UUID> members, Player sender, String targetName, String tag, String server) {
-        PlanetTagForwarder.setTag(planetId, tag, server);
-
-        sender.sendMessage(ColorUtils.color(
-                PRMessages.ADMIN_PLANET_TAG_SET.get(),
-                Placeholder.parsed("player", targetName),
-                Placeholder.parsed("tag", tag)
-        ));
-        SOUNDS.get("admin-planet-tag-set").play(sender);
-
-        notifyMembersAboutTagSet(
+        INSTANCE.getPlanetTagService().setTag(
                 planetId,
                 tag,
-                members
-        );
+                server
+        ).thenAccept(success -> {
+            if (!Boolean.TRUE.equals(success))
+                return;
+
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ -> {
+                sender.sendMessage(ColorUtils.color(
+                        PRMessages.ADMIN_PLANET_TAG_SET.get(),
+                        Placeholder.parsed("player", targetName),
+                        Placeholder.parsed("tag", tag)
+                ));
+                SOUNDS.get("admin-planet-tag-set").play(sender);
+                notifyMembersAboutTagSet(
+                        planetId,
+                        tag,
+                        members
+                );
+            }));
+        });
     }
 
     private void notifyMembersAboutTagSet(

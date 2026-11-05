@@ -5,6 +5,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -12,9 +13,6 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
-import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetStealPlanetTagRequest;
-import com.planetrealms.skyblock.planet.remote.listener.player.tag.ForwardPlanetPlayerStealPlanetTagHandler;
 import com.planetrealms.skyblock.planet.tag.PlanetTagConfig;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -194,14 +192,23 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postSetTagEvent(UUID planetId, Set<UUID> members, Player sender, String tag, String server) {
-        PlanetTagForwarder.setTag(planetId, tag, server);
-
-        notifyEveryoneAboutTagSet(
-                sender,
+        INSTANCE.getPlanetTagService().setTag(
                 planetId,
-                members,
-                tag
-        );
+                tag,
+                server
+        ).thenAccept(success -> {
+            if (!Boolean.TRUE.equals(success))
+                return;
+
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ ->
+                    notifyEveryoneAboutTagSet(
+                            sender,
+                            planetId,
+                            members,
+                            tag
+                    )
+            ));
+        });
     }
 
     private void notifyEveryoneAboutTagSet(
@@ -256,17 +263,10 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     }
 
     private void postStealTagEvent(UUID planetId, UUID playerId, UUID otherPlanetId, String server) {
-
-        final var event = new PlanetStealPlanetTagRequest(planetId, otherPlanetId);
-
-        if (server.equals(INSTANCE.getServerId()))
-            new ForwardPlanetPlayerStealPlanetTagHandler().handle(event);
-        else
-            INSTANCE.getBackendRequestExecutor().forwardBoolean(
-                    server,
-                    event,
-                    DebugSourceImpl.PLANET_TAG,
-                    "planet tag transfer for " + planetId + " from " + otherPlanetId
-            );
+        INSTANCE.getPlanetTagService().stealTag(
+                planetId,
+                otherPlanetId,
+                server
+        );
     }
 }
