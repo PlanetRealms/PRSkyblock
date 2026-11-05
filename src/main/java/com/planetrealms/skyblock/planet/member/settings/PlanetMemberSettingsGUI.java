@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.member.settings;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.util.Slot;
@@ -7,7 +8,6 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -36,6 +36,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetPlayerChangedMemberSettingNotificationHandler.notifyMembers;
 
 public class PlanetMemberSettingsGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -180,7 +181,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                                 return;
                             }
 
-                            ForwardRequestMonitor.forward(
+                            this.requestExecutor.forwardBoolean(
                                     hostServer,
                                     request,
                                     DebugSourceImpl.PLANET_INSTANCE,

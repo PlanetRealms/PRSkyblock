@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.planet.remote.listener.player.bank;
 
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -21,7 +20,7 @@ public class PlanetPlayerBankWithdrawRequestHandler implements RequestHandler<Pl
 
     @Override
     public @NotNull CompletableFuture<Boolean> handle(@NotNull PlanetPlayerBankWithdrawRequest event) {
-        return ForwardRequestExecution.onMainThread(() -> this.execute(event));
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> this.execute(event));
     }
 
     private boolean execute(@NotNull PlanetPlayerBankWithdrawRequest event) {

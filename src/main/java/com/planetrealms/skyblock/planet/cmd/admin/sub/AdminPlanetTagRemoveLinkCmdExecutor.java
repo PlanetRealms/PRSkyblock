@@ -7,7 +7,6 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.planet.remote.PlanetTagForwarder;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -17,7 +16,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
@@ -55,14 +54,10 @@ public class AdminPlanetTagRemoveLinkCmdExecutor extends PlanetCommandExecutor {
                 return;
             }
 
-            final AtomicInteger successfulRemovals = new AtomicInteger(0);
-            final AtomicInteger failedRemovals = new AtomicInteger(0);
+            final List<CompletableFuture<Boolean>> pendingRemovals = new ArrayList<>();
             for (UUID planetId : planetUuids) {
-                final String planetTag = PLANET_DATA_MANAGER.getPlanetTagByPlanetId(planetId);
-                if (planetTag == null) {
-                    failedRemovals.incrementAndGet();
+                if (PLANET_DATA_MANAGER.getPlanetTagByPlanetId(planetId) == null)
                     continue;
-                }
 
                 PLANET_MANAGER.runActionLocalOrRemoteSync(
                         "admin_planet_remove_tag",
@@ -72,37 +67,60 @@ public class AdminPlanetTagRemoveLinkCmdExecutor extends PlanetCommandExecutor {
                                 planetId,
                                 planet.getPlanetData().getMembersUUIDs(true),
                                 INSTANCE.getServerId(),
-                                successfulRemovals
+                                pendingRemovals
                         ),
                         (server, remotePlanetData) -> this.postRemoveTagEvent(
                                 planetId,
                                 remotePlanetData.getMembersUUIDs(true),
                                 server,
-                                successfulRemovals
+                                pendingRemovals
                         ),
-                        failedRemovals::incrementAndGet,
+                        () -> {},
                         false
                 );
             }
 
-            final int missedAttempts = planetUuids.size() - (successfulRemovals.get() + failedRemovals.get());
-            sender.sendMessage(ColorUtils.color(
-                    PRMessages.ADMIN_PLANET_TAG_REMOVE_LINK.get(),
-                    Placeholder.parsed("successful_count", String.valueOf(successfulRemovals.get())),
-                    Placeholder.parsed("failed_count", String.valueOf(failedRemovals.get() + missedAttempts))
-            ));
-            SOUNDS.get("admin-planet-tag-remove-link").play(sender);
+            CompletableFuture.allOf(pendingRemovals.toArray(CompletableFuture[]::new))
+                    .thenRun(() -> {
+                        final long successfulRemovals = pendingRemovals.stream()
+                                .filter(future -> Boolean.TRUE.equals(future.getNow(false)))
+                                .count();
+                        final long failedRemovals = planetUuids.size() - successfulRemovals;
+                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ -> {
+                            sender.sendMessage(ColorUtils.color(
+                                    PRMessages.ADMIN_PLANET_TAG_REMOVE_LINK.get(),
+                                    Placeholder.parsed("successful_count", String.valueOf(successfulRemovals)),
+                                    Placeholder.parsed("failed_count", String.valueOf(failedRemovals))
+                            ));
+                            SOUNDS.get("admin-planet-tag-remove-link").play(sender);
+                        }));
+                    });
         }));
     }
 
-    private void postRemoveTagEvent(UUID planetId, Set<UUID> members, String server, AtomicInteger successfulRemovals) {
-        PlanetTagForwarder.setTag(planetId, null, server);
+    private void postRemoveTagEvent(
+            UUID planetId,
+            Set<UUID> members,
+            String server,
+            List<CompletableFuture<Boolean>> pendingRemovals
+    ) {
+        pendingRemovals.add(
+                INSTANCE.getPlanetTagService().setTag(
+                        planetId,
+                        null,
+                        server
+                ).handle((success, error) -> {
+                    if (!Boolean.TRUE.equals(success))
+                        return false;
 
-        successfulRemovals.incrementAndGet();
-
-        notifyMembersAboutTagRemove(
-                planetId,
-                members
+                    TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ ->
+                            notifyMembersAboutTagRemove(
+                                    planetId,
+                                    members
+                            )
+                    ));
+                    return true;
+                })
         );
     }
 

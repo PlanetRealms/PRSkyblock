@@ -5,7 +5,6 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -21,6 +20,7 @@ import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNot
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteAcceptRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -42,6 +42,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -145,7 +146,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                        ForwardRequestMonitor.forward(
+                        REQUEST_EXECUTOR.forwardBoolean(
                                         targetServer,
                                         new PlanetPlayerInviteAcceptRequest(
                                                 planetId,

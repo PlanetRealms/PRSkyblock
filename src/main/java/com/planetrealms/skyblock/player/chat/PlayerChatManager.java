@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.chat;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -39,6 +40,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerChatManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
@@ -141,7 +143,7 @@ public class PlayerChatManager {
         parsedMsg = ChatFilter.applyAiFilter(player, parsedMsg);
         parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
-        final PRPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final PRPlayer sendingPlayer = playerManager.getFromCache(player.getUniqueId());
 
         final PRPlayerChatPreProcessEvent chatEvent = new PRPlayerChatPreProcessEvent(
                 sendingPlayer,
@@ -216,7 +218,7 @@ public class PlayerChatManager {
         final Set<String> mentionedPlayerNames = event.getMentionedPlayerNames();
 
         for (Player other : Bukkit.getOnlinePlayers()) {
-            final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
+            final PRPlayer prPlayer = playerManager.getFromCache(other.getUniqueId());
             if (prPlayer == null) continue;
 
             if (prPlayer.getBlockedPlayers().contains(senderId)) continue;
@@ -238,7 +240,7 @@ public class PlayerChatManager {
         DEBUG_LOGGER.info(
                 DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                 logPrefix
-                        + INSTANCE.getPlayerManager().getPlayerNameByIdSafe(senderId)
+                        + playerManager.getPlayerNameByIdSafe(senderId)
                         + ": "
                         + PlainTextComponentSerializer.plainText().serialize(message)
         );
@@ -321,7 +323,7 @@ public class PlayerChatManager {
         if (targetServer.equals(INSTANCE.getServerId()))
             receiveMessage(event);
         else
-            INSTANCE.getCommunicator()
+            requestExecutor
                     .forward(targetServer, event)
                     .whenComplete((delivered, error) -> {
                         if (error != null) {
@@ -442,7 +444,7 @@ public class PlayerChatManager {
         if (sourceServer.equals(INSTANCE.getServerId())) {
             acknowledgeReplyEvent(acknowledgeEvent);
         } else {
-            INSTANCE.getCommunicator()
+            requestExecutor
                     .forward(sourceServer, acknowledgeEvent)
                     .whenComplete((acknowledged, error) -> {
                         if (error != null) {

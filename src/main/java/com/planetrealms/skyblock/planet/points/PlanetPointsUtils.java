@@ -2,12 +2,12 @@ package com.planetrealms.skyblock.planet.points;
 
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.server.remote.ForwardRequestMonitor;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.communication.points.PlanetPointsModifyRequest;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -19,6 +19,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @UtilityClass
 public class PlanetPointsUtils {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -29,7 +30,7 @@ public class PlanetPointsUtils {
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                ForwardRequestMonitor.forward(
+                REQUEST_EXECUTOR.forwardBoolean(
                         targetServer,
                         new PlanetPointsModifyRequest(planetId, sourceType, context),
                         DebugSourceImpl.PLANET_POINTS,

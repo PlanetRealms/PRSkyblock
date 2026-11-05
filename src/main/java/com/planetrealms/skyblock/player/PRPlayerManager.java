@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -40,6 +41,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
+    private final BackendRequestExecutor requestExecutor;
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
@@ -49,7 +51,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     private final ExpiringMap<UUID, CompletableFuture<Player>> waitingForPlayer = new ExpiringMap<>(10000); // Used when the player isn't yet available, forwarding for example
 
     public PRPlayerManager(
-            PRSkyblock ignoredPlugin,
+            PRSkyblock plugin,
             Datastore datastore
     ) {
         super(
@@ -58,6 +60,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 PRPlayer.class,
                 uuid -> uuid // UUID is already the Morphia @Id
         );
+        this.requestExecutor = plugin.getBackendRequestExecutor();
     }
 
     @Override
@@ -104,7 +107,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         final String server = this.getServerByPlayerId(playerId);
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {
-            return INSTANCE.getCommunicator().forward(server, new PlayerVariableModifyRequest(playerId, key, value))
+            return requestExecutor.forward(server, new PlayerVariableModifyRequest(playerId, key, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_DATA,

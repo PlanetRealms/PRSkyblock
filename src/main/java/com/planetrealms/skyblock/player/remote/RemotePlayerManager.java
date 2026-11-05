@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.remote;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.communication.player.connection.PlayerDirectConnectNotification;
 import com.planetrealms.protocol.communication.player.connection.PlayerRedirectRequest;
@@ -20,6 +21,7 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class RemotePlayerManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     /**
@@ -31,7 +33,7 @@ public class RemotePlayerManager {
      * @return CompletableFuture with the server the player got connected to.
      */
     public @NotNull CompletableFuture<@Nullable String> switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
-        return INSTANCE.getCommunicator().requestProxy(new PlayerRedirectRequest(
+        return requestExecutor.requestProxy(new PlayerRedirectRequest(
                         playerId,
                         serverType,
                         true
@@ -57,7 +59,7 @@ public class RemotePlayerManager {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
+        requestExecutor.forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerId,
                                 teleportData
                         ))
@@ -110,7 +112,7 @@ public class RemotePlayerManager {
         }
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        communicator.forward(targetServer, new PlayerTeleportHandleRequest(
+        requestExecutor.forward(targetServer, new PlayerTeleportHandleRequest(
                                 playerToSendId,
                                 teleportData
                         ))

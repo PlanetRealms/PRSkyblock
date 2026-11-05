@@ -5,7 +5,6 @@ import java.util.concurrent.CompletableFuture;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.sub.visitor.PlanetVisitorUnBanCmdExecutor;
@@ -22,7 +21,7 @@ public class PlanetVisitorUnBanRequestHandler implements RequestHandler<PlanetVi
 
     @Override
     public CompletableFuture<Boolean> handle(PlanetVisitorUnBanRequest request) {
-        return ForwardRequestExecution.onMainThread(() -> this.execute(request));
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> this.execute(request));
     }
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

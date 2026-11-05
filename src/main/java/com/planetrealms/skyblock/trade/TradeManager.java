@@ -1,5 +1,7 @@
 package com.planetrealms.skyblock.trade;
 
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.communication.trade.PlayerTradeCancelRequest;
@@ -45,6 +47,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class TradeManager extends DataMapManager<UUID, Trade> {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Getter
@@ -127,11 +131,11 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                                                long money, boolean accepted) {
         final var request = new PlayerTradeMutationRequest(trade.getTradeId(), playerId, mutation,
                 item, itemId, money, accepted, trade.getRevision());
-        return INSTANCE.getCommunicator().requestProxy(request)
+        return requestExecutor.requestProxy(request)
                 .thenApply(snapshot -> {
                     if (snapshot == null)
                         return false;
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> this.applySnapshot(snapshot)));
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> this.applySnapshot(snapshot)));
                     return snapshot.accepted();
                 }).exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -154,7 +158,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                 new ProtocolTradeItem(item.uniqueId(), ItemStackUtils.toNBTString(item.itemStack())),
                 null, 0, false).thenApply(success -> {
             if (!success)
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                         this.refundEscrowItem(playerId, item.uniqueId())));
             return success;
         });
@@ -164,7 +168,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         return this.mutate(trade, playerId, TradeMutation.REMOVE_ITEM, null,
                 item.uniqueId(), 0, false).thenApply(success -> {
             if (success)
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
+                taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                         this.refundEscrowItem(playerId, item.uniqueId())));
             return success;
         });
@@ -183,7 +187,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         return this.mutate(trade, playerId, TradeMutation.SET_MONEY, null, null, moneyOffer, false)
                 .thenApply(success -> {
                     if (!success)
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                        taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                             if (this.escrows.get(playerId) == escrow) {
                                 this.moveEscrowMoney(playerId, escrow.money, previous);
                                 escrow.money = previous;
@@ -210,7 +214,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     }
 
     public CompletableFuture<Boolean> cancelTrade(Trade trade, UUID playerId) {
-        return INSTANCE.getCommunicator().requestProxy(
+        return requestExecutor.requestProxy(
                         new PlayerTradeCancelRequest(trade.getTradeId(), playerId))
                 .thenApply(Boolean.TRUE::equals)
                 .exceptionally(ex -> {
@@ -301,7 +305,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         if (paid != null && trade.getTradeInstances().values().stream()
                 .filter(participant -> participant.getInfo().playerServer().equals(INSTANCE.getServerId()))
                 .allMatch(participant -> paid.contains(participant.getInfo().playerId()))) {
-            INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3L, _ -> {
+            taskScheduler.schedule(Tasks.later(INSTANCE, 3L, _ -> {
                 this.remove(tradeId);
                 this.settledPlayers.remove(tradeId);
             }));
@@ -338,7 +342,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             return;
         }
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final PRPlayer offline = this.playerManager.get(playerId, false);
             if (offline == null) {
                 DEBUG_LOGGER.error(

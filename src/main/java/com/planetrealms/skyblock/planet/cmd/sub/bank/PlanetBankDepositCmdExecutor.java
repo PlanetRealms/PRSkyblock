@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.bank.PlanetPlayerBankDepositRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -36,6 +37,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -102,7 +104,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                     }
 
                                     final BackendCommunicator communicator = INSTANCE.getCommunicator();
-                                    communicator.forward(server, new PlanetPlayerBankDepositRequest(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
+                                    REQUEST_EXECUTOR.forward(server, new PlanetPlayerBankDepositRequest(planetId, sender.getUniqueId(), amount)).thenAccept(depositSuccess -> {
                                         if (!Boolean.TRUE.equals(depositSuccess)) {
                                             DEBUG_LOGGER.error(
                                                     DebugSourceImpl.PLANET_INSTANCE,

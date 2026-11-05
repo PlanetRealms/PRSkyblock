@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.upgrade.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
@@ -45,6 +46,7 @@ import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.run
 import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final StaticPane staticPane;
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -297,7 +299,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                             return null;
                                         }),
                         (server, _) ->
-                                communicator.forward(server, new PlanetPlayerUpgradeRequest(
+                                this.requestExecutor.forward(server, new PlanetPlayerUpgradeRequest(
                                                         planetId,
                                                         playerId,
                                                         upgrade

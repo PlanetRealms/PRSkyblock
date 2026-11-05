@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.auction_house;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.data.DataMapManager;
 import com.planetrealms.protocol.auction.ProtocolAuctionItem;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -29,6 +30,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final Map<UUID, AuctionHouseItem> expiredItems = new ConcurrentHashMap<>();
 
     public AuctionHouseCache() {
@@ -81,7 +83,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> addItem(AuctionHouseItem item) {
-        return INSTANCE.getCommunicator()
+        return requestExecutor
                 .requestProxy(new AuctionListingCreateRequest(item.toProtocol()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -94,7 +96,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> removeItem(AuctionHouseItem item) {
-        return INSTANCE.getCommunicator().requestProxy(
+        return requestExecutor.requestProxy(
                         new AuctionListingRemoveRequest(item.getAuctionId(), item.getSellerId())
                 )
                 .exceptionally(ex -> {
@@ -105,7 +107,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
     }
 
     public CompletableFuture<Boolean> purchaseItem(AuctionHouseItem item, UUID buyerId) {
-        return INSTANCE.getCommunicator().requestProxy(
+        return requestExecutor.requestProxy(
                 new AuctionListingPurchaseRequest(item.getAuctionId(), buyerId)
         );
     }
@@ -118,7 +120,7 @@ public class AuctionHouseCache extends DataMapManager<UUID, AuctionHouseItem> {
         if (auctionIds.isEmpty())
             return CompletableFuture.completedFuture(Set.of());
 
-        return INSTANCE.getCommunicator().requestProxy(
+        return requestExecutor.requestProxy(
                         new AuctionExpiredItemsClaimRequest(sellerId, List.copyOf(auctionIds))
                 )
                 .handle((result, ex) -> {

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.cmd;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -26,6 +27,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
 public class AdminPurgeCommand extends PaperUsageCommandTree {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
@@ -118,7 +120,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private boolean purgeOwnedPlanet(@NotNull UUID planetId) {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
-            final Boolean result = INSTANCE.getCommunicator()
+            final Boolean result = requestExecutor
                     .forward(host, new PlanetPurgeRequest(planetId))
                     .join();
             return Boolean.TRUE.equals(result);
@@ -129,7 +131,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private boolean purgeOtherPlanetMembership(@NotNull UUID planetId, @NotNull UUID playerId) {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
-            final Boolean result = INSTANCE.getCommunicator()
+            final Boolean result = requestExecutor
                     .forward(host, new PlanetMemberRemoveRequest(planetId, playerId))
                     .join();
             return Boolean.TRUE.equals(result);

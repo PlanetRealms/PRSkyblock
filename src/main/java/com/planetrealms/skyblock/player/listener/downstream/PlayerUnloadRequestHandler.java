@@ -9,7 +9,6 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
-import com.planetrealms.skyblock.server.remote.ForwardRequestExecution;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -27,7 +26,7 @@ public final class PlayerUnloadRequestHandler implements RequestHandler<PlayerUn
     public CompletableFuture<PlayerUnloadResult> handle(PlayerUnloadRequest request) {
         // RabbitMQ requests are received off the main thread. Capture Bukkit state
         // and dispatch the quit event synchronously, then persist off-thread.
-        return ForwardRequestExecution.onMainThread(() -> {
+        return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> {
             final UUID playerId = request.getPlayerId();
             final PRPlayer prPlayer = this.playerManager.getAndRemove(playerId);
             if (prPlayer == null) {

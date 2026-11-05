@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -26,6 +27,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
 public class TPOfflineCommand extends PaperUsageCommandTree {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PRSounds sounds = INSTANCE.getSounds();
@@ -69,7 +71,7 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
                                 if (serverType != ProtocolServerType.PLANETS && serverType != INSTANCE.getServerType()) {
-                                    INSTANCE.getCommunicator().requestProxy(
+                                    this.requestExecutor.requestProxy(
                                                     new PlayerRedirectRequest(sender.getUniqueId(), serverType, false)
                                             )
                                             .thenAccept(server -> {
