@@ -51,6 +51,9 @@ dependencies {
 
     compileOnly("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")
 
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.1")
+
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     // implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
