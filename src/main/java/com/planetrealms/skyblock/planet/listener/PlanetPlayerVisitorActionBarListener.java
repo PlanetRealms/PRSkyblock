@@ -27,7 +27,8 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     private void onPlayerPlanetJoin(PlayerPlanetEnterEvent event) {
-        if (!event.isAlreadyOnThePlanet()) return;
+        // Re-entering the same world must not register another visitor action bar.
+        if (event.isAlreadyOnThePlanet()) return;
 
         final PRPlayer player = event.getPlayer();
         final var bukkitPlayer = player.getOnlinePlayer();
@@ -36,8 +37,6 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
         final PlanetInstance planetInstance = event.getPlanetInstance();
 
         final PlanetData planetData = planetInstance.getPlanetData();
-        planetData.addPlayerToWorld(bukkitPlayer);
-
         // don't send action bar to planet members
         if (planetData.isMember(player.getPlayerId(), true))
             return;

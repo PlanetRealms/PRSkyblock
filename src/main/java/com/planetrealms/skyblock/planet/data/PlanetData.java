@@ -295,13 +295,13 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     public void addPlayerToWorld(Player player) {
-        this.playersInWorld.add(player);
-        this.postRemoteChange();
+        if (this.playersInWorld.add(player))
+            this.postRemoteChange();
     }
 
     public void removePlayerFromWorld(Player player) {
-        this.playersInWorld.remove(player);
-        this.postRemoteChange();
+        if (this.playersInWorld.remove(player))
+            this.postRemoteChange();
     }
 
     public boolean hasPlayersInWorld() {
