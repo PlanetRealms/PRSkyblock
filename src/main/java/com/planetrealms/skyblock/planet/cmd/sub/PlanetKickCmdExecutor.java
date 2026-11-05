@@ -12,8 +12,6 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
-import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetMemberKickRequest;
-import com.planetrealms.skyblock.planet.remote.listener.player.member.PlanetMemberKickRequestHandler;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -89,7 +87,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                                 planetData
                         );
 
-                        handlePlayerKick(
+                        INSTANCE.getPlanetMemberKickService().handlePlayerKick(
                                 planetId,
                                 targetId,
                                 senderId,
@@ -100,15 +98,12 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
-                        INSTANCE.getCommunicator().forward(server, new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLANET))
-                                .exceptionally(ex -> {
-                                    DEBUG_LOGGER.error(
-                                            DebugSourceImpl.PLANET_INSTANCE,
-                                            "Failed to process PlanetMemberKickRequest for planet: " + planetId + ", target: " + targetId,
-                                            ex
-                                    );
-                                    return null;
-                                });
+                        INSTANCE.getPlanetMemberKickService().kickOnPlanetOwner(
+                                server,
+                                planetId,
+                                senderId,
+                                targetId
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500),
                     true
@@ -138,139 +133,4 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifySenderAboutPlayerKick(@NotNull UUID senderId,
-                                                   @NotNull UUID planetId,
-                                                   @NotNull UUID playerId) {
-        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
-
-        PLAYER_MANAGER.sendMessageToProxyPlayers(
-                Set.of(senderId),
-                ColorUtils.color(
-                        PRMessages.PLANET_KICK_SUCCESS.get(),
-                        Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId)),
-                        Placeholder.parsed("player", targetName)
-                )
-        );
-        PLAYER_MANAGER.sendSoundToProxyPlayers(
-                Set.of(senderId),
-                SOUNDS.get("planet-kick-success")
-        );
-    }
-
-    private static void notifyMembersAboutPlayerKick(
-            @NotNull Set<UUID> members,
-            @Nullable UUID callerId,
-            @NotNull String targetName
-    ) {
-        final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
-
-        final Component msg = ColorUtils.color(
-                PRMessages.PLANET_KICK_NOTIFY_MEMBERS.get(),
-                Placeholder.parsed("player", senderName),
-                Placeholder.parsed("kicked_player", targetName)
-        );
-        final String sound = "planet-kick-notify-members";
-
-        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
-
-        addDeferredMessageToOfflineMembers(
-                members,
-                msg,
-                sound,
-                null,
-                "planet_kick",
-                Map.of()
-        );
-    }
-
-    public static void notifyKickedPlayerAboutKick(
-            @NotNull UUID playerId,
-            @NotNull UUID planetId
-    ) {
-        final Component msg = ColorUtils.color(
-                PRMessages.PLANET_KICK_SUCCESS_MEMBER.get(),
-                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
-        );
-        final String sound = "planet-kick-success-member";
-
-        if (PLAYER_MANAGER.isOnline(playerId)) {
-            PLAYER_MANAGER.sendMessageToProxyPlayers(
-                    Set.of(playerId),
-                    msg
-            );
-            PLAYER_MANAGER.sendSoundToProxyPlayers(
-                    Set.of(playerId),
-                    SOUNDS.get(sound)
-            );
-        } else {
-            addDeferredMessageToOfflineMembers(
-                    Set.of(playerId),
-                    msg,
-                    sound,
-                    null,
-                    "planet_kick",
-                    Map.of()
-            );
-        }
-    }
-
-    private static void notifyEveryoneAboutPlayerKick(
-            @NotNull UUID planetId,
-            @Nullable UUID playerId,
-            @NotNull UUID targetId,
-            @NotNull String targetName,
-            @NotNull Set<UUID> members
-    ) {
-        if (playerId != null)
-            notifySenderAboutPlayerKick(playerId, planetId, targetId);
-
-        notifyKickedPlayerAboutKick(
-                targetId,
-                planetId
-        );
-        notifyMembersAboutPlayerKick(
-                members,
-                playerId,
-                targetName
-        );
-
-        TELEPORT_MANAGER.teleportPlayerAwayFromPlanet(targetId, planetId);
-        closeMemberSettingsGUI(planetId, targetId);
-    }
-
-    public static void handlePlayerKick(
-            @NotNull UUID planetId,
-            @NotNull UUID targetId,
-            @Nullable UUID senderId,
-            @NotNull Set<UUID> members
-    ) {
-        final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
-        if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
-            new PlanetMemberKickRequestHandler().handle(new PlanetMemberKickRequest(planetId, senderId, targetId, PlanetMemberKickRequest.HandlingType.PLAYER));
-        else
-            INSTANCE.getBackendRequestExecutor().forwardBoolean(
-                targetPlayerServer,
-                new PlanetMemberKickRequest(
-                        planetId,
-                        senderId,
-                        targetId,
-                        PlanetMemberKickRequest.HandlingType.PLAYER
-                ),
-                DebugSourceImpl.PLANET_INSTANCE,
-                "player-side planet kick for " + targetId + " from " + planetId
-        );
-
-        // new set cuz I need it to be modifiable
-        final Set<UUID> filteredMembers = new HashSet<>(members);
-        filteredMembers.remove(targetId);
-
-        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
-        notifyEveryoneAboutPlayerKick(
-                planetId,
-                senderId,
-                targetId,
-                targetName,
-                filteredMembers
-        );
-    }
 }

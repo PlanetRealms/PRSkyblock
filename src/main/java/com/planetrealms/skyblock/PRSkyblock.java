@@ -64,6 +64,7 @@ import com.planetrealms.skyblock.planet.tag.PlanetTagService;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.invite.PlanetInviteService;
 import com.planetrealms.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
+import com.planetrealms.skyblock.planet.member.PlanetMemberKickService;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStatsCodec;
 import com.planetrealms.skyblock.planet.remote.ForwardPlanetManager;
@@ -169,6 +170,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetWorldManager planetWorldManager;
     private PlanetSettingsConfigManager planetSettingsConfigManager;
     private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
+    private PlanetMemberKickService planetMemberKickService;
     private PlanetDataManager planetDataManager;
     private PlanetTagService planetTagService;
     private PlanetInvitesManager planetInvitesManager;
@@ -439,6 +441,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
         this.playerTeleportManager = new PlayerTeleportManager(this);
+        this.planetMemberKickService = new PlanetMemberKickService(this);
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
