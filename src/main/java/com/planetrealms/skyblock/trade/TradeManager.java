@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.trade.remote.RemoteItemStack;
 import com.planetrealms.skyblock.trade.remote.event.*;
 import com.planetrealms.toolkit.utils.ItemStackUtils;
@@ -205,6 +206,15 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     }
 
     public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
+        final PRPlayer prPlayer = this.playerManager.get(player);
+        if (prPlayer == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_TRADE,
+                    "Cannot deliver trade items: player data is not loaded for " + player.getUniqueId()
+            );
+            return;
+        }
+
         items.forEach(remoteItemStack -> {
             final ItemStack itemStack = remoteItemStack.itemStack();
             if (notify) {
@@ -217,12 +227,11 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                 ));
             }
 
-            final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
-            if (!unAdded.isEmpty()) {
-                final PRPlayer prPlayer = this.playerManager.get(player);
-                prPlayer.addLostItems(unAdded);
-            }
         });
+
+        PlayerItemDelivery.deliver(prPlayer, items.stream()
+                .map(RemoteItemStack::itemStack)
+                .toList());
 
         if (moneyOffer > 0)
             player.sendMessage(ColorUtils.color(
