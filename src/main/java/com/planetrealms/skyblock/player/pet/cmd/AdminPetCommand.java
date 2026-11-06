@@ -7,6 +7,8 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.pet.cmd.arg.*;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
@@ -20,7 +22,8 @@ import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketItem;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import com.planetrealms.toolkit.utils.InvUtils;
+import org.bukkit.command.CommandSender;
+import java.util.List;
 import net.kyori.adventure.identity.Identity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -49,12 +52,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                             .thenAccept(pet -> taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                                                 final ItemStack itemStack = pet.getItem();
 
-                                                if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                                    sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                                    return;
-                                                }
-
-                                                player.getInventory().addItem(itemStack);
+                                                if (!this.giveItem(sender, player, itemStack)) return;
                                                 sender.sendMessage(ColorUtils.color("<green>Gave " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
                                             })))
                                             .exceptionally(throwable -> {
@@ -79,13 +77,8 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     final int amount = args.getOptionalByClass(1, int.class).orElse(1);
                                     final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(amount);
 
-                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                        return;
-                                    }
-
-                                    player.getInventory().addItem(itemStack);
-                                    sender.sendMessage(ColorUtils.color("<green>Gave 1 Pet Egg to " + player.getName() + "."));
+                                    if (!this.giveItem(sender, player, itemStack)) return;
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " Pet Egg(s) to " + player.getName() + "."));
                                 })
                 )
                 .thenNestedWithUsage(
@@ -103,11 +96,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     final int amount = args.getOptionalByClass(3, int.class).orElse(1);
 
                                     final ItemStack itemStack = skinItem.getItemStack(petSkin, amount);
-                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                        return;
-                                    }
-                                    player.getInventory().addItem(itemStack);
+                                    if (!this.giveItem(sender, player, itemStack)) return;
                                     sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + skinItem.getDisplayName() + " to " + player.getName() + "."));
                                 })
                 )
@@ -126,11 +115,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     final ItemStack itemStack = PetSkinShardItem.getItem(skinShardConfig);
                                     itemStack.setAmount(amount);
 
-                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                        return;
-                                    }
-                                    player.getInventory().addItem(itemStack);
+                                    if (!this.giveItem(sender, player, itemStack)) return;
                                     sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + skinShardConfig.id() + " to " + player.getName() + "."));
                                 })
                 )
@@ -148,11 +133,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                             .thenAccept(socket -> {
                                                 final ItemStack itemStack = PetSkinSocketItem.getItem(socket);
                                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                                        return;
-                                                    }
-                                                    player.getInventory().addItem(itemStack);
+                                                    if (!this.giveItem(sender, player, itemStack)) return;
                                                     sender.sendMessage(ColorUtils.color("<green>Gave " + socketConfig.id() + " to " + player.getName() + "."));
                                                 }));
                                             })
@@ -167,5 +148,16 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                             });
                                 })
                 );
+    }
+
+    private boolean giveItem(CommandSender sender, Player player, ItemStack item) {
+        final PRPlayer recipient = INSTANCE.getPlayerManager().get(player);
+        if (recipient == null) {
+            sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + player.getName() + "."));
+            return false;
+        }
+
+        PlayerItemDelivery.deliver(recipient, List.of(item));
+        return true;
     }
 }
