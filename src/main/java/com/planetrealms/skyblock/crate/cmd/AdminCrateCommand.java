@@ -246,11 +246,8 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
     }
 
     private void reload(CommandSender sender, CommandArguments args) {
-        final boolean loaded = this.crateConfigManager.loadFilesAction();
+        this.crateConfigManager.reload();
         INSTANCE.getCrateModelManager().reload();
-        sender.sendMessage(ColorUtils.color(loaded
-                ? "<green>Crate configs reloaded."
-                : "<red>Some crate configs failed to load. Check the console."
-        ));
+        sender.sendMessage(ColorUtils.color("<green>Crate configs reloaded."));
     }
 }
