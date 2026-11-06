@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
@@ -83,6 +84,12 @@ public class PetEggGUI extends ConfigChestGUI {
                                 return;
                             }
 
+                            final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
+                            if (prPlayer == null) {
+                                clicker.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                                return;
+                            }
+
                             final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
 
                             // stop listening for pet egg clicks at this point
@@ -92,8 +99,7 @@ public class PetEggGUI extends ConfigChestGUI {
                             taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
                                 petEggInstance.delete();
 
-                                final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
-                                clicker.getInventory().addItem(petItem).values().forEach(item -> prPlayer.addLostItems(List.of(item)));
+                                PlayerItemDelivery.deliver(prPlayer, List.of(petItem));
 
                                 clicker.sendMessage(ColorUtils.color(
                                         PRMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
@@ -112,13 +118,14 @@ public class PetEggGUI extends ConfigChestGUI {
                 event.setCancelled(true);
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                petEggInstance.delete();
-
-                final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(1);
-                if (!clicker.getInventory().addItem(itemStack).isEmpty()) {
-                    clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
-                    sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                final PRPlayer prPlayer = playerManager.get(clicker);
+                if (prPlayer == null) {
+                    clicker.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                    return;
                 }
+
+                petEggInstance.delete();
+                PlayerItemDelivery.deliver(prPlayer, List.of(PetConfig.Egg.ITEM.get().getItemStack(1)));
             }));
         });
 
