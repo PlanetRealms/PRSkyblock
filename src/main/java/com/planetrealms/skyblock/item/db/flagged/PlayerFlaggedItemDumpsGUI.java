@@ -10,6 +10,8 @@ import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.item.db.TrackedItemStatus;
 import com.planetrealms.skyblock.item.db.TrackedItemsDB;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -94,13 +96,22 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
                                         ));
                                         return;
                                     }
+
+                                    final PRPlayer recipient = plugin.getPlayerManager().get(returnPlayer);
+                                    if (recipient == null) {
+                                        viewer.sendMessage(ColorUtils.color(
+                                                "<red>Player data is not loaded for " + returnPlayer.getName() + "."
+                                        ));
+                                        return;
+                                    }
+
                                     taskScheduler.schedule(Tasks.async(plugin, _ -> {
                                         
                                         itemDumpsDB.deleteSync(dump);
                                         trackedItemsDB.updateStatusSync(dump.getTrackedItemId(), TrackedItemStatus.ACTIVE);
                                         
                                         taskScheduler.schedule(Tasks.sync(plugin, _ -> {
-                                            returnPlayer.getInventory().addItem(dump.getItemStack());
+                                            PlayerItemDelivery.deliver(recipient, List.of(dump.getItemStack()));
                                             viewer.sendMessage(ColorUtils.color(
                                                     "<green>Item returned to player <player> and removed from the database.",
                                                     Placeholder.parsed("player", returnPlayer.getName())
