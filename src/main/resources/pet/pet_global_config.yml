@@ -116,11 +116,11 @@ egg:
           - "<gray>to start hatching"
   hologram:
     hatching:
-      - "<gold><bold>Hatching Egg"
+      - "<gold><bold>Hatching <tier> Egg"
       - "<white>Time Left: <yellow><time>"
     hatching-booster: "<green>Hatch Speed: +<bonus>%"
     ready:
-      - "<gold><bold>Hatched Egg"
+      - "<gold><bold>Hatched <tier> Egg"
       - "<green>Click to hatch!"
 
 pet:

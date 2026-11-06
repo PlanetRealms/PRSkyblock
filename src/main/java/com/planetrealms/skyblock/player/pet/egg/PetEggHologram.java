@@ -34,6 +34,8 @@ public class PetEggHologram extends Hologram {
     }
 
     private List<TextLine> getNewLines() {
+        final String tierId = this.petEggInstance.getPetEgg().getTierId();
+        final String tierName = Character.toUpperCase(tierId.charAt(0)) + tierId.substring(1);
         final List<String> hatchingLines = new ArrayList<>(PetConfig.Egg.Hologram.HATCHING.get());
         final float hatchSpeed = this.petEggInstance.getPetEgg().getHatchSpeedMultiplier();
         if (hatchSpeed > 1.0f) {
@@ -54,7 +56,8 @@ public class PetEggHologram extends Hologram {
                     .map(str -> new TextLine(
                                     this,
                                     player -> ColorUtils.toColoredLegacy(
-                                            str.replace("<time>", TimeUtils.formatTime(timeLeftSec))
+                                            str.replace("<tier>", tierName)
+                                                    .replace("<time>", TimeUtils.formatTime(timeLeftSec))
                                     )
                             ).yOffset(offsetCounter.getAndAdd(-0.25))
                     )
@@ -64,7 +67,7 @@ public class PetEggHologram extends Hologram {
             return readyLines.stream()
                     .map(str -> new TextLine(
                                     this,
-                                    player -> ColorUtils.toColoredLegacy(str)
+                                    player -> ColorUtils.toColoredLegacy(str.replace("<tier>", tierName))
                             ).yOffset(offsetCounter.getAndAdd(-0.25))
                     )
                     .toList();
