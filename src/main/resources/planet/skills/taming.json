@@ -1,0 +1,321 @@
+{
+  "skillType": "TAMING",
+  "item": {
+    "material": "BONE",
+    "display": "<yellow><bold>Taming"
+  },
+  "subtypeConfigs": {
+    "WOLF": {
+      "points": 4,
+      "item": {
+        "material": "BONE",
+        "display": "<yellow><bold>Wolf",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "CAT": {
+      "points": 4,
+      "item": {
+        "material": "COD",
+        "display": "<yellow><bold>Cat",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "PARROT": {
+      "points": 4,
+      "item": {
+        "material": "FEATHER",
+        "display": "<yellow><bold>Parrot",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "HORSE": {
+      "points": 5,
+      "item": {
+        "material": "SADDLE",
+        "display": "<yellow><bold>Horse",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "DONKEY": {
+      "points": 5,
+      "item": {
+        "material": "SADDLE",
+        "display": "<yellow><bold>Donkey",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "MULE": {
+      "points": 5,
+      "item": {
+        "material": "SADDLE",
+        "display": "<yellow><bold>Mule",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "LLAMA": {
+      "points": 5,
+      "item": {
+        "material": "LEAD",
+        "display": "<yellow><bold>Llama",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "TRADER_LLAMA": {
+      "points": 5,
+      "item": {
+        "material": "LEAD",
+        "display": "<yellow><bold>Trader Llama",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    }
+  }
+}

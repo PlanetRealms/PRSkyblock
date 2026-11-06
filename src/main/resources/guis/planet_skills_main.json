@@ -14,32 +14,53 @@
     }
   },
   "items": {
-    "farming": {
-      "slot": 23,
-      "itemBuilder": {
-        "material": "WHEAT_SEEDS",
-        "display": "<yellow><bold>Farming"
-      }
-    },
-    "slaying": {
-      "slot": 21,
-      "itemBuilder": {
-        "material": "DIAMOND_SWORD",
-        "display": "<yellow><bold>Slaying"
-      }
-    },
     "mining": {
-      "slot": 20,
+      "slot": 19,
       "itemBuilder": {
         "material": "DIAMOND_PICKAXE",
         "display": "<yellow><bold>Mining"
       }
     },
     "fishing": {
-      "slot": 24,
+      "slot": 20,
       "itemBuilder": {
         "material": "FISHING_ROD",
         "display": "<yellow><bold>Fishing"
+      }
+    },
+    "farming": {
+      "slot": 21,
+      "itemBuilder": {
+        "material": "DIAMOND_HOE",
+        "display": "<yellow><bold>Farming"
+      }
+    },
+    "hunting": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "DIAMOND_SWORD",
+        "display": "<yellow><bold>Hunting"
+      }
+    },
+    "smelting": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "BLAST_FURNACE",
+        "display": "<yellow><bold>Smelting"
+      }
+    },
+    "taming": {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "BONE",
+        "display": "<yellow><bold>Taming"
+      }
+    },
+    "woodcutting": {
+      "slot": 25,
+      "itemBuilder": {
+        "material": "DIAMOND_AXE",
+        "display": "<yellow><bold>Woodcutting"
       }
     }
   }

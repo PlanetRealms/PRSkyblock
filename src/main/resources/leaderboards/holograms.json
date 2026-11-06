@@ -4,16 +4,22 @@
     "pages": [
       "PLANET_TOTAL_POINTS",
       "PLANET_MINING",
+      "PLANET_FISHING",
       "PLANET_FARMING",
-      "PLANET_SLAYING",
-      "PLANET_FISHING"
+      "PLANET_HUNTING",
+      "PLANET_SMELTING",
+      "PLANET_TAMING",
+      "PLANET_WOODCUTTING"
     ],
     "pageNames": {
       "PLANET_TOTAL_POINTS": "Total Points",
       "PLANET_MINING": "Mining",
+      "PLANET_FISHING": "Fishing",
       "PLANET_FARMING": "Farming",
-      "PLANET_SLAYING": "Slaying",
-      "PLANET_FISHING": "Fishing"
+      "PLANET_HUNTING": "Hunting",
+      "PLANET_SMELTING": "Smelting",
+      "PLANET_TAMING": "Taming",
+      "PLANET_WOODCUTTING": "Woodcutting"
     },
     "lines": [
       "<gold><bold>Top Planets</bold>",

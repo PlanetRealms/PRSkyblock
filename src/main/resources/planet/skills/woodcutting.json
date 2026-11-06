@@ -1,15 +1,15 @@
 {
-  "skillType": "SLAYING",
+  "skillType": "WOODCUTTING",
   "item": {
-    "material": "DIAMOND_SWORD",
-    "display": "<yellow><bold>Slaying"
+    "material": "DIAMOND_AXE",
+    "display": "<yellow><bold>Woodcutting"
   },
   "subtypeConfigs": {
-    "CHICKEN": {
+    "OAK_LOG": {
       "points": 1,
       "item": {
-        "material": "FEATHER",
-        "display": "<yellow><bold>Chicken",
+        "material": "OAK_LOG",
+        "display": "<yellow><bold>Oak Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -44,11 +44,11 @@
         }
       }
     },
-    "COW": {
+    "SPRUCE_LOG": {
       "points": 1,
       "item": {
-        "material": "LEATHER",
-        "display": "<yellow><bold>Cow",
+        "material": "SPRUCE_LOG",
+        "display": "<yellow><bold>Spruce Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -83,11 +83,11 @@
         }
       }
     },
-    "PIG": {
-      "points": 3,
+    "BIRCH_LOG": {
+      "points": 1,
       "item": {
-        "material": "PORKCHOP",
-        "display": "<yellow><bold>Pig",
+        "material": "BIRCH_LOG",
+        "display": "<yellow><bold>Birch Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -122,11 +122,11 @@
         }
       }
     },
-    "SKELETON": {
-      "points": 5,
+    "JUNGLE_LOG": {
+      "points": 1,
       "item": {
-        "material": "BONE",
-        "display": "<yellow><bold>Skeleton",
+        "material": "JUNGLE_LOG",
+        "display": "<yellow><bold>Jungle Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -161,11 +161,11 @@
         }
       }
     },
-    "SPIDER": {
-      "points": 7,
+    "ACACIA_LOG": {
+      "points": 1,
       "item": {
-        "material": "SPIDER_EYE",
-        "display": "<yellow><bold>Spider",
+        "material": "ACACIA_LOG",
+        "display": "<yellow><bold>Acacia Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -200,11 +200,11 @@
         }
       }
     },
-    "ZOMBIE": {
-      "points": 9,
+    "DARK_OAK_LOG": {
+      "points": 1,
       "item": {
-        "material": "ROTTEN_FLESH",
-        "display": "<yellow><bold>Zombie",
+        "material": "DARK_OAK_LOG",
+        "display": "<yellow><bold>Dark Oak Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -239,11 +239,11 @@
         }
       }
     },
-    "CAVE_SPIDER": {
-      "points": 11,
+    "MANGROVE_LOG": {
+      "points": 1,
       "item": {
-        "material": "CAVE_SPIDER_SPAWN_EGG",
-        "display": "<yellow><bold>Cave Spider",
+        "material": "MANGROVE_LOG",
+        "display": "<yellow><bold>Mangrove Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -278,11 +278,11 @@
         }
       }
     },
-    "BLAZE": {
-      "points": 13,
+    "CHERRY_LOG": {
+      "points": 1,
       "item": {
-        "material": "BLAZE_ROD",
-        "display": "<yellow><bold>Blaze",
+        "material": "CHERRY_LOG",
+        "display": "<yellow><bold>Cherry Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -317,11 +317,11 @@
         }
       }
     },
-    "WITHER_SKELETON": {
-      "points": 15,
+    "PALE_OAK_LOG": {
+      "points": 1,
       "item": {
-        "material": "COAL",
-        "display": "<yellow><bold>Wither Skeleton",
+        "material": "PALE_OAK_LOG",
+        "display": "<yellow><bold>Pale Oak Log",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -356,11 +356,11 @@
         }
       }
     },
-    "BREEZE": {
-      "points": 17,
+    "CRIMSON_STEM": {
+      "points": 1,
       "item": {
-        "material": "BREEZE_ROD",
-        "display": "<yellow><bold>Breeze",
+        "material": "CRIMSON_STEM",
+        "display": "<yellow><bold>Crimson Stem",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
@@ -395,50 +395,11 @@
         }
       }
     },
-    "GUARDIAN": {
-      "points": 19,
+    "WARPED_STEM": {
+      "points": 1,
       "item": {
-        "material": "PRISMARINE_SHARD",
-        "display": "<yellow><bold>Guardian",
-        "lore": [
-          "<gray>Collected: <count>/<next_amount> (<points> Points)",
-          "<gray>Level: <level>",
-          "",
-          "<gray><bar>"
-        ]
-      },
-      "levels": {
-        "1": {
-          "points": 0,
-          "actions": []
-        },
-        "2": {
-          "points": 25,
-          "actions": []
-        },
-        "3": {
-          "points": 50,
-          "actions": []
-        },
-        "4": {
-          "points": 75,
-          "actions": []
-        },
-        "5": {
-          "points": 100,
-          "actions": []
-        },
-        "6": {
-          "points": 125,
-          "actions": []
-        }
-      }
-    },
-    "GLOW_SQUID": {
-      "points": 21,
-      "item": {
-        "material": "GLOW_INK_SAC",
-        "display": "<yellow><bold>Glow Squid",
+        "material": "WARPED_STEM",
+        "display": "<yellow><bold>Warped Stem",
         "lore": [
           "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
