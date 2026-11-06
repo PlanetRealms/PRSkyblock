@@ -264,7 +264,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         DEBUG_LOGGER.setUnexpectedErrorMessage(PRMessages.UNEXPECTED_ERROR.get());
         DEBUG_LOGGER.setUnexpectedErrorSound(INSTANCE.getSounds().get("unexpected-error"));
 
-        CommandAPI.unregister("msg");
+        this.unregisterVanillaCmds();
 
         this.loadData();
 
@@ -561,6 +561,12 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     public void unregisterListener(@NotNull Listener listener) {
         this.listeners.remove(listener);
         HandlerList.unregisterAll(listener);
+    }
+
+    private void unregisterVanillaCmds() {
+        CommandAPI.unregister("msg");
+        CommandAPI.unregister("msg");
+        CommandAPI.unregister("tp");
     }
 
     private void loadData() {
