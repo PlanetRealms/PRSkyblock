@@ -1,6 +1,8 @@
 package com.planetrealms.skyblock.crate;
 
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateReward;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -12,10 +14,13 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
@@ -51,6 +56,7 @@ public class CrateOpeningService {
         int shards = prPlayer.getCrateShards(crate.id());
         final int[] results = new int[count];
         final List<ItemStack> prizeItems = new ArrayList<>();
+        final List<CrateReward> actionRewards = new ArrayList<>();
         // TODO: Remove these player-facing shard debug messages after testing.
         final List<String> debugMessages = new ArrayList<>();
 
@@ -75,13 +81,20 @@ public class CrateOpeningService {
             results[lane] = winner;
             final CrateReward reward = rewards.get(winner);
             final ItemStack[] items = reward.getItems();
-            if (items == null || items.length == 0) {
-                player.sendMessage(ColorUtils.color("<red>Crate reward " + reward.getId() + " has no saved items."));
+            final boolean hasItems = items != null && Arrays.stream(items)
+                    .anyMatch(item -> item != null && !item.isEmpty());
+            if (!hasItems && reward.getActions().isEmpty()) {
+                player.sendMessage(ColorUtils.color(
+                        "<red>Crate reward " + reward.getId() + " has neither saved items nor actions."
+                ));
                 return null;
             }
-            for (final ItemStack item : items)
-                if (item != null && !item.isEmpty())
-                    prizeItems.add(item.clone());
+            if (hasItems)
+                for (final ItemStack item : items)
+                    if (item != null && !item.isEmpty())
+                        prizeItems.add(item.clone());
+            if (!reward.getActions().isEmpty())
+                actionRewards.add(reward);
 
             if (reward.isUniqueUntilComplete())
                 collected.add(reward.getId());
@@ -117,6 +130,34 @@ public class CrateOpeningService {
         if (!prizeItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
 
+        for (final CrateReward reward : actionRewards) {
+            final HashMap<String, String> placeholders = new HashMap<>();
+            placeholders.put("<crate_id>", crate.id());
+            placeholders.put("<reward_id>", reward.getId());
+
+            INSTANCE.getCustomActionManager().runActionAsync(
+                    new PlayerActionContext(prPlayer),
+                    reward.getActions(),
+                    placeholders,
+                    false
+            ).whenComplete((success, error) -> {
+                if (error != null)
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CUSTOM_ACTION,
+                            player,
+                            "Failed to run actions for crate reward " + crate.id() + "/" + reward.getId(),
+                            error
+                    );
+                else if (!success)
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CUSTOM_ACTION,
+                            player,
+                            "Actions failed for crate reward " + crate.id() + "/" + reward.getId()
+                    );
+            });
+        }
+
+        INSTANCE.getCrateModelManager().refreshHolograms(player);
         debugMessages.forEach(message -> player.sendMessage(ColorUtils.color(message)));
         return results;
     }
