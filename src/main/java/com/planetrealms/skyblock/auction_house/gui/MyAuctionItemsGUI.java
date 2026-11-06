@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListing
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.pane.PaginatedMaskPane;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -124,7 +125,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                             ));
-                            player.getInventory().addItem(item.getItemStack());
+                            PlayerItemDelivery.deliver(this.player, List.of(item.getItemStack()));
                             player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
                             INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
                             return;
