@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.booster.cmd;
 import com.planetrealms.commandapi.arguments.*;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.booster.Booster;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @PRCommand
 public class AdminBoosterCommand extends PaperUsageCommandTree {
@@ -147,7 +149,11 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
             final PRPlayer recipient = this.playerManager.get(player);
             if (recipient == null) {
-                sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + targetName + "."));
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        player,
+                        "Player data unavailable during physical booster delivery"
+                );
                 return;
             }
             PlayerItemDelivery.deliver(recipient, List.of(itemStack));
@@ -189,7 +195,11 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
             final PRPlayer recipient = this.playerManager.get(player);
             if (recipient == null) {
-                sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + targetName + "."));
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        player,
+                        "Player data unavailable during physical booster delivery"
+                );
                 return;
             }
             PlayerItemDelivery.deliver(recipient, List.of(itemStack));
