@@ -32,7 +32,7 @@ public class CrateRewardArgument extends CustomArgument<CrateReward, String> {
             final CrateConfig crate = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
             if (crate == null) return List.of();
 
-            return crate.rewards().stream()
+            return crate.getRewards().stream()
                     .map(CrateReward::getId)
                     .toList();
         }));

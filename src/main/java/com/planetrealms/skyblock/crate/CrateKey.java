@@ -17,9 +17,9 @@ public class CrateKey {
     private static final NamespacedKey KEY = new NamespacedKey(INSTANCE, "crate_key");
 
     public ItemStack create(CrateConfig crate, int amount) {
-        final ItemStack item = crate.keyItem().builder().build();
+        final ItemStack item = crate.getKeyItem().builder().build();
         item.setAmount(amount);
-        item.editMeta(meta -> meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, crate.id()));
+        item.editMeta(meta -> meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, crate.getId()));
         return item;
     }
 

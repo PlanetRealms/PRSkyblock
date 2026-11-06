@@ -51,10 +51,10 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private boolean flashVisible = true;
 
     public CrateOpenGUI(CrateConfig crate, Player player) {
-        super(crate.gui());
+        super(crate.getGui());
 
         if (!(this.config instanceof CrateGUIConfig config))
-            throw new IllegalArgumentException("Crate GUI must use a CrateGUIConfig: " + crate.gui());
+            throw new IllegalArgumentException("Crate GUI must use a CrateGUIConfig: " + crate.getGui());
 
         this.crate = crate;
         this.guiConfig = config;
@@ -65,7 +65,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.reelPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
         this.controlsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
-        this.addResolver(Placeholder.parsed("crate", crate.displayName()));
+        this.addResolver(Placeholder.parsed("crate", crate.getDisplayName()));
         this.addShardResolvers(player);
         this.initialize();
     }
@@ -157,7 +157,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private void drawReels() {
         this.reelPane.clear();
 
-        final List<CrateReward> rewards = this.crate.rewards();
+        final List<CrateReward> rewards = this.crate.getRewards();
         final List<Integer> columns = this.guiConfig.getReelColumns();
         final List<Integer> rows = this.guiConfig.getReelRows();
         final int startColumn = (REEL_COUNT - this.selectedCount) / 2;
@@ -179,7 +179,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     }
 
     private void resetReels() {
-        if (this.crate.rewards().isEmpty())
+        if (this.crate.getRewards().isEmpty())
             return;
 
         for (final int[] reel : this.reelItems)
@@ -189,14 +189,14 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
     private void addShardResolvers(Player player) {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.id());
+        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getId());
         this.addResolver(Placeholder.unparsed("shards", String.valueOf(shards)));
-        this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(this.crate.shardsRequired())));
+        this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(this.crate.getShardsRequired())));
     }
 
     private void refreshShardTitle(Player player) {
         this.clearResolvers();
-        this.addResolver(Placeholder.parsed("crate", this.crate.displayName()));
+        this.addResolver(Placeholder.parsed("crate", this.crate.getDisplayName()));
         this.addShardResolvers(player);
         this.updateTitle();
     }
@@ -205,7 +205,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         if (this.previewRunning)
             return;
 
-        if (this.crate.rewards().isEmpty()) {
+        if (this.crate.getRewards().isEmpty()) {
             player.sendMessage(ColorUtils.color("<red>This crate has no rewards configured."));
             return;
         }

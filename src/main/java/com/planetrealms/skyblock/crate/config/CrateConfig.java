@@ -2,6 +2,8 @@ package com.planetrealms.skyblock.crate.config;
 
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
@@ -15,18 +17,22 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
+@Getter
 @NotNullByDefault
 public final class CrateConfig {
     private String id;
     private String displayName;
     private String gui;
+    @Getter(AccessLevel.NONE)
     private List<CrateReward> rewards;
     private ConfigItemBuilder keyItem;
     private String modelId;
+    @Getter(AccessLevel.NONE)
     private List<LocationData> locations;
     private int shardsRequired;
     private @Nullable CrateHologramConfig hologram;
 
+    @Getter(AccessLevel.NONE)
     private transient volatile @Nullable Map<String, CrateReward> rewardsById;
 
     // Gson populates the config fields after instantiation.
@@ -55,41 +61,13 @@ public final class CrateConfig {
         this.hologram = hologram;
     }
 
-    public String id() {
-        return this.id;
-    }
-
-    public String displayName() {
-        return this.displayName;
-    }
-
-    public String gui() {
-        return this.gui;
-    }
-
-    public ConfigItemBuilder keyItem() {
-        return this.keyItem;
-    }
-
-    public String modelId() {
-        return this.modelId;
-    }
-
-    public int shardsRequired() {
-        return this.shardsRequired;
-    }
-
-    public @Nullable CrateHologramConfig hologram() {
-        return this.hologram;
-    }
-
     @UnmodifiableView
-    public List<CrateReward> rewards() {
+    public List<CrateReward> getRewards() {
         return Collections.unmodifiableList(this.rewards);
     }
 
     @UnmodifiableView
-    public List<LocationData> locations() {
+    public List<LocationData> getLocations() {
         return Collections.unmodifiableList(this.locations);
     }
 

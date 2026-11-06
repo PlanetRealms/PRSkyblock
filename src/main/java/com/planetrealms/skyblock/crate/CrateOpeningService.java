@@ -37,12 +37,12 @@ public class CrateOpeningService {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         if (prPlayer == null) return null;
 
-        if (CrateKey.count(player, crate.id()) < count) {
-            player.sendMessage(ColorUtils.color("<red>You need " + count + " " + crate.displayName() + " <red>keys to spin."));
+        if (CrateKey.count(player, crate.getId()) < count) {
+            player.sendMessage(ColorUtils.color("<red>You need " + count + " " + crate.getDisplayName() + " <red>keys to spin."));
             return null;
         }
 
-        final List<CrateReward> rewards = crate.rewards();
+        final List<CrateReward> rewards = crate.getRewards();
         if (rewards.isEmpty()) return null;
 
         final Set<String> collected = new HashSet<>();
@@ -50,10 +50,10 @@ public class CrateOpeningService {
                 .filter(CrateReward::isUniqueUntilComplete)
                 .toList();
         for (final CrateReward reward : rewards)
-            if (reward.isUniqueUntilComplete() && prPlayer.hasCollectedCrateReward(crate.id(), reward.getId()))
+            if (reward.isUniqueUntilComplete() && prPlayer.hasCollectedCrateReward(crate.getId(), reward.getId()))
                 collected.add(reward.getId());
 
-        int shards = prPlayer.getCrateShards(crate.id());
+        int shards = prPlayer.getCrateShards(crate.getId());
         final int[] results = new int[count];
         final List<ItemStack> prizeItems = new ArrayList<>();
         final List<CrateReward> actionRewards = new ArrayList<>();
@@ -64,7 +64,7 @@ public class CrateOpeningService {
             if (!uniqueRewards.isEmpty() && uniqueRewards.stream().allMatch(reward -> collected.contains(reward.getId())))
                 collected.clear();
 
-            final boolean guaranteed = crate.shardsRequired() > 0 && shards >= crate.shardsRequired() - 1;
+            final boolean guaranteed = crate.getShardsRequired() > 0 && shards >= crate.getShardsRequired() - 1;
             final boolean hasGuaranteed = rewards.stream().anyMatch(reward ->
                     reward.isGuaranteed() && (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId())));
 
@@ -102,13 +102,13 @@ public class CrateOpeningService {
             final int previousShards = shards;
             if (reward.isGuaranteed())
                 shards = 0;
-            else if (crate.shardsRequired() > 0)
-                shards = Math.min(crate.shardsRequired(), shards + 1);
+            else if (crate.getShardsRequired() > 0)
+                shards = Math.min(crate.getShardsRequired(), shards + 1);
 
             final int gained = reward.isGuaranteed() ? 0 : shards - previousShards;
             debugMessages.add(
                     "<gray>[Crate Debug] <yellow>Spin " + (lane + 1) + ": +" + gained
-                            + " shards, total " + shards + "/" + crate.shardsRequired()
+                            + " shards, total " + shards + "/" + crate.getShardsRequired()
             );
             if (reward.isGuaranteed())
                 debugMessages.add(
@@ -117,15 +117,15 @@ public class CrateOpeningService {
                 );
         }
 
-        if (!CrateKey.consume(player, crate.id(), count)) {
+        if (!CrateKey.consume(player, crate.getId(), count)) {
             player.sendMessage(ColorUtils.color("<red>You no longer have enough crate keys."));
             return null;
         }
 
-        prPlayer.setCrateShards(crate.id(), shards);
-        prPlayer.resetCollectedCrateRewards(crate.id());
+        prPlayer.setCrateShards(crate.getId(), shards);
+        prPlayer.resetCollectedCrateRewards(crate.getId());
         for (final String rewardId : collected)
-            prPlayer.collectCrateReward(crate.id(), rewardId);
+            prPlayer.collectCrateReward(crate.getId(), rewardId);
 
         if (!prizeItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
@@ -146,7 +146,7 @@ public class CrateOpeningService {
             return;
 
         final HashMap<String, String> placeholders = new HashMap<>();
-        placeholders.put("<crate_id>", crate.id());
+        placeholders.put("<crate_id>", crate.getId());
         placeholders.put("<reward_id>", reward.getId());
 
         INSTANCE.getCustomActionManager().runActionAsync(
@@ -159,14 +159,14 @@ public class CrateOpeningService {
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.CUSTOM_ACTION,
                         player,
-                        "Failed to run actions for crate reward " + crate.id() + "/" + reward.getId(),
+                        "Failed to run actions for crate reward " + crate.getId() + "/" + reward.getId(),
                         error
                 );
             else if (!success)
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.CUSTOM_ACTION,
                         player,
-                        "Actions failed for crate reward " + crate.id() + "/" + reward.getId()
+                        "Actions failed for crate reward " + crate.getId() + "/" + reward.getId()
                 );
         });
     }

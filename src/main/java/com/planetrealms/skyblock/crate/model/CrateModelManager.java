@@ -33,20 +33,20 @@ public class CrateModelManager {
         this.removeAll();
 
         for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
-            if (crate.modelId() == null || crate.modelId().isBlank() || crate.locations() == null)
+            if (crate.getModelId() == null || crate.getModelId().isBlank() || crate.getLocations() == null)
                 continue;
 
-            for (final LocationData location : crate.locations()) {
+            for (final LocationData location : crate.getLocations()) {
                 final World world = Bukkit.getWorld(location.worldName());
                 if (world == null) {
                     INSTANCE.getLogger().warning(
-                            "Cannot spawn crate " + crate.id() + " in unloaded world " + location.worldName()
+                            "Cannot spawn crate " + crate.getId() + " in unloaded world " + location.worldName()
                     );
                     continue;
                 }
 
                 if (this.models.values().stream().anyMatch(spawned ->
-                        spawned.crateId().equals(crate.id()) && spawned.location().equals(location)))
+                        spawned.crateId().equals(crate.getId()) && spawned.location().equals(location)))
                     continue;
 
                 final int chunkX = Math.floorDiv((int) Math.floor(location.x()), 16);
@@ -81,18 +81,18 @@ public class CrateModelManager {
         CrateHologram hologram = null;
         try {
             entity = ModelEngineAPI.createModeledEntity(mob);
-            final ActiveModel model = ModelEngineAPI.createActiveModel(crate.modelId());
+            final ActiveModel model = ModelEngineAPI.createActiveModel(crate.getModelId());
             if (model == null)
-                throw new IllegalArgumentException("Unknown ModelEngine model: " + crate.modelId());
+                throw new IllegalArgumentException("Unknown ModelEngine model: " + crate.getModelId());
 
             entity.addModel(model, true);
 
-            final CrateHologramConfig config = crate.hologram();
+            final CrateHologramConfig config = crate.getHologram();
             if (config != null && config.lines() != null && !config.lines().isEmpty()) {
                 hologram = new CrateHologram(crate, config, location);
                 hologram.show(CrateHologram.POOL);
             }
-            this.models.put(model, new SpawnedCrate(crate.id(), data, mob, model, hologram));
+            this.models.put(model, new SpawnedCrate(crate.getId(), data, mob, model, hologram));
         } catch (RuntimeException exception) {
             if (hologram != null)
                 hologram.kill();
@@ -100,7 +100,7 @@ public class CrateModelManager {
                 entity.destroy();
             mob.remove();
             ModelEngineMob.unregisterEntity(mob);
-            INSTANCE.getLogger().log(Level.SEVERE, "Failed to spawn crate model " + crate.id(), exception);
+            INSTANCE.getLogger().log(Level.SEVERE, "Failed to spawn crate model " + crate.getId(), exception);
         }
     }
 
