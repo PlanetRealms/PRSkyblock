@@ -51,6 +51,8 @@ public class CrateOpeningService {
         int shards = prPlayer.getCrateShards(crate.id());
         final int[] results = new int[count];
         final List<ItemStack> prizeItems = new ArrayList<>();
+        // TODO: Remove these player-facing shard debug messages after testing.
+        final List<String> debugMessages = new ArrayList<>();
 
         for (int lane = 0; lane < count; lane++) {
             if (!uniqueRewards.isEmpty() && uniqueRewards.stream().allMatch(reward -> collected.contains(reward.getId())))
@@ -84,10 +86,22 @@ public class CrateOpeningService {
             if (reward.isUniqueUntilComplete())
                 collected.add(reward.getId());
 
+            final int previousShards = shards;
             if (reward.isGuaranteed())
                 shards = 0;
             else if (crate.shardsRequired() > 0)
                 shards = Math.min(crate.shardsRequired(), shards + 1);
+
+            final int gained = reward.isGuaranteed() ? 0 : shards - previousShards;
+            debugMessages.add(
+                    "<gray>[Crate Debug] <yellow>Spin " + (lane + 1) + ": +" + gained
+                            + " shards, total " + shards + "/" + crate.shardsRequired()
+            );
+            if (reward.isGuaranteed())
+                debugMessages.add(
+                        "<gray>[Crate Debug] <gold>Guaranteed reward: " + reward.getId()
+                                + (guaranteed && hasGuaranteed ? " (pity triggered)" : " (natural roll)")
+                );
         }
 
         if (!CrateKey.consume(player, crate.id(), count)) {
@@ -103,6 +117,7 @@ public class CrateOpeningService {
         if (!prizeItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
 
+        debugMessages.forEach(message -> player.sendMessage(ColorUtils.color(message)));
         return results;
     }
 }
