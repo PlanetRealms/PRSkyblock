@@ -130,35 +130,45 @@ public class CrateOpeningService {
         if (!prizeItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
 
-        for (final CrateReward reward : actionRewards) {
-            final HashMap<String, String> placeholders = new HashMap<>();
-            placeholders.put("<crate_id>", crate.id());
-            placeholders.put("<reward_id>", reward.getId());
-
-            INSTANCE.getCustomActionManager().runActionAsync(
-                    new PlayerActionContext(prPlayer),
-                    reward.getActions(),
-                    placeholders,
-                    false
-            ).whenComplete((success, error) -> {
-                if (error != null)
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.CUSTOM_ACTION,
-                            player,
-                            "Failed to run actions for crate reward " + crate.id() + "/" + reward.getId(),
-                            error
-                    );
-                else if (!success)
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.CUSTOM_ACTION,
-                            player,
-                            "Actions failed for crate reward " + crate.id() + "/" + reward.getId()
-                    );
-            });
-        }
+        for (final CrateReward reward : actionRewards)
+            runRewardActions(prPlayer, crate, reward);
 
         INSTANCE.getCrateModelManager().refreshHolograms(player);
         debugMessages.forEach(message -> player.sendMessage(ColorUtils.color(message)));
         return results;
     }
+    public void runRewardActions(PRPlayer prPlayer, CrateConfig crate, CrateReward reward) {
+        if (reward.getActions().isEmpty())
+            return;
+
+        final Player player = prPlayer.getOnlinePlayer();
+        if (player == null)
+            return;
+
+        final HashMap<String, String> placeholders = new HashMap<>();
+        placeholders.put("<crate_id>", crate.id());
+        placeholders.put("<reward_id>", reward.getId());
+
+        INSTANCE.getCustomActionManager().runActionAsync(
+                new PlayerActionContext(prPlayer),
+                reward.getActions(),
+                placeholders,
+                false
+        ).whenComplete((success, error) -> {
+            if (error != null)
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.CUSTOM_ACTION,
+                        player,
+                        "Failed to run actions for crate reward " + crate.id() + "/" + reward.getId(),
+                        error
+                );
+            else if (!success)
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.CUSTOM_ACTION,
+                        player,
+                        "Actions failed for crate reward " + crate.id() + "/" + reward.getId()
+                );
+        });
+    }
+
 }
