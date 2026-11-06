@@ -26,7 +26,10 @@
       "previewItem": {
         "material": "PAPER",
         "display": "<green>Money Voucher"
-      }
+      },
+      "actions": [
+        "COMMAND:adminplayer money add <player> 5000"
+      ]
     },
     {
       "id": "booster",
@@ -49,5 +52,14 @@
   },
   "modelId": "pet_crate",
   "locations": [],
-  "shardsRequired": 20
+  "shardsRequired": 20,
+  "hologram": {
+    "height": 2.25,
+    "lineSpacing": 0.25,
+    "lines": [
+      "<crate>",
+      "<gray>Shards: <gold><shards><gray>/<yellow><shards_required>",
+      "<gray>Right-click to open"
+    ]
+  }
 }
