@@ -4,6 +4,7 @@ import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.TimeUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 public class PetEggGUI extends ConfigChestGUI {
     private final StaticPane takePane;
@@ -86,7 +88,11 @@ public class PetEggGUI extends ConfigChestGUI {
 
                             final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
                             if (prPlayer == null) {
-                                clicker.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PLAYER_DATA,
+                                        clicker,
+                                        "Player data unavailable while collecting hatched pet"
+                                );
                                 return;
                             }
 
@@ -120,7 +126,11 @@ public class PetEggGUI extends ConfigChestGUI {
 
                 final PRPlayer prPlayer = playerManager.get(clicker);
                 if (prPlayer == null) {
-                    clicker.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_DATA,
+                            clicker,
+                            "Player data unavailable while returning pet egg"
+                    );
                     return;
                 }
 
