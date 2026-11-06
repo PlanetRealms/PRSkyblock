@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.spawner.gui;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
 
@@ -55,7 +57,11 @@ public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
 
                     final PRPlayer recipient = INSTANCE.getPlayerManager().get(this.player);
                     if (recipient == null) {
-                        this.player.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                this.player,
+                                "Player data unavailable while picking up spawner"
+                        );
                         return;
                     }
 
