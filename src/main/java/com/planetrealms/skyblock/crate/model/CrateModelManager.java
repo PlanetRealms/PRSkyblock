@@ -7,7 +7,6 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Mob;
@@ -16,7 +15,9 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -24,33 +25,37 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 public class CrateModelManager {
     private final Map<ActiveModel, SpawnedCrate> models = new HashMap<>();
+    private final Set<ChunkTicket> chunkTickets = new HashSet<>();
 
     public void reload() {
         this.removeAll();
-        for (final World world : Bukkit.getWorlds())
-            this.spawnForWorld(world);
-    }
 
-    public void spawnForWorld(World world) {
-        for (final Chunk chunk : world.getLoadedChunks())
-            this.spawnForChunk(chunk);
-    }
-
-    public void spawnForChunk(Chunk chunk) {
-        final World world = chunk.getWorld();
         for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
             if (crate.modelId() == null || crate.modelId().isBlank() || crate.locations() == null)
                 continue;
 
             for (final LocationData location : crate.locations()) {
-                if (!world.getName().equals(location.worldName()) || !isInChunk(location, chunk))
+                final World world = Bukkit.getWorld(location.worldName());
+                if (world == null) {
+                    INSTANCE.getLogger().warning(
+                            "Cannot spawn crate " + crate.id() + " in unloaded world " + location.worldName()
+                    );
                     continue;
+                }
 
                 if (this.models.values().stream().anyMatch(spawned ->
                         spawned.crateId().equals(crate.id()) && spawned.location().equals(location)))
                     continue;
 
-                final Location spawn = new Location(world, location.x(), location.y(), location.z(), location.yaw(), location.pitch());
+                final int chunkX = Math.floorDiv((int) Math.floor(location.x()), 16);
+                final int chunkZ = Math.floorDiv((int) Math.floor(location.z()), 16);
+                final ChunkTicket ticket = new ChunkTicket(world, chunkX, chunkZ);
+                if (this.chunkTickets.add(ticket))
+                    world.addPluginChunkTicket(chunkX, chunkZ, INSTANCE);
+
+                final Location spawn = new Location(
+                        world, location.x(), location.y(), location.z(), location.yaw(), location.pitch()
+                );
                 this.spawn(crate, location, spawn);
             }
         }
@@ -93,34 +98,14 @@ public class CrateModelManager {
         return spawned == null ? null : INSTANCE.getCrateConfigManager().get(spawned.crateId());
     }
 
-    private static boolean isInChunk(LocationData location, Chunk chunk) {
-        return Math.floorDiv((int) Math.floor(location.x()), 16) == chunk.getX()
-                && Math.floorDiv((int) Math.floor(location.z()), 16) == chunk.getZ();
-    }
-
-    public void removeForChunk(Chunk chunk) {
-        this.models.values().removeIf(spawned -> {
-            if (!spawned.mob().getWorld().equals(chunk.getWorld()) || !isInChunk(spawned.location(), chunk))
-                return false;
-
-            this.remove(spawned);
-            return true;
-        });
-    }
-
-    public void removeForWorld(World world) {
-        this.models.values().removeIf(spawned -> {
-            if (!spawned.mob().getWorld().equals(world))
-                return false;
-            this.remove(spawned);
-            return true;
-        });
-    }
-
     public void removeAll() {
         for (final SpawnedCrate spawned : this.models.values())
             this.remove(spawned);
         this.models.clear();
+
+        for (final ChunkTicket ticket : this.chunkTickets)
+            ticket.world().removePluginChunkTicket(ticket.x(), ticket.z(), INSTANCE);
+        this.chunkTickets.clear();
     }
 
     private void remove(SpawnedCrate spawned) {
@@ -131,5 +116,8 @@ public class CrateModelManager {
     }
 
     private record SpawnedCrate(String crateId, LocationData location, Mob mob, ActiveModel model) {
+    }
+
+    private record ChunkTicket(World world, int x, int z) {
     }
 }
