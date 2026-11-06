@@ -19,11 +19,9 @@ public class CrateHologram extends Hologram {
 
     private final CrateConfig crate;
 
-    public CrateHologram(CrateConfig crate, Location location) {
-        super(INSTANCE.getHoloEasy(), location.clone().add(0, crate.hologram().height(), 0));
+    public CrateHologram(CrateConfig crate, CrateHologramConfig config, Location location) {
+        super(INSTANCE.getHoloEasy(), location.clone().add(0, config.height(), 0));
         this.crate = crate;
-
-        final CrateHologramConfig config = crate.hologram();
         double offset = 0;
         for (final String line : config.lines()) {
             this.displayTextLine(player -> this.format(line, player)).yOffset(offset);
