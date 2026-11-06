@@ -18,7 +18,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.concurrent.ThreadLocalRandom;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -34,6 +33,7 @@ public class PetEggInstance {
     private final long spawnTimestamp = System.currentTimeMillis();
     private final @NotNull String modelId;
     private int crackStage = -1;
+    private boolean opening;
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
@@ -55,17 +55,20 @@ public class PetEggInstance {
                 petEgg,
                 null,
                 null,
-                getRandomEggModelId()
+                PetConfig.Egg.getTier(petEgg.getTierId()).modelId()
         );
         petEggInstance.spawnEntity();
         return petEggInstance;
     }
 
-    public static @NotNull String getRandomEggModelId() {
-        final var models = PetConfig.Egg.MODELS.get();
-        if (models.isEmpty())
-            throw new IllegalStateException("No pet egg models configured");
-        return models.keySet().toArray(String[]::new)[ThreadLocalRandom.current().nextInt(models.size())];
+    public @NotNull PetEggTier getTier() {
+        return PetConfig.Egg.getTier(this.petEgg.getTierId());
+    }
+
+    public boolean tryBeginOpening() {
+        if (this.opening) return false;
+        this.opening = true;
+        return true;
     }
 
     public void update() {
@@ -75,6 +78,7 @@ public class PetEggInstance {
                 .map(Gui::getGui)
                 .filter(PetEggGUI.class::isInstance)
                 .map(PetEggGUI.class::cast)
+                .filter(gui -> gui.getPetEggInstance() == this)
                 .forEach(petEggGUI ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
                                 petEggGUI.reload()
@@ -92,7 +96,7 @@ public class PetEggInstance {
         if (crackedIndex == -1) {
             eggModelId = this.modelId;
         } else {
-            var list = PetConfig.Egg.MODELS.get().get(modelId);
+            var list = this.getTier().crackedModels();
             eggModelId = list.get(crackedIndex);
         }
 

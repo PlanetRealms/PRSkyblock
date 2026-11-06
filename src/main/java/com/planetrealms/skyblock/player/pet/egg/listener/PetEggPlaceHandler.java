@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
+import com.planetrealms.skyblock.player.pet.egg.PetEggItemPDC;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -27,6 +28,9 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
     @Override
     public void accept(BlockPlaceEvent event) {
         event.setCancelled(true);
+
+        final String tierId = PetEggItemPDC.INSTANCE.getString(event.getItemInHand().getItemMeta());
+        if (tierId == null || !PetConfig.Egg.TIERS.get().containsKey(tierId)) return;
 
         final Block block = event.getBlockPlaced();
         final Player player = event.getPlayer();
@@ -85,7 +89,8 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         planetInstance.addNewPetEgg(new PetEgg(
                 LocationDataParser.fromBukkitLocation(eggLoc),
-                System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.get()
+                System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.get(),
+                tierId
         ));
     }
 
