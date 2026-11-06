@@ -144,14 +144,24 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 .forEach(entry -> {
                     final int count = entry.getKey();
                     final CrateGUIConfig.SelectionButtons buttons = entry.getValue();
-                    this.setButton(this.controlsPane, this.selectedCount == count
-                                    ? buttons.selected() : buttons.available(),
-                            resolvers, _ -> this.selectCount(count));
+                    this.setButton(
+                            this.controlsPane,
+                            this.selectedCount == count
+                                    ? buttons.selected()
+                                    : buttons.available(),
+                            resolvers,
+                            _ -> this.selectCount(count)
+                    );
                 });
-        this.setButton(this.controlsPane, this.guiConfig.getOpenButton(), resolvers, event -> {
-            if (event.getWhoClicked() instanceof Player player)
-                this.startPreview(player);
-        });
+        this.setButton(
+                this.controlsPane,
+                this.guiConfig.getOpenButton(),
+                resolvers,
+                event -> {
+                    if (event.getWhoClicked() instanceof Player player)
+                        this.startPreview(player);
+                }
+        );
     }
 
     private void drawReels() {
@@ -172,8 +182,10 @@ public class CrateOpenGUI extends ConfigChestGUI {
                         ? new ItemStack(Material.BARRIER)
                         : rewards.get(this.reelItems[lane][rowIndex]).getPreviewItem().builder().build();
 
-                this.reelPane.addItem(new GuiItem(item),
-                        Slot.fromIndex(rows.get(rowIndex) * 9 + column));
+                this.reelPane.addItem(
+                        new GuiItem(item),
+                        Slot.fromIndex(rows.get(rowIndex) * 9 + column)
+                );
             }
         }
     }
@@ -227,25 +239,34 @@ public class CrateOpenGUI extends ConfigChestGUI {
             this.outcomeIndices[lane] = results[lane];
         }
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 0L, 1L, context -> {
-            if (this.getViewerCount() == 0 || !player.isOnline()) {
-                this.previewRunning = false;
-                this.flashing = false;
-                this.flashVisible = true;
-                context.cancel();
-                return;
-            }
+        INSTANCE.getTaskScheduler().schedule(
+                Tasks.timer(
+                        INSTANCE,
+                        0L,
+                        1L,
+                        context -> {
+                            if (this.getViewerCount() == 0 || !player.isOnline()) {
+                                this.previewRunning = false;
+                                this.flashing = false;
+                                this.flashVisible = true;
+                                context.cancel();
+                                return;
+                            }
 
-            if (this.advanceAnimation(player)) {
-                this.drawReels();
-                this.update();
-            }
+                            if (this.advanceAnimation(player)) {
+                                this.drawReels();
+                                this.update();
+                            }
 
-            if (!this.previewRunning) {
-                context.cancel();
-                player.sendMessage(ColorUtils.color("<green>Crate opening finished. Your rewards were credited when the spin started."));
-            }
-        }));
+                            if (!this.previewRunning) {
+                                context.cancel();
+                                player.sendMessage(ColorUtils.color(
+                                        "<green>Crate opening finished. Your rewards were credited when the spin started."
+                                ));
+                            }
+                        }
+                )
+        );
     }
 
     private boolean advanceAnimation(Player player) {

@@ -48,10 +48,12 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
 
     public boolean setRewardItems(CrateConfig crate, CrateReward reward, ItemStack[] contents) {
         final ItemStack[] previous = reward.getItems();
-        reward.setItems(Arrays.stream(contents)
-                .filter(item -> item != null && !item.isEmpty())
-                .map(ItemStack::clone)
-                .toArray(ItemStack[]::new));
+        reward.setItems(
+                Arrays.stream(contents)
+                        .filter(item -> item != null && !item.isEmpty())
+                        .map(ItemStack::clone)
+                        .toArray(ItemStack[]::new)
+        );
 
         if (this.saveAction(crate.getId()))
             return true;

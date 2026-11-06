@@ -21,5 +21,4 @@ public class CrateModelListener implements Listener {
         if (crate != null)
             new CrateOpenGUI(crate, event.getPlayer()).show(event.getPlayer());
     }
-
 }

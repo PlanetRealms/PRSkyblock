@@ -46,7 +46,8 @@ public class CrateModelManager {
                 }
 
                 if (this.models.values().stream().anyMatch(spawned ->
-                        spawned.crateId().equals(crate.getId()) && spawned.location().equals(location)))
+                        spawned.crateId().equals(crate.getId()) && spawned.location().equals(location)
+                ))
                     continue;
 
                 final int chunkX = Math.floorDiv((int) Math.floor(location.x()), 16);
@@ -56,7 +57,12 @@ public class CrateModelManager {
                     world.addPluginChunkTicket(chunkX, chunkZ, INSTANCE);
 
                 final Location spawn = new Location(
-                        world, location.x(), location.y(), location.z(), location.yaw(), location.pitch()
+                        world,
+                        location.x(),
+                        location.y(),
+                        location.z(),
+                        location.yaw(),
+                        location.pitch()
                 );
                 this.spawn(crate, location, spawn);
             }
@@ -64,18 +70,23 @@ public class CrateModelManager {
     }
 
     private void spawn(CrateConfig crate, LocationData data, Location location) {
-        final Mob mob = ModelEngineMob.newEntity(location.getWorld(), location, Pig.class, entity -> {
-            entity.setAI(false);
-            entity.setAgeLock(true);
-            entity.setBaby();
-            entity.setInvulnerable(true);
-            entity.setSilent(true);
-            entity.setInvisible(true);
-            entity.setCollidable(false);
-            entity.setRemoveWhenFarAway(false);
-            entity.setGravity(false);
-            entity.setPersistent(false);
-        });
+        final Mob mob = ModelEngineMob.newEntity(
+                location.getWorld(),
+                location,
+                Pig.class,
+                entity -> {
+                    entity.setAI(false);
+                    entity.setAgeLock(true);
+                    entity.setBaby();
+                    entity.setInvulnerable(true);
+                    entity.setSilent(true);
+                    entity.setInvisible(true);
+                    entity.setCollidable(false);
+                    entity.setRemoveWhenFarAway(false);
+                    entity.setGravity(false);
+                    entity.setPersistent(false);
+                }
+        );
 
         ModeledEntity entity = null;
         CrateHologram hologram = null;
@@ -100,7 +111,11 @@ public class CrateModelManager {
                 entity.destroy();
             mob.remove();
             ModelEngineMob.unregisterEntity(mob);
-            INSTANCE.getLogger().log(Level.SEVERE, "Failed to spawn crate model " + crate.getId(), exception);
+            INSTANCE.getLogger().log(
+                    Level.SEVERE,
+                    "Failed to spawn crate model " + crate.getId(),
+                    exception
+            );
         }
     }
 

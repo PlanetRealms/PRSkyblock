@@ -38,7 +38,9 @@ public class CrateOpeningService {
         if (prPlayer == null) return null;
 
         if (CrateKey.count(player, crate.getId()) < count) {
-            player.sendMessage(ColorUtils.color("<red>You need " + count + " " + crate.getDisplayName() + " <red>keys to spin."));
+            player.sendMessage(ColorUtils.color(
+                    "<red>You need " + count + " " + crate.getDisplayName() + " <red>keys to spin."
+            ));
             return null;
         }
 
@@ -66,13 +68,15 @@ public class CrateOpeningService {
 
             final boolean guaranteed = crate.getShardsRequired() > 0 && shards >= crate.getShardsRequired() - 1;
             final boolean hasGuaranteed = rewards.stream().anyMatch(reward ->
-                    reward.isGuaranteed() && (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId())));
+                    reward.isGuaranteed() && (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId()))
+            );
 
             final int winner;
             try {
                 winner = crate.rollRewardIndex(reward ->
                         (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId()))
-                                && (!guaranteed || !hasGuaranteed || reward.isGuaranteed()));
+                                && (!guaranteed || !hasGuaranteed || reward.isGuaranteed())
+                );
             } catch (IllegalArgumentException exception) {
                 player.sendMessage(ColorUtils.color("<red>Invalid crate reward weights: " + exception.getMessage()));
                 return null;
@@ -131,12 +135,13 @@ public class CrateOpeningService {
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
 
         for (final CrateReward reward : actionRewards)
-            runRewardActions(prPlayer, crate, reward);
+            CrateOpeningService.runRewardActions(prPlayer, crate, reward);
 
         INSTANCE.getCrateModelManager().refreshHolograms(player);
         debugMessages.forEach(message -> player.sendMessage(ColorUtils.color(message)));
         return results;
     }
+
     public void runRewardActions(PRPlayer prPlayer, CrateConfig crate, CrateReward reward) {
         if (reward.getActions().isEmpty())
             return;
@@ -170,5 +175,4 @@ public class CrateOpeningService {
                 );
         });
     }
-
 }

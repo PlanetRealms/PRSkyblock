@@ -32,11 +32,12 @@ public class CrateHologram extends Hologram {
     private String format(String text, Player player) {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getId());
-        return ColorUtils.toColoredLegacy(text
-                .replace("<crate>", this.crate.getDisplayName())
-                .replace("<crate_id>", this.crate.getId())
-                .replace("<shards>", String.valueOf(shards))
-                .replace("<shards_required>", String.valueOf(this.crate.getShardsRequired())));
+        return ColorUtils.toColoredLegacy(
+                text.replace("<crate>", this.crate.getDisplayName())
+                        .replace("<crate_id>", this.crate.getId())
+                        .replace("<shards>", String.valueOf(shards))
+                        .replace("<shards_required>", String.valueOf(this.crate.getShardsRequired()))
+        );
     }
 
     public void update(Player player) {

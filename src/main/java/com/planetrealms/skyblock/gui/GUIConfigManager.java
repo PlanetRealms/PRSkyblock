@@ -109,9 +109,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         boolean success = true;
         try (Stream<Path> stream = Files.walk(folder.toPath())) {
             final List<Path> paths = stream
-                    .filter(path -> Files.isRegularFile(path)
-                            && path.getFileName().toString().endsWith(".json")
-                    )
+                    .filter(path -> Files.isRegularFile(path) && path.getFileName().toString().endsWith(".json"))
                     .sorted()
                     .toList();
 
@@ -120,8 +118,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
                         .toString().replace('\\', '/');
                 final String key = relative.substring(0, relative.length() - ".json".length());
                 try (FileReader reader = new FileReader(path.toFile())) {
-                    final GUIConfig parsed = this.getGson().fromJson(
-                            reader, this.getTypeFromFileName(relative));
+                    final GUIConfig parsed = this.getGson().fromJson(reader, this.getTypeFromFileName(relative));
                     if (parsed == null)
                         throw new IllegalArgumentException("Empty GUI config: " + relative);
 
@@ -144,7 +141,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String path) {
-        return path.startsWith("crates/") ? CrateGUIConfig.class
+        return path.startsWith("crates/")
+                ? CrateGUIConfig.class
                 : DEFAULT_FILES.getOrDefault(path, GUIConfig.class);
     }
 }

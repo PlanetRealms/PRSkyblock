@@ -14,27 +14,32 @@ import java.util.List;
 public class CrateRewardArgument extends CustomArgument<CrateReward, String> {
 
     public CrateRewardArgument() {
-        super(new StringArgument("reward"), info -> {
-            final CrateConfig crate = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
-            assert crate != null;
+        super(
+                new StringArgument("reward"),
+                info -> {
+                    final CrateConfig crate = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
+                    assert crate != null;
 
-            final String rewardId = info.input();
-            final CrateReward reward = crate.getReward(rewardId);
-            if (reward == null)
-                throw CustomArgumentException.fromAdventureComponent(
-                        ColorUtils.color("<red>Unknown reward: " + rewardId)
-                );
+                    final String rewardId = info.input();
+                    final CrateReward reward = crate.getReward(rewardId);
+                    if (reward == null)
+                        throw CustomArgumentException.fromAdventureComponent(
+                                ColorUtils.color("<red>Unknown reward: " + rewardId)
+                        );
 
-            return reward;
-        });
+                    return reward;
+                }
+        );
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info -> {
-            final CrateConfig crate = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
-            if (crate == null) return List.of();
+        this.replaceSuggestions(
+                ArgumentSuggestions.stringCollection(info -> {
+                    final CrateConfig crate = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
+                    if (crate == null) return List.of();
 
-            return crate.getRewards().stream()
-                    .map(CrateReward::getId)
-                    .toList();
-        }));
+                    return crate.getRewards().stream()
+                            .map(CrateReward::getId)
+                            .toList();
+                })
+        );
     }
 }

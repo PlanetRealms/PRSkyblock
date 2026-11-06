@@ -13,8 +13,9 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class CrateArgument extends CustomArgument<CrateConfig, String> {
 
     public CrateArgument() {
-        super(new StringArgument("crate"), info ->
-                INSTANCE.getCrateConfigManager().getOrThrow(
+        super(
+                new StringArgument("crate"),
+                info -> INSTANCE.getCrateConfigManager().getOrThrow(
                         info.input(),
                         () -> CustomArgumentException.fromAdventureComponent(
                                 ColorUtils.color("<red>Unknown crate: " + info.input())
@@ -22,8 +23,8 @@ public class CrateArgument extends CustomArgument<CrateConfig, String> {
                 )
         );
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getCrateConfigManager().getKeys()
-        ));
+        this.replaceSuggestions(
+                ArgumentSuggestions.stringCollection(info -> INSTANCE.getCrateConfigManager().getKeys())
+        );
     }
 }

@@ -127,7 +127,9 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
             storage[i] = contents[i] == null ? null : contents[i].clone();
 
         sender.getInventory().setStorageContents(storage);
-        sender.sendMessage(ColorUtils.color("<yellow>Loaded rewards into inventory. Previous inventory contents were replaced."));
+        sender.sendMessage(ColorUtils.color(
+                "<yellow>Loaded rewards into inventory. Previous inventory contents were replaced."
+        ));
     }
 
     private void giveReward(Player sender, CommandArguments args) {
@@ -206,7 +208,9 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         locations.add(data);
         if (this.crateConfigManager.saveLocations(crate, locations)) {
             INSTANCE.getCrateModelManager().reload();
-            sender.sendMessage(ColorUtils.color("<green>Placed " + crate.getDisplayName() + " <green>at your location."));
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Placed " + crate.getDisplayName() + " <green>at your location."
+            ));
         } else {
             sender.sendMessage(ColorUtils.color("<red>Could not place crate. Check the console."));
         }
@@ -222,12 +226,14 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                 .min(Comparator.comparingDouble(loc ->
                         Math.pow(loc.x() - here.getX(), 2)
                                 + Math.pow(loc.y() - here.getY(), 2)
-                                + Math.pow(loc.z() - here.getZ(), 2)))
+                                + Math.pow(loc.z() - here.getZ(), 2)
+                ))
                 .orElse(null);
 
-        if (nearest == null || Math.pow(nearest.x() - here.getX(), 2)
-                + Math.pow(nearest.y() - here.getY(), 2)
-                + Math.pow(nearest.z() - here.getZ(), 2) > 64) {
+        if (nearest == null
+                || Math.pow(nearest.x() - here.getX(), 2)
+                        + Math.pow(nearest.y() - here.getY(), 2)
+                        + Math.pow(nearest.z() - here.getZ(), 2) > 64) {
             sender.sendMessage(ColorUtils.color("<red>No matching crate model within 8 blocks."));
             return;
         }
@@ -237,7 +243,9 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
         if (this.crateConfigManager.saveLocations(crate, locations)) {
             INSTANCE.getCrateModelManager().reload();
-            sender.sendMessage(ColorUtils.color("<green>Removed nearest " + crate.getDisplayName() + " <green>model."));
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Removed nearest " + crate.getDisplayName() + " <green>model."
+            ));
         } else {
             sender.sendMessage(ColorUtils.color("<red>Could not remove crate. Check the console."));
         }
