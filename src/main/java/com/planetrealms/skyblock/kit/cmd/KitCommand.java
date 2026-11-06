@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.kit.cmd.arg.KitArgument;
 import com.planetrealms.skyblock.kit.config.KitConfig;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.player.PlayerRequirementContext;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
@@ -20,6 +21,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -95,7 +97,7 @@ public class KitCommand extends PaperUsageCommandTree {
             return;
         }
 
-        player.getInventory().addItem(kitConfig.getItems());
+        PlayerItemDelivery.deliver(prPlayer, Arrays.asList(kitConfig.getItems()));
 
         // save for cooldown purposes
         prPlayer.getLastKitUsage().put(kitConfig.getId(), System.currentTimeMillis());
