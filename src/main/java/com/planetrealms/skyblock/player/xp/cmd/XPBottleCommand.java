@@ -5,6 +5,8 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.xp.pdc.XPBottlePDC;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.utils.ExperienceUtils;
@@ -12,6 +14,9 @@ import com.planetrealms.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import java.util.List;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
 public class XPBottleCommand extends PaperUsageCommandTree {
@@ -43,7 +48,13 @@ public class XPBottleCommand extends PaperUsageCommandTree {
             return;
         }
 
-        player.getInventory().addItem(itemStack);
+        final PRPlayer recipient = INSTANCE.getPlayerManager().get(player);
+        if (recipient == null) {
+            player.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+            return;
+        }
+
+        PlayerItemDelivery.deliver(recipient, List.of(itemStack));
         player.sendMessage(ColorUtils.color(
                 PRMessages.XP_BOTTLE_RECEIVED.get(),
                 Placeholder.parsed("xp", xp + "")
