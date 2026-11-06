@@ -26,7 +26,7 @@ public class BoosterItemManager extends SavingDataMapManager<BoosterType, Config
                 new File(plugin.getDataFolder(), "booster_items.json"),
                 new TypeToken<Map<BoosterType, ConfigItemBuilder>>() {
                 }.getType(),
-                false
+                true
         );
     }
 
