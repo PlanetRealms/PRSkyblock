@@ -18,7 +18,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
-
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @Getter

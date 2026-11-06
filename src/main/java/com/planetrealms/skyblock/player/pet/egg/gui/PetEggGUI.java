@@ -21,18 +21,16 @@ import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import lombok.Getter;
 
-import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
-
 import java.util.List;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PetEggGUI extends ConfigChestGUI {
@@ -120,10 +118,8 @@ public class PetEggGUI extends ConfigChestGUI {
 
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                            // Prevent another player from opening this egg during the cracking animation.
-                            planetInstance.getPlanetData().removePetEgg(petEggInstance.getPetEgg());
-                            planetInstance.removePetEggInstance(petEggInstance);
-
+                            // Keep the egg persisted until all cracking stages finish.
+                            // The opening flag prevents other players from claiming or returning it.
                             taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
                                 petEggInstance.delete();
 

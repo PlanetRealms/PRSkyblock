@@ -35,6 +35,9 @@ public class PetEggHatchedPickupTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .interval(30L)
                 .repetitions(this.petEggInstance.getTier().crackedModels().size() + 1L)
+                .continueCondition(ctx -> this.petEggInstance.getPlanetInstance()
+                        .getSpawnedPetEggs()
+                        .contains(this.petEggInstance))
                 .build();
     }
 
@@ -79,6 +82,9 @@ public class PetEggHatchedPickupTask extends AbstractTask {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        this.callback.run();
+        if (reason == CompletionReason.REPETITIONS_REACHED)
+            this.callback.run();
+        else
+            this.petEggInstance.setOpening(false);
     }
 }
