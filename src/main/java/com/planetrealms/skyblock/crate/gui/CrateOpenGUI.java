@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -139,7 +140,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         final TagResolver[] resolvers = new TagResolver[0];
 
         this.guiConfig.getSelections().entrySet().stream()
-                .sorted(java.util.Map.Entry.comparingByKey())
+                .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> {
                     final int count = entry.getKey();
                     final CrateGUIConfig.SelectionButtons buttons = entry.getValue();
