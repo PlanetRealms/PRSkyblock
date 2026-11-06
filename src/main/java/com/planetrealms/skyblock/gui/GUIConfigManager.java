@@ -124,11 +124,15 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
                         .toString().replace('\\', '/');
                 final String key = relative.substring(0, relative.length() - ".json".length());
                 try (FileReader reader = new FileReader(path.toFile())) {
-                    final GUIConfig config = this.getGson().fromJson(
+                    final GUIConfig parsed = this.getGson().fromJson(
                             reader, this.getTypeFromFileName(relative));
-                    if (config == null)
+                    if (parsed == null)
                         throw new IllegalArgumentException("Empty GUI config: " + relative);
 
+                    // Gson may skip CrateGUIConfig's constructor, which freezes its collections.
+                    final GUIConfig config = parsed instanceof CrateGUIConfig crateConfig
+                            ? crateConfig.immutableCopy()
+                            : parsed;
                     this.add(key, config);
                     this.getNameToFileMap().put(key, path.toFile());
                 } catch (Exception exception) {
