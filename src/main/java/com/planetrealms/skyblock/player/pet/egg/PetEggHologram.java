@@ -55,7 +55,7 @@ public class PetEggHologram extends Hologram {
             return hatchingLines.stream()
                     .map(str -> new TextLine(
                                     this,
-                                    player -> ColorUtils.toColoredLegacy(
+                            _ -> ColorUtils.toColoredLegacy(
                                             str.replace("<tier>", tierName)
                                                     .replace("<time>", TimeUtils.formatTime(timeLeftSec))
                                     )
@@ -67,7 +67,7 @@ public class PetEggHologram extends Hologram {
             return readyLines.stream()
                     .map(str -> new TextLine(
                                     this,
-                                    player -> ColorUtils.toColoredLegacy(str.replace("<tier>", tierName))
+                            _ -> ColorUtils.toColoredLegacy(str.replace("<tier>", tierName))
                             ).yOffset(offsetCounter.getAndAdd(-0.25))
                     )
                     .toList();
