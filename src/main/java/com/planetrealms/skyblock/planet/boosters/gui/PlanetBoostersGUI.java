@@ -36,8 +36,9 @@ public class PlanetBoostersGUI extends ConfigChestGUI {
                 this.staticPane,
                 "info",
                 new TagResolver[] {
-                        Placeholder.parsed("sell_booster", String.valueOf(NumberUtils.roundBy(this.boosterManager.getPlanetBooster(this.planetData.getPlanetId(), BoosterType.SELL), 2))),
-                        Placeholder.parsed("xp_booster", String.valueOf(NumberUtils.roundBy(this.boosterManager.getPlanetBooster(this.planetData.getPlanetId(), BoosterType.EXP), 2)))
+                        Placeholder.parsed("sell_booster", String.valueOf(NumberUtils.roundBy(this.boosterManager.getMultiplier(BoosterType.SELL, this.planetData.getBoosters()), 2))),
+                        Placeholder.parsed("xp_booster", String.valueOf(NumberUtils.roundBy(this.boosterManager.getMultiplier(BoosterType.EXP, this.planetData.getBoosters()), 2))),
+                        Placeholder.parsed("egg_hatch_booster", String.valueOf(NumberUtils.roundBy(this.boosterManager.getMultiplier(BoosterType.PET_EGG_HATCH_SPEED, this.planetData.getBoosters()), 2)))
                 },
                 event -> {}
         );
@@ -54,6 +55,15 @@ public class PlanetBoostersGUI extends ConfigChestGUI {
                 "xp_booster",
                 new TagResolver[0],
                 event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new PlanetBoosterListGUI(planetData, BoosterType.EXP).show(event.getWhoClicked())))
+        );
+
+        this.setButton(
+                this.staticPane,
+                "egg_hatch_booster",
+                new TagResolver[0],
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new PlanetBoosterListGUI(planetData, BoosterType.PET_EGG_HATCH_SPEED).show(event.getWhoClicked())
+                ))
         );
 
         this.addPane(Slot.fromIndex(0), this.staticPane);
