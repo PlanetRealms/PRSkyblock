@@ -153,7 +153,11 @@ public class AdminPetCommand extends PaperUsageCommandTree {
     private boolean giveItem(CommandSender sender, Player player, ItemStack item) {
         final PRPlayer recipient = INSTANCE.getPlayerManager().get(player);
         if (recipient == null) {
-            sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + player.getName() + "."));
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    player,
+                    "Player data unavailable during admin pet item delivery"
+            );
             return false;
         }
 
