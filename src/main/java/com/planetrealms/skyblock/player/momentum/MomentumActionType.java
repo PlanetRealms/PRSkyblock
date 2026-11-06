@@ -4,5 +4,8 @@ public enum MomentumActionType {
     MINING,
     SLAYING,
     FARMING,
-    FISHING
+    FISHING,
+    SMELTING,
+    TAMING,
+    WOODCUTTING
 }
