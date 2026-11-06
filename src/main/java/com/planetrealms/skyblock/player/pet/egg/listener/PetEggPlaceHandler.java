@@ -98,7 +98,8 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         planetInstance.addNewPetEgg(new PetEgg(
                 LocationDataParser.fromBukkitLocation(eggLoc),
                 System.currentTimeMillis() + hatchTime,
-                tierId
+                tierId,
+                hatchSpeed
         ));
     }
 

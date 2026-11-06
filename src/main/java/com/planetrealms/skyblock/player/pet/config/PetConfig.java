@@ -68,6 +68,7 @@ public class PetConfig extends ConfigPropertyClass {
 
         public static class Hologram {
             public static final ConfigProperty<List<String>> HATCHING = new ConfigProperty<>("egg.hologram.hatching");
+            public static final ConfigProperty<String> HATCHING_BOOSTER = new ConfigProperty<>("egg.hologram.hatching-booster");
             public static final ConfigProperty<List<String>> READY = new ConfigProperty<>("egg.hologram.ready");
         }
     }

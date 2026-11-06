@@ -118,6 +118,7 @@ egg:
     hatching:
       - "<gold><bold>Hatching Egg"
       - "<white>Time Left: <yellow><time>"
+    hatching-booster: "<green>Hatch Speed: +<bonus>%"
     ready:
       - "<gold><bold>Hatched Egg"
       - "<green>Click to hatch!"

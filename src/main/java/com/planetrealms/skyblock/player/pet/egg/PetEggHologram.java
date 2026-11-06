@@ -10,6 +10,7 @@ import org.holoeasy.line.TextLine;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PetEggHologram extends Hologram {
@@ -33,14 +34,21 @@ public class PetEggHologram extends Hologram {
     }
 
     private List<TextLine> getNewLines() {
-        final List<String> hatchedLines = PetConfig.Egg.Hologram.HATCHING.get();
+        final List<String> hatchingLines = new ArrayList<>(PetConfig.Egg.Hologram.HATCHING.get());
+        final float hatchSpeed = this.petEggInstance.getPetEgg().getHatchSpeedMultiplier();
+        if (hatchSpeed > 1.0f) {
+            final int bonusPercent = Math.round((hatchSpeed - 1.0f) * 100);
+            hatchingLines.add(PetConfig.Egg.Hologram.HATCHING_BOOSTER.get()
+                    .replace("<bonus>", String.valueOf(bonusPercent)));
+        }
+
         final List<String> readyLines = PetConfig.Egg.Hologram.READY.get();
 
         final AtomicDouble offsetCounter = new AtomicDouble(0);
         final long timeLeftSec = (this.petEggInstance.getPetEgg().getHatchTimestamp() - System.currentTimeMillis()) / 1000;
         if (timeLeftSec > 0) {
             this.finishedHatching = false;
-            return hatchedLines.stream()
+            return hatchingLines.stream()
                     .map(str -> new TextLine(
                                     this,
                                     player -> ColorUtils.toColoredLegacy(
