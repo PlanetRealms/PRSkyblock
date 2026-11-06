@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.pane.PaginatedMaskPane;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -92,7 +93,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_INVENTORY_FULL.get()));
                         return;
                     }
-                    itemStacks.forEach(stack -> player.getInventory().addItem(stack));
+                    PlayerItemDelivery.deliver(this.player, itemStacks);
 
                     this.player.clearExpiredItems();
                 }
@@ -132,7 +133,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
 
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
                     this.player.removeExpiredItem(item);
-                    inventory.addItem(itemStack);
+                    PlayerItemDelivery.deliver(this.player, List.of(itemStack));
                     player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
                 });
     }
