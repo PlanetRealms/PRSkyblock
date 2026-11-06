@@ -209,8 +209,9 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         final PRPlayer prPlayer = this.playerManager.get(player);
         if (prPlayer == null) {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLAYER_TRADE,
-                    "Cannot deliver trade items: player data is not loaded for " + player.getUniqueId()
+                    DebugSourceImpl.PLAYER_DATA,
+                    player,
+                    "Player data unavailable while delivering trade items"
             );
             return;
         }
