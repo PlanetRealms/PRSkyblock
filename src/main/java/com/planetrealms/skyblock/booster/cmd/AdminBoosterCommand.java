@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.toolkit.command.arg.EnumArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
@@ -26,6 +27,7 @@ import org.bukkit.inventory.ItemStack;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -143,7 +145,12 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
 
 
             final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
-            player.getInventory().addItem(itemStack);
+            final PRPlayer recipient = this.playerManager.get(player);
+            if (recipient == null) {
+                sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + targetName + "."));
+                return;
+            }
+            PlayerItemDelivery.deliver(recipient, List.of(itemStack));
         }else
             this.boosterManager.addBooster(uuid, boosterItem);
 
@@ -180,7 +187,12 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
 
 
             final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
-            player.getInventory().addItem(itemStack);
+            final PRPlayer recipient = this.playerManager.get(player);
+            if (recipient == null) {
+                sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + targetName + "."));
+                return;
+            }
+            PlayerItemDelivery.deliver(recipient, List.of(itemStack));
         }else
             this.boosterManager.addPlanetBooster(uuid, boosterItem);
 
