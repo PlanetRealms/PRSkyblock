@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.crate.model;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateHologramConfig;
+import com.planetrealms.skyblock.crate.config.CrateInteractionConfig;
 import com.planetrealms.skyblock.entity.ModelEngineMob;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
@@ -10,6 +11,7 @@ import com.ticxo.modelengine.api.model.ModeledEntity;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Pig;
@@ -20,13 +22,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.logging.Level;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
 public class CrateModelManager {
-    private final Map<ActiveModel, SpawnedCrate> models = new HashMap<>();
+    private final Map<UUID, SpawnedCrate> models = new HashMap<>();
     private final Set<ChunkTicket> chunkTickets = new HashSet<>();
 
     public void reload() {
@@ -90,6 +93,7 @@ public class CrateModelManager {
 
         ModeledEntity entity = null;
         CrateHologram hologram = null;
+        Interaction interaction = null;
         try {
             entity = ModelEngineAPI.createModeledEntity(mob);
             final ActiveModel model = ModelEngineAPI.createActiveModel(crate.getModelId());
@@ -98,13 +102,29 @@ public class CrateModelManager {
 
             entity.addModel(model, true);
 
+            final CrateInteractionConfig dimensions = crate.getInteraction() == null
+                    ? new CrateInteractionConfig(1.75f, 1.75f)
+                    : crate.getInteraction();
+            interaction = location.getWorld().spawn(
+                    location,
+                    Interaction.class,
+                    hitbox -> {
+                        hitbox.setInteractionWidth(dimensions.width());
+                        hitbox.setInteractionHeight(dimensions.height());
+                        hitbox.setResponsive(true);
+                        hitbox.setPersistent(false);
+                    }
+            );
+
             final CrateHologramConfig config = crate.getHologram();
             if (config != null && config.lines() != null && !config.lines().isEmpty()) {
                 hologram = new CrateHologram(crate, config, location);
                 hologram.show(CrateHologram.POOL);
             }
-            this.models.put(model, new SpawnedCrate(crate.getId(), data, mob, model, hologram));
+            this.models.put(interaction.getUniqueId(), new SpawnedCrate(crate.getId(), data, mob, model, interaction, hologram));
         } catch (RuntimeException exception) {
+            if (interaction != null)
+                interaction.remove();
             if (hologram != null)
                 hologram.kill();
             if (entity != null)
@@ -119,8 +139,8 @@ public class CrateModelManager {
         }
     }
 
-    public @Nullable CrateConfig getCrate(ActiveModel model) {
-        final SpawnedCrate spawned = this.models.get(model);
+    public @Nullable CrateConfig getCrate(Interaction interaction) {
+        final SpawnedCrate spawned = this.models.get(interaction.getUniqueId());
         return spawned == null ? null : INSTANCE.getCrateConfigManager().get(spawned.crateId());
     }
 
@@ -141,6 +161,7 @@ public class CrateModelManager {
     }
 
     private void remove(SpawnedCrate spawned) {
+        spawned.interaction().remove();
         if (spawned.hologram() != null)
             spawned.hologram().kill();
         if (spawned.model().getModeledEntity() != null)
@@ -154,6 +175,7 @@ public class CrateModelManager {
             LocationData location,
             Mob mob,
             ActiveModel model,
+            Interaction interaction,
             @Nullable CrateHologram hologram
     ) {
     }

@@ -1,0 +1,121 @@
+{
+  "title": "<gold><crate> <gray>— <yellow><shards><gray>/<shards_required> <gold>Shards",
+  "pattern": [
+    "110000011",
+    "110000011",
+    "120000021",
+    "110000011",
+    "110000011",
+    "101010101"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "2": {
+      "material": "ORANGE_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "one": {
+      "slot": 46,
+      "itemBuilder": {
+        "material": "LIGHT_GRAY_DYE",
+        "display": "<gray>1 Crate",
+        "lore": [
+          "<yellow>Click to view one reel"
+        ]
+      }
+    },
+    "selected_one": {
+      "slot": 46,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>1 Crate Selected"
+      }
+    },
+    "three": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "LIGHT_GRAY_DYE",
+        "display": "<gray>3 Crates",
+        "lore": [
+          "<yellow>Click to view three reels"
+        ]
+      }
+    },
+    "selected_three": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>3 Crates Selected"
+      }
+    },
+    "five": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "LIGHT_GRAY_DYE",
+        "display": "<gray>5 Crates",
+        "lore": [
+          "<yellow>Click to view five reels"
+        ]
+      }
+    },
+    "selected_five": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>5 Crates Selected"
+      }
+    },
+    "preview": {
+      "slot": 52,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<gold><bold>Open Crate",
+        "lore": [
+          "<gray>Consumes one physical key per reel.",
+          "<yellow>Click to spin your selected reels."
+        ]
+      }
+    }
+  },
+  "reelColumns": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "reelRows": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "selections": {
+    "1": {
+      "available": "one",
+      "selected": "selected_one"
+    },
+    "3": {
+      "available": "three",
+      "selected": "selected_three"
+    },
+    "5": {
+      "available": "five",
+      "selected": "selected_five"
+    }
+  },
+  "openButton": "preview",
+  "animation": {
+    "spinSteps": 19,
+    "staggerTicks": 10,
+    "flashDelayTicks": 20,
+    "flashIntervalTicks": 5,
+    "flashTransitions": 6
+  }
+}

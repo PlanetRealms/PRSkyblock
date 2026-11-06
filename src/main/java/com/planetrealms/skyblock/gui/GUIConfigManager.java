@@ -47,7 +47,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("kits.json", GUIConfig.class),
             Map.entry("crate_open.json", CrateGUIConfig.class),
             Map.entry("crates/pet.json", CrateGUIConfig.class),
-            Map.entry("crates/armor.json", CrateGUIConfig.class),
+            Map.entry("crates/frostbound.json", CrateGUIConfig.class),
+            Map.entry("crates/default.json", CrateGUIConfig.class),
             Map.entry("planet_bin.json", PlanetBinGUIConfig.class),
             Map.entry("momentum_bag_preview.json", GUIConfig.class),
             Map.entry("player_filter.json", PlayerFilterGUIConfig.class),
@@ -99,7 +100,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         }
 
         // Install new crate GUI examples without replacing existing customizations.
-        for (final String name : List.of("crate_open.json", "crates/pet.json", "crates/armor.json")) {
+        for (final String name : List.of("crate_open.json", "crates/pet.json", "crates/frostbound.json", "crates/default.json")) {
             final File file = new File(folder, name);
             if (!file.exists())
                 this.getFileLoader().loadSingleFile(file);

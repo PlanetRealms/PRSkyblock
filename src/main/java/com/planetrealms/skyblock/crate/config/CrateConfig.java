@@ -31,6 +31,7 @@ public final class CrateConfig {
     private List<LocationData> locations;
     private int shardsRequired;
     private @Nullable CrateHologramConfig hologram;
+    private @Nullable CrateInteractionConfig interaction;
 
     @Getter(AccessLevel.NONE)
     private transient volatile @Nullable Map<String, CrateReward> rewardsById;
@@ -48,7 +49,8 @@ public final class CrateConfig {
             String modelId,
             List<LocationData> locations,
             int shardsRequired,
-            @Nullable CrateHologramConfig hologram
+            @Nullable CrateHologramConfig hologram,
+            @Nullable CrateInteractionConfig interaction
     ) {
         this.id = id;
         this.displayName = displayName;
@@ -59,6 +61,7 @@ public final class CrateConfig {
         this.locations = locations;
         this.shardsRequired = shardsRequired;
         this.hologram = hologram;
+        this.interaction = interaction;
     }
 
     @UnmodifiableView

@@ -1,0 +1,280 @@
+{
+  "id": "frostbound",
+  "displayName": "<aqua><bold>Frostbound Crate",
+  "gui": "crates/frostbound",
+  "rewards": [
+    {
+      "id": "chestplate",
+      "weight": 3,
+      "occurrenceWeight": 13,
+      "guaranteed": true,
+      "uniqueUntilComplete": true,
+      "previewItem": {
+        "material": "CHAINMAIL_CHESTPLATE",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Chestplate",
+        "itemModel": "frostbound:frostbound_chestplate"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_chestplate 1"
+      ]
+    },
+    {
+      "id": "leggings",
+      "weight": 3,
+      "occurrenceWeight": 13,
+      "guaranteed": true,
+      "uniqueUntilComplete": true,
+      "previewItem": {
+        "material": "CHAINMAIL_LEGGINGS",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Leggings",
+        "itemModel": "frostbound:frostbound_leggings"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_leggings 1"
+      ]
+    },
+    {
+      "id": "boots",
+      "weight": 3,
+      "occurrenceWeight": 13,
+      "guaranteed": true,
+      "uniqueUntilComplete": true,
+      "previewItem": {
+        "material": "CHAINMAIL_BOOTS",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Boots",
+        "itemModel": "frostbound:frostbound_boots"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_boots 1"
+      ]
+    },
+    {
+      "id": "helmet",
+      "weight": 3,
+      "occurrenceWeight": 13,
+      "guaranteed": true,
+      "uniqueUntilComplete": true,
+      "previewItem": {
+        "material": "CHAINMAIL_HELMET",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Helmet",
+        "itemModel": "frostbound:frostbound_helmet"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_helmet 1"
+      ]
+    },
+    {
+      "id": "helmet_variant",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Helm",
+        "itemModel": "frostbound:frostbound_helmet_variant"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_helmet_variant 1"
+      ]
+    },
+    {
+      "id": "pickaxe",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "DIAMOND_PICKAXE",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Pickaxe",
+        "itemModel": "frostbound:frostbound_pickaxe"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_pickaxe 1"
+      ]
+    },
+    {
+      "id": "fishing_rod",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "FISHING_ROD",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Fishing Rod",
+        "itemModel": "frostbound:frostbound_fishing_rod"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_fishing_rod 1"
+      ]
+    },
+    {
+      "id": "axe",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "STONE_AXE",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Axe",
+        "itemModel": "frostbound:frostbound_axe"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_axe 1"
+      ]
+    },
+    {
+      "id": "shovel",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "STONE_SHOVEL",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Shovel",
+        "itemModel": "frostbound:frostbound_shovel"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_shovel 1"
+      ]
+    },
+    {
+      "id": "hoe",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "DIAMOND_HOE",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Hoe",
+        "itemModel": "frostbound:frostbound_hoe"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_hoe 1"
+      ]
+    },
+    {
+      "id": "sword",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "STONE_SWORD",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Sword",
+        "itemModel": "frostbound:frostbound_sword"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_sword 1"
+      ]
+    },
+    {
+      "id": "hammer",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "STONE_AXE",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Hammer",
+        "itemModel": "frostbound:frostbound_hammer"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_hammer 1"
+      ]
+    },
+    {
+      "id": "staff",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "STONE_HOE",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Staff",
+        "itemModel": "frostbound:frostbound_staff"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_staff 1"
+      ]
+    },
+    {
+      "id": "crossbow",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "CROSSBOW",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Crossbow",
+        "itemModel": "frostbound:frostbound_crossbow"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_crossbow 1"
+      ]
+    },
+    {
+      "id": "bow",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "BOW",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Bow",
+        "itemModel": "frostbound:frostbound_bow"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_bow 1"
+      ]
+    },
+    {
+      "id": "shield",
+      "weight": 7,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "SHIELD",
+        "display": "<gradient:#3685EC:#72C1E4>Frostbound Shield",
+        "itemModel": "frostbound:frostbound_shield"
+      },
+      "actions": [
+        "COMMAND:iagive <player> frostbound:frostbound_shield 1"
+      ]
+    }
+  ],
+  "keyItem": {
+    "material": "PAPER",
+    "itemModel": "frostbound:frostbound_key",
+    "display": "<aqua><bold>Frostbound Crate Key",
+    "lore": [
+      "<gray>Right-click the Frostbound Crate."
+    ]
+  },
+  "modelId": "crate_frostbound",
+  "locations": [
+    {
+      "worldName": "world",
+      "x": -26.5,
+      "y": 98,
+      "z": -24.5,
+      "yaw": 0,
+      "pitch": 0
+    }
+  ],
+  "interaction": {
+    "width": 1.75,
+    "height": 1.75
+  },
+  "shardsRequired": 20,
+  "hologram": {
+    "height": 2.25,
+    "lineSpacing": 0.25,
+    "lines": [
+      "<crate>",
+      "<gray>Shards: <gold><shards><gray>/<yellow><shards_required>",
+      "<yellow>Right-click to open"
+    ]
+  }
+}

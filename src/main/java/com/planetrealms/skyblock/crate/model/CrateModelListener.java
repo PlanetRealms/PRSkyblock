@@ -3,7 +3,9 @@ package com.planetrealms.skyblock.crate.model;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.gui.CrateOpenGUI;
-import com.ticxo.modelengine.api.events.BaseEntityInteractEvent;
+import org.bukkit.entity.Interaction;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -16,9 +18,18 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class CrateModelListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onInteract(BaseEntityInteractEvent event) {
-        final CrateConfig crate = INSTANCE.getCrateModelManager().getCrate(event.getModel());
-        if (crate != null)
-            new CrateOpenGUI(crate, event.getPlayer()).show(event.getPlayer());
+    private void onInteract(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND)
+            return;
+
+        if (!(event.getRightClicked() instanceof Interaction interaction))
+            return;
+
+        final CrateConfig crate = INSTANCE.getCrateModelManager().getCrate(interaction);
+        if (crate == null)
+            return;
+
+        event.setCancelled(true);
+        new CrateOpenGUI(crate, event.getPlayer()).show(event.getPlayer());
     }
 }
