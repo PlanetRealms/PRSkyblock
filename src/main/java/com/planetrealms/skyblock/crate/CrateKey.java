@@ -1,31 +1,32 @@
 package com.planetrealms.skyblock.crate;
 
 import com.planetrealms.skyblock.crate.config.CrateConfig;
+import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.toolkit.pdc.key.IPDCKey;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
 @UtilityClass
 public class CrateKey {
-    private static final NamespacedKey KEY = new NamespacedKey(INSTANCE, "crate_key");
-
     public ItemStack create(CrateConfig crate, int amount) {
-        final ItemStack item = crate.getKeyItem().builder().build();
-        item.setAmount(amount);
-        item.editMeta(meta -> meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, crate.getId()));
-        return item;
+        return crate.getKeyItem().builder()
+                .pdcKey(PDC.CRATE_ID, crate.getId())
+                .amount(amount)
+                .build();
     }
 
     public boolean matches(@Nullable ItemStack item, String crateId) {
         return item != null && !item.isEmpty() && item.hasItemMeta()
-                && crateId.equals(item.getItemMeta().getPersistentDataContainer().get(KEY, PersistentDataType.STRING));
+                && crateId.equals(PDC.CRATE_ID.getString(item.getItemMeta()));
     }
 
     public int count(Player player, String crateId) {
@@ -60,5 +61,15 @@ public class CrateKey {
 
         player.getInventory().setStorageContents(storage);
         return true;
+    }
+
+    @Getter
+    @RequiredArgsConstructor
+    private enum PDC implements IPDCKey {
+        CRATE_ID("crate_key");
+
+        private final JavaPlugin instance = PRSkyblock.INSTANCE;
+        private final String key;
+        private final PersistentDataType<?, ?> type = PersistentDataType.STRING;
     }
 }

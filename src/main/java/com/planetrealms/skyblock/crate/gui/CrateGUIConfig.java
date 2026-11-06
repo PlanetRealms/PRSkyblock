@@ -52,11 +52,9 @@ public class CrateGUIConfig extends GUIConfig {
         );
     }
 
-    @Unmodifiable
     public record SelectionButtons(String available, String selected) {
     }
 
-    @Unmodifiable
     public record Animation(int spinSteps, int staggerTicks, int flashDelayTicks,
                             int flashIntervalTicks, int flashTransitions) {
     }
