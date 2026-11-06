@@ -13,6 +13,8 @@ import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDump;
 import com.planetrealms.skyblock.item.db.flagged.FlaggedItemDumpsDB;
 import com.planetrealms.skyblock.item.db.flagged.PlayerFlaggedItemDumpsGUI;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -243,6 +245,12 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         final String dumpId = args.getUnchecked(1);
         assert player != null && dumpId != null;
 
+        final PRPlayer recipient = this.playerManager.get(player);
+        if (recipient == null) {
+            sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + player.getName() + "."));
+            return;
+        }
+
         taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final FlaggedItemDump flaggedItem = flaggedItemsDB.findByDumpIdSync(new ObjectId(dumpId));
             if (flaggedItem == null) {
@@ -257,8 +265,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
             trackedItemsDB.updateStatusSync(flaggedItem.getTrackedItemId(), TrackedItemStatus.ACTIVE);
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
-                // Recover the item to the player's inventory
-                player.getInventory().addItem(flaggedItem.getItemStack());
+                PlayerItemDelivery.deliver(recipient, List.of(flaggedItem.getItemStack()));
                 sender.sendMessage(ColorUtils.color(
                         "<green>Recovered flagged item <dump_id> to player <player_name>'s inventory.",
                         Placeholder.parsed("dump_id", dumpId),
