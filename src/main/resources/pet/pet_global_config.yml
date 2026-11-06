@@ -1,11 +1,13 @@
 # including all the vip ranks. Just the highest possible amount of slots that a player can have.
 max-pet-slots: 10
 egg:
-  hatch-time: 30000 # in millis
-  # Each rarity has its own item, models and reward weights. Rewards use "pet_impl/pet_type".
+  # Each rarity has its own base hatching time, item, models and reward weights.
+  # Hatching time is divided by the placing player's active egg hatch-speed booster
+  # (personal + planet + global) when the egg is placed. Rewards use "pet_impl/pet_type".
   # Weights are relative; e.g. 90 common and 10 uncommon give a 90%/10% split.
   tiers:
     common:
+      hatch-time: 30000 # milliseconds, before boosters
       model: "pet_egg_common"
       cracked-models:
         - "pet_egg_common_1"
@@ -23,6 +25,7 @@ egg:
           - "<gray>Place this egg on your planet"
           - "<gray>to start hatching"
     uncommon:
+      hatch-time: 60000 # milliseconds, before boosters
       model: "pet_egg_uncommon"
       cracked-models:
         - "pet_egg_uncommon_1"
@@ -40,6 +43,7 @@ egg:
           - "<gray>Place this egg on your planet"
           - "<gray>to start hatching"
     rare:
+      hatch-time: 120000 # milliseconds, before boosters
       model: "pet_egg_rare"
       cracked-models:
         - "pet_egg_rare_1"
@@ -57,6 +61,7 @@ egg:
           - "<gray>Place this egg on your planet"
           - "<gray>to start hatching"
     epic:
+      hatch-time: 300000 # milliseconds, before boosters
       model: "pet_egg_epic"
       cracked-models:
         - "pet_egg_epic_1"
@@ -74,6 +79,7 @@ egg:
           - "<gray>Place this egg on your planet"
           - "<gray>to start hatching"
     exotic:
+      hatch-time: 600000 # milliseconds, before boosters
       model: "pet_egg_exotic"
       cracked-models:
         - "pet_egg_exotic_1"
@@ -91,6 +97,7 @@ egg:
           - "<gray>Place this egg on your planet"
           - "<gray>to start hatching"
     demon:
+      hatch-time: 1200000 # milliseconds, before boosters
       model: "pet_egg_demon"
       cracked-models:
         - "pet_egg_demon_1"

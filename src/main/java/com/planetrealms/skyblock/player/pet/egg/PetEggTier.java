@@ -3,42 +3,24 @@ package com.planetrealms.skyblock.player.pet.egg;
 import com.planetrealms.skyblock.player.pet.config.PetImplConfig;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.toolkit.item.behaviour.BehaviourItem;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public record PetEggTier(
-        @NotNull String id,
-        @NotNull String modelId,
-        @NotNull List<String> crackedModels,
-        @NotNull Map<String, Double> rewards,
-        @NotNull BehaviourItem item
+        String id,
+        String modelId,
+        List<String> crackedModels,
+        Map<String, Double> rewards,
+        long hatchTime,
+        BehaviourItem item
 ) {
-    public PetEggTier {
-        if (Objects.requireNonNull(id).isBlank() || Objects.requireNonNull(modelId).isBlank())
-            throw new IllegalArgumentException("Pet egg tier and model must not be blank");
-
-        crackedModels = List.copyOf(crackedModels);
-        if (crackedModels.isEmpty() || crackedModels.stream().anyMatch(String::isBlank))
-            throw new IllegalArgumentException("Pet egg tier " + id + " must define cracked models");
-
-        rewards = Collections.unmodifiableMap(new LinkedHashMap<>(rewards));
-        PetEggRewardSelector.validate(rewards);
-        Objects.requireNonNull(item);
-    }
-
-    public @NotNull PetImplTypeConfig rollPetType() {
-        final String rewardId = PetEggRewardSelector.choose(
-                this.rewards,
-                ThreadLocalRandom.current().nextDouble()
-        );
+    public PetImplTypeConfig rollPetType() {
+        final String rewardId = PetEggRewardSelector.choose(this.rewards);
         final String[] parts = rewardId.split("/", 2);
         final PetImplConfig impl = INSTANCE.getPetImplConfigManager().get(parts[0]);
         if (impl == null)
