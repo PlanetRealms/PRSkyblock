@@ -85,6 +85,6 @@ public class PetEggHatchedPickupTask extends AbstractTask {
         if (reason == CompletionReason.REPETITIONS_REACHED)
             this.callback.run();
         else
-            this.petEggInstance.setOpening(false);
+            this.petEggInstance.resetOpening();
     }
 }

@@ -79,7 +79,7 @@ public class PetEggGUI extends ConfigChestGUI {
                 try {
                     rewardType = petEggInstance.getTier().rollPetType();
                 } catch (RuntimeException exception) {
-                    petEggInstance.setOpening(false);
+                    petEggInstance.resetOpening();
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PET,
                             "Failed to select a pet reward for egg tier " + petEggInstance.getPetEgg().getTierId(),
@@ -92,7 +92,7 @@ public class PetEggGUI extends ConfigChestGUI {
                 PlayerPetFactory.getNewPet(rewardType, clickerId)
                         .whenComplete((playerPet, throwable) -> taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                             if (throwable != null) {
-                                petEggInstance.setOpening(false);
+                                petEggInstance.resetOpening();
                                 DEBUG_LOGGER.error(
                                         DebugSourceImpl.PET,
                                         "Failed to create a pet reward for egg tier " + petEggInstance.getPetEgg().getTierId(),
@@ -104,13 +104,13 @@ public class PetEggGUI extends ConfigChestGUI {
 
                             final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
                             if (!clicker.isOnline() || !planetInstance.getSpawnedPetEggs().contains(petEggInstance)) {
-                                petEggInstance.setOpening(false);
+                                petEggInstance.resetOpening();
                                 return;
                             }
 
                             final ItemStack petItem = playerPet.getItem();
                             if (!InvUtils.canFit(clicker.getInventory(), petItem)) {
-                                petEggInstance.setOpening(false);
+                                petEggInstance.resetOpening();
                                 clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
                                 sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
                                 return;
@@ -143,14 +143,31 @@ public class PetEggGUI extends ConfigChestGUI {
             final Player clicker = (Player) event.getWhoClicked();
             if (!petEggInstance.tryBeginOpening()) return;
 
-            clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-            petEggInstance.delete();
+            // InventoryClickEvent is still being processed. Close it next tick, not in the listener.
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                if (!clicker.isOnline() || !petEggInstance.getPlanetInstance()
+                        .getSpawnedPetEggs()
+                        .contains(petEggInstance)) {
+                    petEggInstance.resetOpening();
+                    return;
+                }
 
-            final ItemStack itemStack = petEggInstance.getTier().item().getItemStack(1);
-            final PRPlayer prPlayer = playerManager.getFromCache(clicker.getUniqueId());
-            clicker.getInventory().addItem(itemStack).values().forEach(item -> {
-                if (prPlayer != null) prPlayer.addLostItems(List.of(item));
-            });
+                final ItemStack itemStack = petEggInstance.getTier().item().getItemStack(1);
+                if (!InvUtils.canFit(clicker.getInventory(), itemStack)) {
+                    petEggInstance.resetOpening();
+                    clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
+                    sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                    return;
+                }
+
+                clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                petEggInstance.delete();
+
+                final PRPlayer prPlayer = playerManager.getFromCache(clicker.getUniqueId());
+                clicker.getInventory().addItem(itemStack).values().forEach(item -> {
+                    if (prPlayer != null) prPlayer.addLostItems(List.of(item));
+                });
+            }));
         });
 
         this.addPane(Slot.fromIndex(0), takePane);

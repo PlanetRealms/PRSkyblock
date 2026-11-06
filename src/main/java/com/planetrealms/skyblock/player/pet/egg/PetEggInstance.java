@@ -11,12 +11,15 @@ import com.planetrealms.skyblock.player.pet.egg.entity.PetEggEntity;
 import com.planetrealms.skyblock.player.pet.egg.gui.PetEggGUI;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -32,7 +35,8 @@ public class PetEggInstance {
     private final long spawnTimestamp = System.currentTimeMillis();
     private final @NotNull String modelId;
     private int crackStage = -1;
-    private boolean opening;
+    @Getter(AccessLevel.NONE)
+    private final AtomicBoolean opening = new AtomicBoolean();
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
@@ -64,10 +68,17 @@ public class PetEggInstance {
         return PetConfig.Egg.getTier(this.petEgg.getTierId());
     }
 
+    /**
+     * Claim this active egg for either hatching or returning.
+     * The CAS prevents overlapping GUI clicks from issuing multiple rewards.
+     */
     public boolean tryBeginOpening() {
-        if (this.opening) return false;
-        this.opening = true;
-        return true;
+        return this.planetInstance.getSpawnedPetEggs().contains(this)
+                && this.opening.compareAndSet(false, true);
+    }
+
+    public void resetOpening() {
+        this.opening.set(false);
     }
 
     public void update() {
