@@ -19,10 +19,10 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsSource;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.player.points.RemotePlanetPlayerPurchasePointEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.points.PlanetPlayerPurchasePointRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.callback.ChatCallback;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -34,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -41,6 +42,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetPointsGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
@@ -139,51 +141,150 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         }
 
                                         final PREconomyType economyType = PREconomyType.MONEY;
-                                        final long finalPrice = price * pointsToPurchase;
+                                        final long finalPrice;
+                                        final int finalAmount;
+                                        try {
+                                            finalPrice = Math.multiplyExact(price, pointsToPurchase);
+                                            finalAmount = Math.toIntExact(pointsToPurchase);
+                                            if (finalPrice <= 0) {
+                                                throw new ArithmeticException("Invalid purchase price");
+                                            }
+                                        } catch (ArithmeticException exception) {
+                                            player.sendMessage(ColorUtils.color(PRMessages.NOT_VALID_NUMBER.get()));
+                                            return;
+                                        }
+
                                         if (economyType.getBalance(playerId) < finalPrice) {
                                             player.sendMessage(ColorUtils.color(PRMessages.POINTS_NOT_ENOUGH_MONEY.get()));
                                             return;
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
-                                        economyType.withdraw(playerId, context, finalPrice);
-
                                         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-                                        final int finalAmount = Math.toIntExact(pointsToPurchase);
 
-                                        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-                                            final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
-                                                    this.planetId,
-                                                    playerId,
-                                                    finalAmount
-                                            );
+                                        economyType.withdraw(playerId, context, finalPrice)
+                                                .handle((debited, error) -> {
+                                                    if (error != null) {
+                                                        DEBUG_LOGGER.error(
+                                                                DebugSourceImpl.PLANET_POINTS,
+                                                                "Unable to charge " + playerId + " for planet points",
+                                                                error
+                                                        );
+                                                    }
+                                                    return error == null && Boolean.TRUE.equals(debited);
+                                                })
+                                                .thenCompose(debited -> {
+                                                    if (!debited) {
+                                                        return CompletableFuture.completedFuture(false);
+                                                    }
+                                                    return this.applyPointPurchase(
+                                                                    planetId,
+                                                                    playerId,
+                                                                    finalAmount,
+                                                                    targetServer
+                                                            )
+                                                            .handle((applied, error) -> {
+                                                                if (error != null) {
+                                                                    DEBUG_LOGGER.error(
+                                                                            DebugSourceImpl.PLANET_POINTS,
+                                                                            "Unable to apply planet points purchase on " + planetId,
+                                                                            error
+                                                                    );
+                                                                }
+                                                                if (error == null && Boolean.TRUE.equals(applied)) {
+                                                                    return CompletableFuture.completedFuture(true);
+                                                                }
 
-                                            final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                            eventBus.postToServer(remoteEvent, targetServer);
-                                        } else {
-                                            final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
-                                            if (planetData == null) {
-                                                DEBUG_LOGGER.error(
-                                                        DebugSourceImpl.PLANET_POINTS,
-                                                        player,
-                                                        "Could not handle local purchase points for planet " + planetId + " because planet data is null in cache"
+                                                                return this.taskScheduler.supplySync(INSTANCE, () ->
+                                                                        economyType.deposit(
+                                                                                playerId,
+                                                                                context,
+                                                                                finalPrice
+                                                                        )
+                                                                )
+                                                                .thenCompose(refund -> refund)
+                                                                .handle((refunded, refundError) -> {
+                                                                            if (refundError != null) {
+                                                                                DEBUG_LOGGER.error(
+                                                                                        DebugSourceImpl.PLANET_POINTS,
+                                                                                        "Unable to refund " + playerId + " after failed points purchase",
+                                                                                        refundError
+                                                                                );
+                                                                            } else if (!Boolean.TRUE.equals(refunded)) {
+                                                                                DEBUG_LOGGER.error(
+                                                                                        DebugSourceImpl.PLANET_POINTS,
+                                                                                        "Refund rejected for " + playerId + " after failed points purchase"
+                                                                                );
+                                                                            }
+                                                                            return false;
+                                                                        });
+                                                            })
+                                                            .thenCompose(refundOrSuccess -> refundOrSuccess);
+                                                })
+                                                .whenComplete((success, error) ->
+                                                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                                                            if (error != null) {
+                                                                DEBUG_LOGGER.error(
+                                                                        DebugSourceImpl.PLANET_POINTS,
+                                                                        "Points purchase failed for " + playerId,
+                                                                        error
+                                                                );
+                                                            }
+
+                                                            if (error == null && Boolean.TRUE.equals(success)) {
+                                                                player.sendMessage(ColorUtils.color(
+                                                                        PRMessages.BONUS_POINTS_PURCHASED.get(),
+                                                                        Placeholder.parsed("points", String.valueOf(finalAmount))
+                                                                ));
+                                                            } else {
+                                                                player.sendMessage(ColorUtils.color(
+                                                                        PRMessages.POINT_PURCHASE_CANCELLED.get()
+                                                                ));
+                                                            }
+                                                        }))
                                                 );
-                                                return;
-                                            }
-                                            handlePurchasePoints(planetData, playerId, finalAmount);
-
-                                        }
-
-                                        player.sendMessage(ColorUtils.color(
-                                                PRMessages.BONUS_POINTS_PURCHASED.get(),
-                                                Placeholder.parsed("points", finalAmount + "")
-                                        ));
                                     }))
                             )
                             .display();
                 });
 
         this.addPane(Slot.fromIndex(0), this.pane);
+    }
+
+    private CompletableFuture<Boolean> applyPointPurchase(
+            @NotNull UUID planetId,
+            @NotNull UUID playerId,
+            int amount,
+            String targetServer
+    ) {
+        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+            return this.requestExecutor.forwardBoolean(
+                    targetServer,
+                    new PlanetPlayerPurchasePointRequest(planetId, playerId, amount),
+                    DebugSourceImpl.PLANET_POINTS,
+                    "purchase of " + amount + " points for planet " + planetId
+            );
+        }
+
+        return this.taskScheduler.supplySync(INSTANCE, () -> {
+            final PlanetData data = this.planetDataManager.getFromCache(planetId);
+            if (data == null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_POINTS,
+                        "Cannot purchase points for unloaded planet " + planetId
+                );
+                return false;
+            }
+
+            final long remaining = data.getPlanetConfig().pointPurchaseConfig().maxPlanetPoints()
+                    - data.getPurchasedPointsToday();
+            if (amount > remaining) {
+                return false;
+            }
+
+            handlePurchasePoints(data, playerId, amount);
+            return true;
+        });
     }
 
     public static void handlePurchasePoints(@NotNull PlanetData planetData, @NotNull UUID senderId, int finalAmount) {

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.chat;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.planetrealms.commons.utils.ColorUtils;
@@ -14,9 +15,10 @@ import com.planetrealms.skyblock.player.chat.processor.ChatProcessor;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatMessageSendEvent;
 import com.planetrealms.skyblock.player.event.chat.PRPlayerChatPreProcessEvent;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerChatMessageSendEvent;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageAcknowledgeEvent;
-import com.planetrealms.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerChatMessageSendNotification;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerPrivateMessageAcknowledgeRequest;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerPrivateMessageNotification;
+import com.planetrealms.skyblock.player.remote.communication.chat.PlayerPrivateMessageSendRequest;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.PermissionUtils;
 import lombok.Getter;
@@ -38,8 +40,9 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerChatManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
-    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
             .expireAfterAccess(ChatConfig.ANTI_SPAM_COOLDOWN_MS.get(), TimeUnit.MILLISECONDS)
             .build();
@@ -140,7 +143,7 @@ public class PlayerChatManager {
         parsedMsg = ChatFilter.applyAiFilter(player, parsedMsg);
         parsedMsg = ChatFilter.applyAntiAdvertising(player, parsedMsg);
 
-        final PRPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final PRPlayer sendingPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
 
         final PRPlayerChatPreProcessEvent chatEvent = new PRPlayerChatPreProcessEvent(
                 sendingPlayer,
@@ -190,14 +193,14 @@ public class PlayerChatManager {
             );
         }
 
-        final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
+        final PlayerChatMessageSendNotification event = new PlayerChatMessageSendNotification(
                 player.getUniqueId(),
                 logPrefix,
                 allowedViewers,
                 MiniMessage.miniMessage().serialize(format),
                 processed.mentionedPlayerNames()
         );
-        INSTANCE.getRemoteEventBus().post(event);
+        INSTANCE.getCommunicator().broadcast(event);
         handleRemoteMessage(event);
     }
 
@@ -208,14 +211,14 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public static void handleRemoteMessage(@NotNull RemotePlayerChatMessageSendEvent event) {
+    public static void handleRemoteMessage(@NotNull PlayerChatMessageSendNotification event) {
         final Set<UUID> allowedViewers = event.getAllowedViewers();
         final Component message = MiniMessage.miniMessage().deserialize(event.getMessage());
         final UUID senderId = event.getSourcePlayerId();
         final Set<String> mentionedPlayerNames = event.getMentionedPlayerNames();
 
         for (Player other : Bukkit.getOnlinePlayers()) {
-            final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
+            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(other.getUniqueId());
             if (prPlayer == null) continue;
 
             if (prPlayer.getBlockedPlayers().contains(senderId)) continue;
@@ -237,7 +240,7 @@ public class PlayerChatManager {
         DEBUG_LOGGER.info(
                 DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
                 logPrefix
-                        + INSTANCE.getPlayerManager().getPlayerNameByIdSafe(senderId)
+                        + PLAYER_MANAGER.getPlayerNameByIdSafe(senderId)
                         + ": "
                         + PlainTextComponentSerializer.plainText().serialize(message)
         );
@@ -256,13 +259,13 @@ public class PlayerChatManager {
     public void sendPrivateMessage(final @NotNull Player player,
                                    final @NotNull UUID targetId,
                                    final @NotNull String orgMessage) {
-        if (!this.playerManager.isOnline(targetId)) {
+        if (!PLAYER_MANAGER.isOnline(targetId)) {
             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_OFFLINE.get()));
             return;
         }
 
-        String targetServer = this.playerManager.getServerByPlayerId(targetId);
-        final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(targetId);
+        String targetServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
+        final RemotePlayerData remotePlayer = PLAYER_MANAGER.getRemotePlayerData(targetId);
         if (remotePlayer.getBlockedPlayers().contains(player.getUniqueId())) {
             player.sendMessage(ColorUtils.color(PRMessages.PLAYER_HAS_BLOCKED_YOU.get()));
             return;
@@ -286,7 +289,7 @@ public class PlayerChatManager {
                 parsedMsg
         );
         final Component messageComponent = processed.finalMessageComponent();
-        final String targetName = this.playerManager.getPlayerNameByIdSafe(targetId);
+        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
 
         String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
@@ -300,7 +303,7 @@ public class PlayerChatManager {
                 Placeholder.parsed("player_server", targetServer)
         );
 
-        final RemotePlayerPrivateMessageSendEvent event = new RemotePlayerPrivateMessageSendEvent(
+        final PlayerPrivateMessageSendRequest event = new PlayerPrivateMessageSendRequest(
                 player.getUniqueId(),
                 targetId,
                 targetServer,
@@ -308,28 +311,48 @@ public class PlayerChatManager {
                 MiniMessage.miniMessage().serialize(messageComponent)
         );
 
-        receiveMessage(event);
-        INSTANCE.getRemoteEventBus().post(event);
+        final PlayerPrivateMessageNotification notification = new PlayerPrivateMessageNotification(
+                event.getSourceId(),
+                event.getTargetId(),
+                event.getTargetServer(),
+                event.getRawMessage()
+        );
+        handlePrivateMessageNotification(notification);
+        INSTANCE.getCommunicator().broadcast(notification);
+
+        if (targetServer.equals(INSTANCE.getServerId()))
+            receiveMessage(event);
+        else
+            requestExecutor
+                    .forward(targetServer, event)
+                    .whenComplete((delivered, error) -> {
+                        if (error != null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Unable to deliver private message to backend " + targetServer,
+                                    error
+                            );
+                        } else if (!Boolean.TRUE.equals(delivered)) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Destination backend " + targetServer + " rejected private message"
+                            );
+                        }
+                    });
     }
 
     /**
-     * Handles a remote private message, using the event instance.
-     * Also handles spying for players that have it enabled.
-     * After handling the event, it sends an acknowledgement remote event that
-     * serializes the format, but with the target player's placeholders.
-     *
-     * @param event Event to use
-     * @implNote Internal usage only!
+     * Notifies servers that a private message was sent for logging and message spying.
      */
-    public void receiveMessage(@NotNull RemotePlayerPrivateMessageSendEvent event) {
+    public void handlePrivateMessageNotification(@NotNull PlayerPrivateMessageNotification event) {
         final String message = event.getRawMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
-        final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
-        final String sourceServer = event.getOriginServerId();
+        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(sourceId);
+        final String sourceServer = event.getOriginInstanceId();
         final UUID targetId = event.getTargetId();
-        final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
+        final String targetPlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
 
         final Component spyFormat = ColorUtils.color(
@@ -345,7 +368,7 @@ public class PlayerChatManager {
             final UUID uuid = onlinePlayer.getUniqueId();
             if (uuid.equals(sourceId) || uuid.equals(targetId)) continue;
 
-            final PRPlayer prPlayer = this.playerManager.getFromCache(uuid);
+            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(uuid);
             if (prPlayer == null) continue;
 
             if (prPlayer.isSpying(sourceId) || prPlayer.isSpying(targetId))
@@ -362,10 +385,30 @@ public class PlayerChatManager {
                         + PlainTextComponentSerializer.plainText().serialize(deserializedMessage)
         );
 
+    }
+
+    /**
+     * Delivers a forwarded private message to the player on this server.
+     * After delivery, it sends the existing acknowledgement event.
+     *
+     * @param event Event to use
+     * @implNote Internal usage only!
+     */
+    public void receiveMessage(@NotNull PlayerPrivateMessageSendRequest event) {
+        final String message = event.getRawMessage();
+
+        final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
+        final UUID sourceId = event.getSourceId();
+        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(sourceId);
+        final String sourceServer = event.getOriginInstanceId();
+        final UUID targetId = event.getTargetId();
+        final String targetPlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
+        final String targetServer = event.getTargetServer();
+
         final Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
 
-        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
         if (prPlayer.getBlockedPlayers().contains(sourceId)) return;
 
         final String plainMessage = PlainTextComponentSerializer.plainText().serialize(deserializedMessage);
@@ -393,13 +436,31 @@ public class PlayerChatManager {
                 Placeholder.parsed("target_server", targetServer)
         );
 
-        final RemotePlayerPrivateMessageAcknowledgeEvent acknowledgeEvent = new RemotePlayerPrivateMessageAcknowledgeEvent(
+        final PlayerPrivateMessageAcknowledgeRequest acknowledgeEvent = new PlayerPrivateMessageAcknowledgeRequest(
                 sourceId,
                 MiniMessage.miniMessage().serialize(returnFormat)
         );
 
-        INSTANCE.getRemoteEventBus().postToServer(acknowledgeEvent, sourceServer);
-        acknowledgeReplyEvent(acknowledgeEvent);
+        if (sourceServer.equals(INSTANCE.getServerId())) {
+            acknowledgeReplyEvent(acknowledgeEvent);
+        } else {
+            requestExecutor
+                    .forward(sourceServer, acknowledgeEvent)
+                    .whenComplete((acknowledged, error) -> {
+                        if (error != null) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Unable to acknowledge private message to backend " + sourceServer,
+                                    error
+                            );
+                        } else if (!Boolean.TRUE.equals(acknowledged)) {
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.PLAYER_CHAT_PM_REPLY,
+                                    "Private message acknowledgement was not delivered to player " + sourceId
+                            );
+                        }
+                    });
+        }
     }
 
     /**
@@ -408,10 +469,13 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public static void acknowledgeReplyEvent(@NotNull RemotePlayerPrivateMessageAcknowledgeEvent event) {
+    public static boolean acknowledgeReplyEvent(@NotNull PlayerPrivateMessageAcknowledgeRequest event) {
         final Player player = Bukkit.getPlayer(event.getTargetId());
-        if (player == null) return;
+        if (player == null) {
+            return false;
+        }
 
         player.sendMessage(ColorUtils.color(event.getMessage()));
+        return true;
     }
 }

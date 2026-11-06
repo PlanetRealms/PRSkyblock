@@ -154,6 +154,8 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void blacklistAdd(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
+        assert itemId != null;
+        
         taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final long sequence = trackedItemsDB.getCurrentSequence(itemId);
             if (sequence == 0) {
@@ -174,6 +176,8 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void blacklistRemove(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
+        assert itemId != null;
+        
         taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final long count = trackedItemsDB.findSync(
                             Filters.eq("itemId", itemId),
@@ -212,6 +216,8 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void sequenceInfo(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
+        assert itemId != null;
+        
         taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final long currSeq = trackedItemsDB.getCurrentSequence(itemId);
             final long nextSeq = currSeq + 1;

@@ -30,6 +30,8 @@ public class SpawnCommand extends PaperUsageCommandTree {
         super("spawn");
 
         this.executesPlayer((sender, args) -> {
+                    if (!INSTANCE.getCommandAccessManager().check(sender, "spawn")) return;
+
                     teleportManager.teleportWithCountdown(sender, new PlayerTeleportCountdownTask(
                             INSTANCE,
                             Set.of(sender),

@@ -50,6 +50,13 @@ dependencies {
     }
 
     compileOnly("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")
+    testImplementation("com.planetrealms:PRToolkit-all:0.3-SNAPSHOT")
+
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.1")
+
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 

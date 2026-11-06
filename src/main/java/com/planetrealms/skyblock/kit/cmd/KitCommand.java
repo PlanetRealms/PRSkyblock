@@ -19,15 +19,17 @@ import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.HashMap;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
+@NotNullByDefault
 public class KitCommand extends PaperUsageCommandTree {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
@@ -80,14 +82,12 @@ public class KitCommand extends PaperUsageCommandTree {
         if (!failedRequirements.isEmpty()) {
             final PlayerActionContext actionContext = new PlayerActionContext(prPlayer);
 
-            failedRequirements.forEach(requirement -> {
-                actionManager.runActionAsync(
-                        actionContext,
-                        requirement.getParsedNotMetActions(),
-                        new HashMap<>(),
-                        false
-                );
-            });
+            failedRequirements.forEach(requirement -> actionManager.runActionAsync(
+                    actionContext,
+                    requirement.getParsedNotMetActions(),
+                    new HashMap<>(),
+                    false
+            ));
             return;
         }
 

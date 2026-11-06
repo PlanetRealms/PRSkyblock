@@ -23,6 +23,7 @@ public class Trade {
     private final @NotNull UUID tradeId;
     private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> tradeInstances;
     private boolean completed;
+    private long revision;
 
     public boolean hasMutualAccept() {
         return this.tradeInstances.values()

@@ -7,7 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.Set;
@@ -30,7 +30,7 @@ public class PRPlayerChatMessageSendEvent extends Event {
         this.allowedViewers = allowedViewers;
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public @NotNull Set<@NotNull UUID> getAllowedViewers() {
         return Collections.unmodifiableSet(this.allowedViewers);
     }

@@ -13,6 +13,7 @@ import com.planetrealms.morphia.query.updates.UpdateOperators;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.exception.PlanetLockedException;
+import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagNotification;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -141,12 +142,16 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         }
     }
 
-    public @NotNull List<@NotNull PlanetData> getPlanetLeaderboard() {
+    public @NotNull List<@NotNull PlanetData> getPlanetLeaderboardSync() {
+        if (Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Planet leaderboard projections must run off the main thread");
+
         try (MorphiaCursor<PlanetData> iterator = this.getDatastore().find(
                         PlanetData.class,
                         new FindOptions()
                                 .projection()
-                                .include("points", "members"))
+                                .include("points", "members")
+                )
                 .iterator()) {
             return iterator.toList();
         }
@@ -208,18 +213,31 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
             this.planetIdToTag.remove(planetId);
     }
 
-    public void setPlanetTag(@NotNull PlanetData planetData, @Nullable String tag) {
-        if (Bukkit.isPrimaryThread()) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_TAG,
-                    "setPlanetTag should not be called from the main thread as it involves database operations."
-            );
-            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> this.setPlanetTag(planetData, tag)));
-        }
-        final var planetId = planetData.getPlanetId();
-        this.setCachedPlanetTag(planetId, tag);
+    /**
+     * Must run off the main thread. Return true only once the database write has
+     * succeeded; the caller must not acknowledge a forwarded request earlier.
+     */
+    public boolean setPlanetTagPersisted(
+            @NotNull PlanetData planetData,
+            @Nullable String tag
+    ) {
+        if (Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Planet tag persistence must run off the main thread");
 
+        final UUID planetId = planetData.getPlanetId();
+        final String previousTag = planetData.getPlanetTag();
         planetData.setPlanetTag(tag);
-        this.saveValue(planetData);
+
+        if (!this.saveValue(planetData)) {
+            // Restore the in-memory planet on a failed persistence attempt.
+            planetData.setPlanetTag(previousTag);
+            return false;
+        }
+
+        this.setCachedPlanetTag(planetId, tag);
+        INSTANCE.getCommunicator().broadcast(
+                new PlanetSetPlanetTagNotification(planetId, tag)
+        );
+        return true;
     }
 }

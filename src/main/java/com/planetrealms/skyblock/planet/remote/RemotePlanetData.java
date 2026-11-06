@@ -1,13 +1,14 @@
 package com.planetrealms.skyblock.planet.remote;
 
 import com.planetrealms.protocol.planet.ProtocolPlanetData;
-import com.planetrealms.skyblock.booster.Booster;
+import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
-import com.planetrealms.skyblock.planet.settings.PlanetSettings;
+import com.planetrealms.skyblock.planet.settings.PlanetSettingsView;
+import com.planetrealms.skyblock.planet.settings.RemotePlanetSettings;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import lombok.AccessLevel;
@@ -39,14 +40,19 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final Map<PlanetUpgrade, Integer> upgrades;
     private final Set<String> unlockedRegions;
     private final PlanetPoints points;
-    private final Set<Booster> boosters;
+    private final Set<ProtocolBooster> boosters;
     private final Map<Integer, SeasonalPlanetData> seasonalData;
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;
-    private final PlanetSettings settings;
+    @Getter(AccessLevel.NONE)
+    private final RemotePlanetSettings settings;
     private final long lastMemberActivityTimestamp;
     private final Set<UUID> playersInWorld;
     private final Set<UUID> bannedVisitors;
+
+    public PlanetSettingsView getSettings() {
+        return settings;
+    }
 
     public ProtocolPlanetData toProtocolData() {
         return new ProtocolPlanetData(
@@ -83,7 +89,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getSeasonalData(),
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
-                planetData.getSettings(),
+                RemotePlanetSettings.of(planetData.getSettings()),
                 planetData.getLastMemberActivityTimestamp(),
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)
@@ -92,8 +98,8 @@ public final class RemotePlanetData implements PlanetUpgradeView {
         );
     }
 
-    public boolean isMember(UUID playerId) {
-        return this.planetId.equals(playerId) || this.members.containsKey(playerId);
+    public boolean isMember(UUID playerId, boolean includeOwner) {
+        return (includeOwner && this.planetId.equals(playerId)) || this.members.containsKey(playerId);
     }
 
     @Unmodifiable
@@ -106,6 +112,23 @@ public final class RemotePlanetData implements PlanetUpgradeView {
         return Set.copyOf(members.keySet());
     }
 
+    public boolean isVisitor(UUID playerId) {
+        return this.playersInWorld.contains(playerId) && !this.isMember(playerId, true);
+    }
+
+    public boolean hasVisitors() {
+        for (UUID playerId : this.playersInWorld)
+            if (!this.isMember(playerId, true)) return true;
+        return false;
+    }
+
+    public int getVisitorCount() {
+        int count = 0;
+        for (UUID playerId : this.playersInWorld)
+            if (!this.isMember(playerId, true)) count++;
+        return count;
+    }
+
     /**
      * Retrieves the UUIDs of all visitors (non-members) currently in the planet's world.
      *
@@ -113,7 +136,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
      */
     public Set<UUID> getVisitorsUUIDs() {
         return playersInWorld.stream()
-                .filter(uuid -> !this.isMember(uuid))
+                .filter(uuid -> !this.isMember(uuid, true))
                 .collect(Collectors.toUnmodifiableSet());
     }
     

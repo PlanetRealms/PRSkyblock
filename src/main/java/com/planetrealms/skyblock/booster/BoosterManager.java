@@ -1,11 +1,17 @@
 package com.planetrealms.skyblock.booster;
 
-import com.planetrealms.commons.mongo.MongoDataManager;
-import com.planetrealms.morphia.Datastore;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
+import com.planetrealms.protocol.booster.BoosterType;
+import com.planetrealms.protocol.booster.ProtocolBooster;
+import com.planetrealms.protocol.communication.ForwardRequest;
+import com.planetrealms.protocol.communication.booster.GlobalBoosterAddRequest;
+import com.planetrealms.protocol.communication.booster.GlobalBoosterRemoveRequest;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.booster.item.BoosterItem;
-import com.planetrealms.skyblock.booster.remote.RemoteBoosterTarget;
-import com.planetrealms.skyblock.booster.remote.event.RemoteBoosterAddEvent;
-import com.planetrealms.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
+import com.planetrealms.skyblock.booster.remote.BoosterTarget;
+import com.planetrealms.skyblock.booster.remote.communication.BoosterAddRequest;
+import com.planetrealms.skyblock.booster.remote.communication.BoosterRemoveRequest;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -13,243 +19,293 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.toolkit.task.TaskScheduler;
-import com.planetrealms.toolkit.task.Tasks;
-import org.bukkit.Bukkit;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class BoosterManager extends MongoDataManager<Booster> {
-    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+/**
+ * Global boosters are a proxy-owned read cache. Player and planet boosters are
+ * persisted with their respective player/planet data on the authoritative backend.
+ */
+@NotNullByDefault
+public class BoosterManager {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final String serverId = INSTANCE.getServerId();
+    private final Map<UUID, ProtocolBooster> globalBoosters = new ConcurrentHashMap<>();
+    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    public BoosterManager(@NotNull Datastore datastore) {
-        super(
-                datastore,
-                Booster.class
-        );
+    public void replaceSnapshot(List<ProtocolBooster> boosters) {
+        final Map<UUID, ProtocolBooster> snapshot = new ConcurrentHashMap<>();
+        for (ProtocolBooster booster : boosters)
+            snapshot.put(booster.getUuid(), booster);
+        this.globalBoosters.clear();
+        this.globalBoosters.putAll(snapshot);
     }
 
-    @Override
-    public void scheduleSaving(@NotNull Runnable saveAction) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(
-                INSTANCE, 20 * 60, 20 * 60, ctx -> saveAction.run())
-        );
+    public void upsertGlobalBooster(ProtocolBooster data) {
+        this.globalBoosters.put(data.getUuid(), data);
     }
 
-    public void addBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {
-        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(targetId, true);
-            if (remotePlayer == null) return;
+    public void removeGlobalBoosterFromCache(UUID boosterId) {
+        this.globalBoosters.remove(boosterId);
+    }
 
-            final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlayer.getBoosters());
+    @Unmodifiable
+    public Set<ProtocolBooster> getSet() {
+        return Set.copyOf(this.globalBoosters.values());
+    }
 
-            final Booster booster = new Booster(
-                    UUID.randomUUID(),
-                    item.getType(),
-                    item.getMultiplier(),
-                    startTime,
-                    startTime + item.getDuration()
-            );
+    /**
+     * Only PRProxy may write the global boosters collection.
+     */
+    public CompletableFuture<Boolean> addGlobalBooster(ProtocolBooster booster) {
+        return requestExecutor.requestProxy(new GlobalBoosterAddRequest(booster))
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to add global booster " + booster.getUuid(), ex);
+                    return false;
+                });
+    }
 
-            final String targetServer = this.playerManager.getServerByPlayerId(targetId);
-            if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
-                        targetServer
+    /**
+     * Redeem a physical GLOBAL booster through the proxy-owned global booster store.
+     */
+    public CompletableFuture<Boolean> addGlobalBooster(BoosterItem item) {
+        return this.addGlobalBooster(this.newBooster(item, System.currentTimeMillis()));
+    }
+
+    public CompletableFuture<Boolean> removeGlobalBooster(UUID boosterId) {
+        return requestExecutor.requestProxy(new GlobalBoosterRemoveRequest(boosterId))
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(DebugSourceImpl.BOOSTER, "Failed to remove global booster " + boosterId, ex);
+                    return false;
+                });
+    }
+
+    /**
+     * Wrapper for callers starting with a player ID, including physical boosters.
+     */
+    public CompletableFuture<Boolean> addBooster(UUID targetId, BoosterItem item) {
+        return CompletableFuture.supplyAsync(() -> this.playerManager.getRemotePlayerData(targetId, true))
+                .thenCompose(remotePlayer -> remotePlayer == null
+                        ? CompletableFuture.completedFuture(false)
+                        : this.addBooster(remotePlayer, item)
                 );
-                return;
-            }
-
-            final PRPlayer player = this.playerManager.get(targetId, false);
-            if (player == null) return;
-
-            player.getBoosters().add(booster);
-            if (Bukkit.getPlayer(targetId) == null)
-                playerManager.saveValue(player);
-        }));
     }
 
-    public void addGlobalBooster(@NotNull Booster booster) {
-        this.add(booster);
-
-        INSTANCE.getRemoteEventBus().post(new RemoteBoosterAddEvent(RemoteBoosterTarget.GLOBAL, null, booster));
-    }
-
-    public void addPlanetBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {
-        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
-            final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
-            if (remotePlanetData == null) return;
-
-            final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlanetData.getBoosters());
-
-            final Booster booster = new Booster(
-                    UUID.randomUUID(),
-                    item.getType(),
-                    item.getMultiplier(),
-                    startTime,
-                    startTime + item.getDuration()
-            );
-
-            final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-            if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLANET, planetId, booster),
-                        targetServer
-                );
-                return;
-            }
-
-            final PlanetData planetData = this.planetDataManager.get(planetId, false);
-            if (planetData == null) return;
-
-            planetData.addBooster(booster);
-            this.planetDataManager.saveValue(planetData);
-        }));
-    }
-
-    public void removePlanetBooster(@NotNull UUID targetId, @NotNull UUID boosterId) {
-        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
-
-            final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-            if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLANET, planetId, boosterId),
-                        targetServer
-                );
-                return;
-            }
-
-            final PlanetData planetData = this.planetDataManager.get(planetId, false);
-            if (planetData == null) return;
-
-            planetData.removeBooster(boosterId);
-            this.planetDataManager.saveValue(planetData);
-        }));
-    }
-
-    public void removePlayerBooster(@NotNull UUID targetId, @NotNull UUID boosterId) {
+    /**
+     * Adds a booster using already loaded remote player data.
+     */
+    public CompletableFuture<Boolean> addBooster(RemotePlayerData remotePlayer, BoosterItem item) {
+        final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlayer.getBoosters());
+        final ProtocolBooster booster = this.newBooster(item, startTime);
+        final UUID targetId = remotePlayer.getPlayerId();
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
-        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-            INSTANCE.getRemoteEventBus().postToServer(
-                    new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
-                    targetServer
-            );
-            return;
+
+        if (targetServer != null && !targetServer.equals(serverId))
+            return this.forward(new BoosterAddRequest(BoosterTarget.PLAYER, targetId, booster), targetServer);
+
+        if (targetServer != null) {
+            return taskScheduler.supplySync(INSTANCE, () -> {
+                final PRPlayer player = this.playerManager.getFromCache(targetId);
+                return player != null && this.addPlayerBoosterLocally(player, booster, false);
+            });
         }
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+        return CompletableFuture.supplyAsync(() -> {
+            // A player connecting while the operation was queued must be handled by its owning server.
+            if (this.playerManager.getServerByPlayerId(targetId) != null)
+                return false;
+
             final PRPlayer player = this.playerManager.get(targetId, false);
-            if (player == null) return;
-
-            player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
-            if (Bukkit.getPlayer(targetId) == null)
-                playerManager.saveValue(player);
-        }));
+            if (player == null || this.playerManager.getServerByPlayerId(targetId) != null)
+                return false;
+            return this.addPlayerBoosterLocally(player, booster, true);
+        });
     }
 
-    public void getPlanetBoosters(@NotNull UUID targetId, @NotNull Consumer<@NotNull Set<@NotNull Booster>> callback) {
-        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
+    private boolean addPlayerBoosterLocally(PRPlayer player, ProtocolBooster booster, boolean persist) {
+        if (!player.addBooster(booster))
+            return false;
 
-            final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
-            final Set<Booster> boosters = remotePlanetData.getBoosters();
+        return !persist || this.playerManager.saveValue(player);
+    }
+
+    public CompletableFuture<Boolean> addPlanetBooster(UUID playerId, BoosterItem item) {
+        return CompletableFuture.supplyAsync(() -> {
+                    final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
+                    return this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+                })
+                .thenCompose(data -> data == null
+                        ? CompletableFuture.completedFuture(false)
+                        : this.addPlanetBooster(data, item)
+                );
+    }
+
+    public CompletableFuture<Boolean> addPlanetBooster(RemotePlanetData data, BoosterItem item) {
+        final long startTime = this.getNextBoosterStartTime(item.getType(), data.getBoosters());
+        final ProtocolBooster booster = this.newBooster(item, startTime);
+        final UUID planetId = data.getPlanetId();
+        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+
+        if (targetServer != null && !targetServer.equals(serverId))
+            return this.forward(new BoosterAddRequest(BoosterTarget.PLANET, planetId, booster), targetServer);
+
+        return CompletableFuture.supplyAsync(() -> {
+            final PlanetData planetData = this.planetDataManager.get(planetId, false);
+            if (planetData == null)
+                return false;
+            planetData.addBooster(booster);
+            return this.planetDataManager.saveValue(planetData);
+        });
+    }
+
+    public CompletableFuture<Boolean> removePlayerBooster(UUID targetId, UUID boosterId) {
+        final String targetServer = this.playerManager.getServerByPlayerId(targetId);
+        if (targetServer != null && !targetServer.equals(serverId))
+            return this.forward(new BoosterRemoveRequest(BoosterTarget.PLAYER, targetId, boosterId), targetServer);
+
+        if (targetServer != null) {
+            return taskScheduler.supplySync(INSTANCE, () -> {
+                final PRPlayer player = this.playerManager.getFromCache(targetId);
+                return player != null && this.removePlayerBoosterLocally(player, boosterId, false);
+            });
+        }
+
+        return CompletableFuture.supplyAsync(() -> {
+            if (this.playerManager.getServerByPlayerId(targetId) != null)
+                return false;
+            final PRPlayer player = this.playerManager.get(targetId, false);
+            if (player == null || this.playerManager.getServerByPlayerId(targetId) != null)
+                return false;
+            return this.removePlayerBoosterLocally(player, boosterId, true);
+        });
+    }
+
+    private boolean removePlayerBoosterLocally(PRPlayer player, UUID boosterId, boolean persist) {
+        if (!player.removeBooster(boosterId))
+            return false;
+        
+        return !persist || this.playerManager.saveValue(player);
+    }
+
+    public CompletableFuture<Boolean> removePlanetBooster(UUID playerId, UUID boosterId) {
+        return CompletableFuture.supplyAsync(() -> this.playerManager.getPlanetIdForPlayer(playerId))
+                .thenCompose(planetId -> {
+                    final String server = this.remotePlanetManager.getServerByPlanetId(planetId);
+                    if (server != null && !server.equals(serverId))
+                        return this.forward(new BoosterRemoveRequest(BoosterTarget.PLANET, planetId, boosterId), server);
+
+                    return CompletableFuture.supplyAsync(() -> {
+                        final PlanetData planet = this.planetDataManager.get(planetId, false);
+                        if (planet == null || planet.getBoosters().stream()
+                                .noneMatch(booster -> booster.getUuid().equals(boosterId)))
+                            return false;
+                        planet.removeBooster(boosterId);
+                        return this.planetDataManager.saveValue(planet);
+                    });
+                });
+    }
+
+    private CompletableFuture<Boolean> forward(ForwardRequest<Boolean> event, String targetServer) {
+        return requestExecutor.forward(targetServer, event)
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.BOOSTER,
+                        "Unable to forward booster request to " + targetServer,
+                        ex
+                    )
+                    ;
+                    return false;
+                });
+    }
+
+    private ProtocolBooster newBooster(BoosterItem item, long startTime) {
+        return new ProtocolBooster(
+                UUID.randomUUID(), 
+                item.getType(), 
+                item.getMultiplier(), 
+                startTime,
+                item.isPermanent() 
+                        ? -1 
+                        : startTime + item.getDuration()
+        );
+    }
+
+    public CompletableFuture<@Unmodifiable Set<ProtocolBooster>> getPlanetBoosters(UUID playerId) {
+        return CompletableFuture.supplyAsync(() -> {
+            final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
+            final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+            if (data == null)
+                return Set.of();
+            final Set<ProtocolBooster> boosters = new HashSet<>(data.getBoosters());
             this.removeExpiredBoosters(boosters);
-            callback.accept(boosters);
-        }));
+            return Set.copyOf(boosters);
+        });
     }
 
-    public float getGlobalBooster(@NotNull BoosterType type) {
-        this.removeExpiredGlobalBoosters();
-        return this.getMultiplier(type, this.getSet());
+    public float getGlobalBooster(BoosterType type) {
+        return this.getMultiplier(type, this.globalBoosters.values());
     }
 
-    public long getNextBoosterStartTime(@NotNull BoosterType boosterType, @NotNull Collection<@NotNull Booster> boosters) {
-        return boosters.stream()
-                .filter(booster -> booster.getType() == boosterType)
-                .mapToLong(Booster::getExpireTime)
-                .max()
-                .orElse(System.currentTimeMillis());
+    public long getNextBoosterStartTime(BoosterType type, Collection<ProtocolBooster> boosters) {
+        final long now = System.currentTimeMillis();
+        return Math.max(
+                now,
+                boosters.stream()
+                        .filter(booster -> booster.getType() == type)
+                        .filter(booster -> !booster.isPermanent())
+                        .mapToLong(ProtocolBooster::getExpireTime)
+                        .max()
+                        .orElse(now)
+        );
     }
 
-    public float getMultiplier(@NotNull BoosterType boosterType, @NotNull Collection<@NotNull Booster> boosters) {
+    public float getMultiplier(BoosterType type, Collection<ProtocolBooster> boosters) {
+        final long now = System.currentTimeMillis();
         return (float) boosters.stream()
-                .filter(booster -> booster.getType() == boosterType)
-                .filter(booster -> booster.getStartTime() < System.currentTimeMillis())
-                .mapToDouble(Booster::getMultiplier)
+                .filter(booster -> booster.getType() == type)
+                .filter(booster -> booster.getStartTime() <= now)
+                .filter(booster -> booster.isPermanent() || booster.getExpireTime() > now)
+                .mapToDouble(ProtocolBooster::getMultiplier)
                 .sum();
     }
 
-    public float getPlanetBooster(@NotNull UUID playerId, @NotNull BoosterType boosterType) {
+    public float getPlanetBooster(UUID playerId, BoosterType type) {
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
-        final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
-        final Set<Booster> boosters = remotePlanetData.getBoosters();
-        this.removeExpiredBoosters(boosters);
-        return this.getMultiplier(boosterType, boosters);
+        final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+        if (data == null)
+            return 0;
+        return this.getMultiplier(type, data.getBoosters());
     }
 
-    public boolean removeExpiredBoosters(@NotNull Collection<@NotNull Booster> boosters) {
-        final long currentTime = System.currentTimeMillis();
-        final Set<Booster> removal = boosters.stream()
-                .filter(booster -> booster.getExpireTime() < currentTime && !booster.isPermanent())
+    public boolean removeExpiredBoosters(Collection<ProtocolBooster> boosters) {
+        final long now = System.currentTimeMillis();
+        final Set<ProtocolBooster> removal = boosters.stream()
+                .filter(booster -> !booster.isPermanent() && booster.getExpireTime() <= now)
                 .collect(Collectors.toSet());
         return boosters.removeAll(removal);
     }
 
+    /**
+     * Proxy owns expiry. This only prunes stale data in the backend read cache.
+     */
     public void removeExpiredGlobalBoosters() {
-        if (this.removeExpiredBoosters(this.getSet()))
-            this.saveAction();
-    }
-
-    @Override
-    public boolean remove(@NotNull Booster data) {
-        final boolean result = super.remove(data);
-        if (result)
-            this.saveAction();
-        return result;
-    }
-
-    public void removeFromCache(@NotNull UUID uniqueId) {
-        this.getSet().stream()
-                .filter(booster -> booster.getUuid().equals(uniqueId))
-                .forEach(super::remove);
-    }
-
-    @Override
-    public void set(@NotNull Collection<Booster> data) {
-        super.set(data);
-        this.saveAction();
-    }
-
-    @Override
-    public boolean add(@NotNull Booster data) {
-        final boolean result = super.add(data);
-        if (result)
-            this.saveAction();
-        return result;
-    }
-
-    @Override
-    public @NotNull Collection<Booster> addAll(@NotNull Collection<Booster> data) {
-        final Collection<Booster> col = super.addAll(data);
-        this.saveAction();
-        return col;
-    }
-
-    @Override
-    public void clear() {
-        super.clear();
-        this.saveAction();
+        final long now = System.currentTimeMillis();
+        this.globalBoosters.values().removeIf(booster -> !booster.isPermanent() && booster.getExpireTime() <= now);
     }
 }

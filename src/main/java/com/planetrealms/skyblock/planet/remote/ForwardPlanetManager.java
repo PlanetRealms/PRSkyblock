@@ -1,8 +1,9 @@
 package com.planetrealms.skyblock.planet.remote;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetCreateRequest;
+import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetLoadRequest;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,33 +18,33 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Uses RPCs for communicating with another backend server.
  */
 public class ForwardPlanetManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
 
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetCreate(@NotNull UUID playerId, @NotNull String server, @NotNull String template) {
-        final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
+        final PlanetCreateRequest event = new PlanetCreateRequest(playerId, template);
 
-        return INSTANCE.getRemoteEventBus()
-                .postToServerAndWaitForResponse(event, server)
-                .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
+        return requestExecutor
+                .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_ACTION,
-                            "Unable to forward planet creation",
-                            ex
+                        DebugSourceImpl.PLANET_ACTION,
+                        "Unable to forward planet creation",
+                        ex
                     );
                     return null;
                 });
     }
 
     public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull UUID planetId, @NotNull String server) {
-        final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId);
+        final BackendPlanetLoadRequest event = new BackendPlanetLoadRequest(planetId);
 
-        return INSTANCE.getRemoteEventBus()
-                .postToServerAndWaitForResponse(event, server)
+        return requestExecutor
+                .forward(server, event)
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_ACTION,
-                            "Unable to forward planet loading",
-                            ex
+                        DebugSourceImpl.PLANET_ACTION,
+                        "Unable to forward planet loading",
+                        ex
                     );
                     return null;
                 });

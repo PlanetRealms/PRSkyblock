@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -8,13 +9,13 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
+import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerLeaveRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -30,6 +31,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.*;
 
 public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -77,10 +79,13 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                         handlePlayerLeavePlanet(planetData, playerId);
                     },
                     (server, remotePlanetData) -> {
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        // FIXME can't this use the same as TP logic and it's classes and we can remove this and RemoteLeaveEvent and Listener? We did the same for join, it was removed 
-                        //  (or at least the event is never run now)
-                        remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
+                        
+                        REQUEST_EXECUTOR.forwardBoolean(
+                                server,
+                                new PlanetPlayerLeaveRequest(planetId, sender.getUniqueId()),
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "planet leave for " + planetId + " by " + playerId
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500),
                     true
@@ -163,8 +168,8 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        INSTANCE.getCommunicator().broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
     }
 }

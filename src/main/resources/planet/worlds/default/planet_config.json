@@ -8,6 +8,7 @@
   },
   "regionsConfig": {
     "startingRegion": "spawn",
+    "netherRegion": "nether_island",
     "map": {
       "beach": "/planet/worlds/default/regions/beach.json",
       "birch_forrest": "/planet/worlds/default/regions/birch_forrest.json",

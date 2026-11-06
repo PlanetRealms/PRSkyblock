@@ -34,7 +34,8 @@ import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
 import org.bson.types.ObjectId;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -52,13 +53,14 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  *
  * @see FlagReason
  */
+@NotNullByDefault
 class ItemVerificationTask extends AbstractTask {
     private final List<PlayerInventorySnapshot> snapshots;
     private final ItemTracker itemTracker;
     private final TrackedItemsDB trackedItemsDB;
 
-    ItemVerificationTask(@NotNull PRSkyblock plugin,
-                         @NotNull List<@NotNull PlayerInventorySnapshot> snapshots) {
+    ItemVerificationTask(PRSkyblock plugin,
+                         List<PlayerInventorySnapshot> snapshots) {
         super(plugin);
         this.snapshots = snapshots;
         this.itemTracker = plugin.getItemTracker();
@@ -66,7 +68,7 @@ class ItemVerificationTask extends AbstractTask {
     }
 
     @Override
-    protected @NotNull TaskConfiguration createConfiguration() {
+    protected TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .async(true)
                 .build();
@@ -79,7 +81,7 @@ class ItemVerificationTask extends AbstractTask {
      * to a sync removal task.
      */
     @Override
-    public void execute(@NotNull TaskContext taskContext) {
+    public void execute(TaskContext taskContext) {
         /*
          Step 1: Extract all tracked item locations from the snapshots.
          Maps each item ObjectId to every physical location it was found at.
@@ -89,12 +91,11 @@ class ItemVerificationTask extends AbstractTask {
 
         for (PlayerInventorySnapshot snapshot : snapshots) {
             final UUID playerId = snapshot.playerId();
-            final List<ItemStack> contents = snapshot.contents();
+            final List<@Nullable ItemStack> contents = snapshot.contents();
 
             for (int slot = 0; slot < contents.size(); slot++) {
                 final ItemStack item = contents.get(slot);
-                if (item == null)
-                    continue;
+                if (item == null) continue;
 
                 // Safe to read PDC here — the ItemStack is a clone, fully detached
                 // from the server. No main thread dependency.
@@ -102,7 +103,7 @@ class ItemVerificationTask extends AbstractTask {
                 if (data == null) continue;
 
                 final ObjectId itemId = data.getId();
-                trackedItems.computeIfAbsent(itemId, k -> new ArrayList<>())
+                trackedItems.computeIfAbsent(itemId, _ -> new ArrayList<>())
                         .add(new ItemData(playerId, slot, item));
             }
         }
@@ -174,6 +175,6 @@ class ItemVerificationTask extends AbstractTask {
     /**
      * A tracked item's physical location within a snapshot
      */
-    private record ItemData(@NotNull UUID playerId, int slot, @NotNull ItemStack itemStack) {
+    private record ItemData(UUID playerId, int slot, ItemStack itemStack) {
     }
 }

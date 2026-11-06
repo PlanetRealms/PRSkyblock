@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
-import com.planetrealms.skyblock.planet.generator.type.PlanetOreGeneratorType;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerType;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypePDC;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
@@ -28,6 +27,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @Getter
 public final class PlanetRegionsConfig {
     private final String startingRegion;
+    private final String netherRegion;
     private final Map<String, PlanetRegionConfig> regions;
     private final Map<String, Map<String, List<BorderContact>>> borderContacts;
     
@@ -35,11 +35,10 @@ public final class PlanetRegionsConfig {
     private final @UnknownNullability Map<Material, String> unlockedMaterials;
     @Unmodifiable
     private final @UnknownNullability Map<PlanetSpawnerType, String> unlockedSpawners;
-    @Unmodifiable
-    private final @UnknownNullability Map<PlanetOreGeneratorType, String> unlockedGenerators;
 
-    public PlanetRegionsConfig(String startingRegion, Map<String, PlanetRegionConfig> regions) {
+    public PlanetRegionsConfig(String startingRegion, String netherRegion, Map<String, PlanetRegionConfig> regions) {
         this.startingRegion = startingRegion;
+        this.netherRegion = netherRegion;
         this.regions = Map.copyOf(regions);
         this.borderContacts = this.validate();
 
@@ -57,16 +56,6 @@ public final class PlanetRegionsConfig {
                         ))
                 )
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
-
-        this.unlockedGenerators = this.regions.values().stream()
-                .flatMap(region -> region.unlockedGenerators().stream()
-                        .map(generator -> Map.entry(
-                                INSTANCE.getPlanetOreGeneratorTypeManager().getOrThrow(generator),
-                                region.id()
-                        ))
-                )
-                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
-
     }
 
     /**
@@ -184,10 +173,6 @@ public final class PlanetRegionsConfig {
         final PlanetSpawnerType type = INSTANCE.getPlanetSpawnerTypeManager().get(metaValue);
         if (type != null)
             return this.unlockedSpawners.get(type);
-
-        final PlanetOreGeneratorType generatorType = INSTANCE.getPlanetOreGeneratorTypeManager().get(metaValue);
-        if (generatorType != null)
-            return this.unlockedGenerators.get(generatorType);
 
         return null;
     }

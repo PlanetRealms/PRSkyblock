@@ -216,7 +216,7 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> ADMIN_PLANET_TAG_REMOVE_LINK_EMPTY = new ConfigProperty<>("admin-planet-tag-remove-link-empty");
     public static final ConfigProperty<String> ADMIN_PLANET_TAG_SET = new ConfigProperty<>("admin-planet-tag-set");
     public static final ConfigProperty<String> PLANET_TAG_SET_BY_ADMIN = new ConfigProperty<>("planet-tag-set-by-admin");
-    
+
     public static final ConfigProperty<String> PLANET_HOME_BREAK_BLOCK = new ConfigProperty<>("planet-home-break-block");
     public static final ConfigProperty<String> PLANET_HOME_PLACE_BLOCK = new ConfigProperty<>("planet-home-place-block");
 
@@ -278,6 +278,7 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> AUCTION_NO_ITEM = new ConfigProperty<>("auction-no-item");
     public static final ConfigProperty<String> AUCTION_ITEM_PURCHASED = new ConfigProperty<>("auction-item-purchased");
     public static final ConfigProperty<String> AUCTION_PURCHASE_FAILED = new ConfigProperty<>("auction-purchase-failed");
+    public static final ConfigProperty<String> AUCTION_LISTING_UNAVAILABLE = new ConfigProperty<>("auction-listing-unavailable");
     public static final ConfigProperty<String> AUCTION_NOT_ENOUGH_MONEY = new ConfigProperty<>("auction-not-enough-money");
     public static final ConfigProperty<String> AUCTION_ITEM_SOLD = new ConfigProperty<>("auction-item-sold");
     public static final ConfigProperty<String> AUCTION_ITEM_CLAIMED = new ConfigProperty<>("auction-item-claimed");
@@ -420,4 +421,5 @@ public class PRMessages extends ConfigPropertyClass {
 
     public static final ConfigProperty<String> NOT_ENOUGH_STARS = new ConfigProperty<>("not-enough-stars");
     public static final ConfigProperty<String> PLANET_NOT_CREATED_OTHER = new ConfigProperty<>("planet-not-created-other");
+    public static final ConfigProperty<String> PLANET_NETHER_NOT_UNLOCKED = new ConfigProperty<>("planet-nether-not-unlocked");
 }

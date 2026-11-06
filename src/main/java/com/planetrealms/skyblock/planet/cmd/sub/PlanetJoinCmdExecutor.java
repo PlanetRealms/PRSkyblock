@@ -16,12 +16,13 @@ import com.planetrealms.skyblock.planet.member.PlanetMember;
 import com.planetrealms.skyblock.planet.member.event.PlanetMemberAddEvent;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteAcceptRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -41,6 +42,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -143,14 +145,16 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                                 sender
                         )) return;
 
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServerAndWaitForResponse(
-                                        new RemotePlanetPlayerInviteAcceptEvent(
+                        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+                        REQUEST_EXECUTOR.forwardBoolean(
+                                        targetServer,
+                                        new PlanetPlayerInviteAcceptRequest(
                                                 planetId,
                                                 planetInvite.getRecipientId(),
                                                 planetInvite
                                         ),
-                                        targetServer
+                                        DebugSourceImpl.PLANET_INVITE,
+                                        "accept invite for planet " + planetId
                                 )
                                 .thenAccept(result -> {
                                     if (result)
@@ -299,12 +303,12 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         /*
          does not need to send any invite modification event to notify other servers, since he's either
          on the same server as the planet is hosted on in which case it's handled locally, or if he's on a remote server
-         the invite cache is updated by the RPC response when sending the RemotePlanetPlayerInviteAcceptEvent to the remote server.
+         the invite cache is updated by the RPC response when sending the PlanetPlayerInviteAcceptRequest to the remote server.
         */
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
 
         return true;
     }

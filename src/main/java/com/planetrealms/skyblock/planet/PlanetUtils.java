@@ -1,17 +1,18 @@
 package com.planetrealms.skyblock.planet;
 
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.member.event.PlanetMemberRemoveEvent;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -105,19 +106,20 @@ public class PlanetUtils {
 
         new PlanetMemberRemoveEvent(instance, playerId).callEvent();
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
         // the planet data has changed, we need to notify other servers about it
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        communicator.broadcast(new PlanetDataUpdateNotification(RemotePlanetData.of(planetData)));
     }
 
     public static void closeMemberSettingsGUI(@NotNull UUID planetId, @NotNull UUID playerId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
-                .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PlanetMemberSettingsGUI.class::isInstance)
+                .map(PlanetMemberSettingsGUI.class::cast)
                 .filter(gui -> gui.getPlanetId().equals(planetId) && gui.getPlanetMemberId().equals(playerId))
                 .forEach(gui ->
-                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx ->
+                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, _ ->
                                 gui.getInventory().close()
                         ))
                 );

@@ -1,16 +1,17 @@
 package com.planetrealms.skyblock.player.cmd;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.protocol.annotation.PRCommand;
-import com.planetrealms.protocol.event.player.UpstreamPlayerPurgeEvent;
+import com.planetrealms.protocol.communication.player.PlayerPurgeNotification;
 import com.planetrealms.skyblock.hook.husksync.HuskSyncPurgeService;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetMemberRemoveEvent;
-import com.planetrealms.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetMemberRemoveRequest;
+import com.planetrealms.skyblock.planet.remote.communication.PlanetPurgeRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -26,6 +27,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
 public class AdminPurgeCommand extends PaperUsageCommandTree {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
@@ -50,7 +52,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                 }
 
                                 // Ask the proxy to disconnect the player before touching their persistent data.
-                                INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPurgeEvent(targetId));
+                                INSTANCE.getCommunicator().notifyProxy(new PlayerPurgeNotification(targetId));
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
                                     try {
@@ -118,8 +120,8 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private boolean purgeOwnedPlanet(@NotNull UUID planetId) {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
-            final Boolean result = INSTANCE.getRemoteEventBus()
-                    .postToServerAndWaitForResponse(new ForwardPlanetPurgeEvent(planetId), host)
+            final Boolean result = requestExecutor
+                    .forward(host, new PlanetPurgeRequest(planetId))
                     .join();
             return Boolean.TRUE.equals(result);
         }
@@ -129,8 +131,8 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private boolean purgeOtherPlanetMembership(@NotNull UUID planetId, @NotNull UUID playerId) {
         final String host = this.findPlanetHost(planetId);
         if (host != null && !host.equals(INSTANCE.getServerId())) {
-            final Boolean result = INSTANCE.getRemoteEventBus()
-                    .postToServerAndWaitForResponse(new ForwardPlanetMemberRemoveEvent(planetId, playerId), host)
+            final Boolean result = requestExecutor
+                    .forward(host, new PlanetMemberRemoveRequest(planetId, playerId))
                     .join();
             return Boolean.TRUE.equals(result);
         }

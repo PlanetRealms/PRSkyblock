@@ -8,7 +8,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.auction_house.history.AuctionHistoryItem;
-import com.planetrealms.skyblock.auction_house.history.AuctionHistoryManager;
+import com.planetrealms.skyblock.auction_house.history.AuctionHistoryCache;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -23,7 +23,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.commons.lang3.Strings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -33,18 +33,19 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
+@NotNullByDefault
 public class AuctionHistoryGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final AuctionHistoryManager historyManager = INSTANCE.getAuctionHistoryManager();
+    private final AuctionHistoryCache historyManager = INSTANCE.getAuctionHistoryManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
 
-    private final @NotNull PRPlayer player;
-    private final @Nullable String searchTerm;
+    private final PRPlayer player;
+    private @Nullable String searchTerm;
 
-    public AuctionHistoryGUI(@NotNull PRPlayer player, @Nullable String searchTerm) {
+    public AuctionHistoryGUI(PRPlayer player, @Nullable String searchTerm) {
         super("auction_history");
         this.player = player;
         this.searchTerm = searchTerm;
@@ -74,6 +75,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                 items.add(this.getItemButton(item));
         }
 
+        this.itemsPane.clear();
         this.itemsPane.populateWithGuiItems(items, this.mask);
         this.addPane(Slot.fromIndex(0), this.itemsPane);
 
@@ -95,11 +97,26 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 "filter",
-                new TagResolver[0],
+                new TagResolver[]{Placeholder.parsed("current_search", this.searchTerm == null ? "None" : this.searchTerm)},
                 event -> {
                     final Player clicker = (Player) event.getWhoClicked();
-                    clicker.sendMessage(ColorUtils.color(PRMessages.AUCTION_TYPE_FILTER.get()));
                     this.sounds.get("auction-house-click").play(clicker);
+
+                    if (event.isRightClick()) {
+                        this.searchTerm = null;
+                        if (this.itemsPane.getPages() > 0)
+                            this.itemsPane.setPage(0);
+                        this.clearResolvers();
+                        this.addResolver(Placeholder.parsed(
+                                "search_term",
+                                AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()
+                        ));
+                        this.updateTitle();
+                        this.updateDefaults();
+                        return;
+                    }
+
+                    clicker.sendMessage(ColorUtils.color(PRMessages.AUCTION_TYPE_FILTER.get()));
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
@@ -109,7 +126,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                                     new AuctionHistoryGUI(this.player, this.searchTerm).show(clicker)
                             )))
                             .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
-                                    new AuctionHistoryGUI(this.player, text).show(clicker)
+                                    new AuctionHistoryGUI(this.player, text.isBlank() ? null : text.trim()).show(clicker)
                             )))
                             .display();
                 }
@@ -130,7 +147,8 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                _ -> {}
+                _ -> {
+                }
         );
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);

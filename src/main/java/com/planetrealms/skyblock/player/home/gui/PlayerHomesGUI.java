@@ -1,30 +1,31 @@
 package com.planetrealms.skyblock.player.home.gui;
 
 import com.planetrealms.IF.gui.GuiItem;
-import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.IF.pane.OutlinePane;
 import com.planetrealms.IF.pane.Pane;
+import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.home.PlayerHome;
-import com.planetrealms.skyblock.player.home.config.PlayerHomeConfig;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class PlayerHomesGUI extends ConfigChestGUI {
-    private final OutlinePane homesPane;
-    private final OutlinePane unlockedPane;
-    private final OutlinePane lockedPane;
+    private final StaticPane homesPane;
+    private final List<Integer> homeSlots;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
@@ -34,57 +35,49 @@ public class PlayerHomesGUI extends ConfigChestGUI {
     public PlayerHomesGUI(@NotNull PRPlayer player, @NotNull HumanEntity bukkitPlayer) {
         super("player_homes");
 
-        this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "pr.player.homes", 0);
-
-        this.homesPane = new OutlinePane(9, this.getRows(), Pane.Priority.HIGH);
-        this.unlockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.NORMAL);
-        this.lockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.LOWEST);
-
-        this.homesPane.applyMask(this.mask);
-        this.unlockedPane.applyMask(this.mask);
-        this.lockedPane.applyMask(this.mask);
-
+        this.homeSlots = this.items.get("locked").slots().stream().sorted().toList();
+        this.unlockedSlots = Math.min(
+                PermissionUtils.getAmount(bukkitPlayer, "pr.player.homes", 0),
+                this.homeSlots.size()
+        );
+        this.homesPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
         this.player = player;
 
         this.initialize();
     }
 
+    public static int getHomeSlotCount() {
+        return INSTANCE.getGUIConfigManager().getOrThrow("player_homes").getItems().get("locked").slots().size();
+    }
+
     @Override
     protected void fill() {
-        player.getHomes().stream()
-                .map(this::getHomeButton)
-                .forEach(homesPane::addItem);
-
-        // fill only unlocked slots
-        final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
-        if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
-            for (int i = 0; i < unlockedSlots; i++) {
-                unlockedPane.addItem(GuiButton.of(
-                        unlocked.clone()
-                                .setTagResolvers(
-                                        Placeholder.parsed("slot", String.valueOf(i + 1))
-                                )
-                                .builder()
-                                .hideFlags(),
-                        event -> event.setCancelled(true)
-                ));
-            }
+        this.homesPane.clear();
 
         final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
-        if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.get(); i++) {
-                this.lockedPane.addItem(GuiButton.of(
-                        locked.clone()
+        if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR"))
+            this.setButton(this.homesPane, "locked", new TagResolver[0], event -> event.setCancelled(true));
+
+        final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
+        if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR")) {
+            for (int i = 0; i < this.unlockedSlots; i++) {
+                this.homesPane.addItem(GuiButton.of(
+                        unlocked.clone()
+                                .setTagResolvers(Placeholder.parsed("slot", String.valueOf(i + 1)))
                                 .builder()
                                 .hideFlags(),
                         event -> event.setCancelled(true)
-                ));
+                ), Slot.fromIndex(this.homeSlots.get(i)));
             }
         }
 
-        this.addPane(Slot.fromIndex(0), homesPane);
-        this.addPane(Slot.fromIndex(0), unlockedPane);
-        this.addPane(Slot.fromIndex(0), lockedPane);
+        int index = 0;
+        for (PlayerHome home : this.player.getHomes()) {
+            if (index >= this.homeSlots.size()) break;
+            this.homesPane.addItem(this.getHomeButton(home), Slot.fromIndex(this.homeSlots.get(index++)));
+        }
+
+        this.addPane(Slot.fromIndex(0), this.homesPane);
     }
 
     private GuiItem getHomeButton(@NotNull PlayerHome home) {

@@ -6,11 +6,11 @@ import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
-import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
+import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.cmd.arg.*;
-import com.planetrealms.skyblock.player.pet.config.PetConfig;
+import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.skyblock.player.pet.skin.PetSkin;
 import com.planetrealms.skyblock.player.pet.skin.item.PetSkinItem;
@@ -22,11 +22,12 @@ import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketItem;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import org.bukkit.command.CommandSender;
-import java.util.List;
 import net.kyori.adventure.identity.Identity;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -69,16 +70,18 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("egg"),
                         new LiteralArgument("give"),
+                        new PetEggTierArgument(),
                         new EntitySelectorArgument.OnePlayer("player"),
                         new IntegerArgument("amount", 1, 64)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
-                                    final Player player = args.getUnchecked(0);
-                                    final int amount = args.getOptionalByClass(1, int.class).orElse(1);
-                                    final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(amount);
+                                    final PetEggTier tier = args.getUnchecked(0);
+                                    final Player player = args.getUnchecked(1);
+                                    final int amount = args.getOptionalByClass(2, int.class).orElse(1);
+                                    final ItemStack itemStack = tier.item().getItemStack(amount);
 
                                     if (!this.giveItem(sender, player, itemStack)) return;
-                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " Pet Egg(s) to " + player.getName() + "."));
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + tier.id() + " Pet Egg(s) to " + player.getName() + "."));
                                 })
                 )
                 .thenNestedWithUsage(

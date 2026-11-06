@@ -8,8 +8,7 @@ import com.planetrealms.skyblock.economy.context.PaymentEconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.skyblock.player.remote.communication.PlayerCurrencyModifyRequest;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -26,6 +25,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public enum PREconomyType {
     MONEY;
+
     
     public @NotNull String getBalanceFormatted(@NotNull UUID uuid) {
         return INSTANCE.getCompactNumberFormat().format(this.getBalance(uuid));
@@ -52,11 +52,7 @@ public enum PREconomyType {
 
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            return remoteEventBus.postToServerAndWaitForResponse(
-                            new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value),
-                            targetServer
-                    )
+            return INSTANCE.getBackendRequestExecutor().forward(targetServer, new PlayerCurrencyModifyRequest(uuid, this, context, prevValue, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_ECONOMY,

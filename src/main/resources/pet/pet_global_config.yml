@@ -1,61 +1,126 @@
 # including all the vip ranks. Just the highest possible amount of slots that a player can have.
 max-pet-slots: 10
 egg:
-  item:
-    customModel: 12010400
-    material: OAK_BUTTON
-    display: "<#fb00ff><bold>Mystery Alien Egg"
-    lore:
-      - "<white><bold>Random Alien (1)"
-      - ""
-      - "<bold><gold>*</gold> <#e24028>Snacker Alien"
-      - "<bold><gold>*</gold> <#f4a410>Rootkeeper Alien"
-      - "<bold><gold>*</gold> <#14a02e>Smelter Alien"
-      - "<bold><gold>*</gold> <#85cf3c>Vacuum Alien"
-      - "<bold><gold>*</gold> <#27ecb1>Reel Squealer Alien"
-      - "<bold><gold>*</gold> <#1e86d0>Squishforge Alien"
-      - "<bold><gold>*</gold> <#9a2ecc>Witcher Alien"
-      - "<bold><gold>*</gold> <#e15cc5>Forge Alien"
-      - "<bold><gold>*</gold> <#d09054>Harpooner Alien"
-      - "<bold><gold>*</gold> <#fbfbfb>Crop Ghost Alien"
-      - "<bold><gold>*</gold> <#8C8B8A>Momentum Jet Alien"
-      - "<bold><gold>*</gold> <#fbec71>Treasure Tot Alien"
-      - ""
-      - "<gray>Place this egg on your planet"
-      - "<gray>to start hatching"
-  models:
-    pet_egg_blue:
-      - "pet_egg_blue_cracked1"
-      - "pet_egg_blue_cracked2"
-      - "pet_egg_blue_cracked3"
-    pet_egg_magenta:
-      - "pet_egg_magenta_cracked1"
-      - "pet_egg_magenta_cracked2"
-      - "pet_egg_magenta_cracked3"
-    pet_egg_green:
-      - "pet_egg_green_cracked1"
-      - "pet_egg_green_cracked2"
-      - "pet_egg_green_cracked3"
-    pet_egg_black:
-      - "pet_egg_black_cracked1"
-      - "pet_egg_black_cracked2"
-      - "pet_egg_black_cracked3"
-      - "pet_egg_black_cracked4"
-    pet_egg_red:
-      - "pet_egg_red_cracked1"
-      - "pet_egg_red_cracked2"
-      - "pet_egg_red_cracked3"
-    pet_egg_sandy:
-      - "pet_egg_sandy_cracked1"
-      - "pet_egg_sandy_cracked2"
-      - "pet_egg_sandy_cracked3"
-  hatch-time: 30000 # in millis
+  # Each rarity has its own base hatching time, item, models and reward weights.
+  # Hatching time is divided by the placing player's active egg hatch-speed booster
+  # (personal + planet + global) when the egg is placed. Rewards use "pet_impl/pet_type".
+  # Weights are relative; e.g. 90 common and 10 uncommon give a 90%/10% split.
+  tiers:
+    common:
+      hatch-time: 30000 # milliseconds, before boosters
+      model: "pet_egg_common"
+      cracked-models:
+        - "pet_egg_common_1"
+        - "pet_egg_common_2"
+        - "pet_egg_common_3"
+      rewards:
+        alien/common: 100
+      item:
+        itemModel: "pr:ia_auto/pet_egg_common"
+        material: OAK_BUTTON
+        display: "<#FFFFFF><bold>Common Alien Egg"
+        lore:
+          - "<white><bold>Common Alien (100%)"
+          - ""
+          - "<gray>Place this egg on your planet"
+          - "<gray>to start hatching"
+    uncommon:
+      hatch-time: 60000 # milliseconds, before boosters
+      model: "pet_egg_uncommon"
+      cracked-models:
+        - "pet_egg_uncommon_1"
+        - "pet_egg_uncommon_2"
+        - "pet_egg_uncommon_3"
+      rewards:
+        alien/uncommon: 100
+      item:
+        itemModel: "pr:ia_auto/pet_egg_uncommon"
+        material: OAK_BUTTON
+        display: "<#00FF00><bold>Uncommon Alien Egg"
+        lore:
+          - "<white><bold>Uncommon Alien (100%)"
+          - ""
+          - "<gray>Place this egg on your planet"
+          - "<gray>to start hatching"
+    rare:
+      hatch-time: 120000 # milliseconds, before boosters
+      model: "pet_egg_rare"
+      cracked-models:
+        - "pet_egg_rare_1"
+        - "pet_egg_rare_2"
+        - "pet_egg_rare_3"
+      rewards:
+        alien/rare: 100
+      item:
+        itemModel: "pr:ia_auto/pet_egg_rare"
+        material: OAK_BUTTON
+        display: "<#0000FF><bold>Rare Alien Egg"
+        lore:
+          - "<white><bold>Rare Alien (100%)"
+          - ""
+          - "<gray>Place this egg on your planet"
+          - "<gray>to start hatching"
+    epic:
+      hatch-time: 300000 # milliseconds, before boosters
+      model: "pet_egg_epic"
+      cracked-models:
+        - "pet_egg_epic_1"
+        - "pet_egg_epic_2"
+        - "pet_egg_epic_3"
+      rewards:
+        alien/epic: 100
+      item:
+        itemModel: "pr:ia_auto/pet_egg_epic"
+        material: OAK_BUTTON
+        display: "<#800080><bold>Epic Alien Egg"
+        lore:
+          - "<white><bold>Epic Alien (100%)"
+          - ""
+          - "<gray>Place this egg on your planet"
+          - "<gray>to start hatching"
+    exotic:
+      hatch-time: 600000 # milliseconds, before boosters
+      model: "pet_egg_exotic"
+      cracked-models:
+        - "pet_egg_exotic_1"
+        - "pet_egg_exotic_2"
+        - "pet_egg_exotic_3"
+      rewards:
+        alien/exotic: 100
+      item:
+        itemModel: "pr:ia_auto/pet_egg_exotic"
+        material: OAK_BUTTON
+        display: "<#FFA500><bold>Exotic Alien Egg"
+        lore:
+          - "<white><bold>Exotic Alien (100%)"
+          - ""
+          - "<gray>Place this egg on your planet"
+          - "<gray>to start hatching"
+    demon:
+      hatch-time: 1200000 # milliseconds, before boosters
+      model: "pet_egg_demon"
+      cracked-models:
+        - "pet_egg_demon_1"
+        - "pet_egg_demon_2"
+        - "pet_egg_demon_3"
+      rewards:
+        alien/demon: 100
+      item:
+        itemModel: "pr:ia_auto/pet_egg_demon"
+        material: OAK_BUTTON
+        display: "<#FF0000><bold>Demon Alien Egg"
+        lore:
+          - "<white><bold>Demon Alien (100%)"
+          - ""
+          - "<gray>Place this egg on your planet"
+          - "<gray>to start hatching"
   hologram:
     hatching:
-      - "<gold><bold>Hatching Egg"
+      - "<gold><bold>Hatching <tier> Egg"
       - "<white>Time Left: <yellow><time>"
+    hatching-booster: "<green>Hatch Speed: +<bonus>%"
     ready:
-      - "<gold><bold>Hatched Egg"
+      - "<gold><bold>Hatched <tier> Egg"
       - "<green>Click to hatch!"
 
 pet:

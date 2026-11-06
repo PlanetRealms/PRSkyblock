@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -27,16 +27,15 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
  * to store the tracking ID directly on the ItemStack.
  */
 @RequiredArgsConstructor
+@NotNullByDefault
 // FIXME implement on all items that make sense to have it
 public class ItemTracker {
     @Getter
-    private final @NotNull TrackedItemsDB trackedItemsDB;
+    private final TrackedItemsDB trackedItemsDB;
     @Getter
-    private final @NotNull FlaggedItemDumpsDB flaggedItemDumpsDB;
-    private final @NotNull Datastore datastore;
+    private final FlaggedItemDumpsDB flaggedItemDumpsDB;
 
-    public ItemTracker(@NotNull Datastore datastore) {
-        this.datastore = datastore;
+    public ItemTracker(Datastore datastore) {
         this.trackedItemsDB = new TrackedItemsDB(datastore);
         this.flaggedItemDumpsDB = new FlaggedItemDumpsDB(datastore);
     }
@@ -57,7 +56,7 @@ public class ItemTracker {
      * @param itemId your custom item type identifier (e.g., "hyperion")
      * @return the persisted TrackedItem record
      */
-    public @NotNull TrackedItem trackItemSync(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
+    public TrackedItem trackItemSync(ItemStack item, Player player, String itemId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -95,7 +94,7 @@ public class ItemTracker {
      * @param item     the ItemStack to stamp (must have ItemMeta)
      * @param itemData the TrackedItemData containing the ID and sequence number to stamp onto the item
      */
-    public void stampItem(@NotNull ItemStack item, @NotNull TrackedItemData itemData) {
+    public void stampItem(ItemStack item, TrackedItemData itemData) {
         item.editMeta(meta -> {
             PDC.ID.set(meta, itemData.getId().toHexString());
             PDC.SEQ.set(meta, itemData.getSequenceNumber());
@@ -103,7 +102,7 @@ public class ItemTracker {
     }
 
 
-    public @NotNull TrackedItemData createNextTrackedItemDataSync(@NotNull String itemId, @Nullable UUID originalOwner) {
+    public TrackedItemData createNextTrackedItemDataSync(String itemId, @Nullable UUID originalOwner) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,

@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.planet.listener;
 
-import com.planetrealms.protocol.event.planet.UpstreamPlanetShutdownEvent;
-import com.planetrealms.protocol.event.planet.UpstreamPlanetUpdateEvent;
+import com.planetrealms.protocol.communication.planet.PlanetShutdownNotification;
+import com.planetrealms.protocol.communication.planet.PlanetUpdatedNotification;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.protocol.annotation.PRListener;
@@ -24,7 +24,7 @@ public class UpstreamPlanetUpdateListener implements Listener {
     @EventHandler
     public void onPlanetShutdown(PlanetShutdownEvent event) {
         final UUID planetId = event.getPlanetInstance().getPlanetId();
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetShutdownEvent(planetId));
+        INSTANCE.getCommunicator().notifyProxy(new PlanetShutdownNotification(planetId));
     }
 
     @EventHandler
@@ -45,7 +45,7 @@ public class UpstreamPlanetUpdateListener implements Listener {
         final PlanetInstance instance = event.getPlanetInstance();
         final UUID planetId = instance.getPlanetId();
 
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetUpdateEvent(
+        INSTANCE.getCommunicator().notifyProxy(new PlanetUpdatedNotification(
                 planetId,
                 RemotePlanetData.of(instance).toProtocolData()
         ));

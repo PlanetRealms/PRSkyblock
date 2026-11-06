@@ -27,7 +27,7 @@ public abstract class PlanetEvent extends Event {
     @Override
     public boolean callEvent() {
         DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLANET_EVENTS,
+                DebugSourceImpl.PLANET_INSTANCE,
                 String.format(
                         "Calling planet event %s for planet %s",
                         this.getClass().getSimpleName(),

@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.leaderboard.hologram;
 
 import com.planetrealms.protocol.location.LocationData;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
-public record LeaderboardHologramData(@NotNull LocationData locationData,
-                                      @NotNull String leaderboardType) {
+@NotNullByDefault
+public record LeaderboardHologramData(String id, LocationData locationData, String configId) {
 }

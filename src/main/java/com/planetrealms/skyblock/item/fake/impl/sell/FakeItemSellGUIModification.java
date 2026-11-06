@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.item.fake.impl.sell;
 
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.item.fake.FakeItemData;
 import com.planetrealms.skyblock.item.fake.FakeItemModification;
@@ -24,7 +25,7 @@ public class FakeItemSellGUIModification extends FakeItemModification<FakeItemSe
         final var player = holder.getOnlinePlayer();
         if (player == null) return false;  // should not happen, but make sure
 
-        return player.getOpenInventory().getTopInventory().getHolder() instanceof SellGUI;
+        return Gui.getGui(player.getOpenInventory().getTopInventory()) instanceof SellGUI;
     }
 
     @Override

@@ -3,8 +3,8 @@ package com.planetrealms.skyblock.planet.boosters.gui;
 import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.commons.utils.NumberUtils;
 import com.planetrealms.commons.utils.TimeUtils;
-import com.planetrealms.skyblock.booster.Booster;
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.ProtocolBooster;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.IF.pane.Pane;
 import com.planetrealms.IF.pane.StaticPane;
@@ -38,10 +38,10 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
 
     protected void fill() {
         final List<GuiItem> items = new ArrayList<>();
-        final List<Booster> entries = new ArrayList<>(this.remotePlanetData.getBoosters());
-        entries.sort(Comparator.comparingLong(Booster::getExpireTime));
+        final List<ProtocolBooster> entries = new ArrayList<>(this.remotePlanetData.getBoosters());
+        entries.sort(Comparator.comparingLong(ProtocolBooster::getExpireTime));
 
-        for (@NotNull Booster entry : entries)
+        for (@NotNull ProtocolBooster entry : entries)
             if (entry.getType() == this.boosterType)
                 items.add(this.getBoosterItem(entry));
 
@@ -52,7 +52,7 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.buttonsPane);
     }
 
-    private GuiItem getBoosterItem(Booster booster) {
+    private GuiItem getBoosterItem(ProtocolBooster booster) {
         return GuiButton.of(this.config.getItems().get("entry").itemBuilder()
                 .addTagResolvers(
                         Placeholder.parsed("type", EnumUtils.getFancyName(booster.getType())),
@@ -60,7 +60,9 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
                                 ? "Currently active"
                                 : TimeUtils.formatTime((booster.getStartTime() - System.currentTimeMillis()) / 1000)
                         ),
-                        Placeholder.parsed("ends_in", System.currentTimeMillis() > booster.getExpireTime()
+                        Placeholder.parsed("ends_in", booster.isPermanent()
+                                ? "Permanent"
+                                : System.currentTimeMillis() > booster.getExpireTime()
                                 ? "Expired"
                                 : TimeUtils.formatTime((booster.getExpireTime() - System.currentTimeMillis()) / 1000)
                         ),

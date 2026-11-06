@@ -12,6 +12,8 @@ import org.bukkit.event.Listener;
 
 import java.util.Set;
 
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
 @PRListener
 public class CollectionBinRemindListener implements Listener {
 
@@ -20,10 +22,13 @@ public class CollectionBinRemindListener implements Listener {
         final PRPlayer prPlayer = event.getPlayer();
         final Set<AuctionHouseItem> items = prPlayer.getExpiredAuctionItems();
 
-        if (!items.isEmpty())
+        final int count = items.size() + INSTANCE.getAuctionHouseManager()
+                .getExpiredItems(prPlayer.getPlayerId()).size();
+
+        if (count > 0)
             prPlayer.getOnlinePlayer().sendMessage(ColorUtils.color(
                     PRMessages.COLLECTION_BIN_REMINDER.get(),
-                    Placeholder.parsed("items", items.size() + "")
+                    Placeholder.parsed("items", String.valueOf(count))
             ));
     }
 }

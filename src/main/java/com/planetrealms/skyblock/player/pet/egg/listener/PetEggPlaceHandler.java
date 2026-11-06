@@ -2,13 +2,16 @@ package com.planetrealms.skyblock.player.pet.egg.listener;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
+import com.planetrealms.skyblock.player.pet.egg.PetEggItemPDC;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -27,6 +30,9 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
     @Override
     public void accept(BlockPlaceEvent event) {
         event.setCancelled(true);
+
+        final String tierId = PetEggItemPDC.INSTANCE.getString(event.getItemInHand().getItemMeta());
+        if (tierId == null || !PetConfig.Egg.TIERS.get().containsKey(tierId)) return;
 
         final Block block = event.getBlockPlaced();
         final Player player = event.getPlayer();
@@ -78,6 +84,12 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
             return;
         }
 
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        if (prPlayer == null) return;
+
+        final float hatchSpeed = prPlayer.getBooster(BoosterType.PET_EGG_HATCH_SPEED);
+        final long hatchTime = (long) Math.ceil(PetConfig.Egg.getTier(tierId).hatchTime() / hatchSpeed);
+
         final ItemStack itemStack = event.getItemInHand().clone();
         itemStack.setAmount(1);
 
@@ -85,7 +97,9 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         planetInstance.addNewPetEgg(new PetEgg(
                 LocationDataParser.fromBukkitLocation(eggLoc),
-                System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.get()
+                System.currentTimeMillis() + hatchTime,
+                tierId,
+                hatchSpeed
         ));
     }
 

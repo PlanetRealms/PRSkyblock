@@ -1,7 +1,7 @@
 {
   "title": "Planet Boosters",
   "pattern": [
-    "111111111",
+    "111101111",
     "100000001",
     "111111111"
   ],
@@ -13,13 +13,14 @@
   },
   "items": {
     "info": {
-      "slot": 13,
+      "slot": 4,
       "itemBuilder": {
         "material": "BOOK",
         "display": "<aqua><b>Planet Boosters",
         "lore": [
           "<gray>Current Sell Booster: <yellow><b><sell_booster>x",
-          "<gray>Current EXP Booster: <yellow><b><xp_booster>x"
+          "<gray>Current EXP Booster: <yellow><b><xp_booster>x",
+          "<gray>Current Pet Egg Hatch Speed Booster: <yellow><b><egg_hatch_booster>x"
         ]
       }
     },
@@ -34,12 +35,22 @@
       }
     },
     "xp_booster": {
-      "slot": 15,
+      "slot": 13,
       "itemBuilder": {
         "material": "EXPERIENCE_BOTTLE",
         "display": "<yellow><b>EXP Boosters",
         "lore": [
           "<gray>Click to view active and upcoming EXP boosters"
+        ]
+      }
+    },
+    "egg_hatch_booster": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "TURTLE_EGG",
+        "display": "<light_purple><b>Pet Egg Hatch Speed Boosters",
+        "lore": [
+          "<gray>Click to view active and upcoming hatch speed boosters"
         ]
       }
     }

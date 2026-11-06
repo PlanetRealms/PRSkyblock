@@ -4,6 +4,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.event.player.PlayerPlanetEnterEvent;
 import com.planetrealms.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import org.bukkit.entity.Player;
@@ -16,6 +17,14 @@ import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @PRListener
 public class PlanetDataListener implements Listener {
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    private void onPlanetEnter(PlayerPlanetEnterEvent event) {
+        final Player bukkitPlayer = event.getPlayer().getOnlinePlayer();
+        if (bukkitPlayer == null) return;
+        
+        event.getPlanetInstance().getPlanetData().addPlayerToWorld(bukkitPlayer);
+    }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     private void onPlanetLeave(PlayerPlanetLeaveEvent event) {
@@ -47,7 +56,7 @@ public class PlanetDataListener implements Listener {
                 lastLocation
         );
 
-        if (planetData.isMember(playerId))
+        if (planetData.isMember(playerId, true))
             planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
     }
 }

@@ -32,13 +32,13 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -59,12 +59,12 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
         this.setButton(
                 this.staticPane,
                 "accept",
-                new TagResolver[] {
+                new TagResolver[]{
                         Placeholder.parsed("price", this.item.getFormattedPrice())
                 },
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
 
@@ -94,11 +94,13 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    INSTANCE.getAuctionHouseManager().removeItemAsync(this.item, result -> {
+                    INSTANCE.getAuctionHouseManager().purchaseItem(this.item, player.getUniqueId()).thenAccept(result -> {
                         if (result) {
                             final EconomyContext playerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_PURCHASE);
                             economyType.withdraw(player.getUniqueId(), playerContext, price);
-                            PlayerItemDelivery.deliver(buyer, List.of(itemStack));
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
+                                    PlayerItemDelivery.deliver(buyer, List.of(itemStack))
+                            ));
                             player.sendMessage(ColorUtils.color(
                                     PRMessages.AUCTION_ITEM_PURCHASED.get(),
                                     Placeholder.parsed("price", this.item.getFormattedPrice()),
@@ -108,7 +110,6 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
 
                             final EconomyContext sellerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_SELL);
                             economyType.deposit(sellerId, sellerContext, price);
-                            INSTANCE.getAuctionHistoryManager().createHistoryAsync(item, player.getUniqueId());
 
                             final Component message = ColorUtils.color(
                                     PRMessages.AUCTION_ITEM_SOLD.get(),
@@ -142,7 +143,15 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        player.sendMessage(ColorUtils.color(PRMessages.AUCTION_PURCHASE_FAILED.get()));
+                        AuctionActionUnavailableHandler.handle(player);
+                    }).exceptionally(error -> {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.AUCTION_HOUSE,
+                                player,
+                                "Failed to purchase auction " + this.item.getAuctionId()
+                                        + " for player " + player.getUniqueId() + ": " + error
+                        );
+                        return null;
                     });
                 }
         );
@@ -154,7 +163,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sound.get("auction-house-click").play(player);
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
                 }

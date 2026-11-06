@@ -29,11 +29,11 @@ public class CTPCommand extends PaperUsageCommandTree {
     private final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
-    // FIXME add perm
     public CTPCommand() {
         super("ctp");
 
-        this.withAliases("crossservertp", "cteleport", "crossteleport")
+        this.withAliases("crossservertp", "cteleport", "crossteleport", "tp")
+                .withPermission("pr.admin.command.ctp")
                 .then(new OnlinePlayerNameArgument("player", true)
                         .executesPlayer((sender, args) -> {
                             final String targetName = args.getUnchecked(0);
@@ -62,6 +62,7 @@ public class CTPCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new OnlinePlayerNameArgument("player", true),
                         new OnlinePlayerNameArgument("playerTo", true)
+                                .withPermission("pr.admin.command.ctp.other")
                                 .executes((sender, args) -> {
                                     final String targetName = args.getUnchecked(0);
                                     final String targetToName = args.getUnchecked(1);

@@ -2,15 +2,18 @@
   "title": "Pet Slots",
   "pattern": [
     "111111111",
-    "100000001",
-    "100000001",
-    "100000001",
+    "111111111",
+    "111111111",
+    "111111111",
     "111111111"
   ],
   "buttonMappings": {
     "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
-      "display": ""
+      "itemBuilder": {
+        "material": "GRAY_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "actions": []
     }
   },
   "items": {
@@ -39,7 +42,7 @@
       }
     },
     "locked": {
-      "slot": 0,
+      "slot": [10, 11, 12, 13, 14, 15, 16, 19, 20, 21],
       "itemBuilder": {
         "material": "RED_STAINED_GLASS_PANE",
         "display": "<gray>Purchase rank to unlock more slots"

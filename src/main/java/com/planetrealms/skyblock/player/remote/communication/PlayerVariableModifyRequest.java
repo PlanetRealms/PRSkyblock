@@ -1,0 +1,27 @@
+package com.planetrealms.skyblock.player.remote.communication;
+
+import lombok.Getter;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+
+import java.lang.reflect.Type;
+import java.util.UUID;
+
+/** An RPC to mutate player variables on the server that owns the player's data. */
+@Getter
+@NotNullByDefault
+public class PlayerVariableModifyRequest extends PlayerRequest<Boolean> {
+    private final String key;
+    private final @Nullable String value;
+
+    public PlayerVariableModifyRequest(UUID playerId, String key, @Nullable String value) {
+        super(playerId);
+        this.key = key;
+        this.value = value;
+    }
+
+    @Override
+    public Type getResponseType() {
+        return Boolean.class;
+    }
+}

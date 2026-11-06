@@ -9,9 +9,9 @@ import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.season.info.SeasonInfo;
 import com.planetrealms.skyblock.season.info.SeasonInfoManager;
-import com.planetrealms.skyblock.season.remote.event.RemoteSeasonEndEvent;
-import com.planetrealms.skyblock.season.remote.event.RemoteSeasonStartEvent;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
+import com.planetrealms.skyblock.season.remote.communication.SeasonEndNotification;
+import com.planetrealms.skyblock.season.remote.communication.SeasonStartNotification;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
@@ -65,8 +65,8 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
 
         this.switchingSeasons = true;
 
-        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(new RemoteSeasonEndEvent(seasonData));
+        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(new SeasonEndNotification(seasonData));
 
         // this kick is delayed so the remote servers don't pick up the kicked players
         this.taskScheduler.schedule(Tasks.later(INSTANCE, 20, ctx ->
@@ -87,7 +87,7 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
             }
 
             this.switchingSeasons = false;
-            eventBus.post(new RemoteSeasonStartEvent());
+            communicator.broadcast(new SeasonStartNotification());
         }));
 
         return true;

@@ -17,10 +17,8 @@ import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.generator.PlanetOreGenerator;
-import com.planetrealms.skyblock.planet.generator.PlanetOreGeneratorInstance;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
+import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdownNotification;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
@@ -44,6 +42,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.Objects;
@@ -84,7 +83,6 @@ public class PlanetInstance {
     @Getter
     private final IDTaskScheduler planetScheduler = new IDTaskScheduler();
     private final Set<PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
-    private final Set<PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
     private final Set<Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
     private final Set<PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
     private final Set<PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
@@ -166,7 +164,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the pet egg is not part of the planet data.
      */
     private void spawnPetEgg(PetEgg petEgg) {
-        if (!this.getPlanetData().getPetEggs().contains(petEgg))
+        if (!this.getPlanetData().hasPetEgg(petEgg))
             throw new IllegalStateException("Cannot spawn pet egg that is not part of the planet data");
         final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
         spawnedPetEggs.add(instance);
@@ -188,48 +186,11 @@ public class PlanetInstance {
      * Returns an unmodifiable view of spawned pet eggs.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PetEggInstance> getSpawnedPetEggs() {
         return Collections.unmodifiableSet(this.spawnedPetEggs);
     }
-
-    /**
-     * Adds a new ore generator to the planet, activating it and adding it to the planet data.
-     *
-     * @param generator The ore generator to add.
-     */
-    public void addNewGenerator(PlanetOreGenerator generator) {
-        final PlanetData planetData = this.getPlanetData();
-        planetData.addOreGenerator(generator);
-
-        this.activateGenerator(generator);
-    }
-
-    /**
-     * Activates an existing ore generator on the planet. The generator should already be part of the planet data.
-     *
-     * @param generator The ore generator to activate.
-     * @throws IllegalStateException if the ore generator is not part of the planet data.
-     */
-    private void activateGenerator(PlanetOreGenerator generator) {
-        if (!this.getPlanetData().getOreGenerators().contains(generator))
-            throw new IllegalStateException("Cannot activate ore generator that is not part of the planet data");
-        final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
-        this.activeOreGenerators.add(instance);
-    }
-
-    public void removeActiveOreGenerator(PlanetOreGeneratorInstance generator) {
-        this.activeOreGenerators.remove(generator);
-    }
-
-    /**
-     * Returns an unmodifiable view of active ore generators.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
-     */
-    @Unmodifiable
-    public Set<PlanetOreGeneratorInstance> getActiveOreGenerators() {
-        return Collections.unmodifiableSet(this.activeOreGenerators);
-    }
+    
 
     /**
      * Adds a new spawner to the planet, activating it and adding it to the planet data.
@@ -250,7 +211,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the spawner is not part of the planet data.
      */
     public void activateSpawner(PlanetSpawner spawner) {
-        if (!this.getPlanetData().getSpawners().contains(spawner))
+        if (!this.getPlanetData().hasSpawner(spawner))
             throw new IllegalStateException("Cannot activate spawner that is not part of the planet data");
         final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
         this.activeSpawners.add(instance);
@@ -264,7 +225,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active spawners.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetSpawnerInstance> getActiveSpawners() {
         return Collections.unmodifiableSet(this.activeSpawners);
     }
@@ -276,7 +237,7 @@ public class PlanetInstance {
      * @throws IllegalStateException if the crop is not part of the planet data.
      */
     public PlanetCropInstance activateCrop(PlanetCrop crop) {
-        if (!this.getPlanetData().getCrops().contains(crop))
+        if (!this.getPlanetData().hasCrop(crop))
             throw new IllegalStateException("Cannot activate crop that is not part of the planet data");
         final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
         instance.initialize();
@@ -310,7 +271,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of active crops.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<PlanetCropInstance> getActiveCrops() {
         return Collections.unmodifiableSet(this.activeCrops);
     }
@@ -327,15 +288,8 @@ public class PlanetInstance {
         this.playerOwnedBlocks.remove(block);
     }
 
-    /**
-     * Returns an unmodifiable view of player-owned blocks.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during block break checks.
-     */
-    // FIXME THIS IS ACTUALLY AN UNMODIFIABLE VIEW OF THE UNDERLYING SET, NOT A COPY. IF SOMEONE MODIFIES THE UNDERLYING SET, THIS WILL CHANGE.
-    //  CHANGE THIS EVERYWHERE WHERE THIS IS THE CASE!!
-    @Unmodifiable
-    public Set<Block> getPlayerOwnedBlocks() {
-        return Collections.unmodifiableSet(this.playerOwnedBlocks);
+    public boolean isPlayerOwnedBlock(Block block) {
+        return this.playerOwnedBlocks.contains(block);
     }
 
     public void setBorder() {
@@ -393,7 +347,6 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
 
         planetData.getPetEggs().forEach(this::spawnPetEgg);
-        planetData.getOreGenerators().forEach(this::activateGenerator);
         planetData.getSpawners().forEach(this::activateSpawner);
         planetData.getCrops().forEach(this::activateCrop);
 
@@ -415,7 +368,7 @@ public class PlanetInstance {
     /**
      * Shuts down the planet instance, saving all active entities and executing any registered shutdown fallback actions.
      * Also teleports players to the server spawn if the server is not shutting down.
-     * Lastly it posts a {@link RemotePlanetShutdownEvent} to the remote event bus to notify other servers of the planet's shutdown.
+     * Lastly it posts a {@link BackendPlanetShutdownNotification} to the remote event bus to notify other servers of the planet's shutdown.
      * Use {@link PlanetManager#shutdownPlanetSync(PlanetInstance)} to safely remove the planet from the manager and trigger this shutdown.
      *
      * @return A future completing when all requested player transfers have returned.
@@ -436,7 +389,6 @@ public class PlanetInstance {
             this.borderEffects = null;
         }
 
-        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
         this.getShutdownFallbackActions().forEach(Runnable::run);
@@ -447,7 +399,7 @@ public class PlanetInstance {
 
         // Notify other servers regardless of whether only the planet or the whole server is shutting down.
         new PlanetShutdownEvent(this).callEvent();
-        INSTANCE.getRemoteEventBus().post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
+        INSTANCE.getCommunicator().broadcast(new BackendPlanetShutdownNotification(RemotePlanetData.of(this)));
 
         // Already on the primary thread. Request transfers immediately instead of
         // scheduling another Bukkit task that cannot be awaited by the caller.
@@ -610,7 +562,7 @@ public class PlanetInstance {
      * Returns an unmodifiable view of online members.
      * Using Collections.unmodifiableSet avoids allocating new Set copies on every call.
      */
-    @Unmodifiable
+    @UnmodifiableView
     public Set<UUID> getOnlineMembers() {
         return Collections.unmodifiableSet(this.onlineMembers);
     }
@@ -683,7 +635,7 @@ public class PlanetInstance {
     }
 
     public boolean isPlanetActive() {
-        return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
+        return !this.onlineMembers.isEmpty() || this.getPlanetData().hasPlayersInWorld();
     }
 
     /**
