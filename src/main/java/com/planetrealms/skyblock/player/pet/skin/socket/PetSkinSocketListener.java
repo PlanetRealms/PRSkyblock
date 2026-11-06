@@ -5,12 +5,15 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
+import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -44,6 +47,12 @@ public class PetSkinSocketListener implements Listener {
             return;
         }
 
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().get(player);
+        if (prPlayer == null) {
+            player.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+            return;
+        }
+
         final var playerInv = player.getInventory();
         if (!playerInv.removeItem(item).isEmpty()) {
             DEBUG_LOGGER.error(
@@ -53,7 +62,7 @@ public class PetSkinSocketListener implements Listener {
             return;
         }
 
-        playerInv.addItem(itemLoot);
+        PlayerItemDelivery.deliver(prPlayer, List.of(itemLoot));
 
         player.sendMessage(ColorUtils.color(
                 PRMessages.PET_SOCKET_LOOT.get(),
