@@ -7,6 +7,9 @@ import lombok.Setter;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
+
+import java.util.List;
 
 @NotNullByDefault
 @Getter
@@ -21,4 +24,10 @@ public class CrateReward {
 
     @Setter
     private @Nullable ItemStack[] items;
+    private @Nullable List<String> actions;
+
+    @Unmodifiable
+    public List<String> getActions() {
+        return this.actions == null ? List.of() : List.copyOf(this.actions);
+    }
 }
