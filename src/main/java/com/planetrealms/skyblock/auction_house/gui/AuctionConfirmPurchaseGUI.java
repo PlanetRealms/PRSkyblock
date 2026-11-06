@@ -4,6 +4,7 @@ import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -37,6 +38,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -84,7 +86,11 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
 
                     final PRPlayer buyer = INSTANCE.getPlayerManager().get(player);
                     if (buyer == null) {
-                        player.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                player,
+                                "Player data unavailable while purchasing auction item"
+                        );
                         return;
                     }
 
