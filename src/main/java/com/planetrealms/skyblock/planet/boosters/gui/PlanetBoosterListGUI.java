@@ -60,7 +60,9 @@ public class PlanetBoosterListGUI extends ConfigChestGUI {
                                 ? "Currently active"
                                 : TimeUtils.formatTime((booster.getStartTime() - System.currentTimeMillis()) / 1000)
                         ),
-                        Placeholder.parsed("ends_in", System.currentTimeMillis() > booster.getExpireTime()
+                        Placeholder.parsed("ends_in", booster.isPermanent()
+                                ? "Permanent"
+                                : System.currentTimeMillis() > booster.getExpireTime()
                                 ? "Expired"
                                 : TimeUtils.formatTime((booster.getExpireTime() - System.currentTimeMillis()) / 1000)
                         ),
