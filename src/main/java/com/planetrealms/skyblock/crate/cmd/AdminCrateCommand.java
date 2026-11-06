@@ -9,6 +9,7 @@ import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.crate.CrateKey;
+import com.planetrealms.skyblock.crate.CrateOpeningService;
 import com.planetrealms.skyblock.crate.cmd.arg.CrateArgument;
 import com.planetrealms.skyblock.crate.cmd.arg.CrateRewardArgument;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
@@ -135,21 +136,27 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         assert crate != null && reward != null;
 
         final @Nullable ItemStack[] items = reward.getItems();
-        if (items == null || items.length == 0) {
-            sender.sendMessage(ColorUtils.color("<red>This reward has no saved items."));
+        if ((items == null || items.length == 0) && reward.getActions().isEmpty()) {
+            sender.sendMessage(ColorUtils.color("<red>This reward has no saved items or actions."));
             return;
         }
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
         if (prPlayer == null) {
-            sender.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    sender,
+                    "Player data unavailable while granting crate reward"
+            );
             return;
         }
 
-        PlayerItemDelivery.deliver(prPlayer, Arrays.asList(items));
+        if (items != null && items.length > 0)
+            PlayerItemDelivery.deliver(prPlayer, Arrays.asList(items));
+        CrateOpeningService.runRewardActions(prPlayer, crate, reward);
         sender.sendMessage(ColorUtils.color(
-                "<green>Gave the saved items for " + crate.id() + "/"
-                        + reward.getId() + ". Any overflow is available via /lostitems."
+                "<green>Granted reward " + crate.id() + "/" + reward.getId()
+                        + ". Any item overflow is available via /lostitems."
         ));
     }
 
