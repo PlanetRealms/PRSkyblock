@@ -5,6 +5,8 @@ import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -15,6 +17,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -50,7 +53,13 @@ public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
                     final ItemStack itemStack = this.instance.getPlanetSpawnerType().toItemStack();
                     itemStack.setAmount(planetSpawner.getStack());
 
-                    this.player.getInventory().addItem(itemStack);
+                    final PRPlayer recipient = INSTANCE.getPlayerManager().get(this.player);
+                    if (recipient == null) {
+                        this.player.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+                        return;
+                    }
+
+                    PlayerItemDelivery.deliver(recipient, List.of(itemStack));
                     this.instance.getLocation().getBlock().setType(Material.AIR);
                     this.instance.remove();
                     this.player.sendMessage(ColorUtils.color(PRMessages.SPAWNER_PICKED_UP.get()));
