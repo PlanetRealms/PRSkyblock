@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.crate.model;
 
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
+import com.planetrealms.skyblock.crate.config.CrateHologramConfig;
 import com.planetrealms.skyblock.entity.ModelEngineMob;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
@@ -10,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Pig;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
@@ -76,6 +78,7 @@ public class CrateModelManager {
         });
 
         ModeledEntity entity = null;
+        CrateHologram hologram = null;
         try {
             entity = ModelEngineAPI.createModeledEntity(mob);
             final ActiveModel model = ModelEngineAPI.createActiveModel(crate.modelId());
@@ -83,8 +86,16 @@ public class CrateModelManager {
                 throw new IllegalArgumentException("Unknown ModelEngine model: " + crate.modelId());
 
             entity.addModel(model, true);
-            this.models.put(model, new SpawnedCrate(crate.id(), data, mob, model));
+
+            final CrateHologramConfig config = crate.hologram();
+            if (config != null && config.lines() != null && !config.lines().isEmpty()) {
+                hologram = new CrateHologram(crate, config, location);
+                hologram.show(CrateHologram.POOL);
+            }
+            this.models.put(model, new SpawnedCrate(crate.id(), data, mob, model, hologram));
         } catch (RuntimeException exception) {
+            if (hologram != null)
+                hologram.kill();
             if (entity != null)
                 entity.destroy();
             mob.remove();
@@ -98,6 +109,12 @@ public class CrateModelManager {
         return spawned == null ? null : INSTANCE.getCrateConfigManager().get(spawned.crateId());
     }
 
+    public void refreshHolograms(Player player) {
+        for (final SpawnedCrate spawned : this.models.values())
+            if (spawned.hologram() != null)
+                spawned.hologram().update(player);
+    }
+
     public void removeAll() {
         for (final SpawnedCrate spawned : this.models.values())
             this.remove(spawned);
@@ -109,13 +126,21 @@ public class CrateModelManager {
     }
 
     private void remove(SpawnedCrate spawned) {
+        if (spawned.hologram() != null)
+            spawned.hologram().kill();
         if (spawned.model().getModeledEntity() != null)
             spawned.model().getModeledEntity().destroy();
         spawned.mob().remove();
         ModelEngineMob.unregisterEntity(spawned.mob());
     }
 
-    private record SpawnedCrate(String crateId, LocationData location, Mob mob, ActiveModel model) {
+    private record SpawnedCrate(
+            String crateId,
+            LocationData location,
+            Mob mob,
+            ActiveModel model,
+            @Nullable CrateHologram hologram
+    ) {
     }
 
     private record ChunkTicket(World world, int x, int z) {
