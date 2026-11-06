@@ -5,6 +5,7 @@ import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.planet.spawner.cmd.arg.PlanetSpawnerTypeArgument;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerType;
@@ -18,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @PRCommand
 public class AdminSpawnerCommand extends PaperUsageCommandTree {
@@ -50,7 +52,11 @@ public class AdminSpawnerCommand extends PaperUsageCommandTree {
 
         final PRPlayer recipient = INSTANCE.getPlayerManager().get(player);
         if (recipient == null) {
-            sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + player.getName() + "."));
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    player,
+                    "Player data unavailable during admin spawner delivery"
+            );
             return;
         }
 
