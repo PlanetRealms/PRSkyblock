@@ -49,7 +49,11 @@ public class PetSkinSocketListener implements Listener {
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().get(player);
         if (prPlayer == null) {
-            player.sendMessage(ColorUtils.color("<red>Your player data is not loaded."));
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    player,
+                    "Player data unavailable while redeeming pet socket"
+            );
             return;
         }
 
