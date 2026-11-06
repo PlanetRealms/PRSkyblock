@@ -22,7 +22,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -95,13 +94,12 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                 .map(ItemStack::clone)
                 .toArray(ItemStack[]::new);
 
-        try {
-            this.crateConfigManager.setRewardItems(crate, reward, contents);
+        if (this.crateConfigManager.setRewardItems(crate, reward, contents)) {
             sender.sendMessage(ColorUtils.color(
                     "<green>Saved " + contents.length + " item stacks for " + crate.id() + "/" + reward.getId() + "."
             ));
-        } catch (IOException exception) {
-            sender.sendMessage(ColorUtils.color("<red>Failed to save reward: " + exception.getMessage()));
+        } else {
+            sender.sendMessage(ColorUtils.color("<red>Failed to save reward. Check the console."));
         }
     }
 
@@ -196,12 +194,11 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
         final List<LocationData> locations = new ArrayList<>(crate.locations());
         locations.add(data);
-        try {
-            this.crateConfigManager.saveLocations(crate, locations);
+        if (this.crateConfigManager.saveLocations(crate, locations)) {
             INSTANCE.getCrateModelManager().reload();
             sender.sendMessage(ColorUtils.color("<green>Placed " + crate.displayName() + " <green>at your location."));
-        } catch (IOException exception) {
-            sender.sendMessage(ColorUtils.color("<red>Could not place crate: " + exception.getMessage()));
+        } else {
+            sender.sendMessage(ColorUtils.color("<red>Could not place crate. Check the console."));
         }
     }
 
@@ -228,12 +225,11 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final List<LocationData> locations = new ArrayList<>(crate.locations());
         locations.remove(nearest);
 
-        try {
-            this.crateConfigManager.saveLocations(crate, locations);
+        if (this.crateConfigManager.saveLocations(crate, locations)) {
             INSTANCE.getCrateModelManager().reload();
             sender.sendMessage(ColorUtils.color("<green>Removed nearest " + crate.displayName() + " <green>model."));
-        } catch (IOException exception) {
-            sender.sendMessage(ColorUtils.color("<red>Could not remove crate: " + exception.getMessage()));
+        } else {
+            sender.sendMessage(ColorUtils.color("<red>Could not remove crate. Check the console."));
         }
     }
 
