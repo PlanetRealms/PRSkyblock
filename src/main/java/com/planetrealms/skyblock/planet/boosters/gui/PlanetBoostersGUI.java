@@ -57,14 +57,15 @@ public class PlanetBoostersGUI extends ConfigChestGUI {
                 event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new PlanetBoosterListGUI(planetData, BoosterType.EXP).show(event.getWhoClicked())))
         );
 
-        this.setButton(
-                this.staticPane,
-                "egg_hatch_booster",
-                new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlanetBoosterListGUI(planetData, BoosterType.PET_EGG_HATCH_SPEED).show(event.getWhoClicked())
-                ))
-        );
+        if (this.items.containsKey("egg_hatch_booster"))
+            this.setButton(
+                    this.staticPane,
+                    "egg_hatch_booster",
+                    new TagResolver[0],
+                    event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            new PlanetBoosterListGUI(planetData, BoosterType.PET_EGG_HATCH_SPEED).show(event.getWhoClicked())
+                    ))
+            );
 
         this.addPane(Slot.fromIndex(0), this.staticPane);
     }
