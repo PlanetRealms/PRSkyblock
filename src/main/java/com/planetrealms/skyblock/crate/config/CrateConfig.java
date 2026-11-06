@@ -7,22 +7,75 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 @NotNullByDefault
-public record CrateConfig(
-        String id,
-        String displayName,
-        String gui,
-        List<CrateReward> rewards,
-        ConfigItemBuilder keyItem,
-        String modelId,
-        List<LocationData> locations,
-        int shardsRequired
-) {
+public final class CrateConfig {
+    private String id;
+    private String displayName;
+    private String gui;
+    private List<CrateReward> rewards;
+    private ConfigItemBuilder keyItem;
+    private String modelId;
+    private List<LocationData> locations;
+    private int shardsRequired;
+
+    private transient volatile @Nullable Map<String, CrateReward> rewardsById;
+
+    // Gson populates the config fields after instantiation.
+    private CrateConfig() {
+    }
+
+    public CrateConfig(
+            String id,
+            String displayName,
+            String gui,
+            List<CrateReward> rewards,
+            ConfigItemBuilder keyItem,
+            String modelId,
+            List<LocationData> locations,
+            int shardsRequired
+    ) {
+        this.id = id;
+        this.displayName = displayName;
+        this.gui = gui;
+        this.rewards = rewards;
+        this.keyItem = keyItem;
+        this.modelId = modelId;
+        this.locations = locations;
+        this.shardsRequired = shardsRequired;
+    }
+
+    public String id() {
+        return this.id;
+    }
+
+    public String displayName() {
+        return this.displayName;
+    }
+
+    public String gui() {
+        return this.gui;
+    }
+
+    public ConfigItemBuilder keyItem() {
+        return this.keyItem;
+    }
+
+    public String modelId() {
+        return this.modelId;
+    }
+
+    public int shardsRequired() {
+        return this.shardsRequired;
+    }
+
     @UnmodifiableView
     public List<CrateReward> rewards() {
         return Collections.unmodifiableList(this.rewards);
@@ -39,10 +92,27 @@ public record CrateConfig(
     }
 
     public @Nullable CrateReward getReward(String id) {
-        return this.rewards.stream()
-                .filter(reward -> reward.getId().equalsIgnoreCase(id))
-                .findFirst()
-                .orElse(null);
+        return this.rewardIndex().get(id.toLowerCase(Locale.ROOT));
+    }
+
+    private Map<String, CrateReward> rewardIndex() {
+        Map<String, CrateReward> index = this.rewardsById;
+        if (index != null)
+            return index;
+
+        synchronized (this) {
+            index = this.rewardsById;
+            if (index == null) {
+                final Map<String, CrateReward> byId = new HashMap<>();
+                for (final CrateReward reward : this.rewards)
+                    byId.putIfAbsent(reward.getId().toLowerCase(Locale.ROOT), reward);
+
+                index = Map.copyOf(byId);
+                this.rewardsById = index;
+            }
+        }
+
+        return index;
     }
 
     public int rollRewardIndex(Predicate<CrateReward> eligible) {
