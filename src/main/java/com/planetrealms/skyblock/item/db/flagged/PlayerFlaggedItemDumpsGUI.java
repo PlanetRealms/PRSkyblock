@@ -6,6 +6,7 @@ import com.planetrealms.IF.pane.PaginatedPane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.item.db.TrackedItemStatus;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 /**
  * A GUI that displays a player's flagged item dumps and allows an admin to return items to the player.
@@ -99,9 +101,11 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
 
                                     final PRPlayer recipient = plugin.getPlayerManager().get(returnPlayer);
                                     if (recipient == null) {
-                                        viewer.sendMessage(ColorUtils.color(
-                                                "<red>Player data is not loaded for " + returnPlayer.getName() + "."
-                                        ));
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_DATA,
+                                                returnPlayer,
+                                                "Player data unavailable during flagged item recovery"
+                                        );
                                         return;
                                     }
 
