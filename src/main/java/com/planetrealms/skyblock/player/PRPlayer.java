@@ -112,7 +112,6 @@ public class PRPlayer {
     private @NotNull Set<@NotNull ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private transient boolean afk = false;
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
-    private transient final Object lostItemsLock = new Object();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
     @Setter
     private transient @Nullable PlayerPetInstance spawnedPet = null;
@@ -458,7 +457,7 @@ public class PRPlayer {
 
     /**
      * Adds items to the lost items list.
-     * This method is synchronized to ensure thread safety when accessing the lost items list.
+     * Entries are stored in a concurrent set that supports thread-safe additions.
      *
      * @param items The items to add to the lost items list.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
@@ -466,9 +465,7 @@ public class PRPlayer {
     public void addLostItems(@NotNull LostItem @NotNull ... items) {
         this.filterLostItems();
 
-        synchronized (lostItemsLock) {
-            Collections.addAll(lostItems, items);
-        }
+        Collections.addAll(lostItems, items);
 
         final Player player = this.getOnlinePlayer();
         final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
@@ -514,14 +511,12 @@ public class PRPlayer {
 
     /**
      * Removes expired items from the lost items list.
-     * This method is synchronized to ensure thread safety when accessing the lost items list.
+     * Expired entries can be removed safely from the concurrent set.
      *
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
     public void filterLostItems() {
-        synchronized (lostItemsLock) {
-            lostItems.removeIf(LostItem::isExpired);
-        }
+        lostItems.removeIf(LostItem::isExpired);
     }
 
     /**
