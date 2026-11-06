@@ -22,9 +22,12 @@ public enum LeaderboardType {
     // Planet Leaderboards
     PLANET_TOTAL_POINTS("Total Points", new PlanetTotalPointsLeaderboard()),
     PLANET_MINING("Mining", new PlanetSkillLeaderboard(PlanetSkillType.MINING)),
+    PLANET_FISHING("Fishing", new PlanetSkillLeaderboard(PlanetSkillType.FISHING)),
     PLANET_FARMING("Farming", new PlanetSkillLeaderboard(PlanetSkillType.FARMING)),
-    PLANET_SLAYING("Slaying", new PlanetSkillLeaderboard(PlanetSkillType.SLAYING)),
-    PLANET_FISHING("Fishing", new PlanetSkillLeaderboard(PlanetSkillType.FISHING));
+    PLANET_HUNTING("Hunting", new PlanetSkillLeaderboard(PlanetSkillType.HUNTING)),
+    PLANET_SMELTING("Smelting", new PlanetSkillLeaderboard(PlanetSkillType.SMELTING)),
+    PLANET_TAMING("Taming", new PlanetSkillLeaderboard(PlanetSkillType.TAMING)),
+    PLANET_WOODCUTTING("Woodcutting", new PlanetSkillLeaderboard(PlanetSkillType.WOODCUTTING));
 
     private final String displayName;
     private final AbstractLeaderboard leaderboard;
@@ -33,9 +36,12 @@ public enum LeaderboardType {
     private static final LeaderboardType[] PLANET_TYPES = {
             PLANET_TOTAL_POINTS,
             PLANET_MINING,
+            PLANET_FISHING,
             PLANET_FARMING,
-            PLANET_SLAYING,
-            PLANET_FISHING
+            PLANET_HUNTING,
+            PLANET_SMELTING,
+            PLANET_TAMING,
+            PLANET_WOODCUTTING
     };
 
     private static final LeaderboardType[] PLAYER_TYPES = {
