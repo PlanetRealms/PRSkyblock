@@ -11,4 +11,7 @@ public record CrateHologramConfig(
         double lineSpacing,
         @Unmodifiable List<String> lines
 ) {
+    public CrateHologramConfig {
+        lines = List.copyOf(lines);
+    }
 }
