@@ -6,6 +6,7 @@ import com.planetrealms.commandapi.arguments.LiteralArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.crate.CrateKey;
 import com.planetrealms.skyblock.crate.cmd.arg.CrateArgument;
@@ -27,6 +28,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
@@ -76,8 +78,9 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("setshards"),
                         new CrateArgument(),
+                        new EntitySelectorArgument.OnePlayer("target"),
                         new IntegerArgument("amount", 0)
-                                .executesPlayer(this::setShards)
+                                .executes(this::setShards)
                 )
                 .then(new LiteralArgument("reload")
                         .executes(this::reload)
@@ -233,16 +236,28 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         }
     }
 
-    private void setShards(Player sender, CommandArguments args) {
+    private void setShards(CommandSender sender, CommandArguments args) {
         final CrateConfig crate = args.getUnchecked(0);
-        final int amount = args.getUnchecked(1);
-        assert crate != null;
+        final Player target = args.getUnchecked(1);
+        final int amount = args.getUnchecked(2);
+        assert crate != null && target != null;
 
-        final PRPlayer player = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
-        if (player == null) return;
+        final PRPlayer player = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+        if (player == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    target,
+                    "Player data unavailable while setting crate shards"
+            );
+            return;
+        }
 
         player.setCrateShards(crate.id(), amount);
-        sender.sendMessage(ColorUtils.color("<green>Set " + crate.displayName() + " <green>shards to " + amount));
+        INSTANCE.getCrateModelManager().refreshHolograms(target);
+        sender.sendMessage(ColorUtils.color(
+                "<green>Set " + target.getName() + "'s " + crate.displayName()
+                        + " <green>shards to " + amount + "."
+        ));
     }
 
     private void reload(CommandSender sender, CommandArguments args) {
