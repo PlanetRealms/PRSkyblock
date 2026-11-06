@@ -38,8 +38,10 @@ public class PetEggHologram extends Hologram {
         final float hatchSpeed = this.petEggInstance.getPetEgg().getHatchSpeedMultiplier();
         if (hatchSpeed > 1.0f) {
             final int bonusPercent = Math.round((hatchSpeed - 1.0f) * 100);
-            hatchingLines.add(PetConfig.Egg.Hologram.HATCHING_BOOSTER.get()
-                    .replace("<bonus>", String.valueOf(bonusPercent)));
+            hatchingLines.add(
+                    PetConfig.Egg.Hologram.HATCHING_BOOSTER.get()
+                            .replace("<bonus>", String.valueOf(bonusPercent))
+            );
         }
 
         final List<String> readyLines = PetConfig.Egg.Hologram.READY.get();
