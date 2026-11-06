@@ -8,12 +8,16 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.planet.spawner.cmd.arg.PlanetSpawnerTypeArgument;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerType;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
-import com.planetrealms.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import java.util.List;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRCommand
 public class AdminSpawnerCommand extends PaperUsageCommandTree {
@@ -44,12 +48,13 @@ public class AdminSpawnerCommand extends PaperUsageCommandTree {
         final ItemStack item = type.toItemStack();
         item.setAmount(amount);
 
-        if (!InvUtils.canFit(player.getInventory(), item)) {
-            sender.sendMessage(ColorUtils.color("<red>The target's inventory is full!"));
+        final PRPlayer recipient = INSTANCE.getPlayerManager().get(player);
+        if (recipient == null) {
+            sender.sendMessage(ColorUtils.color("<red>Player data is not loaded for " + player.getName() + "."));
             return;
         }
 
-        player.getInventory().addItem(item);
+        PlayerItemDelivery.deliver(recipient, List.of(item));
         player.sendMessage(ColorUtils.color(
                 "<green>Received spawner type: <amount>x <type>",
                 Placeholder.parsed("amount", amount + ""),
