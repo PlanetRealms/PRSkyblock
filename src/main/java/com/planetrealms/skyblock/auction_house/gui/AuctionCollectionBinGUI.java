@@ -161,7 +161,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                             failedIds.add(item.getAuctionId());
                     }
 
-                    this.deliverClaimedItems(player, claimedItems);
+                    this.deliverClaimedItems(claimedItems);
                     if (notifySuccess && !claimedItems.isEmpty())
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
 
@@ -173,14 +173,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
     /**
      * If inventory changes while the RPC is in flight, store any leftovers in lost items.
      */
-    private void deliverClaimedItems(@NotNull Player player, @NotNull List<ItemStack> items) {
-        if (items.isEmpty()) return;
-
-        if (!player.isOnline()) {
-            this.player.addLostItems(items);
-            return;
-        }
-
+    private void deliverClaimedItems(@NotNull List<ItemStack> items) {
         PlayerItemDelivery.deliver(this.player, items);
     }
 
