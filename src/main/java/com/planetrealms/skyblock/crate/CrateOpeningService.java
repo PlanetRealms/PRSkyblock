@@ -105,9 +105,9 @@ public class CrateOpeningService {
                 shards = Math.min(section.shardsRequired(), shards + 1);
         }
 
-        if (!CrateKey.consume(player, crate.getId(), count)) {
+        if (!CrateKey.consume(player, crate.id(), count)) {
             player.sendMessage(ColorUtils.color(
-                    "<red>You need " + count + " " + crate.getDisplayName() + " <red>keys to spin."
+                    "<red>You need " + count + " " + crate.displayName() + " <red>keys to spin."
             ));
             return null;
         }
@@ -136,7 +136,7 @@ public class CrateOpeningService {
             return;
 
         final HashMap<String, String> placeholders = new HashMap<>();
-        placeholders.put("<crate_id>", crate.getId());
+        placeholders.put("<crate_id>", crate.id());
         placeholders.put("<reward_id>", reward.getId());
 
         INSTANCE.getCustomActionManager().runActionAsync(
@@ -149,14 +149,14 @@ public class CrateOpeningService {
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.CUSTOM_ACTION,
                         player,
-                        "Failed to run actions for crate reward " + crate.getId() + "/" + reward.getId(),
+                        "Failed to run actions for crate reward " + crate.id() + "/" + reward.getId(),
                         error
                 );
             else if (!success)
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.CUSTOM_ACTION,
                         player,
-                        "Actions failed for crate reward " + crate.getId() + "/" + reward.getId()
+                        "Actions failed for crate reward " + crate.id() + "/" + reward.getId()
                 );
         });
     }
