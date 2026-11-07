@@ -32,6 +32,9 @@ public final class CrateConfig {
     @Getter(AccessLevel.NONE)
     private List<LocationData> locations;
     private int shardsRequired;
+    @Getter(AccessLevel.NONE)
+    private @Nullable Map<String, CrateSection> sections;
+    private @Nullable String defaultSection;
     private @Nullable CrateHologramConfig hologram;
     private @Nullable CrateInteractionConfig interaction;
 
@@ -63,6 +66,44 @@ public final class CrateConfig {
     }
 
     @UnmodifiableView
+    public Map<String, CrateSection> getSections() {
+        return this.sections == null ? Map.of() : Collections.unmodifiableMap(this.sections);
+    }
+
+    public boolean hasSections() {
+        return !this.getSections().isEmpty();
+    }
+
+    public String getDefaultSectionId() {
+        if (!this.hasSections())
+            return "default";
+
+        return this.defaultSection != null
+                ? this.defaultSection
+                : this.getSections().keySet().stream().sorted().findFirst().orElseThrow();
+    }
+
+    public @Nullable CrateSection getSection(String sectionId) {
+        if (!this.hasSections())
+            return "default".equals(sectionId)
+                    ? new CrateSection(this.displayName, this.shardsRequired, this.getRewards())
+                    : null;
+
+        return this.getSections().get(sectionId);
+    }
+
+    public String getSectionKey(String sectionId) {
+        return this.hasSections() ? this.id + "_" + sectionId : this.id;
+    }
+
+    @UnmodifiableView
+    public List<CrateReward> getAllRewards() {
+        return this.hasSections()
+                ? this.getSections().values().stream().flatMap(section -> section.rewards().stream()).toList()
+                : this.getRewards();
+    }
+
+    @UnmodifiableView
     public List<CrateReward> getRewards() {
         return Collections.unmodifiableList(this.rewards);
     }
@@ -90,7 +131,7 @@ public final class CrateConfig {
             index = this.rewardsById;
             if (index == null) {
                 final Map<String, CrateReward> byId = new HashMap<>();
-                for (final CrateReward reward : this.rewards)
+                for (final CrateReward reward : this.getAllRewards())
                     byId.putIfAbsent(reward.getId().toLowerCase(Locale.ROOT), reward);
 
                 index = Map.copyOf(byId);
@@ -101,17 +142,17 @@ public final class CrateConfig {
         return index;
     }
 
-    public int rollRewardIndex(Predicate<CrateReward> eligible) {
-        return this.rollIndex(reward -> eligible.test(reward) ? reward.getWeight() : 0);
+    public int rollRewardIndex(List<CrateReward> rewards, Predicate<CrateReward> eligible) {
+        return this.rollIndex(rewards, reward -> eligible.test(reward) ? reward.getWeight() : 0);
     }
 
-    public int rollOccurrenceIndex() {
-        return this.rollIndex(CrateReward::getOccurrenceWeight);
+    public int rollOccurrenceIndex(List<CrateReward> rewards) {
+        return this.rollIndex(rewards, CrateReward::getOccurrenceWeight);
     }
 
-    private int rollIndex(ToDoubleFunction<CrateReward> weightFunction) {
+    private int rollIndex(List<CrateReward> rewards, ToDoubleFunction<CrateReward> weightFunction) {
         double totalWeight = 0;
-        for (final CrateReward reward : this.rewards) {
+        for (final CrateReward reward : rewards) {
             final double weight = weightFunction.applyAsDouble(reward);
             if (!Double.isFinite(weight) || weight < 0)
                 throw new IllegalArgumentException("Invalid reward weight for " + this.id + "/" + reward.getId());
@@ -123,8 +164,8 @@ public final class CrateConfig {
 
         double roll = ThreadLocalRandom.current().nextDouble(totalWeight);
         int lastEligible = -1;
-        for (int i = 0; i < this.rewards.size(); i++) {
-            final double weight = weightFunction.applyAsDouble(this.rewards.get(i));
+        for (int i = 0; i < rewards.size(); i++) {
+            final double weight = weightFunction.applyAsDouble(rewards.get(i));
             if (weight <= 0)
                 continue;
 
