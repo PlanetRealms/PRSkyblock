@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.gui;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataFilesMapManager;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.crate.gui.CrateGUIConfig;
 import com.planetrealms.skyblock.planet.bin.PlanetBinGUIConfig;
@@ -20,8 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.stream.Stream;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfig> {
     private static final Map<String, Class<? extends GUIConfig>> DEFAULT_FILES = Map.ofEntries(
@@ -90,20 +92,13 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         final File folder = this.getFile();
         final boolean folderMissing = !folder.exists();
         if (!folder.exists() && !folder.mkdirs()) {
-            this.getLogger().severe("Cannot create GUI folder: " + folder);
+            DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "Cannot create GUI folder: " + folder);
             return false;
         }
 
         if (folderMissing || this.isForceDefaults()) {
             for (final String filename : this.getDefaultFiles())
                 this.getFileLoader().loadSingleFile(new File(folder, filename));
-        }
-
-        // Install new crate GUI examples without replacing existing customizations.
-        for (final String name : List.of("crate_open.json", "crates/pet.json", "crates/frostbound.json", "crates/default.json")) {
-            final File file = new File(folder, name);
-            if (!file.exists())
-                this.getFileLoader().loadSingleFile(file);
         }
 
         this.getNameToFileMap().clear();
@@ -130,11 +125,19 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
                     this.getNameToFileMap().put(key, path.toFile());
                 } catch (Exception exception) {
                     success = false;
-                    this.getLogger().log(Level.SEVERE, "Failed to load GUI " + relative, exception);
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CONFIG,
+                            "Failed to load GUI " + relative,
+                            exception
+                    );
                 }
             }
         } catch (IOException exception) {
-            this.getLogger().log(Level.SEVERE, "Failed to list GUI files", exception);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.CONFIG,
+                    "Failed to list GUI files",
+                    exception
+            );
             return false;
         }
         return success;
