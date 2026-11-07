@@ -4,7 +4,6 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
-import com.planetrealms.skyblock.crate.config.CrateItemReward;
 import com.planetrealms.skyblock.crate.config.CrateReward;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
@@ -86,15 +85,12 @@ public class CrateOpeningService {
             final ItemStack[] items = reward.getItems();
             final boolean hasItems = items != null && Arrays.stream(items)
                     .anyMatch(item -> item != null && !item.isEmpty());
-            final CrateItemReward itemReward = reward.getItemReward();
-            if (!hasItems && itemReward == null && reward.getActions().isEmpty()) {
+            if (!hasItems && reward.getActions().isEmpty()) {
                 player.sendMessage(ColorUtils.color(
                         "<red>Crate reward " + reward.getId() + " has no configured items or actions."
                 ));
                 return null;
             }
-            if (itemReward != null)
-                prizeItems.add(itemReward.create(reward));
             if (hasItems)
                 for (final ItemStack item : items)
                     if (item != null && !item.isEmpty())
