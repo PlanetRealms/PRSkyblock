@@ -5,8 +5,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -21,8 +21,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -42,8 +42,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -58,8 +58,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -79,8 +79,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -95,8 +95,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -116,8 +116,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -132,8 +132,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -153,8 +153,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -169,8 +169,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -190,8 +190,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -206,8 +206,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -227,8 +227,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -243,8 +243,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -264,8 +264,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -280,8 +280,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -301,8 +301,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -317,8 +317,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -338,8 +338,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -354,8 +354,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -375,8 +375,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -391,8 +391,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
@@ -412,8 +412,8 @@
       "true": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
@@ -428,8 +428,8 @@
       "false": {
         "sound": {
           "sound": "minecraft:block.note_block.harp",
-          "volume": 1,
-          "pitch": 1
+          "volume": 1.0,
+          "pitch": 1.0
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
