@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.crate.gui;
 import com.planetrealms.skyblock.gui.GUIConfig;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNullByDefault;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
@@ -18,7 +17,8 @@ public class CrateGUIConfig extends GUIConfig {
     private final @Unmodifiable List<Integer> reelRows;
     @Getter(onMethod_ = @Unmodifiable)
     private final @Unmodifiable Map<Integer, SelectionButtons> selections;
-    private final @Nullable Map<String, SelectionButtons> sections;
+    @Getter(onMethod_ = @Unmodifiable)
+    private final @Unmodifiable Map<String, SelectionButtons> sections;
     private final String openButton;
     private final Animation animation;
 
@@ -30,7 +30,7 @@ public class CrateGUIConfig extends GUIConfig {
             List<Integer> reelColumns,
             List<Integer> reelRows,
             Map<Integer, SelectionButtons> selections,
-            @Nullable Map<String, SelectionButtons> sections,
+            Map<String, SelectionButtons> sections,
             String openButton,
             Animation animation
     ) {
@@ -38,7 +38,7 @@ public class CrateGUIConfig extends GUIConfig {
         this.reelColumns = List.copyOf(reelColumns);
         this.reelRows = List.copyOf(reelRows);
         this.selections = Map.copyOf(selections);
-        this.sections = sections == null ? null : Map.copyOf(sections);
+        this.sections = Map.copyOf(sections);
         this.openButton = openButton;
         this.animation = animation;
     }
@@ -60,10 +60,6 @@ public class CrateGUIConfig extends GUIConfig {
                 this.openButton,
                 this.animation
         );
-    }
-
-    public Map<String, SelectionButtons> getSections() {
-        return this.sections == null ? Map.of() : this.sections;
     }
 
     public record SelectionButtons(String available, String selected) {
