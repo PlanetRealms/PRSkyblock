@@ -5,6 +5,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateReward;
+import com.planetrealms.skyblock.crate.config.CrateSection;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import lombok.experimental.UtilityClass;
@@ -30,7 +31,7 @@ public class CrateOpeningService {
     /**
      * Consumes keys and credits the selected rewards before the visual animation.
      */
-    public @Nullable int[] open(Player player, CrateConfig crate, int count) {
+    public @Nullable int[] open(Player player, CrateConfig crate, String sectionId, int count) {
         if (count < 1 || count > 5)
             throw new IllegalArgumentException("Invalid crate opening count: " + count);
 
@@ -44,18 +45,22 @@ public class CrateOpeningService {
             return null;
         }
 
-        final List<CrateReward> rewards = crate.getRewards();
-        if (rewards.isEmpty()) return null;
+        final CrateSection section = crate.getSection(sectionId);
+        if (section == null || section.rewards().isEmpty())
+            return null;
+
+        final String sectionKey = crate.getSectionKey(sectionId);
+        final List<CrateReward> rewards = section.rewards();
 
         final Set<String> collected = new HashSet<>();
         final List<CrateReward> uniqueRewards = rewards.stream()
                 .filter(CrateReward::isUniqueUntilComplete)
                 .toList();
         for (final CrateReward reward : rewards)
-            if (reward.isUniqueUntilComplete() && prPlayer.hasCollectedCrateReward(crate.getId(), reward.getId()))
+            if (reward.isUniqueUntilComplete() && prPlayer.hasCollectedCrateReward(sectionKey, reward.getId()))
                 collected.add(reward.getId());
 
-        int shards = prPlayer.getCrateShards(crate.getId());
+        int shards = prPlayer.getCrateShards(sectionKey);
         final int[] results = new int[count];
         final List<ItemStack> prizeItems = new ArrayList<>();
         final List<CrateReward> actionRewards = new ArrayList<>();
@@ -64,14 +69,14 @@ public class CrateOpeningService {
             if (!uniqueRewards.isEmpty() && uniqueRewards.stream().allMatch(reward -> collected.contains(reward.getId())))
                 collected.clear();
 
-            final boolean guaranteed = crate.getShardsRequired() > 0 && shards >= crate.getShardsRequired() - 1;
+            final boolean guaranteed = section.shardsRequired() > 0 && shards >= section.shardsRequired() - 1;
             final boolean hasGuaranteed = rewards.stream().anyMatch(reward ->
                     reward.isGuaranteed() && (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId()))
             );
 
             final int winner;
             try {
-                winner = crate.rollRewardIndex(reward ->
+                winner = crate.rollRewardIndex(rewards, reward ->
                         (!reward.isUniqueUntilComplete() || !collected.contains(reward.getId()))
                                 && (!guaranteed || !hasGuaranteed || reward.isGuaranteed())
                 );
@@ -103,8 +108,8 @@ public class CrateOpeningService {
 
             if (reward.isGuaranteed())
                 shards = 0;
-            else if (crate.getShardsRequired() > 0)
-                shards = Math.min(crate.getShardsRequired(), shards + 1);
+            else if (section.shardsRequired() > 0)
+                shards = Math.min(section.shardsRequired(), shards + 1);
         }
 
         if (!CrateKey.consume(player, crate.getId(), count)) {
@@ -112,10 +117,10 @@ public class CrateOpeningService {
             return null;
         }
 
-        prPlayer.setCrateShards(crate.getId(), shards);
-        prPlayer.resetCollectedCrateRewards(crate.getId());
+        prPlayer.setCrateShards(sectionKey, shards);
+        prPlayer.resetCollectedCrateRewards(sectionKey);
         for (final String rewardId : collected)
-            prPlayer.collectCrateReward(crate.getId(), rewardId);
+            prPlayer.collectCrateReward(sectionKey, rewardId);
 
         if (!prizeItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, prizeItems);
