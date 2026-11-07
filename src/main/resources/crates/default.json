@@ -112,7 +112,7 @@
         "display": "<yellow>250 XP Bottle"
       },
       "actions": [
-        "XP_BOTTLE:250"
+        "COMMAND:adminxpbottle give <player> 250"
       ]
     },
     {
@@ -126,7 +126,7 @@
         "display": "<gold>1,000 XP Bottle"
       },
       "actions": [
-        "XP_BOTTLE:1000"
+        "COMMAND:adminxpbottle give <player> 1000"
       ]
     },
     {
