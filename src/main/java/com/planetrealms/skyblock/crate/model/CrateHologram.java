@@ -35,12 +35,12 @@ public class CrateHologram extends Hologram {
         final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(defaultId));
         final var defaultSection = this.crate.getSection(defaultId);
 
-        String formatted = text.replace("<crate>", this.crate.getDisplayName())
-                .replace("<crate_id>", this.crate.getId())
+        String formatted = text.replace("<crate>", this.crate.displayName())
+                .replace("<crate_id>", this.crate.id())
                 .replace("<shards>", String.valueOf(shards))
                 .replace("<shards_required>", String.valueOf(defaultSection.shardsRequired()));
 
-        for (final var entry : this.crate.getSections().entrySet()) {
+        for (final var entry : this.crate.sections().entrySet()) {
             final String sectionId = entry.getKey();
             final int sectionShards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(sectionId));
             formatted = formatted.replace("<shards_" + sectionId + ">", String.valueOf(sectionShards))
