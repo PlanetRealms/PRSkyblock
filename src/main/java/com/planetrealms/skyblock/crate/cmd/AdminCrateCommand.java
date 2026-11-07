@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.crate.cmd;
 import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
+import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -82,6 +83,14 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                         new EntitySelectorArgument.OnePlayer("target"),
                         new IntegerArgument("amount", 0)
                                 .executes(this::setShards)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("setsectionshards"),
+                        new CrateArgument(),
+                        new StringArgument("section"),
+                        new EntitySelectorArgument.OnePlayer("target"),
+                        new IntegerArgument("amount", 0)
+                                .executes(this::setSectionShards)
                 )
                 .then(new LiteralArgument("reload")
                         .executes(this::reload)
@@ -263,6 +272,13 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final int amount = args.getUnchecked(2);
         assert crate != null && target != null;
 
+        if (crate.hasSections()) {
+            sender.sendMessage(ColorUtils.color(
+                    "<red>Use /admincrate setsectionshards <crate> <section> <player> <amount>."
+            ));
+            return;
+        }
+
         final PRPlayer player = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
         if (player == null) {
             DEBUG_LOGGER.error(
@@ -278,6 +294,36 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         sender.sendMessage(ColorUtils.color(
                 "<green>Set " + target.getName() + "'s " + crate.getDisplayName()
                         + " <green>shards to " + amount + "."
+        ));
+    }
+
+    private void setSectionShards(CommandSender sender, CommandArguments args) {
+        final CrateConfig crate = args.getUnchecked(0);
+        final String sectionId = args.getUnchecked(1);
+        final Player target = args.getUnchecked(2);
+        final int amount = args.getUnchecked(3);
+        assert crate != null && sectionId != null && target != null;
+
+        if (!crate.getSections().containsKey(sectionId)) {
+            sender.sendMessage(ColorUtils.color("<red>Unknown crate section: " + sectionId));
+            return;
+        }
+
+        final PRPlayer player = INSTANCE.getPlayerManager().getFromCache(target.getUniqueId());
+        if (player == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DATA,
+                    target,
+                    "Player data unavailable while setting crate section shards"
+            );
+            return;
+        }
+
+        player.setCrateShards(crate.getSectionKey(sectionId), amount);
+        INSTANCE.getCrateModelManager().refreshHolograms(target);
+        sender.sendMessage(ColorUtils.color(
+                "<green>Set " + target.getName() + "'s " + crate.getDisplayName()
+                        + " <green>" + sectionId + " shards to " + amount + "."
         ));
     }
 
