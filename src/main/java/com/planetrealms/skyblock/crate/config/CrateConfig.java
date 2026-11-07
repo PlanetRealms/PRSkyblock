@@ -4,6 +4,7 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
@@ -18,6 +19,7 @@ import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 @Getter
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @NotNullByDefault
 public final class CrateConfig {
     private String id;
@@ -35,10 +37,6 @@ public final class CrateConfig {
 
     @Getter(AccessLevel.NONE)
     private transient volatile @Nullable Map<String, CrateReward> rewardsById;
-
-    // Gson populates the config fields after instantiation.
-    private CrateConfig() {
-    }
 
     public CrateConfig(
             String id,
