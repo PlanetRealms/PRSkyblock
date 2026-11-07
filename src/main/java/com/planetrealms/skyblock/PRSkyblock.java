@@ -54,6 +54,7 @@ import com.planetrealms.skyblock.loot.custom.CustomLootActionManager;
 import com.planetrealms.skyblock.loot.table.LootTableManager;
 import com.planetrealms.skyblock.meteor.MeteorManager;
 import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
+import com.planetrealms.skyblock.papi.PRCratePlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlayerVariablesPlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlaceholderTransformationsHook;
@@ -323,6 +324,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         });
 
         new PRPlaceholderHook().register();
+        new PRCratePlaceholderHook().register();
         new PRPlayerVariablesPlaceholderHook().register();
         new PRPlaceholderTransformationsHook().register();
 
