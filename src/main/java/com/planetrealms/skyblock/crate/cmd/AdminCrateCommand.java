@@ -272,7 +272,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final int amount = args.getUnchecked(2);
         assert crate != null && target != null;
 
-        if (crate.hasSections()) {
+        if (!crate.getSections().isEmpty()) {
             sender.sendMessage(ColorUtils.color(
                     "<red>Use /admincrate setsectionshards <crate> <section> <player> <amount>."
             ));
