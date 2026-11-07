@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 @UtilityClass
 public class CrateKey {
     public ItemStack create(CrateConfig crate, int amount) {
-        return crate.getKeyItem().builder()
-                .pdcKey(PDC.CRATE_ID, crate.getId())
+        return crate.keyItem().builder()
+                .pdcKey(PDC.CRATE_ID, crate.id())
                 .amount(amount)
                 .build();
     }
