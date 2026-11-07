@@ -2,85 +2,77 @@ package com.planetrealms.skyblock.crate.config;
 
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnmodifiableView;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @NotNullByDefault
-public final class CrateConfig {
-    private String id;
-    private String displayName;
-    private String gui;
-    @Getter(AccessLevel.NONE)
-    private List<CrateReward> rewards;
-    private ConfigItemBuilder keyItem;
-    private String modelId;
-    @Getter(AccessLevel.NONE)
-    private List<LocationData> locations;
-    private int shardsRequired;
-    @Getter(AccessLevel.NONE)
-    private Map<String, CrateSection> sections;
-    private @Nullable CrateHologramConfig hologram;
-    private @Nullable CrateInteractionConfig interaction;
+public record CrateConfig(
+        String id,
+        String displayName,
+        String gui,
+        @Unmodifiable List<CrateReward> rewards,
+        ConfigItemBuilder keyItem,
+        String modelId,
+        @Unmodifiable List<LocationData> locations,
+        int shardsRequired,
+        @Unmodifiable Map<String, CrateSection> sections,
+        @Nullable CrateHologramConfig hologram,
+        @Nullable CrateInteractionConfig interaction
+) {
+    public CrateConfig {
+        rewards = List.copyOf(rewards);
+        locations = List.copyOf(locations);
+        // Preserve the JSON order, since the first section is selected by default.
+        sections = Collections.unmodifiableMap(new LinkedHashMap<>(sections));
+    }
 
-    @UnmodifiableView
-    public Map<String, CrateSection> getSections() {
-        return Collections.unmodifiableMap(this.sections);
+    public CrateConfig withLocations(List<LocationData> locations) {
+        return new CrateConfig(
+                this.id,
+                this.displayName,
+                this.gui,
+                this.rewards,
+                this.keyItem,
+                this.modelId,
+                locations,
+                this.shardsRequired,
+                this.sections,
+                this.hologram,
+                this.interaction
+        );
     }
 
     public String getDefaultSectionId() {
-        return this.sections.isEmpty()
-                ? "default"
-                : this.sections.keySet().iterator().next();
+        return this.sections.isEmpty() ? "default" : this.sections.keySet().iterator().next();
     }
 
     public @Nullable CrateSection getSection(String sectionId) {
         if (this.sections.isEmpty())
             return "default".equals(sectionId)
-                    ? new CrateSection(this.displayName, this.shardsRequired, this.getRewards())
+                    ? new CrateSection(this.displayName, this.shardsRequired, this.rewards)
                     : null;
 
-        return this.getSections().get(sectionId);
+        return this.sections.get(sectionId);
     }
 
     public String getSectionKey(String sectionId) {
         return this.sections.isEmpty() ? this.id : this.id + "_" + sectionId;
     }
 
-    @UnmodifiableView
+    @Unmodifiable
     public List<CrateReward> getAllRewards() {
         return this.sections.isEmpty()
-                ? this.getRewards()
+                ? this.rewards
                 : this.sections.values().stream().flatMap(section -> section.rewards().stream()).toList();
-    }
-
-    @UnmodifiableView
-    public List<CrateReward> getRewards() {
-        return Collections.unmodifiableList(this.rewards);
-    }
-
-    @UnmodifiableView
-    public List<LocationData> getLocations() {
-        return Collections.unmodifiableList(this.locations);
-    }
-
-    void replaceLocations(List<LocationData> locations) {
-        this.locations.clear();
-        this.locations.addAll(locations);
     }
 
     public @Nullable CrateReward getReward(String id) {
