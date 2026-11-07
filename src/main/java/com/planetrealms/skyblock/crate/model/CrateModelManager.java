@@ -49,6 +49,15 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
         }
     }
 
+    public boolean hasCrateInChunk(World world, int chunkX, int chunkZ) {
+        for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues())
+            for (final LocationData location : crate.locations())
+                if (inChunk(location, world, chunkX, chunkZ))
+                    return true;
+
+        return false;
+    }
+
     // Crate entities are intentionally not saved to disk, so they must be restored
     // whenever their chunk is loaded again.
     public void spawnLoadedChunk(World world, int chunkX, int chunkZ) {
