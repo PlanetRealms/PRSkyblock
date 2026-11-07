@@ -1,4 +1,4 @@
-package com.planetrealms.skyblock.crate.model;
+package com.planetrealms.skyblock.crate;
 
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
@@ -15,7 +15,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
 @PRListener
-public class CrateModelListener implements Listener {
+public class CrateInteractListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onInteract(PlayerInteractEntityEvent event) {

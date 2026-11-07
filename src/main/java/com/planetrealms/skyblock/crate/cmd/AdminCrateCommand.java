@@ -222,7 +222,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final List<LocationData> locations = new ArrayList<>(crate.getLocations());
         locations.add(data);
         if (this.crateConfigManager.saveLocations(crate, locations)) {
-            INSTANCE.getCrateModelManager().reload();
+            INSTANCE.getCrateModelManager().respawn();
             sender.sendMessage(ColorUtils.color(
                     "<green>Placed " + crate.getDisplayName() + " <green>at your location."
             ));
@@ -257,7 +257,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         locations.remove(nearest);
 
         if (this.crateConfigManager.saveLocations(crate, locations)) {
-            INSTANCE.getCrateModelManager().reload();
+            INSTANCE.getCrateModelManager().respawn();
             sender.sendMessage(ColorUtils.color(
                     "<green>Removed nearest " + crate.getDisplayName() + " <green>model."
             ));
@@ -329,7 +329,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
     private void reload(CommandSender sender, CommandArguments args) {
         this.crateConfigManager.reload();
-        INSTANCE.getCrateModelManager().reload();
+        INSTANCE.getCrateModelManager().respawn();
         sender.sendMessage(ColorUtils.color("<green>Crate configs reloaded."));
     }
 }

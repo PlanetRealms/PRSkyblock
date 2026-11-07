@@ -263,7 +263,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
-        Bukkit.getPluginManager().registerEvents(this.crateModelManager, this);
         new VaultUnlockedEconomy(this).register();
         new LegacyVaultEconomy(this).register();
 
@@ -600,6 +599,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customLootActionManager.loadAction(true);
         this.planetAdvertisementBidManager.loadAction();
         this.boosterItemManager.loadAction(true);
+        this.crateModelManager.respawn();
         taskScheduler.schedule(Tasks.async(this, _ -> {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);

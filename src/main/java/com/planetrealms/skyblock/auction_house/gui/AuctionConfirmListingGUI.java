@@ -23,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -90,7 +91,7 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
                                 // The proxy did not persist the listing. Return the reserved item.
                                 final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
                                 if (prPlayer != null) {
-                                    PlayerItemDelivery.deliver(prPlayer, java.util.List.of(removedItem));
+                                    PlayerItemDelivery.deliver(prPlayer, List.of(removedItem));
                                 } else if (player.isOnline()) {
                                     if (!player.getInventory().addItem(removedItem).isEmpty())
                                         DEBUG_LOGGER.error(
