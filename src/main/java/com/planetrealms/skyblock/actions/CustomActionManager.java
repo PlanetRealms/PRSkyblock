@@ -48,8 +48,7 @@ public class CustomActionManager
                 Map.entry("PLANET_BANK_MODIFY", new PlanetBankModifyAction()),
                 Map.entry("CLOSE_INVENTORY", new CloseInventoryAction()),
                 Map.entry("PLAYER_COMMAND", new PlayerCommandAction()),
-                Map.entry("GIVE_ITEM", new GiveItemAction()),
-                Map.entry("XP_BOTTLE", new GiveXPBottleAction())
+                Map.entry("GIVE_ITEM", new GiveItemAction())
         )));
     }
 
