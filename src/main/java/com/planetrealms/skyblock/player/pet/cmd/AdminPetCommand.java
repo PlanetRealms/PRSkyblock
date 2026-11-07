@@ -8,7 +8,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.cmd.arg.*;
-import com.planetrealms.skyblock.player.pet.config.PetConfig;
+import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.skyblock.player.pet.skin.PetSkin;
 import com.planetrealms.skyblock.player.pet.skin.item.PetSkinItem;
@@ -71,13 +71,15 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("egg"),
                         new LiteralArgument("give"),
+                        new PetEggTierArgument(),
                         new EntitySelectorArgument.OnePlayer("player"),
                         new IntegerArgument("amount", 1, 64)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
-                                    final Player player = args.getUnchecked(0);
-                                    final int amount = args.getOptionalByClass(1, int.class).orElse(1);
-                                    final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(amount);
+                                    final PetEggTier tier = args.getUnchecked(0);
+                                    final Player player = args.getUnchecked(1);
+                                    final int amount = args.getOptionalByClass(2, int.class).orElse(1);
+                                    final ItemStack itemStack = tier.item().getItemStack(amount);
 
                                     if (!InvUtils.canFit(player.getInventory(), itemStack)) {
                                         sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
@@ -85,7 +87,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     }
 
                                     player.getInventory().addItem(itemStack);
-                                    sender.sendMessage(ColorUtils.color("<green>Gave 1 Pet Egg to " + player.getName() + "."));
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + tier.id() + " Pet Egg(s) to " + player.getName() + "."));
                                 })
                 )
                 .thenNestedWithUsage(

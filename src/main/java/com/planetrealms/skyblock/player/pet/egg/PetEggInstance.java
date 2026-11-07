@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player.pet.egg;
 
+import com.planetrealms.IF.gui.type.util.Gui;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
@@ -10,6 +11,7 @@ import com.planetrealms.skyblock.player.pet.egg.entity.PetEggEntity;
 import com.planetrealms.skyblock.player.pet.egg.gui.PetEggGUI;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -17,7 +19,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -33,6 +35,8 @@ public class PetEggInstance {
     private final long spawnTimestamp = System.currentTimeMillis();
     private final @NotNull String modelId;
     private int crackStage = -1;
+    @Getter(AccessLevel.NONE)
+    private final AtomicBoolean opening = new AtomicBoolean();
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
@@ -54,27 +58,39 @@ public class PetEggInstance {
                 petEgg,
                 null,
                 null,
-                getRandomEggModelId()
+                PetConfig.Egg.getTier(petEgg.getTierId()).modelId()
         );
         petEggInstance.spawnEntity();
         return petEggInstance;
     }
 
-    public static @NotNull String getRandomEggModelId() {
-        final var models = PetConfig.Egg.MODELS.get();
-        if (models.isEmpty())
-            throw new IllegalStateException("No pet egg models configured");
-        return models.keySet().toArray(String[]::new)[ThreadLocalRandom.current().nextInt(models.size())];
+    public @NotNull PetEggTier getTier() {
+        return PetConfig.Egg.getTier(this.petEgg.getTierId());
+    }
+
+    /**
+     * Claim this active egg for either hatching or returning.
+     * The CAS prevents overlapping GUI clicks from issuing multiple rewards.
+     */
+    public boolean tryBeginOpening() {
+        return this.planetInstance.getSpawnedPetEggs().contains(this)
+                && this.opening.compareAndSet(false, true);
+    }
+
+    public void resetOpening() {
+        this.opening.set(false);
     }
 
     public void update() {
         this.hologram.update();
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv.getHolder() instanceof PetEggGUI)
-                .map(inv -> (PetEggGUI) inv.getHolder())
+                .map(Gui::getGui)
+                .filter(PetEggGUI.class::isInstance)
+                .map(PetEggGUI.class::cast)
+                .filter(gui -> gui.getPetEggInstance() == this)
                 .forEach(petEggGUI ->
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
                                 petEggGUI.reload()
                         ))
                 );
@@ -90,7 +106,7 @@ public class PetEggInstance {
         if (crackedIndex == -1) {
             eggModelId = this.modelId;
         } else {
-            var list = PetConfig.Egg.MODELS.get().get(modelId);
+            var list = this.getTier().crackedModels();
             eggModelId = list.get(crackedIndex);
         }
 

@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.player;
 
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -8,16 +9,16 @@ import com.planetrealms.commons.mongo.MongoDataMapManager;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.query.FindOptions;
 import com.planetrealms.morphia.query.MorphiaCursor;
-import com.planetrealms.protocol.event.player.UpstreamPlayerBroadcastEvent;
-import com.planetrealms.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
-import com.planetrealms.protocol.event.player.UpstreamPlayerPlaySoundEvent;
-import com.planetrealms.protocol.event.player.UpstreamPlayerSendMessageEvent;
+import com.planetrealms.protocol.communication.player.PlayerBroadcastNotification;
+import com.planetrealms.protocol.communication.player.PlayerPlanetIdChangedNotification;
+import com.planetrealms.protocol.communication.player.PlayerPlaySoundNotification;
+import com.planetrealms.protocol.communication.player.PlayerSendMessageNotification;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
-import com.planetrealms.skyblock.player.remote.event.RemotePlayerVariableModifyEvent;
+import com.planetrealms.skyblock.player.remote.communication.PlayerVariableModifyRequest;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
@@ -40,6 +41,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
+    private final BackendRequestExecutor requestExecutor;
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
@@ -49,7 +51,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     private final ExpiringMap<UUID, CompletableFuture<Player>> waitingForPlayer = new ExpiringMap<>(10000); // Used when the player isn't yet available, forwarding for example
 
     public PRPlayerManager(
-            PRSkyblock ignoredPlugin,
+            PRSkyblock plugin,
             Datastore datastore
     ) {
         super(
@@ -58,6 +60,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 PRPlayer.class,
                 uuid -> uuid // UUID is already the Morphia @Id
         );
+        this.requestExecutor = plugin.getBackendRequestExecutor();
     }
 
     @Override
@@ -104,15 +107,12 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         final String server = this.getServerByPlayerId(playerId);
 
         if (server != null && !server.equals(INSTANCE.getServerId())) {
-            return INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                            new RemotePlayerVariableModifyEvent(playerId, key, value),
-                            server
-                    )
+            return requestExecutor.forward(server, new PlayerVariableModifyRequest(playerId, key, value))
                     .exceptionally(ex -> {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_DATA,
-                                "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
-                                ex
+                            DebugSourceImpl.PLAYER_DATA,
+                            "Failed to modify variable '" + key + "' for player " + playerId + " on " + server,
+                            ex
                         );
                         return false;
                     });
@@ -148,9 +148,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
             return true;
         }).exceptionally(ex -> {
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLAYER_DATA,
-                    "Failed to modify variable '" + key + "' for offline player " + playerId,
-                    ex
+                DebugSourceImpl.PLAYER_DATA,
+                "Failed to modify variable '" + key + "' for offline player " + playerId,
+                ex
             );
             return false;
         });
@@ -277,7 +277,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      */
     public void setPlayerPlanetId(UUID playerId, UUID planetId) {
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
-            INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
+            INSTANCE.getCommunicator().notifyProxy(new PlayerPlanetIdChangedNotification(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
             // FIXME is called sync! Maybe make this method async?
             INSTANCE.getPlanetInvitesManager().removeInvitesInvolvingSync(playerId);
@@ -295,8 +295,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
     public boolean purgePlayerSync(PRPlayer prPlayer) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLAYER_DATA,
-                    "purgePlayerSync() method should not be called on the main thread! This can cause server lag. Player ID: " + prPlayer.getPlayerId()
+                DebugSourceImpl.PLAYER_DATA,
+                "purgePlayerSync() method should not be called on the main thread! This can cause server lag. Player ID: " + prPlayer.getPlayerId()
             );
 
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
@@ -510,8 +510,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
             if (name == null) {
                 DEBUG_LOGGER.warn(
-                        DebugSourceImpl.PLAYER_DATA,
-                        "Player " + uuid + " has null name; skipping."
+                    DebugSourceImpl.PLAYER_DATA,
+                    "Player " + uuid + " has null name; skipping."
                 );
                 continue;
             }
@@ -530,8 +530,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         this.allDatabasePlayers.putAll(uuidToNameBi);
 
         DEBUG_LOGGER.info(
-                DebugSourceImpl.PLAYER_DATA,
-                "Loaded " + uuidToNameBi.size() + " players from the database."
+            DebugSourceImpl.PLAYER_DATA,
+            "Loaded " + uuidToNameBi.size() + " players from the database."
         );
     }
 
@@ -566,8 +566,8 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
         );
 
         DEBUG_LOGGER.info(
-                DebugSourceImpl.PLAYER_DATA,
-                "Loaded " + playerToPlanetId.size() + " player-to-planet mappings."
+            DebugSourceImpl.PLAYER_DATA,
+            "Loaded " + playerToPlanetId.size() + " player-to-planet mappings."
         );
     }
 
@@ -594,9 +594,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 .filter(playerId -> Bukkit.getPlayer(playerId) == null)
                 .collect(Collectors.toUnmodifiableSet());
         if (!remotePlayerIds.isEmpty()) {
-            final var event = new UpstreamPlayerPlaySoundEvent(remotePlayerIds, sound);
-            final var eventBus = INSTANCE.getProxyEventBus();
-            eventBus.postToUpstream(event);
+            final var event = new PlayerPlaySoundNotification(remotePlayerIds, sound);
+            final var eventBus = INSTANCE.getCommunicator();
+            eventBus.notifyProxy(event);
         }
 
         return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
@@ -621,9 +621,9 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
                 .filter(playerId -> Bukkit.getPlayer(playerId) == null)
                 .collect(Collectors.toUnmodifiableSet());
         if (!remotePlayerIds.isEmpty()) {
-            final var event = new UpstreamPlayerSendMessageEvent(remotePlayerIds, message);
-            final var eventBus = INSTANCE.getProxyEventBus();
-            eventBus.postToUpstream(event);
+            final var event = new PlayerSendMessageNotification(remotePlayerIds, message);
+            final var eventBus = INSTANCE.getCommunicator();
+            eventBus.notifyProxy(event);
         }
 
         return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
@@ -635,7 +635,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param message The Component message to be sent.
      */
     public void broadcastProxyMessage(Component message) {
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(message));
+        INSTANCE.getCommunicator().notifyProxy(new PlayerBroadcastNotification(message));
     }
 
     @Override

@@ -9,9 +9,11 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.remote.RemotePlayerManager;
-import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
-import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestAcceptEvent;
-import com.planetrealms.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
+import com.planetrealms.skyblock.player.remote.communication.tp.PlayerTPARequestNotification;
+import com.planetrealms.skyblock.player.remote.communication.tp.PlayerTPRequestAcceptNotification;
+import com.planetrealms.skyblock.player.remote.listener.tp.PlayerTPRequestAcceptNotificationHandler;
+import com.planetrealms.skyblock.player.remote.communication.tp.PlayerTPRequestDeniedNotification;
+import com.planetrealms.skyblock.player.remote.listener.tp.PlayerTPRequestDeniedNotificationHandler;
 import com.planetrealms.skyblock.player.tp.TPRequest.Type;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -50,7 +52,7 @@ public class PlayerTPRequestManager {
     }
 
     private void runExpiryTask() {
-        taskScheduler.schedule(Tasks.timerAsync(INSTANCE, 2L, 2L, ctx -> {
+        taskScheduler.schedule(Tasks.timer(INSTANCE, 2L, 2L, ctx -> {
             final long now = System.currentTimeMillis();
             final Set<UUID> toRemove = new HashSet<>();
             for (Map.Entry<UUID, List<TPRequest>> entry : pendingRequests.entrySet()) {
@@ -141,8 +143,8 @@ public class PlayerTPRequestManager {
         ));
         sounds.get("player-tpa-sent").play(sender);
 
-        final var eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(new RemotePlayerTPARequestEvent(senderId, request, targetServer));
+        final var communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(new PlayerTPARequestNotification(senderId, request, targetServer));
 
         if (targetServer.equals(INSTANCE.getServerId()))
             notifyAboutRequestReceived(request);
@@ -167,13 +169,12 @@ public class PlayerTPRequestManager {
             return true;
         }
 
-        var event = new RemotePlayerTPRequestAcceptEvent(targetId, request, senderServer);
+        var event = new PlayerTPRequestAcceptNotification(targetId, request, senderServer);
 
-        final var localEventBus = INSTANCE.getLocalEventBus();
-        localEventBus.post(event);
+        new PlayerTPRequestAcceptNotificationHandler().handle(event);
 
-        final var eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(event);
+        final var communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(event);
 
         final String targetName = playerManager.getPlayerNameByIdSafe(senderId);
         target.sendMessage(ColorUtils.color(
@@ -221,13 +222,12 @@ public class PlayerTPRequestManager {
             return true;
         }
 
-        final var event = new RemotePlayerTPRequestDeniedEvent(senderId, request, senderServer);
+        final var event = new PlayerTPRequestDeniedNotification(senderId, request, senderServer);
 
-        final var localEventBus = INSTANCE.getLocalEventBus();
-        localEventBus.post(event);
+        new PlayerTPRequestDeniedNotificationHandler().handle(event);
 
-        final var remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(event);
+        final var communicator = INSTANCE.getCommunicator();
+        communicator.broadcast(event);
 
         return true;
     }

@@ -1,0 +1,34 @@
+package com.planetrealms.skyblock.player.pet.egg;
+
+import com.planetrealms.skyblock.player.pet.config.PetImplConfig;
+import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
+import com.planetrealms.toolkit.item.behaviour.BehaviourItem;
+import org.jetbrains.annotations.NotNullByDefault;
+
+import java.util.List;
+import java.util.Map;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+@NotNullByDefault
+public record PetEggTier(
+        String id,
+        String modelId,
+        List<String> crackedModels,
+        Map<String, Double> rewards,
+        long hatchTime,
+        BehaviourItem item
+) {
+    public PetImplTypeConfig rollPetType() {
+        final String rewardId = PetEggRewardSelector.choose(this.rewards);
+        final String[] parts = rewardId.split("/", 2);
+        final PetImplConfig impl = INSTANCE.getPetImplConfigManager().get(parts[0]);
+        if (impl == null)
+            throw new IllegalStateException("Unknown pet impl configured for egg " + this.id + ": " + parts[0]);
+
+        final PetImplTypeConfig type = impl.types().get(parts[1]);
+        if (type == null)
+            throw new IllegalStateException("Unknown pet type configured for egg " + this.id + ": " + rewardId);
+        return type;
+    }
+}

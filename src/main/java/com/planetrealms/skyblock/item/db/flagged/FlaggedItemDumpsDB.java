@@ -6,7 +6,7 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -15,16 +15,16 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 @RequiredArgsConstructor
+@NotNullByDefault
 public class FlaggedItemDumpsDB {
-    private final @NotNull Datastore datastore;
+    private final Datastore datastore;
 
-    public void saveSync(@NotNull FlaggedItemDump dump) {
+    public void saveSync(FlaggedItemDump dump) {
         if (Bukkit.isPrimaryThread())
-            if (Bukkit.isPrimaryThread())
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.ITEM_DB,
-                        "save called on main thread for trackedItemId: " + dump.getTrackedItemId() + ". This can cause lag spikes. Consider running this asynchronously."
-                );
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.ITEM_DB,
+                    "save called on main thread for trackedItemId: " + dump.getTrackedItemId() + ". This can cause lag spikes. Consider running this asynchronously."
+            );
 
         datastore.save(dump);
     }
@@ -35,7 +35,7 @@ public class FlaggedItemDumpsDB {
      * @param playerId The UUID of the player whose flagged item dumps are to be retrieved.
      * @return A list of FlaggedItemDump objects associated with the specified player ID.
      */
-    public @NotNull List<@NotNull FlaggedItemDump> findPlayerDumpsSync(@NotNull UUID playerId) {
+    public List<FlaggedItemDump> findPlayerDumpsSync(UUID playerId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -49,8 +49,8 @@ public class FlaggedItemDumpsDB {
             return cursor.toList();
         }
     }
-    
-    public @Nullable FlaggedItemDump findByDumpIdSync(@NotNull ObjectId dumpId) {
+
+    public @Nullable FlaggedItemDump findByDumpIdSync(ObjectId dumpId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
@@ -61,8 +61,8 @@ public class FlaggedItemDumpsDB {
                 .filter(Filters.eq("_id", dumpId))
                 .first();
     }
-    
-    public void deleteSync(@NotNull FlaggedItemDump dump) {
+
+    public void deleteSync(FlaggedItemDump dump) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,

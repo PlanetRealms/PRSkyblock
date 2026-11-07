@@ -1,9 +1,13 @@
 package com.planetrealms.skyblock.trade.request;
 
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.protocol.event.trade.UpstreamPlayerTradeStartEvent;
+import com.planetrealms.protocol.communication.trade.PlayerTradeStartRequest;
+import com.planetrealms.protocol.communication.trade.PlayerTradeCancelRequest;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.trade.ProtocolPlayerTradeInfo;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayerManager;
@@ -11,35 +15,40 @@ import com.planetrealms.skyblock.trade.PlayerTrade;
 import com.planetrealms.skyblock.trade.Trade;
 import com.planetrealms.skyblock.trade.TradeManager;
 import com.planetrealms.skyblock.trade.config.TradeConfig;
-import com.planetrealms.skyblock.trade.remote.event.RemotePlayerTradeRequestAcceptEvent;
-import com.planetrealms.skyblock.trade.remote.event.RemotePlayerTradeRequestSendEvent;
+import com.planetrealms.skyblock.trade.remote.communication.TradeInviteAcceptRequest;
+import com.planetrealms.skyblock.trade.remote.communication.TradeInviteSendRequest;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.trade.remote.listener.RemotePlayerTradeRequestAcceptListener.handleRequestAccept;
 
+@NotNullByDefault
 public class TradeRequestManager {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final Table<UUID, UUID, ProtocolPlayerTradeInfo> pendingRequests = HashBasedTable.create();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
-    public void addRequest(@NotNull UUID target, @NotNull ProtocolPlayerTradeInfo tradeInfo) {
+    public boolean addRequest(UUID target, ProtocolPlayerTradeInfo tradeInfo) {
         final Player player = Bukkit.getPlayer(target);
-        if (player == null) return;
+        if (player == null || this.tradeManager.isTradeActive(target))
+            return false;
 
         final UUID tradePlayerId = tradeInfo.playerId();
-        if (this.tradeManager.isTradeActive(target)) return;
-        if (this.pendingRequests.contains(target, tradePlayerId)) return;
+        if (this.pendingRequests.contains(target, tradePlayerId))
+            return false;
 
         player.sendMessage(ColorUtils.color(
                 PRMessages.TRADE_REQUEST_RECEIVED.get(),
@@ -47,70 +56,125 @@ public class TradeRequestManager {
         ));
         this.pendingRequests.put(target, tradePlayerId, tradeInfo);
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(
+        taskScheduler.schedule(Tasks.later(
                 INSTANCE,
                 TradeConfig.TRADE_REQUEST_TIME.get() * 20L,
-                ctx -> this.pendingRequests.remove(target, tradePlayerId)
+                _ -> this.pendingRequests.remove(target, tradePlayerId)
         ));
+        return true;
     }
 
-    public @Nullable ProtocolPlayerTradeInfo getRequest(@NotNull Player player, @NotNull UUID uuid) {
+    public @Nullable ProtocolPlayerTradeInfo getRequest(Player player, UUID uuid) {
         return this.pendingRequests.get(player.getUniqueId(), uuid);
     }
 
-    public boolean createTradeRequest(@NotNull Player player, @NotNull UUID targetPlayerId) {
+    public CompletableFuture<Boolean> createTradeRequest(Player player, UUID targetPlayerId) {
         final ProtocolPlayerTradeInfo info = this.createInfo(player);
         final String targetServer = this.playerManager.getServerByPlayerId(targetPlayerId);
 
         if (INSTANCE.getServerId().equals(targetServer)) {
-            this.addRequest(targetPlayerId, info);
-            return true;
+            return CompletableFuture.completedFuture(this.addRequest(targetPlayerId, info));
         }
 
         if (targetServer != null) {
-            final RemotePlayerTradeRequestSendEvent event = new RemotePlayerTradeRequestSendEvent(
-                    info,
-                    targetPlayerId
-            );
-
-            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
-            return true;
+            final TradeInviteSendRequest event = new TradeInviteSendRequest(targetPlayerId, info);
+            return requestExecutor.forward(targetServer, event);
         }
 
-        return false;
+        return CompletableFuture.completedFuture(false);
     }
 
-    public void acceptTradeRequest(@NotNull Player player, @NotNull ProtocolPlayerTradeInfo sourceInfo) {
+    public CompletableFuture<Boolean> acceptTradeRequest(Player player, ProtocolPlayerTradeInfo sourceInfo) {
         this.pendingRequests.remove(player.getUniqueId(), sourceInfo.playerId());
         final ProtocolPlayerTradeInfo targetInfo = this.createInfo(player);
 
-        INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamPlayerTradeStartEvent(Set.of(sourceInfo, targetInfo)))
-                .thenAccept(tradeId ->
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-                            final PlayerTrade localTradeInstance = new PlayerTrade(tradeId, targetInfo);
-                            final PlayerTrade remoteTradeInstance = new PlayerTrade(tradeId, sourceInfo);
+        return requestExecutor
+                .requestProxy(new PlayerTradeStartRequest(Set.of(sourceInfo, targetInfo)))
+                .thenCompose(tradeId -> {
+                    if (tradeId == null)
+                        return CompletableFuture.completedFuture(false);
 
+                    final CompletableFuture<Boolean> initialized = new CompletableFuture<>();
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                        try {
+                            if (!player.isOnline() || this.tradeManager.isTradeActive(player.getUniqueId())) {
+                                initialized.complete(false);
+                                return;
+                            }
+
+                            final PlayerTrade local = new PlayerTrade(tradeId, targetInfo);
+                            final PlayerTrade remote = new PlayerTrade(tradeId, sourceInfo);
                             final Map<UUID, PlayerTrade> instances = new HashMap<>();
-                            instances.put(targetInfo.playerId(), localTradeInstance);
-                            instances.put(sourceInfo.playerId(), remoteTradeInstance);
+                            instances.put(targetInfo.playerId(), local);
+                            instances.put(sourceInfo.playerId(), remote);
 
                             final Trade trade = new Trade(tradeId, instances);
-                            this.tradeManager.add(tradeId, trade);
+                            if (!this.tradeManager.add(tradeId, trade)) {
+                                initialized.complete(false);
+                                return;
+                            }
 
-                            handleRequestAccept(trade);
-                            if (sourceInfo.playerServer().equals(INSTANCE.getServerId())) return;
+                            this.tradeManager.openTradeInventories(trade);
+                            if (sourceInfo.playerServer().equals(INSTANCE.getServerId())) {
+                                initialized.complete(Bukkit.getPlayer(sourceInfo.playerId()) != null);
+                                return;
+                            }
 
-                            final RemotePlayerTradeRequestAcceptEvent event = new RemotePlayerTradeRequestAcceptEvent(trade);
-                            INSTANCE.getRemoteEventBus().postToServer(event, sourceInfo.playerServer());
-                        })))
+                            requestExecutor
+                                    .forward(sourceInfo.playerServer(), new TradeInviteAcceptRequest(trade))
+                                    .whenComplete((response, ex) -> {
+                                        if (ex != null)
+                                            DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_TRADE,
+                                                "Failed to initialize remote trade " + tradeId,
+                                                ex
+                                            );
+                                        initialized.complete(ex == null && Boolean.TRUE.equals(response));
+                                    });
+                        } catch (Exception ex) {
+                            DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_TRADE,
+                                "Failed to initialize trade " + tradeId,
+                                ex
+                            );
+                            initialized.complete(false);
+                        }
+                    }));
+
+                    return initialized.thenCompose(success -> {
+                        if (success)
+                            return CompletableFuture.completedFuture(true);
+
+                        // Proxy session was created; release it if either backend could not initialize.
+                        return requestExecutor
+                                .requestProxy(
+                                        new PlayerTradeCancelRequest(tradeId, targetInfo.playerId()))
+                                .handle((cancelled, ex) -> {
+                                    if (ex != null)
+                                        DEBUG_LOGGER.error(
+                                            DebugSourceImpl.PLAYER_TRADE,
+                                            "Failed to abort incomplete trade " + tradeId,
+                                            ex
+                                        );
+                                    taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
+                                            this.tradeManager.finishCancelled(tradeId)));
+                                    return false;
+                                });
+                    });
+                })
                 .exceptionally(ex -> {
-                    ex.printStackTrace();
-
-                    return null;
+                    DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_TRADE,
+                        player,
+                        "Failed to accept trade request from " + sourceInfo.playerName() +
+                                    " to " + targetInfo.playerName(),
+                        ex
+                    );
+                    return false;
                 });
     }
 
-    private @NotNull ProtocolPlayerTradeInfo createInfo(@NotNull Player player) {
+    private ProtocolPlayerTradeInfo createInfo(Player player) {
         return new ProtocolPlayerTradeInfo(player.getUniqueId(), player.getName(), INSTANCE.getServerId());
     }
 }

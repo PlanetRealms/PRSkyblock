@@ -5,14 +5,15 @@ import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataMapManager;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.loot.event.LootDropEvent.DropCause;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
 import java.util.Arrays;
 
+@NotNullByDefault
 public class CustomLootActionManager extends SavingDataMapManager<DropCause, CustomLootAction> {
 
-    public CustomLootActionManager(@NotNull PRSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public CustomLootActionManager(PRSkyblock plugin, DataSavingManager dataSavingManager, Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
@@ -24,12 +25,12 @@ public class CustomLootActionManager extends SavingDataMapManager<DropCause, Cus
     }
 
     @Override
-    public @NotNull Object getSaveObject() {
+    public Object getSaveObject() {
         return this.getValues().toArray(CustomLootAction[]::new);
     }
 
     @Override
-    public void loadSetAction(@NotNull Object object) {
+    public void loadSetAction(Object object) {
         final CustomLootAction[] lootTables = (CustomLootAction[]) object;
         Arrays.stream(lootTables).forEach(lootTable -> this.add(lootTable.dropCause(), lootTable));
     }

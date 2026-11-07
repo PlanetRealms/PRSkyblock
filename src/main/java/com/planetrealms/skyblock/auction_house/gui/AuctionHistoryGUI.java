@@ -8,7 +8,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.auction_house.history.AuctionHistoryItem;
-import com.planetrealms.skyblock.auction_house.history.AuctionHistoryManager;
+import com.planetrealms.skyblock.auction_house.history.AuctionHistoryCache;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -36,7 +36,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 public class AuctionHistoryGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final AuctionHistoryManager historyManager = INSTANCE.getAuctionHistoryManager();
+    private final AuctionHistoryCache historyManager = INSTANCE.getAuctionHistoryManager();
     private final PRSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;

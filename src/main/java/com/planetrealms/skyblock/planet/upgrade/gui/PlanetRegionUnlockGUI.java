@@ -10,14 +10,17 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockService;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.region.ForwardPlanetRegionUnlockEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.region.PlanetRegionUnlockRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -41,13 +44,15 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.remote.listener.player.region.ForwardPlanetRegionUnlockListener.handleUnlock;
+import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**
  * Region requirements GUI driven by guis/planet_region_unlock.json.
  * Common status-item styling is shared in this GUI's config.
  */
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
+    private final BackendRequestExecutor requestExecutor = INSTANCE.getBackendRequestExecutor();
+    private final PlanetRegionUnlockService regionUnlockService = INSTANCE.getPlanetRegionUnlockService();
 
     private final PRPlayer player;
     private final UUID planetId;
@@ -342,16 +347,13 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                         planetId,
                         instance ->
                                 this.finishUnlock(
-                                        handleUnlock(instance, viewerId, regionId),
+                                        regionUnlockService.unlock(instance, viewerId, regionId),
                                         viewerId,
                                         region
                                 ),
                         (server, _) ->
                                 this.finishUnlock(
-                                        INSTANCE.getRemoteEventBus().postToServerAndWaitForResponse(
-                                                new ForwardPlanetRegionUnlockEvent(planetId, viewerId, regionId),
-                                                server
-                                        ),
+                                        this.requestExecutor.forward(server, new PlanetRegionUnlockRequest(planetId, viewerId, regionId)),
                                         viewerId,
                                         region
                                 )

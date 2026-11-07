@@ -3,7 +3,7 @@ package com.planetrealms.skyblock.player.listener;
 import com.planetrealms.skyblock.ability.impl.sell_boost.SellBoostAbilityExecutionContext;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.booster.BoosterManager;
-import com.planetrealms.skyblock.booster.BoosterType;
+import com.planetrealms.protocol.booster.BoosterType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.sell.PlayerSellEvent;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;

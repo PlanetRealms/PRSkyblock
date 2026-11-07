@@ -5,7 +5,7 @@ import com.planetrealms.morphia.Datastore;
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementEntry;
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import com.planetrealms.skyblock.planet.advertisement.config.PlanetAdvertisementConfig;
-import com.planetrealms.skyblock.planet.remote.event.advertisement.RemotePlanetAdvertisementUpdateEvent;
+import com.planetrealms.skyblock.planet.remote.communication.advertisement.PlanetAdvertisementUpdateNotification;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -107,7 +107,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
             this.advertisementManager.replace(entries);
 
             final PlanetAdvertisementBidData newData = this.createNewData();
-            INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+            INSTANCE.getCommunicator().broadcast(new PlanetAdvertisementUpdateNotification(
                     newData.getEndTimestamp(),
                     entries
             ));
@@ -125,7 +125,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         final boolean createResult = this.createIfNotExists(newData);
         this.taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40L, ctx -> { // Remote event bus is not available when the server starts
             if (createResult)
-                INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+                INSTANCE.getCommunicator().broadcast(new PlanetAdvertisementUpdateNotification(
                         newData.getEndTimestamp(),
                         Collections.emptyList()
                 ));

@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.player.pet.egg;
 
-import com.planetrealms.morepersistentdatatypes.DataType;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
 import lombok.AccessLevel;
@@ -15,6 +14,6 @@ public class PetEggItemPDC implements IPDCKey {
     public static final PetEggItemPDC INSTANCE = new PetEggItemPDC();
 
     private final JavaPlugin instance = PRSkyblock.INSTANCE;
-    private final String key = "pet_egg";
-    private final PersistentDataType<?, ?> type = DataType.BOOLEAN;
+    private final String key = "pet_egg_tier";
+    private final PersistentDataType<?, ?> type = PersistentDataType.STRING;
 }

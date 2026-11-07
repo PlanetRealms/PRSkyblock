@@ -5,7 +5,6 @@ import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.planetrealms.protocol.sound.PRSounds;
-import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
@@ -35,59 +34,57 @@ public class PetEggHatchedPickupTask extends AbstractTask {
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .interval(30L)
-                .repetitions(4L)
+                .repetitions(this.petEggInstance.getTier().crackedModels().size() + 1L)
+                .continueCondition(ctx -> this.petEggInstance.getPlanetInstance()
+                        .getSpawnedPetEggs()
+                        .contains(this.petEggInstance))
                 .build();
     }
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        // last execution, do not shake anymore, this is only to provide delay
+        // The last execution is a delay before granting the pet.
         if (taskContext.getExecutionCount() == this.getConfiguration().getRepetitions() - 1)
             return;
 
-        // handle egg crack states
-        final int crackStage = petEggInstance.getCrackStage();
-        this.changeModel(petEggInstance, crackStage + 1);
+        final int nextStage = this.petEggInstance.getCrackStage() + 1;
+        this.changeModel(this.petEggInstance, nextStage);
 
-        final AnimationHandler animationHandler = petEggInstance.getActiveModel().getAnimationHandler();
+        final AnimationHandler animationHandler = this.petEggInstance.getActiveModel().getAnimationHandler();
+        final String animation = "shaking".equals(this.lastAnimation) ? "shaking2" : "shaking";
+        animationHandler.playAnimation(animation, 0, 0, 1, true);
+        this.lastAnimation = animation;
 
-        // alternate between two shaking animations
-        final String anim = lastAnimation == null
-                ? "shaking"
-                : lastAnimation.equals("shaking")
-                ? "shaking2"
-                : "shaking";
-        animationHandler.playAnimation(anim, 0, 0, 1, true);
-        this.lastAnimation = anim;
-
-        final var loc = petEggInstance.getLocation();
-        sounds.get("pet-egg-shake").play(loc.getWorld(), loc.getX(), loc.getY(), loc.getZ());
+        final var location = this.petEggInstance.getLocation();
+        sounds.get("pet-egg-shake").play(location.getWorld(), location.getX(), location.getY(), location.getZ());
     }
 
-    private void changeModel(PetEggInstance instance, int newCrackedIndex) {
-        var list = PetConfig.Egg.MODELS.get().get(instance.getModelId());
-        final String previousEggModelId = instance.getCrackStage() < 0
+    private void changeModel(@NotNull PetEggInstance instance, int crackedIndex) {
+        final var models = instance.getTier().crackedModels();
+        final String previousModelId = instance.getCrackStage() < 0
                 ? instance.getModelId()
-                : list.get(instance.getCrackStage());
-        final String eggModelId = list.get(newCrackedIndex);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(eggModelId);
+                : models.get(instance.getCrackStage());
+        final String modelId = models.get(crackedIndex);
+        final ActiveModel newModel = ModelEngineAPI.createActiveModel(modelId);
         final ModeledEntity modeledEntity = ModelEngineAPI.getModeledEntity(instance.getMob());
 
-        modeledEntity.addModel(activeModel, true);
-        // prevent flicker from changing the model. This will kind of hide it inside the new model before destroying the previous one
+        modeledEntity.addModel(newModel, true);
+        // Hide the old model inside the new one briefly to avoid flickering.
         INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3, ctx ->
-                modeledEntity.removeModel(previousEggModelId).ifPresent(ActiveModel::destroy)
+                modeledEntity.removeModel(previousModelId).ifPresent(ActiveModel::destroy)
         ));
-        instance.setActiveModel(activeModel);
+        instance.setActiveModel(newModel);
+        instance.setCrackStage(crackedIndex);
 
-        final var loc = instance.getLocation();
-        sounds.get("pet-egg-crack").play(loc.getWorld(), loc.getX(), loc.getY(), loc.getZ());
-
-        instance.setCrackStage(newCrackedIndex);
+        final var location = instance.getLocation();
+        sounds.get("pet-egg-crack").play(location.getWorld(), location.getX(), location.getY(), location.getZ());
     }
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        callback.run();
+        if (reason == CompletionReason.REPETITIONS_REACHED)
+            this.callback.run();
+        else
+            this.petEggInstance.resetOpening();
     }
 }

@@ -4,10 +4,11 @@ import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
@@ -24,6 +25,7 @@ import java.text.DecimalFormat;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class AuctionConfirmListingGUI extends ConfigChestGUI {
@@ -31,7 +33,7 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PRSounds sound = INSTANCE.getSounds();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
 
     private final @NotNull ItemStack item;
     private final long price;
@@ -71,13 +73,41 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
                             System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.get()
                     );
 
+                    final ItemStack removedItem = this.item.clone();
                     this.item.setAmount(0);
-                    this.auctionHouseManager.addItemAsync(auctionHouseItem);
-                    player.sendMessage(ColorUtils.color(
-                            PRMessages.AUCTION_CREATED.get(),
-                            Placeholder.parsed("price", priceFormatted)
-                    ));
-                    this.sound.get("auction-item-added").play(player);
+                    this.auctionHouseManager.addItem(auctionHouseItem).thenAccept(created ->
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
+                                if (created) {
+                                    player.sendMessage(ColorUtils.color(
+                                            PRMessages.AUCTION_CREATED.get(),
+                                            Placeholder.parsed("price", priceFormatted)
+                                    ));
+                                    this.sound.get("auction-item-added").play(player);
+                                    return;
+                                }
+
+                                // The proxy did not persist the listing. Return the reserved item.
+                                final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+                                if (player.isOnline()) {
+                                    final var leftover = player.getInventory().addItem(removedItem);
+                                    if (!leftover.isEmpty() && prPlayer != null)
+                                        prPlayer.addLostItems(leftover.values());
+                                } else if (prPlayer != null)
+                                    prPlayer.addLostItems(java.util.List.of(removedItem));
+                                else
+                                    DEBUG_LOGGER.error(
+                                            DebugSourceImpl.AUCTION_HOUSE,
+                                            "Could not restore failed auction item for "
+                                                    + player.getUniqueId() + " (listing " + auctionHouseItem.getAuctionId() + ")"
+                                    );
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.AUCTION_HOUSE,
+                                        player,
+                                        "Failed to create auction " + auctionHouseItem.getAuctionId()
+                                                + " for player " + player.getUniqueId()
+                                );
+                            }))
+                    );
                 }
         );
 

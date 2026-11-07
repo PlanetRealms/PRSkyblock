@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
@@ -13,11 +14,11 @@ import com.planetrealms.skyblock.planet.invite.PlanetInvitesManager;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
-import com.planetrealms.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
+import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteSentRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
-import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -34,13 +35,13 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToO
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
+    private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
-    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -103,15 +104,15 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData,
                                 targetPlayerId
                         )) return;
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServerAndWaitForResponse(
-                                        new RemotePlanetPlayerInviteSentEvent(
+                        REQUEST_EXECUTOR.forwardBoolean(
+                                        server,
+                                        new PlanetPlayerInviteSentRequest(
                                                 remotePlanetData.getPlanetId(),
                                                 playerId,
                                                 invite
                                         ),
-                                        server
+                                        DebugSourceImpl.PLANET_INVITE,
+                                        "send invite for planet " + remotePlanetData.getPlanetId()
                                 )
                                 .thenAccept(result -> {
                                     if (result)
@@ -284,8 +285,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
             @NotNull PlanetData planetData,
             @NotNull PlanetInvite invite
     ) {
-        System.out.println("HANDLE INVITE SENT FOR INVITE = " + invite);
-
         PLANET_INVITES_MANAGER.add(invite);
         // make sure to save the changes to the DB so other servers can re-fetch the invites appropriately
         PLANET_INVITES_MANAGER.saveAction();
@@ -297,16 +296,15 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
 
-        // if the recipient is on another server, send a remote event to that server so it can update the invites cache
-        // for that player and show the invite if they are online
+        // Synchronize the recipient's owning backend and record failures via the RPC result.
         if (!INSTANCE.getServerId().equals(targetServer) && targetServer != null)
-            REMOTE_EVENT_BUS.postToServer(
-                    new RemotePlanetInviteModificationEvent(
+            INSTANCE.getPlanetInviteService().synchronize(
+                    targetServer,
+                    new PlanetInviteModificationRequest(
                             invite.getSenderId(),
                             invite,
-                            RemotePlanetInviteModificationEvent.ModificationType.ADDITION
-                    ),
-                    targetServer
+                            PlanetInviteModificationRequest.ModificationType.ADDITION
+                    )
             );
     }
 }

@@ -32,7 +32,7 @@ public class CTPCommand extends PaperUsageCommandTree {
     public CTPCommand() {
         super("ctp");
 
-        this.withAliases("crossservertp", "cteleport", "crossteleport")
+        this.withAliases("crossservertp", "cteleport", "crossteleport", "tp")
                 .withPermission("pr.admin.command.ctp")
                 .then(new OnlinePlayerNameArgument("player", true)
                         .executesPlayer((sender, args) -> {

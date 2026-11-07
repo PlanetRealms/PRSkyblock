@@ -5,7 +5,7 @@ import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
-import com.planetrealms.skyblock.auction_house.AuctionHouseManager;
+import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.auction_house.gui.AuctionCollectionBinGUI;
 import com.planetrealms.skyblock.auction_house.gui.AuctionConfirmListingGUI;
@@ -28,7 +28,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class AuctionHouseCommand extends PaperUsageCommandTree {
 
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final AuctionHouseCache auctionHouseManager = INSTANCE.getAuctionHouseManager();
 
     public AuctionHouseCommand() {
         super("ah");

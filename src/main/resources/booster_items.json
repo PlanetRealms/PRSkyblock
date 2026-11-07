@@ -14,5 +14,13 @@
       "<gray>Multiplier: <white><multiplier>x",
       "<gray>Expires in: <white><expire>"
     ]
+  },
+  "PET_EGG_HATCH_SPEED": {
+    "material": "EXPERIENCE_BOTTLE",
+    "display": "<light_purple><bold>Pet Egg Hatching Speed Booster",
+    "lore": [
+      "<gray>Hatching speed: <white>+<multiplier>x",
+      "<gray>Duration: <white><duration>"
+    ]
   }
 }
