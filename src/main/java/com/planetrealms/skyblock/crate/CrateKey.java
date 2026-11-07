@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.crate;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
@@ -19,13 +20,13 @@ import org.jetbrains.annotations.Nullable;
 public class CrateKey {
     public ItemStack create(CrateConfig crate, int amount) {
         return crate.keyItem().builder()
-                .pdcKey(PDC.CRATE_ID, crate.id())
+                .pdcKey(PDC.INSTANCE, crate.id())
                 .amount(amount)
                 .build();
     }
 
     public boolean matches(@Nullable ItemMeta meta, String crateId) {
-        return meta != null && crateId.equals(PDC.CRATE_ID.getString(meta));
+        return meta != null && crateId.equals(PDC.INSTANCE.getString(meta));
     }
 
     public int count(Player player, String crateId) {
@@ -45,7 +46,7 @@ public class CrateKey {
         if (amount < 1)
             return false;
 
-        final ItemStack[] storage = player.getInventory().getStorageContents();
+        final @Nullable ItemStack[] storage = player.getInventory().getStorageContents();
         final int[] matchingSlots = new int[storage.length];
         int matched = 0;
         int available = 0;
@@ -72,6 +73,9 @@ public class CrateKey {
         for (int i = 0; i < matched && remaining > 0; i++) {
             final int slot = matchingSlots[i];
             final ItemStack stack = storage[slot];
+            if (stack == null || stack.isEmpty())
+                continue;
+            
             final int taken = Math.min(stack.getAmount(), remaining);
             remaining -= taken;
 
@@ -89,12 +93,12 @@ public class CrateKey {
     }
 
     @Getter
-    @RequiredArgsConstructor
-    private enum PDC implements IPDCKey {
-        CRATE_ID("crate_key");
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+    private class PDC implements IPDCKey {
+        public static final PDC INSTANCE = new PDC();
 
         private final JavaPlugin instance = PRSkyblock.INSTANCE;
-        private final String key;
+        private final String key = "crate_key";
         private final PersistentDataType<?, ?> type = PersistentDataType.STRING;
     }
 }

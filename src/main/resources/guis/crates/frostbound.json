@@ -142,20 +142,8 @@
       }
     }
   },
-  "reelColumns": [
-    2,
-    3,
-    4,
-    5,
-    6
-  ],
-  "reelRows": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
+  "reelColumns": [2, 3, 4, 5, 6],
+  "reelRows": [0, 1, 2, 3, 4],
   "selections": {
     "1": {
       "available": "one",

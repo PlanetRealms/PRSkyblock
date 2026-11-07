@@ -47,7 +47,6 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("planet_points.json", GUIConfig.class),
             Map.entry("player_trade.json", PlayerTradeConfigGUI.class),
             Map.entry("kits.json", GUIConfig.class),
-            Map.entry("crate_open.json", CrateGUIConfig.class),
             Map.entry("crates/pet.json", CrateGUIConfig.class),
             Map.entry("crates/frostbound.json", CrateGUIConfig.class),
             Map.entry("crates/default.json", CrateGUIConfig.class),
