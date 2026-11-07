@@ -14,6 +14,10 @@ import org.bukkit.World;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.server.ServerLoadEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.entity.Pig;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
@@ -28,9 +32,23 @@ import java.util.logging.Level;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
-public class CrateModelManager {
+public class CrateModelManager implements Listener {
     private final Map<UUID, SpawnedCrate> models = new HashMap<>();
     private final Set<ChunkTicket> chunkTickets = new HashSet<>();
+
+    private boolean serverLoaded;
+
+    @EventHandler
+    private void onServerLoad(ServerLoadEvent event) {
+        this.serverLoaded = true;
+        this.reload();
+    }
+
+    @EventHandler
+    private void onWorldLoad(WorldLoadEvent event) {
+        if (this.serverLoaded)
+            this.spawnWorld(event.getWorld());
+    }
 
     public void reload() {
         this.removeAll();
@@ -48,28 +66,43 @@ public class CrateModelManager {
                     continue;
                 }
 
-                if (this.models.values().stream().anyMatch(spawned ->
-                        spawned.crateId().equals(crate.getId()) && spawned.location().equals(location)
-                ))
-                    continue;
-
-                final int chunkX = Math.floorDiv((int) Math.floor(location.x()), 16);
-                final int chunkZ = Math.floorDiv((int) Math.floor(location.z()), 16);
-                final ChunkTicket ticket = new ChunkTicket(world, chunkX, chunkZ);
-                if (this.chunkTickets.add(ticket))
-                    world.addPluginChunkTicket(chunkX, chunkZ, INSTANCE);
-
-                final Location spawn = new Location(
-                        world,
-                        location.x(),
-                        location.y(),
-                        location.z(),
-                        location.yaw(),
-                        location.pitch()
-                );
-                this.spawn(crate, location, spawn);
+                this.spawnConfigured(crate, location, world);
             }
         }
+    }
+
+    private void spawnWorld(World world) {
+        for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
+            if (crate.getModelId() == null || crate.getModelId().isBlank() || crate.getLocations() == null)
+                continue;
+
+            for (final LocationData location : crate.getLocations())
+                if (world.getName().equals(location.worldName()))
+                    this.spawnConfigured(crate, location, world);
+        }
+    }
+
+    private void spawnConfigured(CrateConfig crate, LocationData location, World world) {
+        if (this.models.values().stream().anyMatch(spawned ->
+                spawned.crateId().equals(crate.getId()) && spawned.location().equals(location)
+        ))
+            return;
+
+        final int chunkX = Math.floorDiv((int) Math.floor(location.x()), 16);
+        final int chunkZ = Math.floorDiv((int) Math.floor(location.z()), 16);
+        final ChunkTicket ticket = new ChunkTicket(world, chunkX, chunkZ);
+        if (this.chunkTickets.add(ticket))
+            world.addPluginChunkTicket(chunkX, chunkZ, INSTANCE);
+
+        final Location spawn = new Location(
+                world,
+                location.x(),
+                location.y(),
+                location.z(),
+                location.yaw(),
+                location.pitch()
+        );
+        this.spawn(crate, location, spawn);
     }
 
     private void spawn(CrateConfig crate, LocationData data, Location location) {
