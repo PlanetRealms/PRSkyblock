@@ -8,6 +8,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.crate.CrateOpeningService;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateReward;
+import com.planetrealms.skyblock.crate.config.CrateSection;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.task.Tasks;
@@ -43,6 +44,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private final int[] nextSpinTicks = new int[REEL_COUNT];
 
     private int selectedCount = 1;
+    private String selectedSection;
     private int animationTick;
     private int flashTick;
     private int flashTransitions;
@@ -58,6 +60,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
         this.crate = crate;
         this.guiConfig = config;
+        this.selectedSection = crate.getDefaultSectionId();
         this.validateLayout();
         this.selectedCount = this.guiConfig.getSelections().keySet().stream()
                 .min(Integer::compareTo).orElseThrow();
@@ -100,6 +103,13 @@ public class CrateOpenGUI extends ConfigChestGUI {
         if (selections.isEmpty() || animation == null)
             throw new IllegalArgumentException("Crate GUI must configure selections and animation");
 
+        for (final var entry : this.crate.getSections().entrySet()) {
+            final CrateGUIConfig.SelectionButtons buttons = this.guiConfig.getSections().get(entry.getKey());
+            if (buttons == null || !this.config.getItems().containsKey(buttons.available())
+                    || !this.config.getItems().containsKey(buttons.selected()))
+                throw new IllegalArgumentException("Missing crate section buttons for " + entry.getKey());
+        }
+
         for (final var entry : selections.entrySet()) {
             final int count = entry.getKey();
             final CrateGUIConfig.SelectionButtons buttons = entry.getValue();
@@ -135,6 +145,25 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.update();
     }
 
+    private CrateSection activeSection() {
+        final CrateSection section = this.crate.getSection(this.selectedSection);
+        if (section == null)
+            throw new IllegalStateException("Unknown crate section " + this.selectedSection);
+        return section;
+    }
+
+    private void selectSection(Player player, String id) {
+        if (this.previewRunning || this.selectedSection.equals(id))
+            return;
+
+        this.selectedSection = id;
+        this.resetReels();
+        this.refreshShardTitle(player);
+        this.drawControls();
+        this.drawReels();
+        this.update();
+    }
+
     private void drawControls() {
         this.controlsPane.clear();
         final TagResolver[] resolvers = new TagResolver[0];
@@ -153,6 +182,24 @@ public class CrateOpenGUI extends ConfigChestGUI {
                             _ -> this.selectCount(count)
                     );
                 });
+        this.guiConfig.getSections().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    final String sectionId = entry.getKey();
+                    final CrateGUIConfig.SelectionButtons buttons = entry.getValue();
+                    this.setButton(
+                            this.controlsPane,
+                            this.selectedSection.equals(sectionId)
+                                    ? buttons.selected()
+                                    : buttons.available(),
+                            resolvers,
+                            event -> {
+                                if (event.getWhoClicked() instanceof Player player)
+                                    this.selectSection(player, sectionId);
+                            }
+                    );
+                });
+
         this.setButton(
                 this.controlsPane,
                 this.guiConfig.getOpenButton(),
@@ -167,7 +214,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private void drawReels() {
         this.reelPane.clear();
 
-        final List<CrateReward> rewards = this.crate.getRewards();
+        final List<CrateReward> rewards = this.activeSection().rewards();
         final List<Integer> columns = this.guiConfig.getReelColumns();
         final List<Integer> rows = this.guiConfig.getReelRows();
         final int startColumn = (REEL_COUNT - this.selectedCount) / 2;
@@ -195,19 +242,30 @@ public class CrateOpenGUI extends ConfigChestGUI {
     }
 
     private void resetReels() {
-        if (this.crate.getRewards().isEmpty())
+        final List<CrateReward> rewards = this.activeSection().rewards();
+        if (rewards.isEmpty())
             return;
 
         for (final int[] reel : this.reelItems)
             for (int row = 0; row < REEL_HEIGHT; row++)
-                reel[row] = this.crate.rollOccurrenceIndex();
+                reel[row] = this.crate.rollOccurrenceIndex(rewards);
     }
 
     private void addShardResolvers(Player player) {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getId());
+        final CrateSection active = this.activeSection();
+        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(this.selectedSection));
+        this.addResolver(Placeholder.unparsed("section", active.displayName()));
         this.addResolver(Placeholder.unparsed("shards", String.valueOf(shards)));
-        this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(this.crate.getShardsRequired())));
+        this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(active.shardsRequired())));
+
+        for (final var entry : this.crate.getSections().entrySet()) {
+            final String sectionId = entry.getKey();
+            final CrateSection section = entry.getValue();
+            final int sectionShards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(sectionId));
+            this.addResolver(Placeholder.unparsed("shards_" + sectionId, String.valueOf(sectionShards)));
+            this.addResolver(Placeholder.unparsed("shards_required_" + sectionId, String.valueOf(section.shardsRequired())));
+        }
     }
 
     private void refreshShardTitle(Player player) {
@@ -221,12 +279,12 @@ public class CrateOpenGUI extends ConfigChestGUI {
         if (this.previewRunning)
             return;
 
-        if (this.crate.getRewards().isEmpty()) {
+        if (this.activeSection().rewards().isEmpty()) {
             player.sendMessage(ColorUtils.color("<red>This crate has no rewards configured."));
             return;
         }
 
-        final int[] results = CrateOpeningService.open(player, this.crate, this.selectedCount);
+        final int[] results = CrateOpeningService.open(player, this.crate, this.selectedSection, this.selectedCount);
         if (results == null)
             return;
 
@@ -307,7 +365,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
             System.arraycopy(this.reelItems[lane], 0, this.reelItems[lane], 1, REEL_HEIGHT - 1);
             this.reelItems[lane][0] = step == this.guiConfig.getAnimation().spinSteps() - REEL_HEIGHT / 2
                     ? this.outcomeIndices[lane]
-                    : this.crate.rollOccurrenceIndex();
+                    : this.crate.rollOccurrenceIndex(this.activeSection().rewards());
             final float progress = (step - 1f) / Math.max(1, this.guiConfig.getAnimation().spinSteps() - 1);
             final float pitch = 1.6f - progress * 0.9f + lane * 0.03f;
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, pitch);
