@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -23,38 +24,63 @@ public class CrateKey {
                 .build();
     }
 
-    public boolean matches(@Nullable ItemStack item, String crateId) {
-        return item != null && !item.isEmpty() && item.hasItemMeta()
-                && crateId.equals(PDC.CRATE_ID.getString(item.getItemMeta()));
+    public boolean matches(@Nullable ItemMeta meta, String crateId) {
+        return meta != null && crateId.equals(PDC.CRATE_ID.getString(meta));
     }
 
     public int count(Player player, String crateId) {
         int count = 0;
-        for (final ItemStack item : player.getInventory().getStorageContents())
-            if (CrateKey.matches(item, crateId))
+        for (final ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.isEmpty())
+                continue;
+
+            final ItemMeta meta = item.getItemMeta();
+            if (CrateKey.matches(meta, crateId))
                 count += item.getAmount();
+        }
         return count;
     }
 
     public boolean consume(Player player, String crateId, int amount) {
-        if (amount < 1 || CrateKey.count(player, crateId) < amount)
+        if (amount < 1)
             return false;
 
         final ItemStack[] storage = player.getInventory().getStorageContents();
-        int remaining = amount;
-        for (int i = 0; i < storage.length && remaining > 0; i++) {
-            final ItemStack stack = storage[i];
-            if (!CrateKey.matches(stack, crateId))
+        final int[] matchingSlots = new int[storage.length];
+        int matched = 0;
+        int available = 0;
+
+        for (int i = 0; i < storage.length; i++) {
+            final ItemStack item = storage[i];
+            if (item == null || item.isEmpty())
                 continue;
 
+            final ItemMeta meta = item.getItemMeta();
+            if (!CrateKey.matches(meta, crateId))
+                continue;
+
+            matchingSlots[matched++] = i;
+            available += item.getAmount();
+            if (available >= amount)
+                break;
+        }
+
+        if (available < amount)
+            return false;
+
+        int remaining = amount;
+        for (int i = 0; i < matched && remaining > 0; i++) {
+            final int slot = matchingSlots[i];
+            final ItemStack stack = storage[slot];
             final int taken = Math.min(stack.getAmount(), remaining);
             remaining -= taken;
+
             if (taken == stack.getAmount()) {
-                storage[i] = null;
+                storage[slot] = null;
             } else {
                 final ItemStack updated = stack.clone();
-                updated.setAmount(updated.getAmount() - taken);
-                storage[i] = updated;
+                updated.setAmount(stack.getAmount() - taken);
+                storage[slot] = updated;
             }
         }
 
