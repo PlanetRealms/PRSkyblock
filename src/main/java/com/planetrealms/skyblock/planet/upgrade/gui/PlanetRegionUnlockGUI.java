@@ -10,12 +10,12 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
-import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockService;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.region.PlanetRegionUnlockRequest;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesActions;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.requirement.ActionRequirement;
 import com.planetrealms.skyblock.requirement.Requirement;
 import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
@@ -32,19 +32,11 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 /**
  * Region requirements GUI driven by guis/planet_region_unlock.json.
@@ -265,15 +257,18 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                  RemotePlanetRequirementContext context,
                                  TagResolver[] commonResolvers
     ) {
-        final var requirement = entry.requirement().requirement();
+        final ActionRequirement requirement = entry.requirement().requirement();
         final boolean met = PlanetRegionProgress.isMet(regionId, entry, planetData, context);
 
         final TagResolver[] tags = Arrays.copyOf(commonResolvers, commonResolvers.length + 7);
         final int start = commonResolvers.length;
         final List<TagResolver> descriptionResolvers = new ArrayList<>();
         descriptionResolvers.add(Placeholder.parsed("requirement_amount", requirement.getCurrentValueString(context)));
-        requirement.getPlaceholders().forEach((key, value) ->
-                descriptionResolvers.add(Placeholder.parsed(key, value)));
+        final Map<String, String> placeholders = requirement.getPlaceholders();
+        placeholders.forEach((key, value) ->
+                descriptionResolvers.add(Placeholder.parsed(key, value))
+        );
+
         tags[start] = Placeholder.component(
                 "requirement",
                 ColorUtils.color(
