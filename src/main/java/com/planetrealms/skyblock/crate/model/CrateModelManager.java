@@ -6,6 +6,8 @@ import com.planetrealms.skyblock.crate.config.CrateHologramConfig;
 import com.planetrealms.skyblock.crate.config.CrateInteractionConfig;
 import com.planetrealms.skyblock.entity.ModelEngineMob;
 import com.ticxo.modelengine.api.ModelEngineAPI;
+import com.ticxo.modelengine.api.events.ModelRegistrationEvent;
+import com.ticxo.modelengine.api.generator.ModelGenerator;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import org.bukkit.Bukkit;
@@ -48,6 +50,15 @@ public class CrateModelManager implements Listener {
     private void onWorldLoad(WorldLoadEvent event) {
         if (this.serverLoaded)
             this.spawnWorld(event.getWorld());
+    }
+
+    @EventHandler
+    private void onModelRegistration(ModelRegistrationEvent event) {
+        if (event.getPhase() != ModelGenerator.Phase.POST_IMPORT)
+            return;
+
+        // ModelEngine may import models after ServerLoadEvent; spawn when blueprints exist.
+        Bukkit.getScheduler().runTask(INSTANCE, this::reload);
     }
 
     public void reload() {
