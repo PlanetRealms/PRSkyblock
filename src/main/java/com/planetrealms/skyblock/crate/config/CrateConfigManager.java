@@ -36,13 +36,13 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
     }
 
     public boolean saveLocations(CrateConfig crate, List<LocationData> locations) {
-        final List<LocationData> previous = List.copyOf(crate.getLocations());
-        crate.replaceLocations(locations);
+        final CrateConfig previous = this.getOrThrow(crate.id());
+        this.add(crate.id(), previous.withLocations(locations));
 
-        if (this.saveAction(crate.getId()))
+        if (this.saveAction(crate.id()))
             return true;
 
-        crate.replaceLocations(previous);
+        this.add(crate.id(), previous);
         return false;
     }
 
@@ -55,7 +55,7 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
                         .toArray(ItemStack[]::new)
         );
 
-        if (this.saveAction(crate.getId()))
+        if (this.saveAction(crate.id()))
             return true;
 
         reward.setItems(previous);
