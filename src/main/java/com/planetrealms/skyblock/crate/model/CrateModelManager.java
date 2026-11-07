@@ -20,6 +20,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -27,6 +29,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
 public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.SpawnedCrate> {
+    private final Set<ChunkTicket> chunkTickets = new HashSet<>();
 
     public void respawn() {
         this.removeAll();
@@ -43,84 +46,39 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
                     continue;
                 }
 
-                if (world.isChunkLoaded(chunkX(location), chunkZ(location)))
-                    this.spawn(crate, location, toLocation(world, location));
+                this.spawnConfigured(crate, location, world);
             }
         }
     }
 
-    public boolean hasCrateInChunk(World world, int chunkX, int chunkZ) {
+    public void spawnWorld(World world) {
         for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues())
             for (final LocationData location : crate.locations())
-                if (inChunk(location, world, chunkX, chunkZ))
-                    return true;
-
-        return false;
+                if (world.getName().equals(location.worldName()))
+                    this.spawnConfigured(crate, location, world);
     }
 
-    // Crate entities are intentionally not saved to disk, so they must be restored
-    // whenever their chunk is loaded again.
-    public void spawnLoadedChunk(World world, int chunkX, int chunkZ) {
-        if (!world.isChunkLoaded(chunkX, chunkZ))
+    private void spawnConfigured(CrateConfig crate, LocationData data, World world) {
+        if (this.getValues().stream().anyMatch(spawned ->
+                spawned.crateId().equals(crate.id()) && spawned.location().equals(data)
+        ))
             return;
 
-        for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
-            for (final LocationData location : crate.locations()) {
-                if (!inChunk(location, world, chunkX, chunkZ))
-                    continue;
+        final int chunkX = Math.floorDiv((int) Math.floor(data.x()), 16);
+        final int chunkZ = Math.floorDiv((int) Math.floor(data.z()), 16);
+        final ChunkTicket ticket = new ChunkTicket(world, chunkX, chunkZ);
+        if (this.chunkTickets.add(ticket))
+            world.addPluginChunkTicket(chunkX, chunkZ, INSTANCE);
 
-                boolean spawned = false;
-                for (final SpawnedCrate existing : this.getValues()) {
-                    if (!existing.crateId().equals(crate.id()) || !existing.location().equals(location))
-                        continue;
-
-                    if (existing.mob().isValid() && existing.interaction().isValid()) {
-                        spawned = true;
-                    } else {
-                        this.remove(existing);
-                        this.remove(existing.interaction().getUniqueId());
-                    }
-                }
-
-                if (!spawned)
-                    this.spawn(crate, location, toLocation(world, location));
-            }
-        }
-    }
-
-    public void unloadChunk(World world, int chunkX, int chunkZ) {
-        for (final SpawnedCrate spawned : this.getValues()) {
-            if (!inChunk(spawned.location(), world, chunkX, chunkZ))
-                continue;
-
-            this.remove(spawned);
-            this.remove(spawned.interaction().getUniqueId());
-        }
-    }
-
-    private static Location toLocation(World world, LocationData location) {
-        return new Location(
+        final Location location = new Location(
                 world,
-                location.x(),
-                location.y(),
-                location.z(),
-                location.yaw(),
-                location.pitch()
+                data.x(),
+                data.y(),
+                data.z(),
+                data.yaw(),
+                data.pitch()
         );
-    }
-
-    private static boolean inChunk(LocationData location, World world, int chunkX, int chunkZ) {
-        return location.worldName().equals(world.getName())
-                && chunkX(location) == chunkX
-                && chunkZ(location) == chunkZ;
-    }
-
-    private static int chunkX(LocationData location) {
-        return ((int) Math.floor(location.x())) >> 4;
-    }
-
-    private static int chunkZ(LocationData location) {
-        return ((int) Math.floor(location.z())) >> 4;
+        this.spawn(crate, data, location);
     }
 
     private void spawn(CrateConfig crate, LocationData data, Location location) {
@@ -214,6 +172,10 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
         for (final SpawnedCrate spawned : this.getValues())
             this.remove(spawned);
         this.clear();
+
+        for (final ChunkTicket ticket : this.chunkTickets)
+            ticket.world().removePluginChunkTicket(ticket.x(), ticket.z(), INSTANCE);
+        this.chunkTickets.clear();
     }
 
     private void remove(SpawnedCrate spawned) {
@@ -234,5 +196,8 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
             Interaction interaction,
             @Nullable CrateHologram hologram
     ) {
+    }
+
+    private record ChunkTicket(World world, int x, int z) {
     }
 }
