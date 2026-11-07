@@ -45,7 +45,7 @@ public final class CrateConfig {
     public String getDefaultSectionId() {
         return this.sections.isEmpty()
                 ? "default"
-                : this.sections.keySet().stream().toList().getFirst();
+                : this.sections.keySet().iterator().next();
     }
 
     public @Nullable CrateSection getSection(String sectionId) {
