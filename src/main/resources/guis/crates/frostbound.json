@@ -1,5 +1,5 @@
 {
-  "title": "<aqua><crate> <gray>— <yellow><shards><gray>/<shards_required> <aqua>Shards",
+  "title": "<aqua>Frostbound <section> <gray>| <yellow>T <shards_tools>/<shards_required_tools> <gray>W <shards_weapons>/<shards_required_weapons> A <shards_armor>/<shards_required_armor>",
   "pattern": [
     "110000011",
     "110000011",
@@ -80,6 +80,66 @@
           "<yellow>Click to spin your selected reels."
         ]
       }
+    },
+    "tools": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "DIAMOND_PICKAXE",
+        "display": "<gray>Tools",
+        "lore": [
+          "<yellow>Click to view this reward section"
+        ]
+      }
+    },
+    "selected_tools": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>Tools Selected",
+        "lore": [
+          "<gray>This is the active reward section"
+        ]
+      }
+    },
+    "weapons": {
+      "slot": 9,
+      "itemBuilder": {
+        "material": "IRON_SWORD",
+        "display": "<gray>Weapons",
+        "lore": [
+          "<yellow>Click to view this reward section"
+        ]
+      }
+    },
+    "selected_weapons": {
+      "slot": 9,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>Weapons Selected",
+        "lore": [
+          "<gray>This is the active reward section"
+        ]
+      }
+    },
+    "armor": {
+      "slot": 18,
+      "itemBuilder": {
+        "material": "IRON_CHESTPLATE",
+        "display": "<gray>Armor",
+        "lore": [
+          "<yellow>Click to view this reward section"
+        ]
+      }
+    },
+    "selected_armor": {
+      "slot": 18,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><bold>Armor Selected",
+        "lore": [
+          "<gray>This is the active reward section"
+        ]
+      }
     }
   },
   "reelColumns": [
@@ -117,5 +177,19 @@
     "flashDelayTicks": 20,
     "flashIntervalTicks": 5,
     "flashTransitions": 6
+  },
+  "sections": {
+    "tools": {
+      "available": "tools",
+      "selected": "selected_tools"
+    },
+    "weapons": {
+      "available": "weapons",
+      "selected": "selected_weapons"
+    },
+    "armor": {
+      "available": "armor",
+      "selected": "selected_armor"
+    }
   }
 }
