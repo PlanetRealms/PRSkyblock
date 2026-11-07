@@ -605,7 +605,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.customLootActionManager.loadAction(true);
         this.planetAdvertisementBidManager.loadAction();
         this.boosterItemManager.loadAction(true);
-        this.crateModelManager.respawn();
         taskScheduler.schedule(Tasks.async(this, _ -> {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
