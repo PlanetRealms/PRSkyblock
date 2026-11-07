@@ -178,9 +178,15 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 if (this.flashing && !this.flashVisible && rowIndex == REEL_HEIGHT / 2)
                     continue;
 
-                final ItemStack item = rewards.isEmpty()
-                        ? new ItemStack(Material.BARRIER)
-                        : rewards.get(this.reelItems[lane][rowIndex]).getPreviewItem().builder().build();
+                final ItemStack item;
+                if (rewards.isEmpty()) {
+                    item = new ItemStack(Material.BARRIER);
+                } else {
+                    final CrateReward reward = rewards.get(this.reelItems[lane][rowIndex]);
+                    item = reward.getItemReward() == null
+                            ? reward.getPreviewItem().builder().build()
+                            : reward.getItemReward().create(reward);
+                }
 
                 this.reelPane.addItem(
                         new GuiItem(item),

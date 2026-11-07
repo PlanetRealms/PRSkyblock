@@ -25,6 +25,7 @@ public class CrateReward {
     @Setter
     private @Nullable ItemStack[] items;
     private @Nullable List<String> actions;
+    private final @Nullable CrateItemReward itemReward;
 
     @Unmodifiable
     public List<String> getActions() {

@@ -12,11 +12,16 @@
       "previewItem": {
         "material": "CHAINMAIL_CHESTPLATE",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Chestplate",
-        "itemModel": "frostbound:frostbound_chestplate"
+        "itemModel": "frostbound_set:frostbound_chestplate"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_chestplate 1"
-      ]
+      "itemReward": {
+        "equipSlot": "CHEST",
+        "equipmentModel": "frostbound_set:frostbound",
+        "attributes": {
+          "armor": 12,
+          "armor_toughness": 5
+        }
+      }
     },
     {
       "id": "leggings",
@@ -27,11 +32,16 @@
       "previewItem": {
         "material": "CHAINMAIL_LEGGINGS",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Leggings",
-        "itemModel": "frostbound:frostbound_leggings"
+        "itemModel": "frostbound_set:frostbound_leggings"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_leggings 1"
-      ]
+      "itemReward": {
+        "equipSlot": "LEGS",
+        "equipmentModel": "frostbound_set:frostbound",
+        "attributes": {
+          "armor": 8,
+          "armor_toughness": 5
+        }
+      }
     },
     {
       "id": "boots",
@@ -42,11 +52,16 @@
       "previewItem": {
         "material": "CHAINMAIL_BOOTS",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Boots",
-        "itemModel": "frostbound:frostbound_boots"
+        "itemModel": "frostbound_set:frostbound_boots"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_boots 1"
-      ]
+      "itemReward": {
+        "equipSlot": "FEET",
+        "equipmentModel": "frostbound_set:frostbound",
+        "attributes": {
+          "armor": 4,
+          "armor_toughness": 6
+        }
+      }
     },
     {
       "id": "helmet",
@@ -57,11 +72,12 @@
       "previewItem": {
         "material": "CHAINMAIL_HELMET",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Helmet",
-        "itemModel": "frostbound:frostbound_helmet"
+        "itemModel": "frostbound_set:frostbound_helmet"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_helmet 1"
-      ]
+      "itemReward": {
+        "equipSlot": "HEAD",
+        "equipmentModel": "frostbound_set:frostbound"
+      }
     },
     {
       "id": "helmet_variant",
@@ -72,11 +88,11 @@
       "previewItem": {
         "material": "PAPER",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Helm",
-        "itemModel": "frostbound:frostbound_helmet_variant"
+        "itemModel": "frostbound_set:frostbound_helmet_variant"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_helmet_variant 1"
-      ]
+      "itemReward": {
+        "equipSlot": "HEAD"
+      }
     },
     {
       "id": "pickaxe",
@@ -87,11 +103,14 @@
       "previewItem": {
         "material": "DIAMOND_PICKAXE",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Pickaxe",
-        "itemModel": "frostbound:frostbound_pickaxe"
+        "itemModel": "frostbound_set:frostbound_pickaxe"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_pickaxe 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 12,
+          "attack_speed": 0.2
+        }
+      }
     },
     {
       "id": "fishing_rod",
@@ -102,11 +121,9 @@
       "previewItem": {
         "material": "FISHING_ROD",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Fishing Rod",
-        "itemModel": "frostbound:frostbound_fishing_rod"
+        "itemModel": "frostbound_set:frostbound_fishing_rod"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_fishing_rod 1"
-      ]
+      "itemReward": {}
     },
     {
       "id": "axe",
@@ -117,11 +134,14 @@
       "previewItem": {
         "material": "STONE_AXE",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Axe",
-        "itemModel": "frostbound:frostbound_axe"
+        "itemModel": "frostbound_set:frostbound_axe"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_axe 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 15,
+          "attack_speed": -3.5
+        }
+      }
     },
     {
       "id": "shovel",
@@ -132,11 +152,14 @@
       "previewItem": {
         "material": "STONE_SHOVEL",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Shovel",
-        "itemModel": "frostbound:frostbound_shovel"
+        "itemModel": "frostbound_set:frostbound_shovel"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_shovel 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 12,
+          "attack_speed": -3
+        }
+      }
     },
     {
       "id": "hoe",
@@ -147,11 +170,14 @@
       "previewItem": {
         "material": "DIAMOND_HOE",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Hoe",
-        "itemModel": "frostbound:frostbound_hoe"
+        "itemModel": "frostbound_set:frostbound_hoe"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_hoe 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 12,
+          "attack_speed": -3
+        }
+      }
     },
     {
       "id": "sword",
@@ -162,11 +188,14 @@
       "previewItem": {
         "material": "STONE_SWORD",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Sword",
-        "itemModel": "frostbound:frostbound_sword"
+        "itemModel": "frostbound_set:frostbound_sword"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_sword 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 12,
+          "attack_speed": -3
+        }
+      }
     },
     {
       "id": "hammer",
@@ -177,11 +206,14 @@
       "previewItem": {
         "material": "STONE_AXE",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Hammer",
-        "itemModel": "frostbound:frostbound_hammer"
+        "itemModel": "frostbound_set:frostbound_hammer"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_hammer 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 12,
+          "attack_speed": -3
+        }
+      }
     },
     {
       "id": "staff",
@@ -192,11 +224,14 @@
       "previewItem": {
         "material": "STONE_HOE",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Staff",
-        "itemModel": "frostbound:frostbound_staff"
+        "itemModel": "frostbound_set:frostbound_staff"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_staff 1"
-      ]
+      "itemReward": {
+        "attributes": {
+          "attack_damage": 12,
+          "attack_speed": -3
+        }
+      }
     },
     {
       "id": "crossbow",
@@ -207,11 +242,9 @@
       "previewItem": {
         "material": "CROSSBOW",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Crossbow",
-        "itemModel": "frostbound:frostbound_crossbow"
+        "itemModel": "frostbound_set:frostbound_crossbow"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_crossbow 1"
-      ]
+      "itemReward": {}
     },
     {
       "id": "bow",
@@ -222,11 +255,9 @@
       "previewItem": {
         "material": "BOW",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Bow",
-        "itemModel": "frostbound:frostbound_bow"
+        "itemModel": "frostbound_set:frostbound_bow"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_bow 1"
-      ]
+      "itemReward": {}
     },
     {
       "id": "shield",
@@ -237,16 +268,14 @@
       "previewItem": {
         "material": "SHIELD",
         "display": "<gradient:#3685EC:#72C1E4>Frostbound Shield",
-        "itemModel": "frostbound:frostbound_shield"
+        "itemModel": "frostbound_set:frostbound_shield"
       },
-      "actions": [
-        "COMMAND:iagive <player> frostbound:frostbound_shield 1"
-      ]
+      "itemReward": {}
     }
   ],
   "keyItem": {
     "material": "PAPER",
-    "itemModel": "frostbound:frostbound_key",
+    "itemModel": "frostbound_set:frostbound_key",
     "display": "<aqua><bold>Frostbound Crate Key",
     "lore": [
       "<gray>Right-click the Frostbound Crate."
