@@ -31,21 +31,6 @@ public class CrateConfigManager extends SavingDataFilesMapManager<String, CrateC
     }
 
     @Override
-    public boolean loadFilesAction() {
-        final File folder = this.getFile();
-        if (!folder.exists() && !folder.mkdirs())
-            return false;
-
-        for (final String name : List.of("pet.json", "frostbound.json", "default.json")) {
-            final File file = new File(folder, name);
-            if (!file.exists())
-                this.getFileLoader().loadSingleFile(file);
-        }
-
-        return super.loadFilesAction();
-    }
-
-    @Override
     public Type getTypeFromFileName(String key) {
         return CrateConfig.class;
     }
