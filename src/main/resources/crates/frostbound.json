@@ -2,248 +2,7 @@
   "id": "frostbound",
   "displayName": "<aqua><bold>Frostbound Crate",
   "gui": "crates/frostbound",
-  "rewards": [
-    {
-      "id": "chestplate",
-      "weight": 3,
-      "occurrenceWeight": 13,
-      "guaranteed": true,
-      "uniqueUntilComplete": true,
-      "previewItem": {
-        "material": "CHAINMAIL_CHESTPLATE",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Chestplate",
-        "itemModel": "frostbound_set:frostbound_chestplate"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:chainmail_chestplate[minecraft:item_model=\"frostbound_set:frostbound_chestplate\",minecraft:item_name=\"Frostbound Chestplate\"]"
-      ]
-    },
-    {
-      "id": "leggings",
-      "weight": 3,
-      "occurrenceWeight": 13,
-      "guaranteed": true,
-      "uniqueUntilComplete": true,
-      "previewItem": {
-        "material": "CHAINMAIL_LEGGINGS",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Leggings",
-        "itemModel": "frostbound_set:frostbound_leggings"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:chainmail_leggings[minecraft:item_model=\"frostbound_set:frostbound_leggings\",minecraft:item_name=\"Frostbound Leggings\"]"
-      ]
-    },
-    {
-      "id": "boots",
-      "weight": 3,
-      "occurrenceWeight": 13,
-      "guaranteed": true,
-      "uniqueUntilComplete": true,
-      "previewItem": {
-        "material": "CHAINMAIL_BOOTS",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Boots",
-        "itemModel": "frostbound_set:frostbound_boots"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:chainmail_boots[minecraft:item_model=\"frostbound_set:frostbound_boots\",minecraft:item_name=\"Frostbound Boots\"]"
-      ]
-    },
-    {
-      "id": "helmet",
-      "weight": 3,
-      "occurrenceWeight": 13,
-      "guaranteed": true,
-      "uniqueUntilComplete": true,
-      "previewItem": {
-        "material": "CHAINMAIL_HELMET",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Helmet",
-        "itemModel": "frostbound_set:frostbound_helmet"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:chainmail_helmet[minecraft:item_model=\"frostbound_set:frostbound_helmet\",minecraft:item_name=\"Frostbound Helmet\"]"
-      ]
-    },
-    {
-      "id": "helmet_variant",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "PAPER",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Helm",
-        "itemModel": "frostbound_set:frostbound_helmet_variant"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:paper[minecraft:item_model=\"frostbound_set:frostbound_helmet_variant\",minecraft:item_name=\"Frostbound Helm\"]"
-      ]
-    },
-    {
-      "id": "pickaxe",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "DIAMOND_PICKAXE",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Pickaxe",
-        "itemModel": "frostbound_set:frostbound_pickaxe"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:diamond_pickaxe[minecraft:item_model=\"frostbound_set:frostbound_pickaxe\",minecraft:item_name=\"Frostbound Pickaxe\"]"
-      ]
-    },
-    {
-      "id": "fishing_rod",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "FISHING_ROD",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Fishing Rod",
-        "itemModel": "frostbound_set:frostbound_fishing_rod"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:fishing_rod[minecraft:item_model=\"frostbound_set:frostbound_fishing_rod\",minecraft:item_name=\"Frostbound Fishing Rod\"]"
-      ]
-    },
-    {
-      "id": "axe",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "STONE_AXE",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Axe",
-        "itemModel": "frostbound_set:frostbound_axe"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:stone_axe[minecraft:item_model=\"frostbound_set:frostbound_axe\",minecraft:item_name=\"Frostbound Axe\"]"
-      ]
-    },
-    {
-      "id": "shovel",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "STONE_SHOVEL",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Shovel",
-        "itemModel": "frostbound_set:frostbound_shovel"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:stone_shovel[minecraft:item_model=\"frostbound_set:frostbound_shovel\",minecraft:item_name=\"Frostbound Shovel\"]"
-      ]
-    },
-    {
-      "id": "hoe",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "DIAMOND_HOE",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Hoe",
-        "itemModel": "frostbound_set:frostbound_hoe"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:diamond_hoe[minecraft:item_model=\"frostbound_set:frostbound_hoe\",minecraft:item_name=\"Frostbound Hoe\"]"
-      ]
-    },
-    {
-      "id": "sword",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "STONE_SWORD",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Sword",
-        "itemModel": "frostbound_set:frostbound_sword"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:stone_sword[minecraft:item_model=\"frostbound_set:frostbound_sword\",minecraft:item_name=\"Frostbound Sword\"]"
-      ]
-    },
-    {
-      "id": "hammer",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "STONE_AXE",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Hammer",
-        "itemModel": "frostbound_set:frostbound_hammer"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:stone_axe[minecraft:item_model=\"frostbound_set:frostbound_hammer\",minecraft:item_name=\"Frostbound Hammer\"]"
-      ]
-    },
-    {
-      "id": "staff",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "STONE_HOE",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Staff",
-        "itemModel": "frostbound_set:frostbound_staff"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:stone_hoe[minecraft:item_model=\"frostbound_set:frostbound_staff\",minecraft:item_name=\"Frostbound Staff\"]"
-      ]
-    },
-    {
-      "id": "crossbow",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "CROSSBOW",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Crossbow",
-        "itemModel": "frostbound_set:frostbound_crossbow"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:crossbow[minecraft:item_model=\"frostbound_set:frostbound_crossbow\",minecraft:item_name=\"Frostbound Crossbow\"]"
-      ]
-    },
-    {
-      "id": "bow",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "BOW",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Bow",
-        "itemModel": "frostbound_set:frostbound_bow"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:bow[minecraft:item_model=\"frostbound_set:frostbound_bow\",minecraft:item_name=\"Frostbound Bow\"]"
-      ]
-    },
-    {
-      "id": "shield",
-      "weight": 7,
-      "occurrenceWeight": 8,
-      "guaranteed": false,
-      "uniqueUntilComplete": false,
-      "previewItem": {
-        "material": "SHIELD",
-        "display": "<gradient:#3685EC:#72C1E4>Frostbound Shield",
-        "itemModel": "frostbound_set:frostbound_shield"
-      },
-      "actions": [
-        "COMMAND:minecraft:give <player> minecraft:shield[minecraft:item_model=\"frostbound_set:frostbound_shield\",minecraft:item_name=\"Frostbound Shield\"]"
-      ]
-    }
-  ],
+  "rewards": [],
   "keyItem": {
     "material": "PAPER",
     "itemModel": "frostbound_set:frostbound_key",
@@ -273,8 +32,271 @@
     "lineSpacing": 0.25,
     "lines": [
       "<crate>",
-      "<gray>Shards: <gold><shards><gray>/<yellow><shards_required>",
+      "<aqua>Tools: <gold><shards_tools><gray>/<yellow><shards_required_tools>",
+      "<red>Weapons: <gold><shards_weapons><gray>/<yellow><shards_required_weapons>",
+      "<blue>Armor: <gold><shards_armor><gray>/<yellow><shards_required_armor>",
       "<yellow>Right-click to open"
     ]
+  },
+  "defaultSection": "tools",
+  "sections": {
+    "tools": {
+      "displayName": "Tools",
+      "shardsRequired": 20,
+      "rewards": [
+        {
+          "id": "pickaxe",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": true,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "DIAMOND_PICKAXE",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Pickaxe",
+            "itemModel": "frostbound_set:frostbound_pickaxe"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:diamond_pickaxe[minecraft:item_model=\"frostbound_set:frostbound_pickaxe\",minecraft:item_name=\"Frostbound Pickaxe\"]"
+          ]
+        },
+        {
+          "id": "fishing_rod",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "FISHING_ROD",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Fishing Rod",
+            "itemModel": "frostbound_set:frostbound_fishing_rod"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:fishing_rod[minecraft:item_model=\"frostbound_set:frostbound_fishing_rod\",minecraft:item_name=\"Frostbound Fishing Rod\"]"
+          ]
+        },
+        {
+          "id": "axe",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "STONE_AXE",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Axe",
+            "itemModel": "frostbound_set:frostbound_axe"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:stone_axe[minecraft:item_model=\"frostbound_set:frostbound_axe\",minecraft:item_name=\"Frostbound Axe\"]"
+          ]
+        },
+        {
+          "id": "shovel",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "STONE_SHOVEL",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Shovel",
+            "itemModel": "frostbound_set:frostbound_shovel"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:stone_shovel[minecraft:item_model=\"frostbound_set:frostbound_shovel\",minecraft:item_name=\"Frostbound Shovel\"]"
+          ]
+        },
+        {
+          "id": "hoe",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "DIAMOND_HOE",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Hoe",
+            "itemModel": "frostbound_set:frostbound_hoe"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:diamond_hoe[minecraft:item_model=\"frostbound_set:frostbound_hoe\",minecraft:item_name=\"Frostbound Hoe\"]"
+          ]
+        }
+      ]
+    },
+    "weapons": {
+      "displayName": "Weapons",
+      "shardsRequired": 20,
+      "rewards": [
+        {
+          "id": "sword",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": true,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "STONE_SWORD",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Sword",
+            "itemModel": "frostbound_set:frostbound_sword"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:stone_sword[minecraft:item_model=\"frostbound_set:frostbound_sword\",minecraft:item_name=\"Frostbound Sword\"]"
+          ]
+        },
+        {
+          "id": "hammer",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "STONE_AXE",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Hammer",
+            "itemModel": "frostbound_set:frostbound_hammer"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:stone_axe[minecraft:item_model=\"frostbound_set:frostbound_hammer\",minecraft:item_name=\"Frostbound Hammer\"]"
+          ]
+        },
+        {
+          "id": "staff",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "STONE_HOE",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Staff",
+            "itemModel": "frostbound_set:frostbound_staff"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:stone_hoe[minecraft:item_model=\"frostbound_set:frostbound_staff\",minecraft:item_name=\"Frostbound Staff\"]"
+          ]
+        },
+        {
+          "id": "crossbow",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "CROSSBOW",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Crossbow",
+            "itemModel": "frostbound_set:frostbound_crossbow"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:crossbow[minecraft:item_model=\"frostbound_set:frostbound_crossbow\",minecraft:item_name=\"Frostbound Crossbow\"]"
+          ]
+        },
+        {
+          "id": "bow",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "BOW",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Bow",
+            "itemModel": "frostbound_set:frostbound_bow"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:bow[minecraft:item_model=\"frostbound_set:frostbound_bow\",minecraft:item_name=\"Frostbound Bow\"]"
+          ]
+        },
+        {
+          "id": "shield",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "SHIELD",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Shield",
+            "itemModel": "frostbound_set:frostbound_shield"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:shield[minecraft:item_model=\"frostbound_set:frostbound_shield\",minecraft:item_name=\"Frostbound Shield\"]"
+          ]
+        }
+      ]
+    },
+    "armor": {
+      "displayName": "Armor",
+      "shardsRequired": 20,
+      "rewards": [
+        {
+          "id": "chestplate",
+          "weight": 3,
+          "occurrenceWeight": 13,
+          "guaranteed": true,
+          "uniqueUntilComplete": true,
+          "previewItem": {
+            "material": "CHAINMAIL_CHESTPLATE",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Chestplate",
+            "itemModel": "frostbound_set:frostbound_chestplate"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:chainmail_chestplate[minecraft:item_model=\"frostbound_set:frostbound_chestplate\",minecraft:item_name=\"Frostbound Chestplate\"]"
+          ]
+        },
+        {
+          "id": "leggings",
+          "weight": 3,
+          "occurrenceWeight": 13,
+          "guaranteed": true,
+          "uniqueUntilComplete": true,
+          "previewItem": {
+            "material": "CHAINMAIL_LEGGINGS",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Leggings",
+            "itemModel": "frostbound_set:frostbound_leggings"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:chainmail_leggings[minecraft:item_model=\"frostbound_set:frostbound_leggings\",minecraft:item_name=\"Frostbound Leggings\"]"
+          ]
+        },
+        {
+          "id": "boots",
+          "weight": 3,
+          "occurrenceWeight": 13,
+          "guaranteed": true,
+          "uniqueUntilComplete": true,
+          "previewItem": {
+            "material": "CHAINMAIL_BOOTS",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Boots",
+            "itemModel": "frostbound_set:frostbound_boots"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:chainmail_boots[minecraft:item_model=\"frostbound_set:frostbound_boots\",minecraft:item_name=\"Frostbound Boots\"]"
+          ]
+        },
+        {
+          "id": "helmet",
+          "weight": 3,
+          "occurrenceWeight": 13,
+          "guaranteed": true,
+          "uniqueUntilComplete": true,
+          "previewItem": {
+            "material": "CHAINMAIL_HELMET",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Helmet",
+            "itemModel": "frostbound_set:frostbound_helmet"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:chainmail_helmet[minecraft:item_model=\"frostbound_set:frostbound_helmet\",minecraft:item_name=\"Frostbound Helmet\"]"
+          ]
+        },
+        {
+          "id": "helmet_variant",
+          "weight": 7,
+          "occurrenceWeight": 8,
+          "guaranteed": false,
+          "uniqueUntilComplete": false,
+          "previewItem": {
+            "material": "PAPER",
+            "display": "<gradient:#3685EC:#72C1E4>Frostbound Helm",
+            "itemModel": "frostbound_set:frostbound_helmet_variant"
+          },
+          "actions": [
+            "COMMAND:minecraft:give <player> minecraft:paper[minecraft:item_model=\"frostbound_set:frostbound_helmet_variant\",minecraft:item_name=\"Frostbound Helm\"]"
+          ]
+        }
+      ]
+    }
   }
 }
