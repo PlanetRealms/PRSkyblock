@@ -175,5 +175,6 @@
       "<gray>Shards: <gold><shards><gray>/<yellow><shards_required>",
       "<yellow>Right-click to open"
     ]
-  }
+  },
+  "sections": {}
 }
