@@ -42,6 +42,7 @@ import com.planetrealms.skyblock.economy.vault.LegacyVaultEconomy;
 import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.crate.config.CrateConfigManager;
+import com.planetrealms.skyblock.crate.model.CrateModelLoadListener;
 import com.planetrealms.skyblock.crate.model.CrateModelManager;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
@@ -263,6 +264,11 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
+
+        // ModelEngine may finish importing before the deferred reflection listener scan.
+        // Register this startup-sensitive listener before loading crate configurations.
+        Bukkit.getPluginManager().registerEvents(new CrateModelLoadListener(), this);
+
         new VaultUnlockedEconomy(this).register();
         new LegacyVaultEconomy(this).register();
 
