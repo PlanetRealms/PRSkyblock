@@ -29,11 +29,6 @@ public record CrateConfig(
         @Nullable CrateInteractionConfig interaction
 ) {
     public CrateConfig {
-        if (sections == null)
-            throw new IllegalArgumentException(
-                    "Crate " + id + " is missing sections. Add an empty sections object for single-section crates."
-            );
-
         rewards = List.copyOf(rewards);
         locations = List.copyOf(locations);
         // Preserve the JSON order, since the first section is selected by default.

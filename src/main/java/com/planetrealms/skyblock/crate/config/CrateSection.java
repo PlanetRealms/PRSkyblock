@@ -12,12 +12,6 @@ public record CrateSection(
         @Unmodifiable List<CrateReward> rewards
 ) {
     public CrateSection {
-        if (displayName == null || rewards == null)
-            throw new IllegalArgumentException(
-                    "Invalid crate section: expected displayName, shardsRequired and rewards. "
-                            + "Update the deployed crates/*.json to match the current configuration."
-            );
-
         rewards = List.copyOf(rewards);
     }
 }
