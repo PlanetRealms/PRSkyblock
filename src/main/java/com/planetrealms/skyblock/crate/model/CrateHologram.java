@@ -31,13 +31,22 @@ public class CrateHologram extends Hologram {
 
     private String format(String text, Player player) {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getId());
-        return ColorUtils.toColoredLegacy(
-                text.replace("<crate>", this.crate.getDisplayName())
-                        .replace("<crate_id>", this.crate.getId())
-                        .replace("<shards>", String.valueOf(shards))
-                        .replace("<shards_required>", String.valueOf(this.crate.getShardsRequired()))
-        );
+        final String defaultId = this.crate.getDefaultSectionId();
+        final int shards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(defaultId));
+        final var defaultSection = this.crate.getSection(defaultId);
+
+        String formatted = text.replace("<crate>", this.crate.getDisplayName())
+                .replace("<crate_id>", this.crate.getId())
+                .replace("<shards>", String.valueOf(shards))
+                .replace("<shards_required>", String.valueOf(defaultSection.shardsRequired()));
+
+        for (final var entry : this.crate.getSections().entrySet()) {
+            final String sectionId = entry.getKey();
+            final int sectionShards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(sectionId));
+            formatted = formatted.replace("<shards_" + sectionId + ">", String.valueOf(sectionShards))
+                    .replace("<shards_required_" + sectionId + ">", String.valueOf(entry.getValue().shardsRequired()));
+        }
+        return ColorUtils.toColoredLegacy(formatted);
     }
 
     public void update(Player player) {
