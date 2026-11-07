@@ -53,10 +53,10 @@ public class CrateOpenGUI extends ConfigChestGUI {
     private boolean flashVisible = true;
 
     public CrateOpenGUI(CrateConfig crate, Player player) {
-        super(crate.getGui());
+        super(crate.gui());
 
         if (!(this.config instanceof CrateGUIConfig config))
-            throw new IllegalArgumentException("Crate GUI must use a CrateGUIConfig: " + crate.getGui());
+            throw new IllegalArgumentException("Crate GUI must use a CrateGUIConfig: " + crate.gui());
 
         this.crate = crate;
         this.guiConfig = config;
@@ -68,7 +68,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.reelPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
         this.controlsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
-        this.addResolver(Placeholder.parsed("crate", crate.getDisplayName()));
+        this.addResolver(Placeholder.parsed("crate", crate.displayName()));
         this.addShardResolvers(player);
         this.initialize();
     }
@@ -103,7 +103,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         if (selections.isEmpty() || animation == null)
             throw new IllegalArgumentException("Crate GUI must configure selections and animation");
 
-        for (final var entry : this.crate.getSections().entrySet()) {
+        for (final var entry : this.crate.sections().entrySet()) {
             final CrateGUIConfig.SelectionButtons buttons = this.guiConfig.getSections().get(entry.getKey());
             if (buttons == null || !this.config.getItems().containsKey(buttons.available())
                     || !this.config.getItems().containsKey(buttons.selected()))
@@ -259,7 +259,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
         this.addResolver(Placeholder.unparsed("shards", String.valueOf(shards)));
         this.addResolver(Placeholder.unparsed("shards_required", String.valueOf(active.shardsRequired())));
 
-        for (final var entry : this.crate.getSections().entrySet()) {
+        for (final var entry : this.crate.sections().entrySet()) {
             final String sectionId = entry.getKey();
             final CrateSection section = entry.getValue();
             final int sectionShards = prPlayer == null ? 0 : prPlayer.getCrateShards(this.crate.getSectionKey(sectionId));
@@ -270,7 +270,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
     private void refreshShardTitle(Player player) {
         this.clearResolvers();
-        this.addResolver(Placeholder.parsed("crate", this.crate.getDisplayName()));
+        this.addResolver(Placeholder.parsed("crate", this.crate.displayName()));
         this.addShardResolvers(player);
         this.updateTitle();
     }
