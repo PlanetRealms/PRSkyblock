@@ -60,7 +60,7 @@ public class PRCratePlaceholderHook extends PlaceholderExpansion {
         }
 
         for (final CrateConfig candidate : INSTANCE.getCrateConfigManager().getValues())
-            for (final var entry : candidate.getSections().entrySet())
+            for (final var entry : candidate.sections().entrySet())
                 if (candidate.getSectionKey(entry.getKey()).equals(key))
                     return entry.getValue().shardsRequired();
 
