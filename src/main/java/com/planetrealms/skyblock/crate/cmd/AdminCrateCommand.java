@@ -109,7 +109,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
         if (this.crateConfigManager.setRewardItems(crate, reward, contents)) {
             sender.sendMessage(ColorUtils.color(
-                    "<green>Saved " + contents.length + " item stacks for " + crate.getId() + "/" + reward.getId() + "."
+                    "<green>Saved " + contents.length + " item stacks for " + crate.id() + "/" + reward.getId() + "."
             ));
         } else {
             sender.sendMessage(ColorUtils.color("<red>Failed to save reward. Check the console."));
@@ -172,7 +172,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
             PlayerItemDelivery.deliver(prPlayer, rewardItems);
         CrateOpeningService.runRewardActions(prPlayer, crate, reward);
         sender.sendMessage(ColorUtils.color(
-                "<green>Granted reward " + crate.getId() + "/" + reward.getId()
+                "<green>Granted reward " + crate.id() + "/" + reward.getId()
                         + ". Any item overflow is available via /lostitems."
         ));
     }
@@ -196,11 +196,11 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
 
         PlayerItemDelivery.deliver(prPlayer, keys);
         sender.sendMessage(ColorUtils.color(
-                "<green>Gave " + amount + " " + crate.getDisplayName() + " <green>keys to " + target.getName() + "."
+                "<green>Gave " + amount + " " + crate.displayName() + " <green>keys to " + target.getName() + "."
         ));
         if (!sender.equals(target))
             target.sendMessage(ColorUtils.color(
-                    "<green>Received " + amount + " " + crate.getDisplayName()
+                    "<green>Received " + amount + " " + crate.displayName()
                             + " <green>keys. Any overflow is available in /lostitems."
             ));
     }
@@ -219,12 +219,12 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
                 location.getPitch()
         );
 
-        final List<LocationData> locations = new ArrayList<>(crate.getLocations());
+        final List<LocationData> locations = new ArrayList<>(crate.locations());
         locations.add(data);
         if (this.crateConfigManager.saveLocations(crate, locations)) {
             INSTANCE.getCrateModelManager().respawn();
             sender.sendMessage(ColorUtils.color(
-                    "<green>Placed " + crate.getDisplayName() + " <green>at your location."
+                    "<green>Placed " + crate.displayName() + " <green>at your location."
             ));
         } else {
             sender.sendMessage(ColorUtils.color("<red>Could not place crate. Check the console."));
@@ -236,7 +236,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         assert crate != null;
 
         final var here = sender.getLocation();
-        final LocationData nearest = crate.getLocations().stream()
+        final LocationData nearest = crate.locations().stream()
                 .filter(loc -> here.getWorld().getName().equals(loc.worldName()))
                 .min(Comparator.comparingDouble(loc ->
                         Math.pow(loc.x() - here.getX(), 2)
@@ -253,13 +253,13 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final List<LocationData> locations = new ArrayList<>(crate.getLocations());
+        final List<LocationData> locations = new ArrayList<>(crate.locations());
         locations.remove(nearest);
 
         if (this.crateConfigManager.saveLocations(crate, locations)) {
             INSTANCE.getCrateModelManager().respawn();
             sender.sendMessage(ColorUtils.color(
-                    "<green>Removed nearest " + crate.getDisplayName() + " <green>model."
+                    "<green>Removed nearest " + crate.displayName() + " <green>model."
             ));
         } else {
             sender.sendMessage(ColorUtils.color("<red>Could not remove crate. Check the console."));
@@ -272,7 +272,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final int amount = args.getUnchecked(2);
         assert crate != null && target != null;
 
-        if (!crate.getSections().isEmpty()) {
+        if (!crate.sections().isEmpty()) {
             sender.sendMessage(ColorUtils.color(
                     "<red>Use /admincrate setsectionshards <crate> <section> <player> <amount>."
             ));
@@ -289,10 +289,10 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
             return;
         }
 
-        player.setCrateShards(crate.getId(), amount);
+        player.setCrateShards(crate.id(), amount);
         INSTANCE.getCrateModelManager().refreshHolograms(target);
         sender.sendMessage(ColorUtils.color(
-                "<green>Set " + target.getName() + "'s " + crate.getDisplayName()
+                "<green>Set " + target.getName() + "'s " + crate.displayName()
                         + " <green>shards to " + amount + "."
         ));
     }
@@ -304,7 +304,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         final int amount = args.getUnchecked(3);
         assert crate != null && sectionId != null && target != null;
 
-        if (!crate.getSections().containsKey(sectionId)) {
+        if (!crate.sections().containsKey(sectionId)) {
             sender.sendMessage(ColorUtils.color("<red>Unknown crate section: " + sectionId));
             return;
         }
@@ -322,7 +322,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         player.setCrateShards(crate.getSectionKey(sectionId), amount);
         INSTANCE.getCrateModelManager().refreshHolograms(target);
         sender.sendMessage(ColorUtils.color(
-                "<green>Set " + target.getName() + "'s " + crate.getDisplayName()
+                "<green>Set " + target.getName() + "'s " + crate.displayName()
                         + " <green>" + sectionId + " shards to " + amount + "."
         ));
     }
