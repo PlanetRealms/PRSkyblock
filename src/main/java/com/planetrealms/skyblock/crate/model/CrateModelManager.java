@@ -32,12 +32,12 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
         this.removeAll();
 
         for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues()) {
-            for (final LocationData location : crate.getLocations()) {
+            for (final LocationData location : crate.locations()) {
                 final World world = Bukkit.getWorld(location.worldName());
                 if (world == null) {
                     DEBUG_LOGGER.warn(
                             DebugSourceImpl.CONFIG,
-                            "Cannot spawn crate " + crate.getId()
+                            "Cannot spawn crate " + crate.id()
                                     + " in unloaded world " + location.worldName()
                     );
                     continue;
@@ -79,17 +79,17 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
         Interaction interaction = null;
         try {
             entity = ModelEngineAPI.createModeledEntity(mob);
-            final ActiveModel model = ModelEngineAPI.createActiveModel(crate.getModelId());
+            final ActiveModel model = ModelEngineAPI.createActiveModel(crate.modelId());
             if (model == null)
                 throw new IllegalArgumentException(
-                        "Unknown ModelEngine model: " + crate.getModelId()
+                        "Unknown ModelEngine model: " + crate.modelId()
                 );
 
             entity.addModel(model, true);
 
-            final CrateInteractionConfig dimensions = crate.getInteraction() == null
+            final CrateInteractionConfig dimensions = crate.interaction() == null
                     ? new CrateInteractionConfig(1.75f, 1.75f)
-                    : crate.getInteraction();
+                    : crate.interaction();
 
             interaction = location.getWorld().spawn(
                     location,
@@ -102,7 +102,7 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
                     }
             );
 
-            final CrateHologramConfig config = crate.getHologram();
+            final CrateHologramConfig config = crate.hologram();
             if (config != null && config.lines() != null && !config.lines().isEmpty()) {
                 hologram = new CrateHologram(crate, config, location);
                 hologram.show(CrateHologram.POOL);
@@ -110,7 +110,7 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
 
             this.add(
                     interaction.getUniqueId(),
-                    new SpawnedCrate(crate.getId(), mob, model, interaction, hologram)
+                    new SpawnedCrate(crate.id(), mob, model, interaction, hologram)
             );
         } catch (RuntimeException exception) {
             if (interaction != null)
@@ -123,7 +123,7 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
             ModelEngineMob.unregisterEntity(mob);
             DEBUG_LOGGER.error(
                     DebugSourceImpl.CONFIG,
-                    "Failed to spawn crate model " + crate.getId(),
+                    "Failed to spawn crate model " + crate.id(),
                     exception
             );
         }
