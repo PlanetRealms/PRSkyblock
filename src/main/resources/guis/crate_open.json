@@ -117,5 +117,6 @@
     "flashDelayTicks": 20,
     "flashIntervalTicks": 5,
     "flashTransitions": 6
-  }
+  },
+  "sections": {}
 }
