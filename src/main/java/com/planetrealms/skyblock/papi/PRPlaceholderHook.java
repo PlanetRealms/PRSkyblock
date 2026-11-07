@@ -50,18 +50,6 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
         
-        if (params.startsWith("crate_shards_required_")) {
-            final String key = params.substring("crate_shards_required_".length());
-            return String.valueOf(this.getCrateShardsRequired(key));
-        }
-        if (params.startsWith("crate_shards_remaining_")) {
-            final String key = params.substring("crate_shards_remaining_".length());
-            return String.valueOf(Math.max(0, this.getCrateShardsRequired(key) - prPlayer.getCrateShards(key)));
-        }
-        if (params.startsWith("crate_shards_")) {
-            return String.valueOf(prPlayer.getCrateShards(params.substring("crate_shards_".length())));
-        }
-
         if (params.startsWith("kit_on_cooldown_")) {
             final String kitId = params.substring("kit_on_cooldown_".length());
             final KitConfig kitConfig = INSTANCE.getKitConfigManager().get(kitId);
@@ -126,19 +114,4 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
             default -> null;
         };
     }
-    private int getCrateShardsRequired(String key) {
-        final var crate = INSTANCE.getCrateConfigManager().get(key);
-        if (crate != null) {
-            final var section = crate.getSection(crate.getDefaultSectionId());
-            return section == null ? 0 : section.shardsRequired();
-        }
-
-        for (final var candidate : INSTANCE.getCrateConfigManager().getValues())
-            for (final var entry : candidate.getSections().entrySet())
-                if (candidate.getSectionKey(entry.getKey()).equals(key))
-                    return entry.getValue().shardsRequired();
-
-        return 0;
-    }
-
 }
