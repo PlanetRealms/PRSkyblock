@@ -14,7 +14,6 @@ import com.planetrealms.skyblock.crate.cmd.arg.CrateArgument;
 import com.planetrealms.skyblock.crate.cmd.arg.CrateRewardArgument;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateConfigManager;
-import com.planetrealms.skyblock.crate.config.CrateItemReward;
 import com.planetrealms.skyblock.crate.config.CrateReward;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
@@ -139,8 +138,7 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
         assert crate != null && reward != null;
 
         final @Nullable ItemStack[] items = reward.getItems();
-        final CrateItemReward itemReward = reward.getItemReward();
-        if ((items == null || items.length == 0) && itemReward == null && reward.getActions().isEmpty()) {
+        if ((items == null || items.length == 0) && reward.getActions().isEmpty()) {
             sender.sendMessage(ColorUtils.color("<red>This reward has no configured items or actions."));
             return;
         }
@@ -160,8 +158,6 @@ public class AdminCrateCommand extends PaperUsageCommandTree {
             for (final ItemStack item : items)
                 if (item != null && !item.isEmpty())
                     rewardItems.add(item.clone());
-        if (itemReward != null)
-            rewardItems.add(itemReward.create(reward));
 
         if (!rewardItems.isEmpty())
             PlayerItemDelivery.deliver(prPlayer, rewardItems);
