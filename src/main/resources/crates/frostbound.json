@@ -38,7 +38,6 @@
       "<yellow>Right-click to open"
     ]
   },
-  "defaultSection": "tools",
   "sections": {
     "tools": {
       "displayName": "Tools",
