@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.crate.config;
 import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -10,15 +11,14 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 @Getter
+@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @NotNullByDefault
 public final class CrateConfig {
@@ -33,58 +33,23 @@ public final class CrateConfig {
     private List<LocationData> locations;
     private int shardsRequired;
     @Getter(AccessLevel.NONE)
-    private @Nullable Map<String, CrateSection> sections;
-    private @Nullable String defaultSection;
+    private Map<String, CrateSection> sections;
     private @Nullable CrateHologramConfig hologram;
     private @Nullable CrateInteractionConfig interaction;
 
-    @Getter(AccessLevel.NONE)
-    private transient volatile @Nullable Map<String, CrateReward> rewardsById;
-
-    public CrateConfig(
-            String id,
-            String displayName,
-            String gui,
-            List<CrateReward> rewards,
-            ConfigItemBuilder keyItem,
-            String modelId,
-            List<LocationData> locations,
-            int shardsRequired,
-            @Nullable CrateHologramConfig hologram,
-            @Nullable CrateInteractionConfig interaction
-    ) {
-        this.id = id;
-        this.displayName = displayName;
-        this.gui = gui;
-        this.rewards = rewards;
-        this.keyItem = keyItem;
-        this.modelId = modelId;
-        this.locations = locations;
-        this.shardsRequired = shardsRequired;
-        this.hologram = hologram;
-        this.interaction = interaction;
-    }
-
     @UnmodifiableView
     public Map<String, CrateSection> getSections() {
-        return this.sections == null ? Map.of() : Collections.unmodifiableMap(this.sections);
-    }
-
-    public boolean hasSections() {
-        return !this.getSections().isEmpty();
+        return Collections.unmodifiableMap(this.sections);
     }
 
     public String getDefaultSectionId() {
-        if (!this.hasSections())
-            return "default";
-
-        return this.defaultSection != null
-                ? this.defaultSection
-                : this.getSections().keySet().stream().sorted().findFirst().orElseThrow();
+        return this.sections.isEmpty()
+                ? "default"
+                : this.sections.keySet().stream().toList().getFirst();
     }
 
     public @Nullable CrateSection getSection(String sectionId) {
-        if (!this.hasSections())
+        if (this.sections.isEmpty())
             return "default".equals(sectionId)
                     ? new CrateSection(this.displayName, this.shardsRequired, this.getRewards())
                     : null;
@@ -93,14 +58,14 @@ public final class CrateConfig {
     }
 
     public String getSectionKey(String sectionId) {
-        return this.hasSections() ? this.id + "_" + sectionId : this.id;
+        return this.sections.isEmpty() ? this.id : this.id + "_" + sectionId;
     }
 
     @UnmodifiableView
     public List<CrateReward> getAllRewards() {
-        return this.hasSections()
-                ? this.getSections().values().stream().flatMap(section -> section.rewards().stream()).toList()
-                : this.getRewards();
+        return this.sections.isEmpty()
+                ? this.getRewards()
+                : this.sections.values().stream().flatMap(section -> section.rewards().stream()).toList();
     }
 
     @UnmodifiableView
@@ -119,27 +84,10 @@ public final class CrateConfig {
     }
 
     public @Nullable CrateReward getReward(String id) {
-        return this.rewardIndex().get(id.toLowerCase(Locale.ROOT));
-    }
-
-    private Map<String, CrateReward> rewardIndex() {
-        Map<String, CrateReward> index = this.rewardsById;
-        if (index != null)
-            return index;
-
-        synchronized (this) {
-            index = this.rewardsById;
-            if (index == null) {
-                final Map<String, CrateReward> byId = new HashMap<>();
-                for (final CrateReward reward : this.getAllRewards())
-                    byId.putIfAbsent(reward.getId().toLowerCase(Locale.ROOT), reward);
-
-                index = Map.copyOf(byId);
-                this.rewardsById = index;
-            }
-        }
-
-        return index;
+        return this.getAllRewards().stream()
+                .filter(reward -> reward.getId().equalsIgnoreCase(id))
+                .findFirst()
+                .orElse(null);
     }
 
     public int rollRewardIndex(List<CrateReward> rewards, Predicate<CrateReward> eligible) {
