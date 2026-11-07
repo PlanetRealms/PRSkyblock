@@ -1,10 +1,12 @@
 package com.planetrealms.skyblock.crate.model;
 
 import com.planetrealms.protocol.location.LocationData;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.config.CrateHologramConfig;
 import com.planetrealms.skyblock.crate.config.CrateInteractionConfig;
 import com.planetrealms.skyblock.entity.ModelEngineMob;
+import com.planetrealms.toolkit.task.Tasks;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.events.ModelRegistrationEvent;
 import com.ticxo.modelengine.api.generator.ModelGenerator;
@@ -29,8 +31,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.logging.Level;
 
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @NotNullByDefault
@@ -58,7 +60,7 @@ public class CrateModelManager implements Listener {
             return;
 
         // ModelEngine may import models after ServerLoadEvent; spawn when blueprints exist.
-        Bukkit.getScheduler().runTask(INSTANCE, this::reload);
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 1L, _ -> this.reload()));
     }
 
     public void reload() {
@@ -71,7 +73,8 @@ public class CrateModelManager implements Listener {
             for (final LocationData location : crate.getLocations()) {
                 final World world = Bukkit.getWorld(location.worldName());
                 if (world == null) {
-                    INSTANCE.getLogger().warning(
+                    DEBUG_LOGGER.warn(
+                            DebugSourceImpl.CONFIG,
                             "Cannot spawn crate " + crate.getId() + " in unloaded world " + location.worldName()
                     );
                     continue;
@@ -175,8 +178,8 @@ public class CrateModelManager implements Listener {
                 entity.destroy();
             mob.remove();
             ModelEngineMob.unregisterEntity(mob);
-            INSTANCE.getLogger().log(
-                    Level.SEVERE,
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.CONFIG,
                     "Failed to spawn crate model " + crate.getId(),
                     exception
             );
