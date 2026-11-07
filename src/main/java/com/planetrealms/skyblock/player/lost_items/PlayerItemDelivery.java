@@ -18,6 +18,22 @@ import java.util.List;
 @UtilityClass
 public class PlayerItemDelivery {
 
+    /**
+     * Persists items that must be held in /lostitems, rather than attempting
+     * inventory delivery (e.g. an offline trade refund already in progress).
+     */
+    public void storeLostItems(PRPlayer recipient, Collection<@Nullable ItemStack> items) {
+        if (items.isEmpty())
+            return;
+
+        final List<ItemStack> copies = items.stream()
+                .filter(item -> item != null && !item.isEmpty())
+                .map(ItemStack::clone)
+                .toList();
+        if (!copies.isEmpty())
+            recipient.addLostItems(copies);
+    }
+
     public void deliver(PRPlayer recipient, Collection<@Nullable ItemStack> items) {
         if (items.isEmpty())
             return;
