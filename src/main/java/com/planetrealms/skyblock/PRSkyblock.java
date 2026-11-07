@@ -262,6 +262,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
+        Bukkit.getPluginManager().registerEvents(this.crateModelManager, this);
         new VaultUnlockedEconomy(this).register();
         new LegacyVaultEconomy(this).register();
 
@@ -271,7 +272,6 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.unregisterVanillaCmds();
 
         this.loadData();
-        this.crateModelManager.reload();
 
         PaperUsageCommandTree.INCORRECT_USAGE_MSG = PRMessages.COMMAND_INCORRECT_USAGE.get();
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
