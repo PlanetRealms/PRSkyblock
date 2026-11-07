@@ -38,13 +38,6 @@ public class CrateOpeningService {
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         if (prPlayer == null) return null;
 
-        if (CrateKey.count(player, crate.getId()) < count) {
-            player.sendMessage(ColorUtils.color(
-                    "<red>You need " + count + " " + crate.getDisplayName() + " <red>keys to spin."
-            ));
-            return null;
-        }
-
         final CrateSection section = crate.getSection(sectionId);
         if (section == null || section.rewards().isEmpty())
             return null;
@@ -113,7 +106,9 @@ public class CrateOpeningService {
         }
 
         if (!CrateKey.consume(player, crate.getId(), count)) {
-            player.sendMessage(ColorUtils.color("<red>You no longer have enough crate keys."));
+            player.sendMessage(ColorUtils.color(
+                    "<red>You need " + count + " " + crate.getDisplayName() + " <red>keys to spin."
+            ));
             return null;
         }
 
