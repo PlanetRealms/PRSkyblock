@@ -1,0 +1,81 @@
+{
+  "title": "Pet Egg Hatching",
+  "pattern": [
+    "111111111",
+    "111111111",
+    "111111111",
+    "111111111",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "itemBuilder": {
+        "material": "GRAY_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "actions": []
+    }
+  },
+  "items": {
+    "locked": {
+      "slot": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        19,
+        20,
+        21
+      ],
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red>Locked Hatch Slot",
+        "lore": [
+          "<gray>Get a higher rank or an egg-slot",
+          "<gray>ability to unlock this slot"
+        ]
+      }
+    },
+    "empty": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green>Empty Hatch Slot <slot>",
+        "lore": [
+          "<gray>Click an egg in your inventory",
+          "<gray>to start hatching here"
+        ]
+      }
+    },
+    "hatching": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "TURTLE_EGG",
+        "display": "<yellow>Hatching <tier> Egg",
+        "lore": [
+          "<gray>Slot: <white><slot>",
+          "<gray>Time remaining: <gold><time>",
+          "<gray>Hatch speed: <green><boost>x",
+          "",
+          "<yellow>Click to view egg"
+        ]
+      }
+    },
+    "ready": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "TURTLE_EGG",
+        "display": "<green><tier> Egg is Ready!",
+        "lore": [
+          "<gray>Slot: <white><slot>",
+          "<gray>Hatch speed: <green><boost>x",
+          "",
+          "<yellow>Click to claim your pet"
+        ]
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.skyblock.player.pet.item.PetItem;
+import com.planetrealms.skyblock.player.pet.egg.gui.PlayerPetEggSlotsGUI;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -67,6 +68,10 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     protected void fill() {
         this.fillPetSlots();
         this.addPane(Slot.fromIndex(0), this.petsPane);
+        this.setButton(this.petsPane, "eggs", new TagResolver[0], event -> {
+            event.setCancelled(true);
+            new PlayerPetEggSlotsGUI(this.player, event.getWhoClicked()).show(event.getWhoClicked());
+        });
 
         this.setOnBottomClick(event -> {
             event.setCancelled(true);

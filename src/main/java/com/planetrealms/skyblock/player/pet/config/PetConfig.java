@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.player.pet.config;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.pet.egg.PetEggItemPDC;
 import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
-import com.planetrealms.skyblock.player.pet.egg.listener.PetEggPlaceHandler;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
@@ -14,7 +13,6 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 @NotNullByDefault
@@ -41,8 +39,6 @@ public class PetConfig extends ConfigPropertyClass {
 
                 tiers.put(tierId, new PetEggTier(
                         tierId,
-                        tierSection.getString("model"),
-                        tierSection.getStringList("cracked-models"),
                         rewards,
                         tierSection.getLong("hatch-time"),
                         BehaviourItem.builder(
@@ -52,7 +48,6 @@ public class PetConfig extends ConfigPropertyClass {
                                                 .pdcKey(PetEggItemPDC.INSTANCE, tierId)
                                                 .build()
                                 )
-                                .onPlace(new PetEggPlaceHandler())
                                 .create(BehaviourItemRegistry.DEFAULT)
                 ));
             }
@@ -66,10 +61,5 @@ public class PetConfig extends ConfigPropertyClass {
             return tier;
         }
 
-        public static class Hologram {
-            public static final ConfigProperty<List<String>> HATCHING = new ConfigProperty<>("egg.hologram.hatching");
-            public static final ConfigProperty<String> HATCHING_BOOSTER = new ConfigProperty<>("egg.hologram.hatching-booster");
-            public static final ConfigProperty<List<String>> READY = new ConfigProperty<>("egg.hologram.ready");
-        }
     }
 }

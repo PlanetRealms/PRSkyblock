@@ -5,7 +5,6 @@ import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.toolkit.item.behaviour.BehaviourItem;
 import org.jetbrains.annotations.NotNullByDefault;
 
-import java.util.List;
 import java.util.Map;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -13,8 +12,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 public record PetEggTier(
         String id,
-        String modelId,
-        List<String> crackedModels,
         Map<String, Double> rewards,
         long hatchTime,
         BehaviourItem item

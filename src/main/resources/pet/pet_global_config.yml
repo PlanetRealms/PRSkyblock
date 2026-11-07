@@ -2,17 +2,12 @@
 max-pet-slots: 10
 egg:
   # Each rarity has its own base hatching time, item, models and reward weights.
-  # Hatching time is divided by the placing player's active egg hatch-speed booster
-  # (personal + planet + global) when the egg is placed. Rewards use "pet_impl/pet_type".
+  # Hatching time is divided by the player's active egg hatch-speed booster
+  # (personal + planet + global) when added to a hatch slot. Rewards use "pet_impl/pet_type".
   # Weights are relative; e.g. 90 common and 10 uncommon give a 90%/10% split.
   tiers:
     common:
       hatch-time: 30000 # milliseconds, before boosters
-      model: "pet_egg_common"
-      cracked-models:
-        - "pet_egg_common_1"
-        - "pet_egg_common_2"
-        - "pet_egg_common_3"
       rewards:
         alien/common: 100
       item:
@@ -22,15 +17,10 @@ egg:
         lore:
           - "<white><bold>Common Alien (100%)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>using /peteggs"
     uncommon:
       hatch-time: 60000 # milliseconds, before boosters
-      model: "pet_egg_uncommon"
-      cracked-models:
-        - "pet_egg_uncommon_1"
-        - "pet_egg_uncommon_2"
-        - "pet_egg_uncommon_3"
       rewards:
         alien/uncommon: 100
       item:
@@ -40,15 +30,10 @@ egg:
         lore:
           - "<white><bold>Uncommon Alien (100%)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>using /peteggs"
     rare:
       hatch-time: 120000 # milliseconds, before boosters
-      model: "pet_egg_rare"
-      cracked-models:
-        - "pet_egg_rare_1"
-        - "pet_egg_rare_2"
-        - "pet_egg_rare_3"
       rewards:
         alien/rare: 100
       item:
@@ -58,15 +43,10 @@ egg:
         lore:
           - "<white><bold>Rare Alien (100%)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>using /peteggs"
     epic:
       hatch-time: 300000 # milliseconds, before boosters
-      model: "pet_egg_epic"
-      cracked-models:
-        - "pet_egg_epic_1"
-        - "pet_egg_epic_2"
-        - "pet_egg_epic_3"
       rewards:
         alien/epic: 100
       item:
@@ -76,15 +56,10 @@ egg:
         lore:
           - "<white><bold>Epic Alien (100%)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>using /peteggs"
     exotic:
       hatch-time: 600000 # milliseconds, before boosters
-      model: "pet_egg_exotic"
-      cracked-models:
-        - "pet_egg_exotic_1"
-        - "pet_egg_exotic_2"
-        - "pet_egg_exotic_3"
       rewards:
         alien/exotic: 100
       item:
@@ -94,15 +69,10 @@ egg:
         lore:
           - "<white><bold>Exotic Alien (100%)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>using /peteggs"
     demon:
       hatch-time: 1200000 # milliseconds, before boosters
-      model: "pet_egg_demon"
-      cracked-models:
-        - "pet_egg_demon_1"
-        - "pet_egg_demon_2"
-        - "pet_egg_demon_3"
       rewards:
         alien/demon: 100
       item:
@@ -112,16 +82,8 @@ egg:
         lore:
           - "<white><bold>Demon Alien (100%)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
-  hologram:
-    hatching:
-      - "<gold><bold>Hatching <tier> Egg"
-      - "<white>Time Left: <yellow><time>"
-    hatching-booster: "<green>Hatch Speed: +<bonus>%"
-    ready:
-      - "<gold><bold>Hatched <tier> Egg"
-      - "<green>Click to hatch!"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>using /peteggs"
 
 pet:
   affected-item-bonus-lore:
