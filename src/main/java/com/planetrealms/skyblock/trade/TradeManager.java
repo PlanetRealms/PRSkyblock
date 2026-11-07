@@ -365,7 +365,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
         final Player player = Bukkit.getPlayer(playerId);
         if (player == null) {
-            this.storeUndeliveredItems(playerId, List.of(item.clone()));
+            this.storeUndeliveredItems(playerId, List.of(item));
             return;
         }
 
@@ -377,12 +377,6 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     /** A participant may have disconnected before the proxy's cancellation/settlement event arrives. */
     private void storeUndeliveredItems(UUID playerId, Collection<ItemStack> items) {
         final List<ItemStack> copies = items.stream().map(ItemStack::clone).toList();
-        final PRPlayer cached = this.playerManager.getFromCache(playerId);
-        if (cached != null) {
-            PlayerItemDelivery.storeLostItems(cached, copies);
-            return;
-        }
-
         taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final PRPlayer offline = this.playerManager.get(playerId, false);
             if (offline == null) {
