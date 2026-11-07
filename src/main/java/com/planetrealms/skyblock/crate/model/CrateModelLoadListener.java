@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.crate.model;
 
-import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.ticxo.modelengine.api.events.ModelRegistrationEvent;
@@ -10,7 +9,6 @@ import org.bukkit.event.Listener;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-@PRListener
 public class CrateModelLoadListener implements Listener {
     private final CrateModelManager crateModelManager = INSTANCE.getCrateModelManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
