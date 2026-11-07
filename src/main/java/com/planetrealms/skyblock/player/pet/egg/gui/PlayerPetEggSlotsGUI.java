@@ -27,7 +27,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -96,9 +95,9 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
 
             clicker.sendMessage(ColorUtils.color(
                     PRMessages.PLAYER_PET_EGG_ADDED_SLOT.get(),
-                    Placeholder.parsed("tier", tierId),
+                    Placeholder.parsed("tier", tier.displayName()),
                     Placeholder.parsed("slot", String.valueOf(freeSlot + 1)),
-                    Placeholder.parsed("boost", String.format(Locale.ROOT, "%.2f", booster))
+                    Placeholder.parsed("bonus", String.valueOf(Math.round((booster - 1) * 100)))
             ));
             this.sounds.get("player-pet-egg-added-slot").play(clicker);
         });
@@ -138,10 +137,10 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
                 this.items.get(egg.isHatched() ? "ready" : "hatching").itemBuilder().clone()
                         .setTypeFrom(eggItem)
                         .setTagResolvers(
-                                Placeholder.parsed("tier", egg.getTierId()),
+                                Placeholder.parsed("tier", tier.displayName()),
                                 Placeholder.parsed("slot", String.valueOf(slot + 1)),
                                 Placeholder.parsed("time", time),
-                                Placeholder.parsed("boost", String.format(Locale.ROOT, "%.2f", egg.getHatchSpeedMultiplier()))
+                                Placeholder.parsed("bonus", String.valueOf(Math.round((egg.getHatchSpeedMultiplier() - 1) * 100)))
                         )
                         .builder()
                         .hideFlags()

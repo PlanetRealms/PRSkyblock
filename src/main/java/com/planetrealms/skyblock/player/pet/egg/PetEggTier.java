@@ -16,6 +16,10 @@ public record PetEggTier(
         long hatchTime,
         BehaviourItem item
 ) {
+    public String displayName() {
+        return Character.toUpperCase(this.id.charAt(0)) + this.id.substring(1);
+    }
+
     public PetImplTypeConfig rollPetType() {
         final String rewardId = PetEggRewardSelector.choose(this.rewards);
         final String[] parts = rewardId.split("/", 2);

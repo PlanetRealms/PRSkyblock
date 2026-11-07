@@ -175,7 +175,7 @@ planet-warp-pvp-warning: "<red>Warning: PvP is enabled on this planet! Once you 
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 
 player-pet-egg-no-empty-slot: "<red>You have no available pet egg hatching slots."
-player-pet-egg-added-slot: "<green>Added your <tier> egg to hatch slot <slot>! <gray>(Hatch speed: <boost>x)"
+player-pet-egg-added-slot: "<green>Added your <tier> egg to hatch slot <slot>! <gray>(Hatch bonus: +<bonus>%)"
 player-pet-egg-returned: "<green>Removed your <tier> egg from the hatch slot. Hatching progress is reset."
 player-pet-egg-inventory-full: "<red>Make space in your inventory before taking this egg or pet."
 player-pet-egg-hatched: "<green>You hatched <pet_display>! <gray>Type /pet to equip it."

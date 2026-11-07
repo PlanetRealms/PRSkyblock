@@ -25,7 +25,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -50,7 +49,7 @@ public class PetEggGUI extends ConfigChestGUI {
         this.slot = slot;
         this.actionsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
-        this.addResolver(Placeholder.parsed("tier", egg.getTierId()));
+        this.addResolver(Placeholder.parsed("tier", PetConfig.Egg.getTier(egg.getTierId()).displayName()));
         this.initialize();
         this.runRefreshTask();
     }
@@ -72,7 +71,7 @@ public class PetEggGUI extends ConfigChestGUI {
                         Placeholder.parsed("time", TimeUtils.formatTime(
                                 Math.max(0L, (this.egg.getHatchTimestamp() - System.currentTimeMillis() + 999) / 1000)
                         )),
-                        Placeholder.parsed("boost", String.format(Locale.ROOT, "%.2f", this.egg.getHatchSpeedMultiplier()))
+                        Placeholder.parsed("bonus", String.valueOf(Math.round((this.egg.getHatchSpeedMultiplier() - 1) * 100)))
                 }, event -> {
                     event.setCancelled(true);
                     if (this.egg.isHatched()) this.claim((Player) event.getWhoClicked());
@@ -181,7 +180,7 @@ public class PetEggGUI extends ConfigChestGUI {
             );
             clicker.sendMessage(ColorUtils.color(
                     PRMessages.PLAYER_PET_EGG_RETURNED.get(),
-                    Placeholder.parsed("tier", this.egg.getTierId())
+                    Placeholder.parsed("tier", tier.displayName())
             ));
             this.sounds.get("player-pet-egg-returned").play(clicker);
             new PlayerPetEggSlotsGUI(this.player, clicker).show(clicker);
