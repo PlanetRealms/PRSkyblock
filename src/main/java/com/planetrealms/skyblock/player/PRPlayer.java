@@ -112,7 +112,6 @@ public class PRPlayer {
     private @NotNull Set<@NotNull ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private transient boolean afk = false;
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
-    private transient final Object lostItemsLock = new Object();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
     @Setter
     private transient @Nullable PlayerPetInstance spawnedPet = null;
@@ -129,6 +128,10 @@ public class PRPlayer {
     private @Nullable ProtocolServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull ProtocolServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
+    @Getter(AccessLevel.NONE)
+    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Integer> crateShards = new ConcurrentHashMap<>();
+    @Getter(AccessLevel.NONE)
+    private @NotNull Set<@NotNull String> collectedCrateRewards = Sets.newConcurrentHashSet();
     @Setter
     private boolean paymentsEnabled = true;
     @Setter
@@ -179,6 +182,28 @@ public class PRPlayer {
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
         this.firstJoin = true;
+    }
+
+    public int getCrateShards(@NotNull String crateId) {
+        return this.crateShards.getOrDefault(crateId, 0);
+    }
+
+    public void setCrateShards(@NotNull String crateId, int shards) {
+        if (shards < 0)
+            throw new IllegalArgumentException("Crate shards cannot be negative");
+        this.crateShards.put(crateId, shards);
+    }
+
+    public boolean hasCollectedCrateReward(@NotNull String crateId, @NotNull String rewardId) {
+        return this.collectedCrateRewards.contains(crateId + ":" + rewardId);
+    }
+
+    public void collectCrateReward(@NotNull String crateId, @NotNull String rewardId) {
+        this.collectedCrateRewards.add(crateId + ":" + rewardId);
+    }
+
+    public void resetCollectedCrateRewards(@NotNull String crateId) {
+        this.collectedCrateRewards.removeIf(id -> id.startsWith(crateId + ":"));
     }
 
     public @Nullable PlayerFilter getCurrentFilter() {
@@ -432,7 +457,7 @@ public class PRPlayer {
 
     /**
      * Adds items to the lost items list.
-     * This method is synchronized to ensure thread safety when accessing the lost items list.
+     * Entries are stored in a concurrent set that supports thread-safe additions.
      *
      * @param items The items to add to the lost items list.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
@@ -440,9 +465,7 @@ public class PRPlayer {
     public void addLostItems(@NotNull LostItem @NotNull ... items) {
         this.filterLostItems();
 
-        synchronized (lostItemsLock) {
-            Collections.addAll(lostItems, items);
-        }
+        Collections.addAll(lostItems, items);
 
         final Player player = this.getOnlinePlayer();
         final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
@@ -488,14 +511,12 @@ public class PRPlayer {
 
     /**
      * Removes expired items from the lost items list.
-     * This method is synchronized to ensure thread safety when accessing the lost items list.
+     * Expired entries can be removed safely from the concurrent set.
      *
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
     public void filterLostItems() {
-        synchronized (lostItemsLock) {
-            lostItems.removeIf(LostItem::isExpired);
-        }
+        lostItems.removeIf(LostItem::isExpired);
     }
 
     /**

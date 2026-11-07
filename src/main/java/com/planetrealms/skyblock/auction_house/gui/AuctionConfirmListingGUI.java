@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.auction_house.AuctionHouseCache;
 import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -22,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -88,18 +90,23 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
 
                                 // The proxy did not persist the listing. Return the reserved item.
                                 final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-                                if (player.isOnline()) {
-                                    final var leftover = player.getInventory().addItem(removedItem);
-                                    if (!leftover.isEmpty() && prPlayer != null)
-                                        prPlayer.addLostItems(leftover.values());
-                                } else if (prPlayer != null)
-                                    prPlayer.addLostItems(java.util.List.of(removedItem));
-                                else
+                                if (prPlayer != null) {
+                                    PlayerItemDelivery.deliver(prPlayer, List.of(removedItem));
+                                } else if (player.isOnline()) {
+                                    if (!player.getInventory().addItem(removedItem).isEmpty())
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.AUCTION_HOUSE,
+                                                player,
+                                                "Could not store returned item without player data (listing "
+                                                        + auctionHouseItem.getAuctionId() + ")"
+                                        );
+                                } else {
                                     DEBUG_LOGGER.error(
                                             DebugSourceImpl.AUCTION_HOUSE,
                                             "Could not restore failed auction item for "
                                                     + player.getUniqueId() + " (listing " + auctionHouseItem.getAuctionId() + ")"
                                     );
+                                }
                                 DEBUG_LOGGER.error(
                                         DebugSourceImpl.AUCTION_HOUSE,
                                         player,

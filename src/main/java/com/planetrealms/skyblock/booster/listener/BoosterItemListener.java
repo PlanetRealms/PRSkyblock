@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.booster.item.BoosterItemPDC;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -76,13 +77,22 @@ public class BoosterItemListener implements Listener {
                     }
 
                     final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
-                    if (!player.isOnline()) {
-                        if (prPlayer != null)
-                            prPlayer.addLostItems(List.of(reserved));
+                    if (prPlayer != null) {
+                        PlayerItemDelivery.deliver(prPlayer, List.of(reserved));
+                    } else if (player.isOnline()) {
+                        // Player data is unavailable; still try to return the reserved item.
+                        if (!player.getInventory().addItem(reserved).isEmpty())
+                            DEBUG_LOGGER.error(
+                                    DebugSourceImpl.BOOSTER,
+                                    player,
+                                    "Unable to store returned physical booster without player data"
+                            );
                     } else {
-                        final var leftovers = player.getInventory().addItem(reserved);
-                        if (!leftovers.isEmpty() && prPlayer != null)
-                            prPlayer.addLostItems(leftovers.values());
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                player,
+                                "Player data unavailable while returning physical booster"
+                        );
                     }
 
                     DEBUG_LOGGER.error(

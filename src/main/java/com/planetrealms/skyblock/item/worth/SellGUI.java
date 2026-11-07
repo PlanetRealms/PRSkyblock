@@ -9,7 +9,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.event.sell.PlayerSellUpdateGUIEvent;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -36,7 +36,6 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 public class SellGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PRSounds sounds = INSTANCE.getSounds();
     private final NumberFormat numberFormat = INSTANCE.getCompactNumberFormat();
 
@@ -169,9 +168,6 @@ public class SellGUI extends ConfigChestGUI {
                     if (!event.isLeftClick() && !event.isRightClick())
                         return;
 
-                    final HumanEntity clicker = event.getWhoClicked();
-                    final PlayerInventory inventory = clicker.getInventory();
-
                     // Prepare list of stacks to return to player:
                     final List<ItemStack> toReturn = new ArrayList<>();
                     if (event.isRightClick()) {
@@ -188,19 +184,7 @@ public class SellGUI extends ConfigChestGUI {
 
                     toReturn.forEach(item -> this.itemsToSell.remove(item));
 
-                    // Try to add all prepared stacks to the player's inventory.
-                    // Collect anything that couldn't be added.
-                    final List<ItemStack> couldNotAdd = new ArrayList<>();
-                    for (ItemStack stack : toReturn) {
-                        final var leftovers = inventory.addItem(stack).values();
-                        leftovers.forEach(left -> couldNotAdd.add(left.clone()));
-                    }
-
-                    // If any items couldn't be added to inventory, persist them as lost items for the player.
-                    if (!couldNotAdd.isEmpty()) {
-                        final PRPlayer player = playerManager.getFromCache(clicker.getUniqueId());
-                        player.addLostItems(couldNotAdd);
-                    }
+                    PlayerItemDelivery.deliver(this.prPlayer, toReturn);
 
                     this.setAllItems();
                 });

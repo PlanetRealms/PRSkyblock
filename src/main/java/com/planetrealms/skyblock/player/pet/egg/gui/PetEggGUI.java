@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
@@ -116,6 +117,17 @@ public class PetEggGUI extends ConfigChestGUI {
                                 return;
                             }
 
+                            final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
+                            if (prPlayer == null) {
+                                petEggInstance.resetOpening();
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PLAYER_DATA,
+                                        clicker,
+                                        "Player data unavailable while collecting hatched pet"
+                                );
+                                return;
+                            }
+
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                             // Keep the egg persisted until all cracking stages finish.
@@ -123,10 +135,7 @@ public class PetEggGUI extends ConfigChestGUI {
                             taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
                                 petEggInstance.delete();
 
-                                final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
-                                clicker.getInventory().addItem(petItem).values().forEach(item -> {
-                                    if (prPlayer != null) prPlayer.addLostItems(List.of(item));
-                                });
+                                PlayerItemDelivery.deliver(prPlayer, List.of(petItem));
 
                                 clicker.sendMessage(ColorUtils.color(
                                         PRMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
@@ -160,13 +169,20 @@ public class PetEggGUI extends ConfigChestGUI {
                     return;
                 }
 
+                final PRPlayer prPlayer = playerManager.getFromCache(clicker.getUniqueId());
+                if (prPlayer == null) {
+                    petEggInstance.resetOpening();
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_DATA,
+                            clicker,
+                            "Player data unavailable while returning pet egg"
+                    );
+                    return;
+                }
+
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                 petEggInstance.delete();
-
-                final PRPlayer prPlayer = playerManager.getFromCache(clicker.getUniqueId());
-                clicker.getInventory().addItem(itemStack).values().forEach(item -> {
-                    if (prPlayer != null) prPlayer.addLostItems(List.of(item));
-                });
+                PlayerItemDelivery.deliver(prPlayer, List.of(itemStack));
             }));
         });
 

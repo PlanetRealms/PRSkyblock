@@ -6,10 +6,13 @@ import com.planetrealms.IF.pane.PaginatedPane;
 import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.IF.gui.type.ChestGui;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.item.db.TrackedItemStatus;
 import com.planetrealms.skyblock.item.db.TrackedItemsDB;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -26,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 /**
  * A GUI that displays a player's flagged item dumps and allows an admin to return items to the player.
@@ -94,13 +98,24 @@ public final class PlayerFlaggedItemDumpsGUI extends ChestGui {
                                         ));
                                         return;
                                     }
+
+                                    final PRPlayer recipient = plugin.getPlayerManager().get(returnPlayer);
+                                    if (recipient == null) {
+                                        DEBUG_LOGGER.error(
+                                                DebugSourceImpl.PLAYER_DATA,
+                                                returnPlayer,
+                                                "Player data unavailable during flagged item recovery"
+                                        );
+                                        return;
+                                    }
+
                                     taskScheduler.schedule(Tasks.async(plugin, _ -> {
                                         
                                         itemDumpsDB.deleteSync(dump);
                                         trackedItemsDB.updateStatusSync(dump.getTrackedItemId(), TrackedItemStatus.ACTIVE);
                                         
                                         taskScheduler.schedule(Tasks.sync(plugin, _ -> {
-                                            returnPlayer.getInventory().addItem(dump.getItemStack());
+                                            PlayerItemDelivery.deliver(recipient, List.of(dump.getItemStack()));
                                             viewer.sendMessage(ColorUtils.color(
                                                     "<green>Item returned to player <player> and removed from the database.",
                                                     Placeholder.parsed("player", returnPlayer.getName())

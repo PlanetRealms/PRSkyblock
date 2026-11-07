@@ -1,0 +1,130 @@
+{
+  "id": "pet",
+  "displayName": "<light_purple><bold>Pet Crate",
+  "gui": "crates/pet",
+  "rewards": [
+    {
+      "id": "common",
+      "weight": 45,
+      "occurrenceWeight": 45,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<#FFFFFF><bold>Common Alien</bold></#FFFFFF>",
+        "itemModel": "pr:ia_auto/pet_alien_common"
+      },
+      "actions": [
+        "COMMAND:adminpet give alien common <player>"
+      ]
+    },
+    {
+      "id": "uncommon",
+      "weight": 30,
+      "occurrenceWeight": 30,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<#00FF00><bold>Uncommon Alien</bold></#00FF00>",
+        "itemModel": "pr:ia_auto/pet_alien_uncommon"
+      },
+      "actions": [
+        "COMMAND:adminpet give alien uncommon <player>"
+      ]
+    },
+    {
+      "id": "rare",
+      "weight": 15,
+      "occurrenceWeight": 15,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<#0000FF><bold>Rare Alien</bold></#0000FF>",
+        "itemModel": "pr:ia_auto/pet_alien_rare"
+      },
+      "actions": [
+        "COMMAND:adminpet give alien rare <player>"
+      ]
+    },
+    {
+      "id": "epic",
+      "weight": 7,
+      "occurrenceWeight": 7,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<#800080><bold>Epic Alien</bold></#800080>",
+        "itemModel": "pr:ia_auto/pet_alien_epic"
+      },
+      "actions": [
+        "COMMAND:adminpet give alien epic <player>"
+      ]
+    },
+    {
+      "id": "exotic",
+      "weight": 2,
+      "occurrenceWeight": 2,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<#FFA500><bold>Exotic Alien</bold></#FFA500>",
+        "itemModel": "pr:ia_auto/pet_alien_exotic"
+      },
+      "actions": [
+        "COMMAND:adminpet give alien exotic <player>"
+      ]
+    },
+    {
+      "id": "demon",
+      "weight": 1,
+      "occurrenceWeight": 1,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "PAPER",
+        "display": "<#FF0000><bold>Demon Alien</bold></#FF0000>",
+        "itemModel": "pr:ia_auto/pet_alien_demon"
+      },
+      "actions": [
+        "COMMAND:adminpet give alien demon <player>"
+      ]
+    }
+  ],
+  "keyItem": {
+    "material": "TRIPWIRE_HOOK",
+    "display": "<light_purple><bold>Pet Crate Key",
+    "lore": [
+      "<gray>Right-click the Pet Crate."
+    ]
+  },
+  "modelId": "crate_pet",
+  "locations": [
+    {
+      "worldName": "world",
+      "x": -32.5,
+      "y": 98,
+      "z": -24.5,
+      "yaw": 0,
+      "pitch": 0
+    }
+  ],
+  "interaction": {
+    "width": 1.75,
+    "height": 1.75
+  },
+  "shardsRequired": 20,
+  "hologram": {
+    "height": 2.25,
+    "lineSpacing": 0.25,
+    "lines": [
+      "<crate>",
+      "<gray>Shards: <gold><shards><gray>/<yellow><shards_required>",
+      "<yellow>Right-click to open"
+    ]
+  },
+  "sections": {}
+}
