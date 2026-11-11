@@ -636,17 +636,24 @@ public class PlanetData implements PlanetUpgradeView {
      * Spend one earned region unlock point, unless an administrator bypasses it.
      * Region topology and the point balance are updated as a single local mutation.
      */
-    public boolean unlockRegion(String id, boolean spendPoint) {
-        if (!this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id)
-                || (spendPoint && this.regionUnlockPoints < 1))
+    public boolean unlockRegion(String id, int pointsCost, long bankCost) {
+        if (pointsCost < 0 || bankCost < 0
+                || !this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id)
+                || this.regionUnlockPoints < pointsCost
+                || this.bankBalance < bankCost)
             return false;
 
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
         updated.add(id);
         this.unlockedRegions = Set.copyOf(updated);
-        if (spendPoint) this.regionUnlockPoints--;
+        this.regionUnlockPoints -= pointsCost;
+        this.bankBalance -= bankCost;
         this.postRemoteChange();
         return true;
+    }
+
+    public boolean unlockRegion(String id, boolean spendPoint) {
+        return this.unlockRegion(id, spendPoint ? 1 : 0, 0);
     }
 
     /**

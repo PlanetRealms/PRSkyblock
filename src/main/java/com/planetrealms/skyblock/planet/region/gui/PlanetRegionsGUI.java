@@ -7,6 +7,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
@@ -89,9 +90,11 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     case MAIN_COMPLETE -> "region_main_complete";
                     case COMPLETE -> "region_complete";
                 };
-                case AVAILABLE -> data.getRegionUnlockPoints() > 0
+                case AVAILABLE -> !PlanetRegionUnlockRequirements.hasPoints(region, data)
+                        ? "region_no_point"
+                        : PlanetRegionUnlockRequirements.areMet(region, data)
                         ? "region_available"
-                        : "region_no_point";
+                        : "region_requirements_unmet";
                 case LOCKED -> "region_locked";
             };
 
@@ -107,7 +110,10 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     Placeholder.parsed("main_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.ONCE)),
                     Placeholder.parsed("daily_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.DAILY)),
                     Placeholder.parsed("weekly_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.WEEKLY)),
-                    Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints()))
+                    Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints())),
+                    Placeholder.parsed("points_cost", Integer.toString(PlanetRegionUnlockRequirements.pointsCost(region))),
+                    Placeholder.parsed("bank_cost", Long.toString(PlanetRegionUnlockRequirements.bankCost(region))),
+                    Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
             };
 
             contentPane.addItem(GuiButton.of(
@@ -121,14 +127,19 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
                                     final RemotePlanetData current = this.getPlanetData();
                                     final Set<String> owned = current.getUnlockedRegions();
-                                    // Unlocked regions show objectives. Locked regions open only
-                                    // when there is a point to spend on this adjacent region.
-                                    if (!owned.contains(id)
-                                            && (current.getRegionUnlockPoints() < 1
-                                            || !current.getPlanetConfig().regionsConfig().canUnlock(owned, id)))
+                                    if (owned.contains(id)) {
+                                        new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
+                                        return;
+                                    }
+
+                                    final PlanetRegionConfig target = current.getPlanetConfig()
+                                            .regionsConfig().getRegions().get(id);
+                                    if (target == null
+                                            || !current.getPlanetConfig().regionsConfig().canUnlock(owned, id)
+                                            || !PlanetRegionUnlockRequirements.hasPoints(target, current))
                                         return;
 
-                                    new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
+                                    new PlanetRegionConfirmUnlockGUI(player, planetId, id).show(event.getWhoClicked());
                                 }));
                             }
                     ),

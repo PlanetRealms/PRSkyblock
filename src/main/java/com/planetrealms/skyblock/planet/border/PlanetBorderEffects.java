@@ -5,7 +5,8 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
-import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
+import com.planetrealms.skyblock.planet.region.gui.PlanetRegionConfirmUnlockGUI;
 import com.planetrealms.toolkit.entity.PacketItemDisplay;
 import com.planetrealms.toolkit.entity.PacketTextDisplay;
 import com.planetrealms.toolkit.task.TaskContext;
@@ -95,6 +96,7 @@ public final class PlanetBorderEffects implements Listener {
     private @Nullable TaskContext task;
     private long tickCount;
     private int displayedUnlockPoints = -1;
+    private long displayedBankBalance = -1;
     private boolean packetFailureLogged;
     private boolean asynchronousPanelConstruction = true;
     private volatile boolean closed;
@@ -198,6 +200,7 @@ public final class PlanetBorderEffects implements Listener {
         this.runs = List.of();
         this.regionTexts.clear();
         this.displayedUnlockPoints = -1;
+        this.displayedBankBalance = -1;
         this.unlockedSnapshot = Set.of();
     }
 
@@ -223,7 +226,8 @@ public final class PlanetBorderEffects implements Listener {
 
         this.tickCount += UPDATE_TICKS;
         if (this.tickCount % TEXT_UPDATE_TICKS == 0
-                || this.displayedUnlockPoints != this.planet.getPlanetData().getRegionUnlockPoints())
+                || this.displayedUnlockPoints != this.planet.getPlanetData().getRegionUnlockPoints()
+                || this.displayedBankBalance != this.planet.getPlanetData().getBankBalance())
             this.refreshTexts();
         this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty()
                 && this.tickCount - entry.getValue().emptySince >= IDLE_RETENTION_TICKS);
@@ -611,16 +615,23 @@ public final class PlanetBorderEffects implements Listener {
         if (this.regionBorders.isEmpty()) return;
 
         final int points = this.planet.getPlanetData().getRegionUnlockPoints();
+        final long bankBalance = this.planet.getPlanetData().getBankBalance();
         this.displayedUnlockPoints = points;
+        this.displayedBankBalance = bankBalance;
         for (final var entry : this.regionBorders.entrySet()) {
             final PlanetRegionConfig region = entry.getValue().region;
             final TagResolver[] resolvers = {
                     Placeholder.component("region", region.displayName()),
-                    Placeholder.parsed("unlock_points", Integer.toString(points))
+                    Placeholder.parsed("unlock_points", Integer.toString(points)),
+                    Placeholder.parsed("points_cost", Integer.toString(
+                            PlanetRegionUnlockRequirements.pointsCost(region))),
+                    Placeholder.parsed("bank_balance", Long.toString(bankBalance)),
+                    Placeholder.parsed("bank_cost", Long.toString(
+                            PlanetRegionUnlockRequirements.bankCost(region)))
             };
 
             final RegionText text = new RegionText(
-                    ColorUtils.color(points > 0
+                    ColorUtils.color(PlanetRegionUnlockRequirements.canAfford(region, points, bankBalance)
                                     ? region.memberBorderHologramReadyText()
                                     : region.memberBorderHologramNoPointText(),
                             resolvers),
@@ -667,7 +678,10 @@ public final class PlanetBorderEffects implements Listener {
                 continue;
             }
 
-            final boolean actionable = member && this.planet.getPlanetData().getRegionUnlockPoints() > 0;
+            final var region = entry.getValue().region;
+            final var planetData = this.planet.getPlanetData();
+            final boolean actionable = member && PlanetRegionUnlockRequirements.canAfford(
+                    region, planetData.getRegionUnlockPoints(), planetData.getBankBalance());
             RegionMarker marker = current;
             if (marker != null && (marker.member != member || marker.actionable != actionable)) {
                 this.removeMarker(viewer, id);
@@ -793,13 +807,18 @@ public final class PlanetBorderEffects implements Listener {
                 this.removeMarker(viewer, entry.getKey());
                 return;
             }
-            if (data.getRegionUnlockPoints() < 1
-                    || !data.getPlanetConfig().regionsConfig().canUnlock(data.getUnlockedRegions(), entry.getKey()))
+            final PlanetRegionConfig region = data.getPlanetConfig()
+                    .regionsConfig().getRegions().get(entry.getKey());
+            if (region == null
+                    || !PlanetRegionUnlockRequirements.canAfford(
+                            region, data.getRegionUnlockPoints(), data.getBankBalance())
+                    || !data.getPlanetConfig().regionsConfig().canUnlock(
+                            data.getUnlockedRegions(), entry.getKey()))
                 return;
             if (interaction.getLocation().distanceSquared(player.getLocation()) > 36) return;
             final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
             if (prPlayer != null)
-                new PlanetRegionUnlockGUI(prPlayer, this.planet.getPlanetId(), entry.getKey()).show(player);
+                new PlanetRegionConfirmUnlockGUI(prPlayer, this.planet.getPlanetId(), entry.getKey()).show(player);
             return;
         }
     }

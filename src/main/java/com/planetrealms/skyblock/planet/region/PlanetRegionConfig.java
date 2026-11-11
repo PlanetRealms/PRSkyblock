@@ -1,6 +1,8 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -26,6 +28,7 @@ public record PlanetRegionConfig(
         String memberBorderHologramNoPointText,
         String visitorBorderHologramText,
         @Unmodifiable Set<String> unlocksRegions,
+        @Unmodifiable List<PlanetRegionRequirement> unlockRequirements,
         @Unmodifiable List<PlanetRegionRequirement> requirements,
         @Unmodifiable List<PlanetRegionRequirement> dailyChallenges,
         @Unmodifiable List<PlanetRegionRequirement> weeklyChallenges,
@@ -49,7 +52,27 @@ public record PlanetRegionConfig(
             throw new IllegalArgumentException("Empty region: " + id);
 
         unlocksRegions = Set.copyOf(unlocksRegions);
+        unlockRequirements = List.copyOf(unlockRequirements);
         requirements = List.copyOf(requirements);
+
+        boolean pointsRequired = false;
+        boolean balanceRequired = false;
+        for (final PlanetRegionRequirement entry : unlockRequirements) {
+            switch (entry.requirement()) {
+                case RemotePlanetRegionUnlockPointsRequirement points -> {
+                    if (pointsRequired || points.getAmount() < 0)
+                        throw new IllegalArgumentException("Invalid unlock point requirement in " + id);
+                    pointsRequired = true;
+                }
+                case RemotePlanetBankBalanceRequirement balance -> {
+                    if (balanceRequired || balance.getBalance() < 0)
+                        throw new IllegalArgumentException("Invalid bank balance requirement in " + id);
+                    balanceRequired = true;
+                }
+                default -> throw new IllegalArgumentException(
+                        "Unsupported region unlock requirement in " + id);
+            }
+        }
         dailyChallenges = List.copyOf(dailyChallenges);
         weeklyChallenges = List.copyOf(weeklyChallenges);
         actionsForInitiator = List.copyOf(actionsForInitiator);
