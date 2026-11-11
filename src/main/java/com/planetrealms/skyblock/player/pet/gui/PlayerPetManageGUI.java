@@ -189,13 +189,9 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     this.drawControls();
                     this.update();
                 });
-        
-        
-        // FIXME remove, make this a normal binding button and also finish the easter egg where the preview button shows you spin me round (Like a Record)
-        //  and when clicked it opens this link https://youtu.be/PGNiXGX2nLU?si=S856Bd1-aGkHPAKy&t=60
-        this.setButton(this.controlsPane, "back", new TagResolver[0], event ->
-                new PlayerPetSlotsGUI(this.player, event.getWhoClicked()).show(event.getWhoClicked())
-        );
+
+        // FIXME: Finish the preview easter egg (You Spin Me Round).
+
     }
 
     private void rotate(int delta) {

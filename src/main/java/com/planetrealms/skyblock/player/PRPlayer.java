@@ -26,6 +26,7 @@ import com.planetrealms.skyblock.player.lost_items.LostItem;
 import com.planetrealms.skyblock.player.lost_items.PlayerLostItemsConfig;
 import com.planetrealms.skyblock.player.momentum.MomentumData;
 import com.planetrealms.skyblock.player.pet.PlayerPet;
+import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.skyblock.player.variable.PlayerVariablesConfig;
@@ -113,6 +114,7 @@ public class PRPlayer {
     private transient boolean afk = false;
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
+    private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PetEgg> slottedEggs = new ConcurrentHashMap<>();
     @Setter
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     @Setter

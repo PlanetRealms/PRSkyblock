@@ -6,7 +6,7 @@
     "111110001",
     "111110001",
     "111110001",
-    "111111111"
+    "211111111"
   ],
   "buttonMappings": {
     "1": {
@@ -15,11 +15,25 @@
         "display": ""
       },
       "actions": []
+    },
+    "2": {
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<red>Back to pets"
+      },
+      "actions": [
+        "PLAYER_COMMAND:pet"
+      ]
     }
   },
   "items": {
     "equipment_slots": {
-      "slot": [10, 19, 28, 37],
+      "slot": [
+        10,
+        19,
+        28,
+        37
+      ],
       "itemBuilder": {
         "material": "AIR"
       }
@@ -80,13 +94,6 @@
         "lore": [
           "<gray>Click to resume."
         ]
-      }
-    },
-    "back": {
-      "slot": 45,
-      "itemBuilder": {
-        "material": "RED_BED",
-        "display": "<red>Back to pets"
       }
     },
     "skin_applied": {

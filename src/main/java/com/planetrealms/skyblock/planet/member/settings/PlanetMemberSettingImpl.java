@@ -20,7 +20,6 @@ public enum PlanetMemberSettingImpl {
     BREAK_BLOCKS(() -> new BooleanSettings(false)),
     PLACE_BLOCKS(() -> new BooleanSettings(false)),
     OPEN_CHEST(() -> new BooleanSettings(false)),
-    PLACE_AND_COLLECT_PET_EGGS(() -> new BooleanSettings(false)),
     PLACE_AND_BREAK_SPAWNERS(() -> new BooleanSettings(false)),
     MANAGE_PERMISSIONS(() -> new BooleanSettings(false)),
     PLANET_BIN(() -> new BooleanSettings(false));

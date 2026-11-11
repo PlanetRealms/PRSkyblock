@@ -27,6 +27,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -72,16 +73,33 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("give"),
                         new PetEggTierArgument(),
                         new EntitySelectorArgument.OnePlayer("player"),
-                        new IntegerArgument("amount", 1, 64)
+                        new IntegerArgument("amount", 1, 64).setOptional(true),
+                        new IntegerArgument("chance", 1, 100)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
                                     final PetEggTier tier = args.getUnchecked(0);
                                     final Player player = args.getUnchecked(1);
                                     final int amount = args.getOptionalByClass(2, int.class).orElse(1);
-                                    final ItemStack itemStack = tier.item().getItemStack(amount);
+                                    final Integer chance = args.getOptionalByClass(3, int.class).orElse(null);
+                                    final List<ItemStack> eggs = new ArrayList<>();
 
-                                    if (!this.giveItem(sender, player, itemStack)) return;
-                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + tier.id() + " Pet Egg(s) to " + player.getName() + "."));
+                                    if (chance != null)
+                                        eggs.add(tier.getItemStack(amount, chance));
+                                    else {
+                                        for (int i = 0; i < amount; i++) {
+                                            final int randomChance = tier.rollChance();
+                                            eggs.add(tier.getItemStack(1, randomChance));
+                                        }
+                                    }
+
+                                    if (!this.giveItems(sender, player, eggs)) return;
+                                    sender.sendMessage(ColorUtils.color(
+                                            "<green>Gave " + amount + " " + tier.id() + " Pet Egg(s) to "
+                                                    + player.getName() + " with "
+                                                    + (chance == null
+                                                            ? "random " + tier.minChance() + "-" + tier.maxChance() + "% hatch chances."
+                                                            : chance + "% hatch chance.")
+                                    ));
                                 })
                 )
                 .thenNestedWithUsage(
@@ -154,6 +172,10 @@ public class AdminPetCommand extends PaperUsageCommandTree {
     }
 
     private boolean giveItem(CommandSender sender, Player player, ItemStack item) {
+        return this.giveItems(sender, player, List.of(item));
+    }
+
+    private boolean giveItems(CommandSender sender, Player player, List<ItemStack> items) {
         final PRPlayer recipient = INSTANCE.getPlayerManager().get(player);
         if (recipient == null) {
             DEBUG_LOGGER.error(
@@ -164,7 +186,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
             return false;
         }
 
-        PlayerItemDelivery.deliver(recipient, List.of(item));
+        PlayerItemDelivery.deliver(recipient, items);
         return true;
     }
 }
