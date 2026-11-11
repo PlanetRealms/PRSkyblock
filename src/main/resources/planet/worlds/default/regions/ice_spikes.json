@@ -9,30 +9,7 @@
     "birch_forrest",
     "mushroom_island"
   ],
-  "requirements": [
-    {
-      "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 8,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
-      }
-    }
-  ],
-  "dailyChallenges": [
-    {
-      "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 1,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
-      }
-    }
-  ],
+  "requirements": [],
   "progressRequirements": [],
   "progressIntervals": [],
   "actionsForInitiator": [],
