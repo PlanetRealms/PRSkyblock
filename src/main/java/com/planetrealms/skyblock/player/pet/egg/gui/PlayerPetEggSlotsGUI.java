@@ -14,11 +14,11 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggItemPDC;
-import com.planetrealms.skyblock.player.pet.egg.PetEggSlotCapacity;
 import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
@@ -67,7 +67,7 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
             if (tier == null) return;
 
             final HumanEntity clicker = event.getWhoClicked();
-            final int unlocked = PetEggSlotCapacity.getUnlockedSlots(this.player, clicker, this.hatchSlots.size());
+            final int unlocked = getUnlockedSlots(this.player, clicker, this.hatchSlots.size());
             int freeSlot = -1;
             for (int index = 0; index < unlocked; index++) {
                 if (!this.player.getSlottedEggs().containsKey(index)) {
@@ -103,20 +103,36 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
         });
     }
 
+    /**
+     * Permission nodes grant the base capacity. CUSTOM_ATTRIBUTE abilities (including
+     * equipped pets and skins) can add flat bonuses via "pet_egg_slots_bonus".
+     * Existing jobs beyond the current limit remain accessible, but new eggs
+     * can only be inserted into currently unlocked slots.
+     */
+    public static int getUnlockedSlots(PRPlayer player, HumanEntity bukkitPlayer, int maxSlots) {
+        final int base = Math.max(1, PermissionUtils.getAmount(bukkitPlayer, "pr.player.pet.egg.slots", 1));
+        final double bonus = player.getAttributes().getPetEggSlotsBonus().getValue().getFinalAmount();
+        return Math.clamp(base + Math.max(0, (int) Math.floor(bonus)), 0, maxSlots);
+    }
+
     private void drawEggs() {
         this.eggsPane.clear();
-        final int unlocked = PetEggSlotCapacity.getUnlockedSlots(this.player, this.viewer, this.hatchSlots.size());
+        final int unlocked = getUnlockedSlots(this.player, this.viewer, this.hatchSlots.size());
 
         this.setButton(this.eggsPane, "locked", new TagResolver[0], event -> event.setCancelled(true));
 
         final ConfigItemBuilder empty = this.items.get("empty").itemBuilder();
         for (int i = 0; i < unlocked; i++) {
-            final int slot = i;
-            this.eggsPane.addItem(GuiButton.of(
-                    empty.clone().setTagResolvers(Placeholder.parsed("slot", String.valueOf(i + 1)))
-                            .builder().hideFlags(),
-                    event -> event.setCancelled(true)
-            ), Slot.fromIndex(this.hatchSlots.get(slot)));
+            this.eggsPane.addItem(
+                    GuiButton.of(
+                            empty.clone()
+                                    .setTagResolvers(Placeholder.parsed("slot", String.valueOf(i + 1)))
+                                    .builder()
+                                    .hideFlags(),
+                            event -> event.setCancelled(true)
+                    ),
+                    Slot.fromIndex(this.hatchSlots.get(i))
+            );
         }
 
         for (Map.Entry<Integer, PetEgg> entry : this.player.getSlottedEggs().entrySet()) {
