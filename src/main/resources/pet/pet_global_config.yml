@@ -14,7 +14,7 @@ egg:
         alien/common: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_common"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#FFFFFF><bold>Common Alien Egg"
         lore:
           - "<white><bold>Common Alien (when hatched)"
@@ -27,7 +27,7 @@ egg:
         alien/uncommon: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_uncommon"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#00FF00><bold>Uncommon Alien Egg"
         lore:
           - "<white><bold>Uncommon Alien (when hatched)"
@@ -40,7 +40,7 @@ egg:
         alien/rare: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_rare"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#0000FF><bold>Rare Alien Egg"
         lore:
           - "<white><bold>Rare Alien (when hatched)"
@@ -53,7 +53,7 @@ egg:
         alien/epic: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_epic"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#800080><bold>Epic Alien Egg"
         lore:
           - "<white><bold>Epic Alien (when hatched)"
@@ -66,7 +66,7 @@ egg:
         alien/exotic: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_exotic"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#FFA500><bold>Exotic Alien Egg"
         lore:
           - "<white><bold>Exotic Alien (when hatched)"
@@ -79,7 +79,7 @@ egg:
         alien/demon: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_demon"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#FF0000><bold>Demon Alien Egg"
         lore:
           - "<white><bold>Demon Alien (when hatched)"
