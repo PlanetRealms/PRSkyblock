@@ -41,6 +41,8 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.vault.LegacyVaultEconomy;
 import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
+import com.planetrealms.skyblock.crate.config.CrateConfigManager;
+import com.planetrealms.skyblock.crate.model.CrateModelManager;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
 import com.planetrealms.skyblock.item.fake.FakeItemStackHandler;
@@ -52,6 +54,7 @@ import com.planetrealms.skyblock.loot.custom.CustomLootActionManager;
 import com.planetrealms.skyblock.loot.table.LootTableManager;
 import com.planetrealms.skyblock.meteor.MeteorManager;
 import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
+import com.planetrealms.skyblock.papi.PRCratePlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlayerVariablesPlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlaceholderTransformationsHook;
@@ -211,6 +214,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private PlanetSpawnerTypeManager planetSpawnerTypeManager;
     private MomentumBoosterManager momentumBoosterManager;
     private KitConfigManager kitConfigManager;
+    private CrateConfigManager crateConfigManager;
+    private CrateModelManager crateModelManager;
     private MomentumBagManager momentumBagManager;
     private PlayerTeleportManager playerTeleportManager;
     private PlayerTPRequestManager playerTPRequestManager;
@@ -258,6 +263,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
         this.initializeManagers();
+
         new VaultUnlockedEconomy(this).register();
         new LegacyVaultEconomy(this).register();
 
@@ -318,6 +324,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         });
 
         new PRPlaceholderHook().register();
+        new PRCratePlaceholderHook().register();
         new PRPlayerVariablesPlaceholderHook().register();
         new PRPlaceholderTransformationsHook().register();
 
@@ -328,6 +335,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     @Override
     public void onDisable() {
+        this.crateModelManager.removeAll();
         this.tradeManager.shutdown();
         this.planetManager.serverShutdown();
         this.saveData();
@@ -453,6 +461,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetSpawnerTypeManager = new PlanetSpawnerTypeManager(this, dataSavingManager, gson);
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
+        this.crateConfigManager = new CrateConfigManager(this, dataSavingManager, gson);
+        this.crateModelManager = new CrateModelManager();
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
         this.playerTeleportManager = new PlayerTeleportManager(this);
         this.planetMemberKickService = new PlanetMemberKickService(this);
@@ -582,6 +592,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.globalSeasonManager.loadAction();
         this.momentumBoosterManager.loadAction(true);
         this.kitConfigManager.loadAction(true);
+        this.crateConfigManager.loadFilesAction();
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
         this.seasonInfoManager.loadAction(true);
@@ -610,6 +621,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         // we want to be able to receive the change msg on the queue or have db updated before we load this map in.
         this.planetDataManager.loadPlanetIdToTagMap();
         this.planetAdvertisementManager.loadAction();
+        this.crateModelManager.respawn();
     }
 
     private void saveData() {

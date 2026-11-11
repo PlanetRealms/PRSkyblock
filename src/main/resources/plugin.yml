@@ -40,6 +40,9 @@ permissions:
   pr.command.xpbottle:
     description: Allows the player to use the /xpbottle command.
     default: true
+  pr.admin.command.adminxpbottle:
+    description: Allows admins to grant custom XP bottles to players.
+    default: op
   pr.admin.command.feed:
     description: Allows the player to use the /feed command on other players.
     default: op
@@ -117,6 +120,12 @@ permissions:
     default: op
   pr.player.homes.N:
     description: Allows the player to set and teleport to N homes. Replace N with a number (e.g., pr.player.homes.3).
+    default: true
+  pr.command.pethatching:
+    description: Allows opening the pet hatching menu for a targeted online player.
+    default: op
+  pr.player.pet.egg.slots.N:
+    description: Grants N base pet egg hatching slots. Additional slots can come from pet abilities.
     default: true
   pr.player.pet.slots.N:
     description: Allows the player to have N pet slots. Replace N with a number (e.g., pr.player.pet.slots.2).

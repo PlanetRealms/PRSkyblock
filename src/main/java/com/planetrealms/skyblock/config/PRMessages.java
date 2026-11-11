@@ -186,12 +186,6 @@ public class PRMessages extends ConfigPropertyClass {
 
     public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>("planet-skill-level-up");
 
-    public static final ConfigProperty<String> PLANET_PET_EGG_PLACE_ON_PLANET = new ConfigProperty<>("planet-pet-egg-place-on-planet");
-    public static final ConfigProperty<String> PLANET_EGG_ALREADY_PLACED_THERE = new ConfigProperty<>("planet-egg-already-placed-there");
-    public static final ConfigProperty<String> PLANET_PET_EGG_INVALID_PLACEMENT = new ConfigProperty<>("planet-pet-egg-invalid-placement");
-    public static final ConfigProperty<String> PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW = new ConfigProperty<>("planet-pet-egg-cannot-break-block-below");
-    public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_INVENTORY_FULL = new ConfigProperty<>("planet-pet-egg-pickup-inventory-full");
-    public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_SUCCESS = new ConfigProperty<>("planet-pet-egg-pickup-success");
     public static final ConfigProperty<String> PLANET_PVP_MODE_DISABLED_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-disabled-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-members-only-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_EVERYONE_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-everyone-actionbar");
@@ -220,6 +214,12 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_HOME_BREAK_BLOCK = new ConfigProperty<>("planet-home-break-block");
     public static final ConfigProperty<String> PLANET_HOME_PLACE_BLOCK = new ConfigProperty<>("planet-home-place-block");
 
+    public static final ConfigProperty<String> PLAYER_PET_EGG_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-egg-no-empty-slot");
+    public static final ConfigProperty<String> PLAYER_PET_EGG_ADDED_SLOT = new ConfigProperty<>("player-pet-egg-added-slot");
+    public static final ConfigProperty<String> PLAYER_PET_EGG_RETURNED = new ConfigProperty<>("player-pet-egg-returned");
+    public static final ConfigProperty<String> PLAYER_PET_EGG_INVENTORY_FULL = new ConfigProperty<>("player-pet-egg-inventory-full");
+    public static final ConfigProperty<String> PLAYER_PET_EGG_HATCHED = new ConfigProperty<>("player-pet-egg-hatched");
+    public static final ConfigProperty<String> PLAYER_PET_EGG_FAILED = new ConfigProperty<>("player-pet-egg-failed");
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");
     public static final ConfigProperty<String> PLAYER_PET_SLOT_REMOVE_FULL_INV = new ConfigProperty<>("player-pet-slot-remove-full-inv");

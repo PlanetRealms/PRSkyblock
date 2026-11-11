@@ -33,7 +33,6 @@ import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrade;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgrades;
 import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradeView;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.protocol.communication.BackendCommunicator;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -60,7 +59,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * external modifications. Setter methods (manual, no Lombok) trigger {@link #postRemoteChange()} to broadcast
  * updates via {@link PlanetDataUpdateNotification} across servers.</p>
  *
- * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., pet eggs, ore generators)
+ * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., ore generators)
  * can be accessed directly using Lombok setters, as they are local to the server hosting the planet instance.</p>
  *
  * <p><strong>Thread Safety:</strong> Some collections might use locks to ensure thread-safe access. Always read
@@ -117,7 +116,6 @@ public class PlanetData implements PlanetUpgradeView {
     private Map<String, Double> regionChallengeLastValues = new HashMap<>();
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
-    private Set<PetEgg> petEggs = Sets.newConcurrentHashSet();
     @Getter
     private int purchasedPointsToday;
     @Getter
@@ -393,25 +391,6 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     public Map<Integer, SeasonalPlanetData> getSeasonalData() {
         return Map.copyOf(seasonalData);
-    }
-
-    public void addPetEgg(PetEgg petEgg) {
-        this.petEggs.add(petEgg);
-        // postRemote not needed because it's not in RemotePlanetData
-    }
-
-    public void removePetEgg(PetEgg petEgg) {
-        this.petEggs.remove(petEgg);
-        // postRemote not needed because it's not in RemotePlanetData
-    }
-
-    public boolean hasPetEgg(PetEgg petEgg) {
-        return this.petEggs.contains(petEgg);
-    }
-
-    @UnmodifiableView
-    public Set<PetEgg> getPetEggs() {
-        return Collections.unmodifiableSet(petEggs);
     }
 
     public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {

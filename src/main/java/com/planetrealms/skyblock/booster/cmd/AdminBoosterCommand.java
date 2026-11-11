@@ -14,13 +14,13 @@ import com.planetrealms.skyblock.booster.remote.BoosterTarget;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
 import com.planetrealms.toolkit.command.arg.EnumArgument;
 import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
-import com.planetrealms.toolkit.utils.InvUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -29,6 +29,7 @@ import org.bukkit.inventory.ItemStack;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -156,12 +157,17 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
             }
 
             final ItemStack stack = INSTANCE.getBoosterItemManager().getBoosterItem(item);
-            if (!InvUtils.canFit(player.getInventory(), stack)) {
-                sender.sendMessage(ColorUtils.color("<red>Player's inventory is full."));
+            final PRPlayer recipient = this.playerManager.get(player);
+            if (recipient == null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        player,
+                        "Player data unavailable during physical booster delivery"
+                );
                 return;
             }
 
-            player.getInventory().addItem(stack);
+            PlayerItemDelivery.deliver(recipient, List.of(stack));
             sender.sendMessage(ColorUtils.color(
                     "<green>Physical " + type.name() + " booster given to " + targetName + "."
             ));
@@ -214,11 +220,16 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                 return;
             }
             final ItemStack stack = INSTANCE.getBoosterItemManager().getBoosterItem(item);
-            if (!InvUtils.canFit(player.getInventory(), stack)) {
-                sender.sendMessage(ColorUtils.color("<red>Player's inventory is full."));
+            final PRPlayer recipient = this.playerManager.get(player);
+            if (recipient == null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLAYER_DATA,
+                        player,
+                        "Player data unavailable during physical booster delivery"
+                );
                 return;
             }
-            player.getInventory().addItem(stack);
+            PlayerItemDelivery.deliver(recipient, List.of(stack));
             sender.sendMessage(ColorUtils.color(
                     "<green>Physical planet " + type.name() +
                             " booster given to " + targetName + "."

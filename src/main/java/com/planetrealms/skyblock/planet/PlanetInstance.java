@@ -21,8 +21,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdownNotification;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
-import com.planetrealms.skyblock.player.pet.egg.PetEgg;
-import com.planetrealms.skyblock.player.pet.egg.PetEggInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
@@ -56,7 +54,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Manages a loaded, active planet world instance, handling runtime entities like crops, spawners,
- * ore generators, and pet eggs during player visits.
+ * ore generators during player visits.
  *
  * <p>This is <em>not</em> persisted; it wraps {@link PlanetData} and activates/deactivates features
  * on load/shutdown. No remote synchronization needed—all state syncs via {@link PlanetData} updates.</p>
@@ -81,7 +79,6 @@ public class PlanetInstance {
     private final UUID planetId;
     @Getter
     private final IDTaskScheduler planetScheduler = new IDTaskScheduler();
-    private final Set<PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
     private final Set<Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
     private final Set<PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
     private final Set<PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
@@ -151,45 +148,6 @@ public class PlanetInstance {
         this.setBorder();
         this.onLoad();
     }
-
-    public void removePetEggInstance(PetEggInstance petEggInstance) {
-        this.spawnedPetEggs.remove(petEggInstance);
-    }
-
-    /**
-     * Spawns a pet egg instance on the planet. The egg should already be part of the planet data.
-     *
-     * @param petEgg The pet egg to spawn.
-     * @throws IllegalStateException if the pet egg is not part of the planet data.
-     */
-    private void spawnPetEgg(PetEgg petEgg) {
-        if (!this.getPlanetData().hasPetEgg(petEgg))
-            throw new IllegalStateException("Cannot spawn pet egg that is not part of the planet data");
-        final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
-        spawnedPetEggs.add(instance);
-    }
-
-    /**
-     * Adds a new pet egg to the planet, spawning it and adding it to the planet data.
-     *
-     * @param petEgg The pet egg to add.
-     */
-    public void addNewPetEgg(PetEgg petEgg) {
-        final PlanetData planetData = this.getPlanetData();
-        planetData.addPetEgg(petEgg);
-
-        this.spawnPetEgg(petEgg);
-    }
-
-    /**
-     * Returns an unmodifiable view of spawned pet eggs.
-     * Using Collections.unmodifiableSet avoids allocating new Set copies on every call during ticks/events.
-     */
-    @UnmodifiableView
-    public Set<PetEggInstance> getSpawnedPetEggs() {
-        return Collections.unmodifiableSet(this.spawnedPetEggs);
-    }
-    
 
     /**
      * Adds a new spawner to the planet, activating it and adding it to the planet data.
@@ -346,7 +304,6 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
         planetData.refreshRegionProgress();
 
-        planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getSpawners().forEach(this::activateSpawner);
         planetData.getCrops().forEach(this::activateCrop);
 
@@ -409,7 +366,6 @@ public class PlanetInstance {
                     .toArray(CompletableFuture[]::new);
 
             this.planetScheduler.cancelAllTasks();
-            this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
             return CompletableFuture.allOf(transfers)
                     .orTimeout(10, TimeUnit.SECONDS)
                     .exceptionally(ex -> {
@@ -428,7 +384,6 @@ public class PlanetInstance {
 
         // During server shutdown, Bukkit tasks cannot be scheduled.
         this.planetScheduler.cancelAllTasks();
-        this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
         return CompletableFuture.completedFuture(null);
     }
 

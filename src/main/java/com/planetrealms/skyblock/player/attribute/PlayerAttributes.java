@@ -19,6 +19,7 @@ public class PlayerAttributes {
     private final @NotNull PlayerAttribute<ModifiableAmount<Double>> momentumTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
     private final @NotNull PlayerAttribute<EnchantmentBonuses> enchantmentBonus = new PlayerAttribute<>(new EnchantmentBonuses());
     private final @NotNull PlayerAttribute<ModifiableAmount<Double>> generatorTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
+    private final @NotNull PlayerAttribute<ModifiableAmount<Double>> petEggSlotsBonus = new PlayerAttribute<>(new ModifiableAmount<>(0.0));
 
     public @NotNull PlayerAttribute<?> get(final @NotNull String attribute) {
         return switch (attribute.toLowerCase()) {
@@ -27,6 +28,7 @@ public class PlayerAttributes {
             case "momentum_time_multiplier" -> momentumTimeMultiplier;
             case "enchantment_bonus" -> enchantmentBonus;
             case "generator_time_multiplier" -> generatorTimeMultiplier;
+            case "pet_egg_slots_bonus" -> petEggSlotsBonus;
             default -> throw new IllegalArgumentException("Invalid attribute name: " + attribute);
         };
     }

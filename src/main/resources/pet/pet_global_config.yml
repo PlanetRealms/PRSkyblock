@@ -1,127 +1,99 @@
 # including all the vip ranks. Just the highest possible amount of slots that a player can have.
 max-pet-slots: 10
 egg:
-  # Each rarity has its own base hatching time, item, models and reward weights.
-  # Hatching time is divided by the placing player's active egg hatch-speed booster
-  # (personal + planet + global) when the egg is placed. Rewards use "pet_impl/pet_type".
+  # Each rarity has its own base hatching time, item and reward weights.
+  # Each egg has an individual 1-100% success chance.
+  # chance-range: [min, max] (inclusive) controls random egg chances for that tier.
+  # /adminpet egg give rolls independently for each egg when chance is omitted.
+  # An explicit chance argument overrides the tier's range.
+  # Hatching time is divided by the player's active egg hatch-speed booster
+  # (personal + planet + global) when added to a hatch slot. Rewards use "pet_impl/pet_type".
   # Weights are relative; e.g. 90 common and 10 uncommon give a 90%/10% split.
   tiers:
     common:
+      chance-range: [75, 100]
       hatch-time: 30000 # milliseconds, before boosters
-      model: "pet_egg_common"
-      cracked-models:
-        - "pet_egg_common_1"
-        - "pet_egg_common_2"
-        - "pet_egg_common_3"
       rewards:
         alien/common: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_common"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#FFFFFF><bold>Common Alien Egg"
         lore:
-          - "<white><bold>Common Alien (100%)"
+          - "<white><bold>Common Alien (when hatched)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>at the Pet Hatching NPC"
     uncommon:
+      chance-range: [60, 90]
       hatch-time: 60000 # milliseconds, before boosters
-      model: "pet_egg_uncommon"
-      cracked-models:
-        - "pet_egg_uncommon_1"
-        - "pet_egg_uncommon_2"
-        - "pet_egg_uncommon_3"
       rewards:
         alien/uncommon: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_uncommon"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#00FF00><bold>Uncommon Alien Egg"
         lore:
-          - "<white><bold>Uncommon Alien (100%)"
+          - "<white><bold>Uncommon Alien (when hatched)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>at the Pet Hatching NPC"
     rare:
+      chance-range: [45, 80]
       hatch-time: 120000 # milliseconds, before boosters
-      model: "pet_egg_rare"
-      cracked-models:
-        - "pet_egg_rare_1"
-        - "pet_egg_rare_2"
-        - "pet_egg_rare_3"
       rewards:
         alien/rare: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_rare"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#0000FF><bold>Rare Alien Egg"
         lore:
-          - "<white><bold>Rare Alien (100%)"
+          - "<white><bold>Rare Alien (when hatched)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>at the Pet Hatching NPC"
     epic:
+      chance-range: [30, 70]
       hatch-time: 300000 # milliseconds, before boosters
-      model: "pet_egg_epic"
-      cracked-models:
-        - "pet_egg_epic_1"
-        - "pet_egg_epic_2"
-        - "pet_egg_epic_3"
       rewards:
         alien/epic: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_epic"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#800080><bold>Epic Alien Egg"
         lore:
-          - "<white><bold>Epic Alien (100%)"
+          - "<white><bold>Epic Alien (when hatched)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>at the Pet Hatching NPC"
     exotic:
+      chance-range: [20, 60]
       hatch-time: 600000 # milliseconds, before boosters
-      model: "pet_egg_exotic"
-      cracked-models:
-        - "pet_egg_exotic_1"
-        - "pet_egg_exotic_2"
-        - "pet_egg_exotic_3"
       rewards:
         alien/exotic: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_exotic"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#FFA500><bold>Exotic Alien Egg"
         lore:
-          - "<white><bold>Exotic Alien (100%)"
+          - "<white><bold>Exotic Alien (when hatched)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>at the Pet Hatching NPC"
     demon:
+      chance-range: [10, 50]
       hatch-time: 1200000 # milliseconds, before boosters
-      model: "pet_egg_demon"
-      cracked-models:
-        - "pet_egg_demon_1"
-        - "pet_egg_demon_2"
-        - "pet_egg_demon_3"
       rewards:
         alien/demon: 100
       item:
         itemModel: "pr:ia_auto/pet_egg_demon"
-        material: OAK_BUTTON
+        material: PAPER
         display: "<#FF0000><bold>Demon Alien Egg"
         lore:
-          - "<white><bold>Demon Alien (100%)"
+          - "<white><bold>Demon Alien (when hatched)"
           - ""
-          - "<gray>Place this egg on your planet"
-          - "<gray>to start hatching"
-  hologram:
-    hatching:
-      - "<gold><bold>Hatching <tier> Egg"
-      - "<white>Time Left: <yellow><time>"
-    hatching-booster: "<green>Hatch Speed: +<bonus>%"
-    ready:
-      - "<gold><bold>Hatched <tier> Egg"
-      - "<green>Click to hatch!"
+          - "<gray>Put this egg in a hatch slot"
+          - "<gray>at the Pet Hatching NPC"
 
 pet:
   affected-item-bonus-lore:

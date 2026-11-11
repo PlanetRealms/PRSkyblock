@@ -1,0 +1,32 @@
+package com.planetrealms.skyblock.planet.points.source.impl.mobs_tamed;
+
+import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
+import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
+import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStats;
+import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
+import com.planetrealms.text.WordUtils;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class MobsTamedSource extends PlanetPlayerPointsSkillSource<String, MobsTamedContext> {
+
+    public MobsTamedSource() {
+        this(new HashMap<>());
+    }
+
+    public MobsTamedSource(@NotNull Map<@NotNull String, @NotNull PlayerPointStats> stats) {
+        super(PlanetPointsSourceType.MOBS_TAMED, PlanetSkillType.TAMING, stats);
+    }
+
+    @Override
+    protected @NotNull String getKeyFromContext(@NotNull MobsTamedContext context) {
+        return context.getEntityType().name();
+    }
+
+    @Override
+    public @NotNull String getSubtype(@NotNull String key, @NotNull MobsTamedContext context) {
+        return WordUtils.capitalizeFully(context.getEntityType().name().replace("_", " "));
+    }
+}

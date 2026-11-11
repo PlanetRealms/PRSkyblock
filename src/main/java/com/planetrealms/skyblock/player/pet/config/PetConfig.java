@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.player.pet.config;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.player.pet.egg.PetEggItemPDC;
 import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
-import com.planetrealms.skyblock.player.pet.egg.listener.PetEggPlaceHandler;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
@@ -35,16 +34,23 @@ public class PetConfig extends ConfigPropertyClass {
                 final ConfigurationSection tierSection = tiersSection.getConfigurationSection(tierId);
                 final ConfigurationSection itemSection = tierSection.getConfigurationSection("item");
                 final ConfigurationSection rewardsSection = tierSection.getConfigurationSection("rewards");
+                final List<Integer> chanceRange = tierSection.getIntegerList("chance-range");
+                final int minChance = chanceRange.isEmpty() ? 1 : chanceRange.getFirst();
+                final int maxChance = chanceRange.isEmpty() ? 100 : chanceRange.getLast();
+                if ((!chanceRange.isEmpty() && chanceRange.size() != 2)
+                        || minChance < 1 || maxChance > 100 || minChance > maxChance)
+                    throw new IllegalArgumentException("Invalid pet egg chance range for tier: " + tierId);
+
                 final Map<String, Double> rewards = new LinkedHashMap<>();
                 for (String rewardId : rewardsSection.getKeys(false))
                     rewards.put(rewardId, rewardsSection.getDouble(rewardId));
 
                 tiers.put(tierId, new PetEggTier(
                         tierId,
-                        tierSection.getString("model"),
-                        tierSection.getStringList("cracked-models"),
                         rewards,
                         tierSection.getLong("hatch-time"),
+                        minChance,
+                        maxChance,
                         BehaviourItem.builder(
                                         "pet_egg_" + tierId,
                                         new ConfigItemBuilder(itemSection)
@@ -52,7 +58,6 @@ public class PetConfig extends ConfigPropertyClass {
                                                 .pdcKey(PetEggItemPDC.INSTANCE, tierId)
                                                 .build()
                                 )
-                                .onPlace(new PetEggPlaceHandler())
                                 .create(BehaviourItemRegistry.DEFAULT)
                 ));
             }
@@ -66,10 +71,5 @@ public class PetConfig extends ConfigPropertyClass {
             return tier;
         }
 
-        public static class Hologram {
-            public static final ConfigProperty<List<String>> HATCHING = new ConfigProperty<>("egg.hologram.hatching");
-            public static final ConfigProperty<String> HATCHING_BOOSTER = new ConfigProperty<>("egg.hologram.hatching-booster");
-            public static final ConfigProperty<List<String>> READY = new ConfigProperty<>("egg.hologram.ready");
-        }
     }
 }

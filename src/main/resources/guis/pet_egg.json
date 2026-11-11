@@ -1,14 +1,26 @@
 {
-  "title": "<green>Pet Egg GUI",
+  "title": "<green><tier> Egg",
   "pattern": [
     "111111111",
     "100000001",
-    "111111111"
+    "111121111"
   ],
   "buttonMappings": {
     "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
-      "display": ""
+      "itemBuilder": {
+        "material": "GRAY_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "actions": []
+    },
+    "2": {
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Back to Hatch Slots"
+      },
+      "actions": [
+        "COMMAND:pethatching <player>"
+      ]
     }
   },
   "items": {
@@ -16,11 +28,12 @@
       "slot": 12,
       "itemBuilder": {
         "material": "GREEN_WOOL",
-        "display": "<green>The egg is hatched!",
+        "display": "<green>Your <tier> egg is ready!",
         "lore": [
+          "<gray>Hatch chance: <green><chance>%",
+          "<gray>Hatch bonus: <green>+<bonus>%",
           "",
-          "<gray>Click to get your new pet!",
-          ""
+          "<yellow>Click to claim your new pet"
         ]
       }
     },
@@ -28,11 +41,11 @@
       "slot": 12,
       "itemBuilder": {
         "material": "YELLOW_WOOL",
-        "display": "<yellow>The egg is not hatched yet.",
+        "display": "<yellow>Hatching <tier> Egg",
         "lore": [
-          "",
-          "<gray>Hatch time remaining: <gold><time>",
-          ""
+          "<gray>Hatch chance: <green><chance>%",
+          "<gray>Time remaining: <gold><time>",
+          "<gray>Hatch bonus: <green>+<bonus>%"
         ]
       }
     },
@@ -40,11 +53,10 @@
       "slot": 14,
       "itemBuilder": {
         "material": "RED_WOOL",
-        "display": "<red>Take out the egg",
+        "display": "<red>Take Out the Egg",
         "lore": [
-          "<gray>This makes it possible to place",
-          "<gray>the egg elsewhere but",
-          "<gray>it <red><bold>resets</bold></red> the hatch time!"
+          "<gray>Return it to your inventory.",
+          "<red>This resets hatch progress!"
         ]
       }
     }

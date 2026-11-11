@@ -12,6 +12,8 @@ import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.remote.RemotePlayerData;
@@ -30,6 +32,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -81,11 +84,23 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                         return;
                     }
 
+                    final PRPlayer buyer = INSTANCE.getPlayerManager().get(player);
+                    if (buyer == null) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                player,
+                                "Player data unavailable while purchasing auction item"
+                        );
+                        return;
+                    }
+
                     INSTANCE.getAuctionHouseManager().purchaseItem(this.item, player.getUniqueId()).thenAccept(result -> {
                         if (result) {
                             final EconomyContext playerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_PURCHASE);
                             economyType.withdraw(player.getUniqueId(), playerContext, price);
-                            inventory.addItem(itemStack);
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ ->
+                                    PlayerItemDelivery.deliver(buyer, List.of(itemStack))
+                            ));
                             player.sendMessage(ColorUtils.color(
                                     PRMessages.AUCTION_ITEM_PURCHASED.get(),
                                     Placeholder.parsed("price", this.item.getFormattedPrice()),
