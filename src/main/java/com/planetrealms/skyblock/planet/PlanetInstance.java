@@ -17,6 +17,7 @@ import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdownNotification;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -597,7 +598,17 @@ public class PlanetInstance {
         if (!config.canUnlock(data.getUnlockedRegions(), regionId))
             return false;
 
-        if (!data.unlockRegion(regionId, !bypassPoints)) return false;
+        final var region = config.getRegions().get(regionId);
+        int pointCost = 0;
+        long bankCost = 0;
+        if (!bypassPoints) {
+            if (!PlanetRegionUnlockRequirements.areMet(region, RemotePlanetData.of(this)))
+                return false;
+            pointCost = PlanetRegionUnlockRequirements.pointsCost(region);
+            bankCost = PlanetRegionUnlockRequirements.bankCost(region);
+        }
+
+        if (!data.unlockRegion(regionId, pointCost, bankCost)) return false;
         this.setBorder();
         return true;
     }

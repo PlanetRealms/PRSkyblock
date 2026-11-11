@@ -1,0 +1,73 @@
+{
+  "title": "<gold><bold>Expand region: <region>",
+  "pattern": [
+    "111111111",
+    "110000011",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "status_ready": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<green><bold>Unlock requirements met",
+        "lore": [
+          "<gray>Region: <yellow><region>",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
+          "<green>Both costs are charged when you confirm"
+        ]
+      }
+    },
+    "status_blocked": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red><bold>Cannot unlock yet",
+        "lore": [
+          "<gray>Region: <yellow><region>",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
+          "<red>Meet all unlock requirements first"
+        ]
+      }
+    },
+    "confirm": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "LIME_CONCRETE",
+        "display": "<green><bold>Confirm unlock",
+        "lore": [
+          "<gray>Spend the listed points and bank money",
+          "<yellow>Click to expand the region"
+        ]
+      }
+    },
+    "confirm_blocked": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "GRAY_CONCRETE",
+        "display": "<red><bold>Requirements not met",
+        "lore": [
+          "<gray>Not enough points or planet bank balance"
+        ]
+      }
+    },
+    "cancel": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "RED_CONCRETE",
+        "display": "<red><bold>Cancel",
+        "lore": [
+          "<gray>Leave without spending anything"
+        ]
+      }
+    }
+  }
+}

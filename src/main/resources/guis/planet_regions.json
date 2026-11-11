@@ -85,9 +85,10 @@
         "material": "EMERALD",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Ready to unlock",
-          "<gray>Available unlock points: <aqua><unlock_points>",
-          "<yellow>Click to spend 1 point"
+          "<green>Ready to expand",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>Bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
+          "<yellow>Click to confirm unlock"
         ]
       }
     },
@@ -108,10 +109,23 @@
         "material": "YELLOW_STAINED_GLASS_PANE",
         "display": "<yellow><bold><region>",
         "lore": [
-          "<yellow>Adjacent border",
-          "<gray>Complete an unlocked region to earn a point",
-          "<gray>Available unlock points: <aqua><unlock_points>",
-          "<yellow>Click to view"
+          "<red>Not enough unlock points",
+          "<gray>Required: <yellow><points_cost> <gray>| Available: <aqua><unlock_points>",
+          "<gray>Finish unlocked region objectives",
+          "<gray>to earn more points"
+        ]
+      }
+    },
+    "region_requirements_unmet": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>More unlock requirements needed",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
+          "<yellow>Click to review requirements"
         ]
       }
     }

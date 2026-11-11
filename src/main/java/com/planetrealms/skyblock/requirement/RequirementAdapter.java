@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.requirement.defaults.impl.ConstantRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
@@ -59,7 +60,10 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             jsonObject.addProperty("status", playerPermissionRequirement.isStatus());
         } else if (src instanceof RemotePlanetBankBalanceRequirement bankBalanceRequirement) {
             jsonObject.addProperty("type", "PLANET_BANK_BALANCE");
-            jsonObject.addProperty("amount", bankBalanceRequirement.getBalance());
+            jsonObject.addProperty("balance", bankBalanceRequirement.getBalance());
+        } else if (src instanceof RemotePlanetRegionUnlockPointsRequirement unlockPoints) {
+            jsonObject.addProperty("type", "REGION_UNLOCK_POINTS");
+            jsonObject.addProperty("amount", unlockPoints.getAmount());
         } else {
             throw new JsonParseException("Unknown Requirement type: " + src.getClass().getName());
         }
@@ -118,9 +122,17 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 final String[] subTypes = ctx.deserialize(jsonObject.get("subTypes"), String[].class);
                 yield new RemotePlanetSkillSubTypePointsRequirement(metDescription, notMetDescription, notMetActions, source, amount, dataType, subTypes);
             }
-            case "PLANET_BANK_BALANCE" -> {
-                final long balance = jsonObject.get("balance").getAsLong();
+            case "PLANET_BANK_BALANCE", "BALANCE" -> {
+                final long balance = jsonObject.has("balance")
+                        ? jsonObject.get("balance").getAsLong()
+                        : jsonObject.get("amount").getAsLong();
                 yield new RemotePlanetBankBalanceRequirement(metDescription, notMetDescription, notMetActions, balance);
+            }
+            case "REGION_UNLOCK_POINTS", "UNLOCK_POINT" -> {
+                final int amount = jsonObject.get("amount").getAsInt();
+                yield new RemotePlanetRegionUnlockPointsRequirement(
+                        metDescription, notMetDescription, notMetActions, amount
+                );
             }
             case "PLAYER_ECONOMY" -> {
                 final PREconomyType economyType = PREconomyType.valueOf(jsonObject.get("economyType").getAsString().toUpperCase());

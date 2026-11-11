@@ -10,6 +10,7 @@ import com.google.gson.reflect.TypeToken;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 
@@ -38,6 +39,18 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
             columns.add(PlanetBorder.key(pair.get(0).getAsInt(), pair.get(1).getAsInt()));
         }
 
+        // Older templates still require one point unless unlockRequirements is explicitly supplied.
+        final List<PlanetRegionRequirement> unlockRequirements = object.has("unlockRequirements")
+                ? parseRequirements(object, "unlockRequirements", context)
+                : List.of(new PlanetRegionRequirement(
+                        new RemotePlanetRegionUnlockPointsRequirement(
+                                "<green>Unlock point available",
+                                "<red>Requires 1 region unlock point",
+                                List.of(),
+                                1
+                        ),
+                        ""
+                ));
         final List<PlanetRegionRequirement> requirements = parseRequirements(object, "requirements", context);
         final List<PlanetRegionRequirement> dailyChallenges = parseRequirements(object, "dailyChallenges", context);
         final List<PlanetRegionRequirement> weeklyChallenges = parseRequirements(object, "weeklyChallenges", context);
@@ -52,16 +65,17 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                         ? object.get("memberBorderHologramReadyText").getAsString()
                         : "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient>"
                                 + "<newline><green>READY TO EXPAND"
-                                + "<newline><gray>Cost: <aqua>1 unlock point"
+                                + "<newline><gray>Cost: <aqua><points_cost> unlock point(s)"
                                 + "<newline><yellow>Right-click to confirm",
                 object.has("memberBorderHologramNoPointText")
                         ? object.get("memberBorderHologramNoPointText").getAsString()
                         : "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient>"
-                                + "<newline><red>UNLOCK POINT REQUIRED"
-                                + "<newline><gray>Finish objectives on unlocked regions"
-                                + "<newline><dark_gray>View progress with /planet regions",
+                                + "<newline><red>UNLOCK REQUIREMENTS NOT MET"
+                                + "<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost>"
+                                + "<newline><gray>Bank: <gold><bank_balance><gray>/<yellow><bank_cost>",
                 object.get("visitorBorderHologramText").getAsString(),
                 context.deserialize(object.get("unlocksRegions"), STRING_SET),
+                unlockRequirements,
                 requirements,
                 dailyChallenges,
                 weeklyChallenges,
