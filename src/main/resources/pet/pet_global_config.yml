@@ -18,7 +18,7 @@ egg:
           - "<white><bold>Common Alien (100%)"
           - ""
           - "<gray>Put this egg in a hatch slot"
-          - "<gray>using /peteggs"
+          - "<gray>at the Pet Hatching NPC"
     uncommon:
       hatch-time: 60000 # milliseconds, before boosters
       rewards:
@@ -31,7 +31,7 @@ egg:
           - "<white><bold>Uncommon Alien (100%)"
           - ""
           - "<gray>Put this egg in a hatch slot"
-          - "<gray>using /peteggs"
+          - "<gray>at the Pet Hatching NPC"
     rare:
       hatch-time: 120000 # milliseconds, before boosters
       rewards:
@@ -44,7 +44,7 @@ egg:
           - "<white><bold>Rare Alien (100%)"
           - ""
           - "<gray>Put this egg in a hatch slot"
-          - "<gray>using /peteggs"
+          - "<gray>at the Pet Hatching NPC"
     epic:
       hatch-time: 300000 # milliseconds, before boosters
       rewards:
@@ -57,7 +57,7 @@ egg:
           - "<white><bold>Epic Alien (100%)"
           - ""
           - "<gray>Put this egg in a hatch slot"
-          - "<gray>using /peteggs"
+          - "<gray>at the Pet Hatching NPC"
     exotic:
       hatch-time: 600000 # milliseconds, before boosters
       rewards:
@@ -70,7 +70,7 @@ egg:
           - "<white><bold>Exotic Alien (100%)"
           - ""
           - "<gray>Put this egg in a hatch slot"
-          - "<gray>using /peteggs"
+          - "<gray>at the Pet Hatching NPC"
     demon:
       hatch-time: 1200000 # milliseconds, before boosters
       rewards:
@@ -83,7 +83,7 @@ egg:
           - "<white><bold>Demon Alien (100%)"
           - ""
           - "<gray>Put this egg in a hatch slot"
-          - "<gray>using /peteggs"
+          - "<gray>at the Pet Hatching NPC"
 
 pet:
   affected-item-bonus-lore:

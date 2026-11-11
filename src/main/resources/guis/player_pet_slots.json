@@ -69,17 +69,6 @@
           "<gray>inventory to equip it"
         ]
       }
-    },
-    "eggs": {
-      "slot": 31,
-      "itemBuilder": {
-        "material": "TURTLE_EGG",
-        "display": "<light_purple><bold>Pet Egg Hatching",
-        "lore": [
-          "<gray>Manage your active egg hatching slots",
-          "<yellow>Click to open"
-        ]
-      }
     }
   }
 }
