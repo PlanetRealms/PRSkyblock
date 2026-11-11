@@ -22,6 +22,8 @@ public record PlanetRegionConfig(
         String guiConfig,
         PlanetBorder border,
         String memberBorderHologramText,
+        String memberBorderHologramReadyText,
+        String memberBorderHologramNoPointText,
         String visitorBorderHologramText,
         @Unmodifiable Set<String> unlocksRegions,
         @Unmodifiable List<PlanetRegionRequirement> requirements,

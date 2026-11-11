@@ -133,6 +133,33 @@ public class PlanetRegionProgress {
         return sum / entries.size();
     }
 
+    public enum CompletionStatus {
+        IN_PROGRESS, MAIN_COMPLETE, COMPLETE
+    }
+
+    /**
+     * Distinguish unfinished main requirements from finished main requirements
+     * with pending calendar challenges, and from full completion.
+     */
+    public static CompletionStatus completionStatus(PlanetRegionConfig region, RemotePlanetData data) {
+        if (isComplete(region, data)) return CompletionStatus.COMPLETE;
+        if (areMainRequirementsComplete(region, data)) return CompletionStatus.MAIN_COMPLETE;
+        return CompletionStatus.IN_PROGRESS;
+    }
+
+    private static boolean areMainRequirementsComplete(PlanetRegionConfig region, RemotePlanetData data) {
+        if (region.requirements().isEmpty())
+            return !region.dailyChallenges().isEmpty() || !region.weeklyChallenges().isEmpty();
+
+        final var context = new RemotePlanetRequirementContext(data);
+        for (int index = 0; index < region.requirements().size(); index++) {
+            final Entry entry = new Entry(region.requirements().get(index), Period.ONCE, index);
+            if (!isMet(region.id(), entry, data, context))
+                return false;
+        }
+        return true;
+    }
+
     public static boolean isComplete(PlanetRegionConfig region, RemotePlanetData data) {
         final List<Entry> entries = entries(region);
         // Empty regions cannot generate an unlock point without player progress.

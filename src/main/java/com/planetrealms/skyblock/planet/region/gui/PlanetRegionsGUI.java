@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -84,11 +83,17 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     ? PlanetRegionLockStatus.AVAILABLE
                     : PlanetRegionLockStatus.LOCKED;
 
-            final String button = status == PlanetRegionLockStatus.AVAILABLE
-                    && data.getRegionUnlockPoints() > 0
-                    ? "region_available"
-                    : status == PlanetRegionLockStatus.AVAILABLE ? "region_no_point"
-                    : "region_" + status.name().toLowerCase(Locale.ROOT);
+            final String button = switch (status) {
+                case UNLOCKED -> switch (PlanetRegionProgress.completionStatus(region, data)) {
+                    case IN_PROGRESS -> "region_unlocked";
+                    case MAIN_COMPLETE -> "region_main_complete";
+                    case COMPLETE -> "region_complete";
+                };
+                case AVAILABLE -> data.getRegionUnlockPoints() > 0
+                        ? "region_available"
+                        : "region_no_point";
+                case LOCKED -> "region_locked";
+            };
 
             final float progress = status == PlanetRegionLockStatus.UNLOCKED
                     ? PlanetRegionProgress.totalProgress(region, data)
@@ -110,9 +115,18 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                                     .builder(),
                             event -> {
                                 event.setCancelled(true);
-                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ ->
-                                        new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked())
-                                ));
+                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+                                    final RemotePlanetData current = this.getPlanetData();
+                                    final Set<String> owned = current.getUnlockedRegions();
+                                    // Unlocked regions show objectives. Locked regions open only
+                                    // when there is a point to spend on this adjacent region.
+                                    if (!owned.contains(id)
+                                            && (current.getRegionUnlockPoints() < 1
+                                            || !current.getPlanetConfig().regionsConfig().canUnlock(owned, id)))
+                                        return;
+
+                                    new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
+                                }));
                             }
                     ),
                     Slot.fromIndex(slots.get(i - first))
