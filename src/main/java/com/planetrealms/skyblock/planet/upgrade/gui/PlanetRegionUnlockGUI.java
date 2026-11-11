@@ -100,11 +100,13 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private @NotNull List<Integer> requirementSlots() {
         final Set<Integer> reserved = new HashSet<>();
         for (final String name : List.of(
-                "status_unlocked", "status_available", "status_locked",
-                "previous_page", "next_page",
+                "status_unlocked", "status_main_complete", "status_complete",
+                "status_available", "status_locked", "previous_page", "next_page",
                 "unlock_available", "unlock_locked", "unlock_complete", "unlock_progress"
         )) {
-            reserved.addAll(this.items.get(name).slots());
+            final var configItem = this.items.get(name);
+            if (configItem != null)
+                reserved.addAll(configItem.slots());
         }
 
         for (final var item : this.items.entrySet()) {
@@ -165,7 +167,20 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 "unlock_points", Integer.toString(planetData.getRegionUnlockPoints())
         );
 
-        final String statusItem = "status_" + status.name().toLowerCase(Locale.ROOT);
+        final String preferredStatusItem = switch (status) {
+            case UNLOCKED -> switch (PlanetRegionProgress.completionStatus(region, planetData)) {
+                case IN_PROGRESS -> "status_unlocked";
+                case MAIN_COMPLETE -> "status_main_complete";
+                case COMPLETE -> "status_complete";
+            };
+            case AVAILABLE -> "status_available";
+            case LOCKED -> "status_locked";
+        };
+        // Older custom region layouts can continue to use their unlocked item.
+        final String statusItem = status == PlanetRegionLockStatus.UNLOCKED
+                && !this.items.containsKey(preferredStatusItem)
+                ? "status_unlocked"
+                : preferredStatusItem;
         final var statusBuilder = this.items.get(statusItem).itemBuilder();
         for (final int slot : this.items.get(statusItem).slots())
             this.contentPane.addItem(GuiButton.of(

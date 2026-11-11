@@ -48,6 +48,18 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 object.get("guiConfig").getAsString(),
                 PlanetRegionConfig.borderFromColumns(id, columns),
                 object.get("memberBorderHologramText").getAsString(),
+                object.has("memberBorderHologramReadyText")
+                        ? object.get("memberBorderHologramReadyText").getAsString()
+                        : "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient>"
+                                + "<newline><green>READY TO EXPAND"
+                                + "<newline><gray>Cost: <aqua>1 unlock point"
+                                + "<newline><yellow>Right-click to confirm",
+                object.has("memberBorderHologramNoPointText")
+                        ? object.get("memberBorderHologramNoPointText").getAsString()
+                        : "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient>"
+                                + "<newline><red>UNLOCK POINT REQUIRED"
+                                + "<newline><gray>Finish objectives on unlocked regions"
+                                + "<newline><dark_gray>View progress with /planet regions",
                 object.get("visitorBorderHologramText").getAsString(),
                 context.deserialize(object.get("unlocksRegions"), STRING_SET),
                 requirements,

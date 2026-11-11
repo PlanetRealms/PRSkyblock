@@ -18,11 +18,38 @@
     "region_unlocked": {
       "slot": 22,
       "itemBuilder": {
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Main requirements in progress",
+          "<gray>Total progress: <yellow><progress>%",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view objectives"
+        ]
+      }
+    },
+    "region_main_complete": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "CYAN_STAINED_GLASS_PANE",
+        "display": "<aqua><bold><region>",
+        "lore": [
+          "<green>Main requirements completed",
+          "<yellow>Daily/weekly challenges remaining",
+          "<gray>Total progress: <yellow><progress>%",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view challenges"
+        ]
+      }
+    },
+    "region_complete": {
+      "slot": 22,
+      "itemBuilder": {
         "material": "LIME_STAINED_GLASS_PANE",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Unlocked region",
-          "<gray>Progress: <yellow><progress>%",
+          "<green>All requirements and challenges completed",
+          "<gray>Unlock point earned from this region",
           "<gray>Available unlock points: <aqua><unlock_points>",
           "<yellow>Click to view objectives"
         ]

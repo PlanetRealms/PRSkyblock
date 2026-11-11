@@ -87,12 +87,36 @@
     "status_unlocked": {
       "slot": 13,
       "itemBuilder": {
-        "material": "EMERALD_BLOCK",
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Main requirements in progress",
+          "<gray>Progress including challenges: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_main_complete": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "CYAN_STAINED_GLASS_PANE",
+        "display": "<aqua><bold><region>",
+        "lore": [
+          "<green>Main requirements completed",
+          "<yellow>Daily/weekly challenges remaining",
+          "<gray>Progress including challenges: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_complete": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Unlocked region",
-          "<gray>Complete its main, daily and weekly tasks",
-          "<gray>Progress: <yellow><progress>%",
+          "<green>All requirements and challenges completed",
+          "<gray>Unlock point earned from this region",
           "<gray>Available points: <aqua><unlock_points>"
         ]
       }
