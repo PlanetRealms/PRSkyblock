@@ -150,7 +150,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 .parseRequirementPlaceholders(requirements, context)
                 .toArray(TagResolver[]::new);
 
-        final TagResolver[] resolvers = Arrays.copyOf(requirementResolvers, requirementResolvers.length + 4);
+        final TagResolver[] resolvers = Arrays.copyOf(requirementResolvers, requirementResolvers.length + 7);
         resolvers[requirementResolvers.length] = Placeholder.parsed(
                 "index", Integer.toString(unlocked.size() + 1)
         );
@@ -165,6 +165,15 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         );
         resolvers[requirementResolvers.length + 3] = Placeholder.parsed(
                 "unlock_points", Integer.toString(planetData.getRegionUnlockPoints())
+        );
+        resolvers[requirementResolvers.length + 4] = Placeholder.parsed(
+                "main_progress", progressByPeriod(region, planetData, PlanetRegionProgress.Period.ONCE)
+        );
+        resolvers[requirementResolvers.length + 5] = Placeholder.parsed(
+                "daily_progress", progressByPeriod(region, planetData, PlanetRegionProgress.Period.DAILY)
+        );
+        resolvers[requirementResolvers.length + 6] = Placeholder.parsed(
+                "weekly_progress", progressByPeriod(region, planetData, PlanetRegionProgress.Period.WEEKLY)
         );
 
         final String preferredStatusItem = switch (status) {
@@ -248,6 +257,20 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         this.addPane(Slot.fromIndex(0), this.contentPane);
     }
 
+    private static String progressByPeriod(PlanetRegionConfig region, RemotePlanetData data,
+                                           PlanetRegionProgress.Period period) {
+        final int count = switch (period) {
+            case ONCE -> region.requirements().size();
+            case DAILY -> region.dailyChallenges().size();
+            case WEEKLY -> region.weeklyChallenges().size();
+        };
+        return count == 0
+                ? "None"
+                : RequirementUtils.formatProgressPercentage(
+                        PlanetRegionProgress.periodProgress(region, data, period)
+                ) + "%";
+    }
+
     private @Nullable String customRequirementItem(int index, boolean met) {
         final String base = "requirement_" + (index + 1);
         final String specific = base + (met ? "_met" : "_unmet");
@@ -274,11 +297,32 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     ) {
         final ActionRequirement requirement = entry.requirement().requirement();
         final boolean met = PlanetRegionProgress.isMet(regionId, entry, planetData, context);
+        final float progress = PlanetRegionProgress.progress(regionId, entry, planetData, context);
+        final String percentage = RequirementUtils.formatProgressPercentage(progress);
 
-        final TagResolver[] tags = Arrays.copyOf(commonResolvers, commonResolvers.length + 7);
+        final String current, target;
+        if (PlanetRegionProgress.isIncremental(entry)) {
+            final long targetAmount = (long) PlanetRegionProgress.targetValue(entry);
+            final long earned = (long) PlanetRegionProgress.earnedInPeriod(
+                    regionId, entry, planetData, context);
+            // Persisted challenge completions still display as complete after
+            // a rollover or once this region has already awarded its point.
+            current = Long.toString(met ? targetAmount : Math.min(earned, targetAmount));
+            target = Long.toString(targetAmount);
+        } else if (requirement instanceof RemotePlanetBankBalanceRequirement bank) {
+            final var format = PRSkyblock.INSTANCE.getCompactNumberFormat();
+            current = format.format(planetData.getBankBalance());
+            target = format.format(bank.getBalance());
+        } else {
+            current = requirement.getCurrentValueString(context);
+            final double targetValue = PlanetRegionProgress.targetValue(entry);
+            target = targetValue > 0 ? Long.toString((long) targetValue) : "";
+        }
+
+        final TagResolver[] tags = Arrays.copyOf(commonResolvers, commonResolvers.length + 8);
         final int start = commonResolvers.length;
         final List<TagResolver> descriptionResolvers = new ArrayList<>();
-        descriptionResolvers.add(Placeholder.parsed("requirement_amount", requirement.getCurrentValueString(context)));
+        descriptionResolvers.add(Placeholder.parsed("requirement_amount", current));
         final Map<String, String> placeholders = requirement.getPlaceholders();
         placeholders.forEach((key, value) ->
                 descriptionResolvers.add(Placeholder.parsed(key, value))
@@ -292,29 +336,10 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 )
         );
         tags[start + 1] = Placeholder.parsed("requirement_index", Integer.toString(index + 1));
-        tags[start + 2] = Placeholder.parsed(
-                "requirement_progress",
-                RequirementUtils.formatProgressPercentage(
-                        PlanetRegionProgress.progress(regionId, entry, planetData, context)
-                )
-        );
+        tags[start + 2] = Placeholder.parsed("requirement_progress", percentage);
         tags[start + 3] = Placeholder.component(
                 "requirement_status", ColorUtils.color(met ? "<green>Completed" : "<red>Not completed")
         );
-
-        final String current, target;
-        if (PlanetRegionProgress.isIncremental(entry)) {
-            current = Long.toString((long) PlanetRegionProgress.earnedInPeriod(
-                    regionId, entry, planetData, context));
-            target = Long.toString((long) PlanetRegionProgress.targetValue(entry));
-        } else if (requirement instanceof RemotePlanetBankBalanceRequirement bank) {
-            final var format = PRSkyblock.INSTANCE.getCompactNumberFormat();
-            current = format.format(planetData.getBankBalance());
-            target = format.format(bank.getBalance());
-        } else {
-            current = requirement.getCurrentValueString(context);
-            target = "";
-        }
         tags[start + 4] = Placeholder.parsed("requirement_current", current);
         tags[start + 5] = Placeholder.parsed("requirement_target", target);
         tags[start + 6] = Placeholder.parsed(
@@ -324,6 +349,10 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                     case DAILY -> "Daily";
                     case WEEKLY -> "Weekly";
                 }
+        );
+        tags[start + 7] = Placeholder.parsed(
+                "requirement_progress_text",
+                target.isBlank() ? percentage + "%" : current + " / " + target + " (" + percentage + "%)"
         );
 
         this.contentPane.addItem(GuiButton.of(
