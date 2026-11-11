@@ -104,6 +104,9 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     Placeholder.parsed("region_id", id),
                     Placeholder.parsed("region_number", Integer.toString(i + 1)),
                     Placeholder.parsed("progress", RequirementUtils.formatProgressPercentage(progress)),
+                    Placeholder.parsed("main_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.ONCE)),
+                    Placeholder.parsed("daily_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.DAILY)),
+                    Placeholder.parsed("weekly_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.WEEKLY)),
                     Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints()))
             };
 
@@ -168,6 +171,20 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     .forEach(pending::addLast);
         }
         return ordered;
+    }
+
+    private static String progressByPeriod(PlanetRegionConfig region, RemotePlanetData data,
+                                           PlanetRegionProgress.Period period) {
+        final int count = switch (period) {
+            case ONCE -> region.requirements().size();
+            case DAILY -> region.dailyChallenges().size();
+            case WEEKLY -> region.weeklyChallenges().size();
+        };
+        return count == 0
+                ? "None"
+                : RequirementUtils.formatProgressPercentage(
+                        PlanetRegionProgress.periodProgress(region, data, period)
+                ) + "%";
     }
 
     private List<Integer> radialSlots() {

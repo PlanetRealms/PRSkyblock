@@ -22,7 +22,7 @@
         "display": "<green><requirement>",
         "lore": [
           "<gray>Type: <aqua><requirement_period>",
-          "<gray>Progress: <yellow><requirement_progress>%",
+          "<gray>Progress: <yellow><requirement_progress_text>",
           "<green>Completed"
         ]
       }
@@ -34,7 +34,7 @@
         "display": "<red><requirement>",
         "lore": [
           "<gray>Type: <aqua><requirement_period>",
-          "<gray>Progress: <yellow><requirement_progress>%",
+          "<gray>Progress: <yellow><requirement_progress_text>",
           "<red>Not completed"
         ]
       }
@@ -94,6 +94,9 @@
         "display": "<gold><bold><region>",
         "lore": [
           "<yellow>Main requirements in progress",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
           "<gray>Progress including challenges: <yellow><progress>%",
           "<gray>Available points: <aqua><unlock_points>"
         ]
@@ -107,6 +110,9 @@
         "lore": [
           "<green>Main requirements completed",
           "<yellow>Daily/weekly challenges remaining",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
           "<gray>Progress including challenges: <yellow><progress>%",
           "<gray>Available points: <aqua><unlock_points>"
         ]
@@ -120,6 +126,10 @@
         "lore": [
           "<green>All requirements and challenges completed",
           "<gray>Unlock point earned from this region",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Overall: <yellow><progress>%",
           "<gray>Available points: <aqua><unlock_points>"
         ]
       }

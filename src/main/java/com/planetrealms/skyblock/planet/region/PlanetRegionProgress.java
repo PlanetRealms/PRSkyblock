@@ -123,6 +123,25 @@ public class PlanetRegionProgress {
         return Math.clamp(entry.requirement().requirement().getProgress(context), 0f, 1f);
     }
 
+    /**
+     * Calculate progress for just the main requirements, daily challenges or
+     * weekly challenges. Unconfigured periods return 0 and are displayed as
+     * "None" in the GUI.
+     */
+    public static float periodProgress(PlanetRegionConfig region, RemotePlanetData data, Period period) {
+        final var context = new RemotePlanetRequirementContext(data);
+        float sum = 0;
+        int count = 0;
+
+        for (final Entry entry : entries(region)) {
+            if (entry.period() != period) continue;
+            sum += progress(region.id(), entry, data, context);
+            count++;
+        }
+
+        return count == 0 ? 0f : sum / count;
+    }
+
     public static float totalProgress(PlanetRegionConfig region, RemotePlanetData data) {
         final List<Entry> entries = entries(region);
         if (entries.isEmpty()) return 0f;
