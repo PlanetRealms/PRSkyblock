@@ -62,7 +62,7 @@ public class PlayerPlanetEntityKillListener implements Listener {
         );
 
         if (points.basePoints() > 0)
-            prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.SLAYING, entityType.name());
+            prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.HUNTING, entityType.name());
 
         final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 
