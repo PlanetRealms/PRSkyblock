@@ -17,7 +17,7 @@ public class EntityKillsSource extends PlanetPlayerPointsSkillSource<String, Ent
     }
 
     public EntityKillsSource(@NotNull Map<@NotNull String, @NotNull PlayerPointStats> stats) {
-        super(PlanetPointsSourceType.ENTITY_KILLS, PlanetSkillType.SLAYING, stats);
+        super(PlanetPointsSourceType.ENTITY_KILLS, PlanetSkillType.HUNTING, stats);
     }
 
     @Override
