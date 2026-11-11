@@ -2,7 +2,7 @@ package com.planetrealms.skyblock.player.momentum;
 
 public enum MomentumActionType {
     MINING,
-    SLAYING,
+    HUNTING,
     FARMING,
     FISHING,
     SMELTING,
