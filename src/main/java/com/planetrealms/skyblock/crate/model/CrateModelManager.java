@@ -51,13 +51,6 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
         }
     }
 
-    public void spawnWorld(World world) {
-        for (final CrateConfig crate : INSTANCE.getCrateConfigManager().getValues())
-            for (final LocationData location : crate.locations())
-                if (world.getName().equals(location.worldName()))
-                    this.spawnConfigured(crate, location, world);
-    }
-
     private void spawnConfigured(CrateConfig crate, LocationData data, World world) {
         if (this.getValues().stream().anyMatch(spawned ->
                 spawned.crateId().equals(crate.id()) && spawned.location().equals(data)
@@ -113,9 +106,7 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
 
             entity.addModel(model, true);
 
-            final CrateInteractionConfig dimensions = crate.interaction() == null
-                    ? new CrateInteractionConfig(1.75f, 1.75f)
-                    : crate.interaction();
+            final CrateInteractionConfig dimensions = crate.interaction();
 
             interaction = location.getWorld().spawn(
                     location,
@@ -129,7 +120,7 @@ public class CrateModelManager extends DataMapManager<UUID, CrateModelManager.Sp
             );
 
             final CrateHologramConfig config = crate.hologram();
-            if (config != null && config.lines() != null && !config.lines().isEmpty()) {
+            if (!config.lines().isEmpty()) {
                 hologram = new CrateHologram(crate, config, location);
                 hologram.show(CrateHologram.POOL);
             }

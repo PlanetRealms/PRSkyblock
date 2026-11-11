@@ -25,8 +25,8 @@ public record CrateConfig(
         @Unmodifiable List<LocationData> locations,
         int shardsRequired,
         @Unmodifiable Map<String, CrateSection> sections,
-        @Nullable CrateHologramConfig hologram,
-        @Nullable CrateInteractionConfig interaction
+        CrateHologramConfig hologram,
+        CrateInteractionConfig interaction
 ) {
     public CrateConfig {
         rewards = List.copyOf(rewards);
