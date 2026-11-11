@@ -52,7 +52,7 @@ public class PlayerPlanetEntityKillListener implements Listener {
         final EntityType entityType = entity.getType();
 
         final PlanetSkillConfig.PointsData points = INSTANCE.getPlanetSkillManager()
-                .get(PlanetSkillType.SLAYING)
+                .get(PlanetSkillType.HUNTING)
                 .getPointsFromSubtype(entityType.name());
 
         final PlanetData planetData = planet.getPlanetData();
@@ -62,12 +62,12 @@ public class PlayerPlanetEntityKillListener implements Listener {
         );
 
         if (points.basePoints() > 0)
-            prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.SLAYING, entityType.name());
+            prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.HUNTING, entityType.name());
 
         final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 
         if (petInstance != null) {
-            final var context = new GrindingActionAbilityExecutionContext(PlanetSkillType.SLAYING, new PlayerActionContext(prPlayer));
+            final var context = new GrindingActionAbilityExecutionContext(PlanetSkillType.HUNTING, new PlayerActionContext(prPlayer));
             final var execution = new PetAbilityExecution(context, petInstance);
 
             // ability was executed

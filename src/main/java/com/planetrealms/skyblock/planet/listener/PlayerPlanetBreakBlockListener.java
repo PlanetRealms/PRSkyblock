@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
 import com.planetrealms.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedContext;
+import com.planetrealms.skyblock.planet.points.source.impl.logs_chopped.LogsChoppedContext;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillConfig;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillManager;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
@@ -97,6 +98,18 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             this.grindAction(prPlayer, petInstance, PlanetSkillType.MINING);
         }
         
+        final PlanetSkillConfig.PointsData woodPoints = this.skillManager.get(PlanetSkillType.WOODCUTTING)
+                .getPointsFromSubtype(material.name());
+
+        if (woodPoints.basePoints() > 0) {
+            planetData.addPoints(
+                    PlanetPointsSourceType.LOGS_CHOPPED,
+                    new LogsChoppedContext(woodPoints.basePoints(), woodPoints.amplifiedPoints(), 1, prPlayer, material)
+            );
+            momentumData.renewMomentum(prPlayer, MomentumActionType.WOODCUTTING, material.name());
+            this.grindAction(prPlayer, petInstance, PlanetSkillType.WOODCUTTING);
+        }
+
         final PlanetSkillConfig.PointsData cropPoints = this.skillManager.get(PlanetSkillType.FARMING)
                 .getPointsFromSubtype(material.name());
 

@@ -1,0 +1,477 @@
+{
+  "skillType": "SMELTING",
+  "item": {
+    "material": "BLAST_FURNACE",
+    "display": "<yellow><bold>Smelting"
+  },
+  "subtypeConfigs": {
+    "IRON_INGOT": {
+      "points": 2,
+      "item": {
+        "material": "IRON_INGOT",
+        "display": "<yellow><bold>Iron Ingot",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "GOLD_INGOT": {
+      "points": 2,
+      "item": {
+        "material": "GOLD_INGOT",
+        "display": "<yellow><bold>Gold Ingot",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "COPPER_INGOT": {
+      "points": 1,
+      "item": {
+        "material": "COPPER_INGOT",
+        "display": "<yellow><bold>Copper Ingot",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "GLASS": {
+      "points": 1,
+      "item": {
+        "material": "GLASS",
+        "display": "<yellow><bold>Glass",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "STONE": {
+      "points": 1,
+      "item": {
+        "material": "STONE",
+        "display": "<yellow><bold>Stone",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "SMOOTH_STONE": {
+      "points": 2,
+      "item": {
+        "material": "SMOOTH_STONE",
+        "display": "<yellow><bold>Smooth Stone",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "BRICK": {
+      "points": 1,
+      "item": {
+        "material": "BRICK",
+        "display": "<yellow><bold>Brick",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "CHARCOAL": {
+      "points": 1,
+      "item": {
+        "material": "CHARCOAL",
+        "display": "<yellow><bold>Charcoal",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "COOKED_BEEF": {
+      "points": 1,
+      "item": {
+        "material": "COOKED_BEEF",
+        "display": "<yellow><bold>Cooked Beef",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "COOKED_PORKCHOP": {
+      "points": 1,
+      "item": {
+        "material": "COOKED_PORKCHOP",
+        "display": "<yellow><bold>Cooked Porkchop",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "COOKED_CHICKEN": {
+      "points": 1,
+      "item": {
+        "material": "COOKED_CHICKEN",
+        "display": "<yellow><bold>Cooked Chicken",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "DRIED_KELP": {
+      "points": 1,
+      "item": {
+        "material": "DRIED_KELP",
+        "display": "<yellow><bold>Dried Kelp",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    }
+  }
+}
