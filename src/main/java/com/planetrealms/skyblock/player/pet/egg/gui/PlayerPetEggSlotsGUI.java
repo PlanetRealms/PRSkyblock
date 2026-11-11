@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
+import com.planetrealms.skyblock.player.pet.egg.PetEggChancePDC;
 import com.planetrealms.skyblock.player.pet.egg.PetEggItemPDC;
 import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
 import com.planetrealms.toolkit.builder.ConfigItemBuilder;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -83,7 +85,16 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
 
             final float booster = Math.max(0.01f, this.player.getBooster(BoosterType.PET_EGG_HATCH_SPEED));
             final long hatchMillis = (long) Math.ceil(tier.hatchTime() / booster);
-            final PetEgg egg = new PetEgg(System.currentTimeMillis() + hatchMillis, tierId, booster);
+            final int chance = PetEggChancePDC.INSTANCE.has(itemMeta)
+                    ? PetEggChancePDC.INSTANCE.getInt(itemMeta)
+                    : 100;
+            final PetEgg egg = new PetEgg(
+                    System.currentTimeMillis() + hatchMillis,
+                    tierId,
+                    booster,
+                    chance,
+                    ThreadLocalRandom.current().nextInt(100) < chance
+            );
             if (this.player.getSlottedEggs().putIfAbsent(freeSlot, egg) != null) return;
 
             final ItemStack remaining = current.clone();
@@ -145,7 +156,7 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
 
     private GuiItem getEggButton(PetEgg egg, int slot) {
         final PetEggTier tier = PetConfig.Egg.getTier(egg.getTierId());
-        final ItemStack eggItem = tier.item().getItemStack(1);
+        final ItemStack eggItem = tier.getItemStack(1, egg.getChance());
         final String time = TimeUtils.formatTime(
                 Math.max(0L, (egg.getHatchTimestamp() - System.currentTimeMillis() + 999) / 1000)
         );
@@ -155,6 +166,7 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
                         .setTagResolvers(
                                 Placeholder.parsed("tier", tier.displayName()),
                                 Placeholder.parsed("slot", String.valueOf(slot + 1)),
+                                Placeholder.parsed("chance", String.valueOf(egg.getChance())),
                                 Placeholder.parsed("time", time),
                                 Placeholder.parsed("bonus", String.valueOf(Math.round((egg.getHatchSpeedMultiplier() - 1) * 100)))
                         )

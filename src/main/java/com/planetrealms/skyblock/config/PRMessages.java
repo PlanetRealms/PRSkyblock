@@ -219,6 +219,7 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_PET_EGG_RETURNED = new ConfigProperty<>("player-pet-egg-returned");
     public static final ConfigProperty<String> PLAYER_PET_EGG_INVENTORY_FULL = new ConfigProperty<>("player-pet-egg-inventory-full");
     public static final ConfigProperty<String> PLAYER_PET_EGG_HATCHED = new ConfigProperty<>("player-pet-egg-hatched");
+    public static final ConfigProperty<String> PLAYER_PET_EGG_FAILED = new ConfigProperty<>("player-pet-egg-failed");
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");
     public static final ConfigProperty<String> PLAYER_PET_SLOT_REMOVE_FULL_INV = new ConfigProperty<>("player-pet-slot-remove-full-inv");

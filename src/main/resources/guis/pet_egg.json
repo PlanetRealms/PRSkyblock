@@ -21,6 +21,7 @@
         "material": "GREEN_WOOL",
         "display": "<green>Your <tier> egg is ready!",
         "lore": [
+          "<gray>Hatch chance: <green><chance>%",
           "<gray>Hatch bonus: <green>+<bonus>%",
           "",
           "<yellow>Click to claim your new pet"
@@ -33,6 +34,7 @@
         "material": "YELLOW_WOOL",
         "display": "<yellow>Hatching <tier> Egg",
         "lore": [
+          "<gray>Hatch chance: <green><chance>%",
           "<gray>Time remaining: <gold><time>",
           "<gray>Hatch bonus: <green>+<bonus>%"
         ]

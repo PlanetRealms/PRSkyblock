@@ -179,6 +179,7 @@ player-pet-egg-added-slot: "<green>Added your <tier> egg to hatch slot <slot>! <
 player-pet-egg-returned: "<green>Removed your <tier> egg from the hatch slot. Hatching progress is reset."
 player-pet-egg-inventory-full: "<red>Make space in your inventory before taking this egg or pet."
 player-pet-egg-hatched: "<green>You hatched <pet_display>! <gray>Type /pet to equip it."
+player-pet-egg-failed: "<red>Your pet egg failed to hatch! <gray>(Success chance: <chance>%)"
 player-pet-no-empty-slot: "<red>You do not have an empty slot for your pet. You need to take out some of your current pets first."
 player-pet-put-slot-success: "<green>You have successfully placed <pet_display> into slot <slot>!"
 player-pet-slot-remove-full-inv: "<red>Your inventory is full! Please make sure to have an empty slot before removing the pet from its slot."

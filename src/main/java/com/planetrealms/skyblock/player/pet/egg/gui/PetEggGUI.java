@@ -71,7 +71,8 @@ public class PetEggGUI extends ConfigChestGUI {
                         Placeholder.parsed("time", TimeUtils.formatTime(
                                 Math.max(0L, (this.egg.getHatchTimestamp() - System.currentTimeMillis() + 999) / 1000)
                         )),
-                        Placeholder.parsed("bonus", String.valueOf(Math.round((this.egg.getHatchSpeedMultiplier() - 1) * 100)))
+                        Placeholder.parsed("bonus", String.valueOf(Math.round((this.egg.getHatchSpeedMultiplier() - 1) * 100))),
+                        Placeholder.parsed("chance", String.valueOf(this.egg.getChance()))
                 }, event -> {
                     event.setCancelled(true);
                     if (this.egg.isHatched()) this.claim((Player) event.getWhoClicked());
@@ -89,6 +90,24 @@ public class PetEggGUI extends ConfigChestGUI {
 
     private void claim(Player clicker) {
         if (!this.isCurrentEgg() || !this.egg.isHatched() || !this.egg.tryBeginOpening()) return;
+
+        if (!this.egg.isHatchSuccessful()) {
+            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+                if (!this.player.getSlottedEggs().remove(this.slot, this.egg)) {
+                    this.egg.resetOpening();
+                    return;
+                }
+
+                if (!clicker.isOnline()) return;
+                clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                clicker.sendMessage(ColorUtils.color(
+                        PRMessages.PLAYER_PET_EGG_FAILED.get(),
+                        Placeholder.parsed("chance", String.valueOf(this.egg.getChance()))
+                ));
+                this.sounds.get("player-pet-egg-failed").play(clicker);
+            }));
+            return;
+        }
 
         // Avoid creating a persistent pet reward when the inventory is already full.
         if (clicker.getInventory().firstEmpty() == -1) {
@@ -165,7 +184,7 @@ public class PetEggGUI extends ConfigChestGUI {
             }
 
             final PetEggTier tier = PetConfig.Egg.getTier(this.egg.getTierId());
-            final ItemStack item = tier.item().getItemStack(1);
+            final ItemStack item = tier.getItemStack(1, this.egg.getChance());
             if (!InvUtils.canFit(clicker.getInventory(), item)) {
                 this.egg.resetOpening();
                 this.inventoryFull(clicker);

@@ -1,7 +1,9 @@
 # including all the vip ranks. Just the highest possible amount of slots that a player can have.
 max-pet-slots: 10
 egg:
-  # Each rarity has its own base hatching time, item, models and reward weights.
+  # Each rarity has its own base hatching time, item and reward weights.
+  # Each egg item also has an individual 1-100% success chance, rolled
+  # when given by /adminpet egg give. Omitted chance means random per item.
   # Hatching time is divided by the player's active egg hatch-speed booster
   # (personal + planet + global) when added to a hatch slot. Rewards use "pet_impl/pet_type".
   # Weights are relative; e.g. 90 common and 10 uncommon give a 90%/10% split.
@@ -15,7 +17,7 @@ egg:
         material: OAK_BUTTON
         display: "<#FFFFFF><bold>Common Alien Egg"
         lore:
-          - "<white><bold>Common Alien (100%)"
+          - "<white><bold>Common Alien (when hatched)"
           - ""
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
@@ -28,7 +30,7 @@ egg:
         material: OAK_BUTTON
         display: "<#00FF00><bold>Uncommon Alien Egg"
         lore:
-          - "<white><bold>Uncommon Alien (100%)"
+          - "<white><bold>Uncommon Alien (when hatched)"
           - ""
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
@@ -41,7 +43,7 @@ egg:
         material: OAK_BUTTON
         display: "<#0000FF><bold>Rare Alien Egg"
         lore:
-          - "<white><bold>Rare Alien (100%)"
+          - "<white><bold>Rare Alien (when hatched)"
           - ""
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
@@ -54,7 +56,7 @@ egg:
         material: OAK_BUTTON
         display: "<#800080><bold>Epic Alien Egg"
         lore:
-          - "<white><bold>Epic Alien (100%)"
+          - "<white><bold>Epic Alien (when hatched)"
           - ""
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
@@ -67,7 +69,7 @@ egg:
         material: OAK_BUTTON
         display: "<#FFA500><bold>Exotic Alien Egg"
         lore:
-          - "<white><bold>Exotic Alien (100%)"
+          - "<white><bold>Exotic Alien (when hatched)"
           - ""
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
@@ -80,7 +82,7 @@ egg:
         material: OAK_BUTTON
         display: "<#FF0000><bold>Demon Alien Egg"
         lore:
-          - "<white><bold>Demon Alien (100%)"
+          - "<white><bold>Demon Alien (when hatched)"
           - ""
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"

@@ -21,6 +21,8 @@ public final class PetEgg {
     private long hatchTimestamp;
     private @NotNull String tierId;
     private float hatchSpeedMultiplier;
+    private int chance = 100;
+    private boolean hatchSuccessful = true;
 
     private final transient AtomicBoolean opening = new AtomicBoolean();
 

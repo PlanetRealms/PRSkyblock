@@ -146,6 +146,7 @@
   "player-pet-egg-returned": {"sound": "minecraft:entity.item.pickup", "volume": 0.8, "pitch": 1.0},
   "player-pet-egg-inventory-full": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
   "player-pet-egg-hatched": {"sound": "minecraft:entity.player.levelup", "volume": 1.0, "pitch": 1.2},
+  "player-pet-egg-failed": {"sound": "minecraft:entity.villager.no", "volume": 0.8, "pitch": 0.75},
   "player-pet-no-empty-slot": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
   "player-pet-put-slot-success": {"sound": "minecraft:entity.item.pickup", "volume": 0.8, "pitch": 1.0},
   "player-pet-slot-remove-full-inv": {"sound": "minecraft:entity.item.pickup", "volume": 0.8, "pitch": 1.0},
