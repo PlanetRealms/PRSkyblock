@@ -3,7 +3,7 @@
   "pattern": [
     "111111111",
     "100000001",
-    "111111111"
+    "111121111"
   ],
   "buttonMappings": {
     "1": {
@@ -12,6 +12,15 @@
         "display": ""
       },
       "actions": []
+    },
+    "2": {
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Back to Hatch Slots"
+      },
+      "actions": [
+        "COMMAND:pethatching <player>"
+      ]
     }
   },
   "items": {
@@ -49,13 +58,6 @@
           "<gray>Return it to your inventory.",
           "<red>This resets hatch progress!"
         ]
-      }
-    },
-    "back": {
-      "slot": 22,
-      "itemBuilder": {
-        "material": "ARROW",
-        "display": "<yellow>Back to Hatch Slots"
       }
     }
   }

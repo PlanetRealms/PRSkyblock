@@ -82,10 +82,6 @@ public class PetEggGUI extends ConfigChestGUI {
             event.setCancelled(true);
             this.returnEgg((Player) event.getWhoClicked());
         });
-        this.setButton(this.actionsPane, "back", new TagResolver[0], event -> {
-            event.setCancelled(true);
-            new PlayerPetEggSlotsGUI(this.player, event.getWhoClicked()).show(event.getWhoClicked());
-        });
     }
 
     private void claim(Player clicker) {
