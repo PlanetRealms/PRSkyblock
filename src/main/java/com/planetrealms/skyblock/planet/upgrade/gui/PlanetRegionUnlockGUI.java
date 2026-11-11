@@ -17,7 +17,6 @@ import com.planetrealms.skyblock.requirement.RequirementUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
 import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +31,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * compact interface and never shares this detail layout.
  */
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
-     private final UUID planetId;
+    private final UUID planetId;
     private final String regionId;
     private final @Nullable RemotePlanetData updatedPlanetData;
     private @Nullable StaticPane contentPane;
@@ -54,9 +53,9 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     }
 
     public PlanetRegionUnlockGUI(@NotNull PRPlayer player,
-                                  @NotNull UUID planetId,
-                                  @NotNull String regionId,
-                                  @Nullable RemotePlanetData updatedPlanetData) {
+                                 @NotNull UUID planetId,
+                                 @NotNull String regionId,
+                                 @Nullable RemotePlanetData updatedPlanetData) {
         super(guiName(planetId, regionId));
         this.planetId = planetId;
         this.regionId = regionId;
@@ -335,5 +334,4 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 this.items.get(itemName).itemBuilder().clone().addTagResolvers(tags).builder()
         ), Slot.fromIndex(slot));
     }
-
 }
