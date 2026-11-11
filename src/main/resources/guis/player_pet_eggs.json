@@ -58,7 +58,6 @@
         "lore": [
           "<gray>Slot: <white><slot>",
           "<gray>Time remaining: <gold><time>",
-          "<gray>Hatch chance: <green><chance>%",
           "<gray>Hatch bonus: <green>+<bonus>%",
           "",
           "<yellow>Click to view egg"
@@ -72,7 +71,6 @@
         "display": "<green><tier> Egg is Ready!",
         "lore": [
           "<gray>Slot: <white><slot>",
-          "<gray>Hatch chance: <green><chance>%",
           "<gray>Hatch bonus: <green>+<bonus>%",
           "",
           "<yellow>Click to claim your pet"
