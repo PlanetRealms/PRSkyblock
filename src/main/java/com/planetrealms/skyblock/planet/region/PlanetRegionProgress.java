@@ -125,7 +125,7 @@ public class PlanetRegionProgress {
 
     public static float totalProgress(PlanetRegionConfig region, RemotePlanetData data) {
         final List<Entry> entries = entries(region);
-        if (entries.isEmpty()) return 1f;
+        if (entries.isEmpty()) return 0f;
         final var context = new RemotePlanetRequirementContext(data);
         float sum = 0;
         for (final Entry entry : entries)
@@ -134,8 +134,12 @@ public class PlanetRegionProgress {
     }
 
     public static boolean isComplete(PlanetRegionConfig region, RemotePlanetData data) {
+        final List<Entry> entries = entries(region);
+        // Empty regions cannot generate an unlock point without player progress.
+        if (entries.isEmpty()) return false;
+
         final var context = new RemotePlanetRequirementContext(data);
-        for (final Entry entry : entries(region))
+        for (final Entry entry : entries)
             if (!isMet(region.id(), entry, data, context))
                 return false;
         return true;
