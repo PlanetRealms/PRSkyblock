@@ -40,6 +40,9 @@ permissions:
   pr.command.xpbottle:
     description: Allows the player to use the /xpbottle command.
     default: true
+  pr.admin.command.adminxpbottle:
+    description: Allows admins to grant custom XP bottles to players.
+    default: op
   pr.admin.command.feed:
     description: Allows the player to use the /feed command on other players.
     default: op

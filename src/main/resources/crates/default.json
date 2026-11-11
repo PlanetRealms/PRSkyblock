@@ -1,0 +1,180 @@
+{
+  "id": "default",
+  "displayName": "<gold><bold>Default Crate",
+  "gui": "crates/default",
+  "rewards": [
+    {
+      "id": "dirt",
+      "weight": 25,
+      "occurrenceWeight": 14,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "DIRT",
+        "display": "<gray>32 Dirt"
+      },
+      "actions": [
+        "GIVE_ITEM:DIRT:32"
+      ]
+    },
+    {
+      "id": "cobblestone",
+      "weight": 22,
+      "occurrenceWeight": 14,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "COBBLESTONE",
+        "display": "<gray>32 Cobblestone"
+      },
+      "actions": [
+        "GIVE_ITEM:COBBLESTONE:32"
+      ]
+    },
+    {
+      "id": "iron",
+      "weight": 12,
+      "occurrenceWeight": 12,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "IRON_INGOT",
+        "display": "<white>8 Iron Ingots"
+      },
+      "actions": [
+        "GIVE_ITEM:IRON_INGOT:8"
+      ]
+    },
+    {
+      "id": "diamonds",
+      "weight": 5,
+      "occurrenceWeight": 8,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "DIAMOND",
+        "display": "<aqua>3 Diamonds"
+      },
+      "actions": [
+        "GIVE_ITEM:DIAMOND:3"
+      ]
+    },
+    {
+      "id": "money_1000",
+      "weight": 18,
+      "occurrenceWeight": 16,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "GOLD_NUGGET",
+        "display": "<green>1,000 Money"
+      },
+      "actions": [
+        "COMMAND:adminplayer money add <player> 1000"
+      ]
+    },
+    {
+      "id": "money_5000",
+      "weight": 10,
+      "occurrenceWeight": 12,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "GOLD_INGOT",
+        "display": "<green>5,000 Money"
+      },
+      "actions": [
+        "COMMAND:adminplayer money add <player> 5000"
+      ]
+    },
+    {
+      "id": "money_25000",
+      "weight": 1,
+      "occurrenceWeight": 5,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "EMERALD",
+        "display": "<green><bold>25,000 Money"
+      },
+      "actions": [
+        "COMMAND:adminplayer money add <player> 25000"
+      ]
+    },
+    {
+      "id": "xp_bottle_250",
+      "weight": 10,
+      "occurrenceWeight": 12,
+      "guaranteed": false,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "EXPERIENCE_BOTTLE",
+        "display": "<yellow>250 XP Bottle"
+      },
+      "actions": [
+        "COMMAND:adminxpbottle give <player> 250"
+      ]
+    },
+    {
+      "id": "xp_bottle_1000",
+      "weight": 2,
+      "occurrenceWeight": 7,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "EXPERIENCE_BOTTLE",
+        "display": "<gold>1,000 XP Bottle"
+      },
+      "actions": [
+        "COMMAND:adminxpbottle give <player> 1000"
+      ]
+    },
+    {
+      "id": "enchanted_apple",
+      "weight": 1,
+      "occurrenceWeight": 5,
+      "guaranteed": true,
+      "uniqueUntilComplete": false,
+      "previewItem": {
+        "material": "ENCHANTED_GOLDEN_APPLE",
+        "display": "<light_purple>Enchanted Golden Apple"
+      },
+      "actions": [
+        "GIVE_ITEM:ENCHANTED_GOLDEN_APPLE:1"
+      ]
+    }
+  ],
+  "keyItem": {
+    "material": "TRIPWIRE_HOOK",
+    "display": "<gold><bold>Default Crate Key",
+    "lore": [
+      "<gray>Right-click the Default Crate."
+    ]
+  },
+  "modelId": "crate_default",
+  "locations": [
+    {
+      "worldName": "world",
+      "x": -20.5,
+      "y": 98,
+      "z": -24.5,
+      "yaw": 0,
+      "pitch": 0
+    }
+  ],
+  "interaction": {
+    "width": 1.75,
+    "height": 1.75
+  },
+  "shardsRequired": 15,
+  "hologram": {
+    "height": 2.25,
+    "lineSpacing": 0.25,
+    "lines": [
+      "<crate>",
+      "<gray>Shards: <gold><shards><gray>/<yellow><shards_required>",
+      "<yellow>Right-click to open"
+    ]
+  },
+  "sections": {}
+}

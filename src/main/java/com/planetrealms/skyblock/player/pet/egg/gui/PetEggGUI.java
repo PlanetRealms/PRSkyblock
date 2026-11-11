@@ -10,6 +10,8 @@ import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
@@ -59,6 +61,124 @@ public class PetEggGUI extends ConfigChestGUI {
         this.drawButtons();
         this.addPane(Slot.fromIndex(0), this.actionsPane);
     }
+        final boolean hatched = petEggInstance.isHatched();
+
+        if (hatched)
+            this.setButton(takePane, "hatched", new TagResolver[0], event -> {
+                event.setCancelled(true);
+                final Player clicker = (Player) event.getWhoClicked();
+                final UUID clickerId = clicker.getUniqueId();
+                if (!petEggInstance.tryBeginOpening()) return;
+
+                final PetImplTypeConfig rewardType;
+                try {
+                    rewardType = petEggInstance.getTier().rollPetType();
+                } catch (RuntimeException exception) {
+                    petEggInstance.resetOpening();
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PET,
+                            "Failed to select a pet reward for egg tier " + petEggInstance.getPetEgg().getTierId(),
+                            exception
+                    );
+                    clicker.sendMessage(ColorUtils.color("<red>Unable to hatch this egg. Please contact staff."));
+                    return;
+                }
+
+                PlayerPetFactory.getNewPet(rewardType, clickerId)
+                        .whenComplete((playerPet, throwable) -> taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                            if (throwable != null) {
+                                petEggInstance.resetOpening();
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PET,
+                                        "Failed to create a pet reward for egg tier " + petEggInstance.getPetEgg().getTierId(),
+                                        throwable
+                                );
+                                clicker.sendMessage(ColorUtils.color("<red>Unable to hatch this egg. Please try again."));
+                                return;
+                            }
+
+                            final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
+                            if (!clicker.isOnline() || !planetInstance.getSpawnedPetEggs().contains(petEggInstance)) {
+                                petEggInstance.resetOpening();
+                                return;
+                            }
+
+                            final ItemStack petItem = playerPet.getItem();
+                            if (!InvUtils.canFit(clicker.getInventory(), petItem)) {
+                                petEggInstance.resetOpening();
+                                clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
+                                sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                                return;
+                            }
+
+                            final PRPlayer prPlayer = playerManager.getFromCache(clickerId);
+                            if (prPlayer == null) {
+                                petEggInstance.resetOpening();
+                                DEBUG_LOGGER.error(
+                                        DebugSourceImpl.PLAYER_DATA,
+                                        clicker,
+                                        "Player data unavailable while collecting hatched pet"
+                                );
+                                return;
+                            }
+
+                            clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                            // Keep the egg persisted until all cracking stages finish.
+                            // The opening flag prevents other players from claiming or returning it.
+                            taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
+                                petEggInstance.delete();
+
+                                PlayerItemDelivery.deliver(prPlayer, List.of(petItem));
+
+                                clicker.sendMessage(ColorUtils.color(
+                                        PRMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
+                                        Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
+                                ));
+                                sounds.get("planet-pet-egg-pickup-success").play(clicker);
+                            }));
+                        })));
+            });
+        else this.setHatchingButton();
+
+        this.setButton(cancelPane, "take_out", new TagResolver[0], event -> {
+            event.setCancelled(true);
+            final Player clicker = (Player) event.getWhoClicked();
+            if (!petEggInstance.tryBeginOpening()) return;
+
+            // InventoryClickEvent is still being processed. Close it next tick, not in the listener.
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                if (!clicker.isOnline() || !petEggInstance.getPlanetInstance()
+                        .getSpawnedPetEggs()
+                        .contains(petEggInstance)) {
+                    petEggInstance.resetOpening();
+                    return;
+                }
+
+                final ItemStack itemStack = petEggInstance.getTier().item().getItemStack(1);
+                if (!InvUtils.canFit(clicker.getInventory(), itemStack)) {
+                    petEggInstance.resetOpening();
+                    clicker.sendMessage(ColorUtils.color(PRMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
+                    sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                    return;
+                }
+
+                final PRPlayer prPlayer = playerManager.getFromCache(clicker.getUniqueId());
+                if (prPlayer == null) {
+                    petEggInstance.resetOpening();
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_DATA,
+                            clicker,
+                            "Player data unavailable while returning pet egg"
+                    );
+                    return;
+                }
+
+                clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                petEggInstance.delete();
+                PlayerItemDelivery.deliver(prPlayer, List.of(itemStack));
+            }));
+        });
 
     private boolean isCurrentEgg() {
         return this.player.getSlottedEggs().get(this.slot) == this.egg;

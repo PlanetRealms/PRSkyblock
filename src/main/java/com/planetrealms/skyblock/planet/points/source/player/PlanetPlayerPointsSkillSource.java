@@ -37,7 +37,7 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
         final String source = context.getPlayerId().toString();
 
         final HashMap<String, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
-        counts.put(source, counts.getOrDefault(source, 0) + 1);
+        counts.put(source, counts.getOrDefault(source, 0) + context.getCount());
 
         final float pointsToAdd = context.getPoints();
 

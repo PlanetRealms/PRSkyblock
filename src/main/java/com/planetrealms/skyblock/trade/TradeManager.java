@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.economy.context.EconomyAction;
 import com.planetrealms.skyblock.economy.context.EconomyContext;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.skyblock.trade.remote.RemoteItemStack;
 import com.planetrealms.skyblock.trade.gui.PlayerTradeGUI;
 import com.planetrealms.toolkit.task.Tasks;
@@ -356,9 +357,15 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     }
 
     private void deliverItem(UUID playerId, ItemStack item) {
+        final PRPlayer cached = this.playerManager.getFromCache(playerId);
+        if (cached != null) {
+            PlayerItemDelivery.deliver(cached, List.of(item));
+            return;
+        }
+
         final Player player = Bukkit.getPlayer(playerId);
         if (player == null) {
-            this.storeUndeliveredItems(playerId, List.of(item.clone()));
+            this.storeUndeliveredItems(playerId, List.of(item));
             return;
         }
 
@@ -370,12 +377,6 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     /** A participant may have disconnected before the proxy's cancellation/settlement event arrives. */
     private void storeUndeliveredItems(UUID playerId, Collection<ItemStack> items) {
         final List<ItemStack> copies = items.stream().map(ItemStack::clone).toList();
-        final PRPlayer cached = this.playerManager.getFromCache(playerId);
-        if (cached != null) {
-            cached.addLostItems(copies);
-            return;
-        }
-
         taskScheduler.schedule(Tasks.async(INSTANCE, _ -> {
             final PRPlayer offline = this.playerManager.get(playerId, false);
             if (offline == null) {
@@ -386,7 +387,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                 return;
             }
 
-            offline.addLostItems(copies);
+            PlayerItemDelivery.storeLostItems(offline, copies);
             if (!this.playerManager.saveValue(offline))
                 DEBUG_LOGGER.error(
                     DebugSourceImpl.PLAYER_TRADE,

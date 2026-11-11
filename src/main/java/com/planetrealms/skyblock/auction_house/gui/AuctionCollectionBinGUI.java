@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.auction_house.config.AuctionHouseConfig;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
 import com.planetrealms.toolkit.builder.ItemBuilder;
 import com.planetrealms.toolkit.gui.pane.PaginatedMaskPane;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -142,7 +143,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
         }
 
         this.auctionHouseManager.claimExpiredItems(this.player.getPlayerId(), proxyItems.keySet())
-                .thenAccept(claimedIds -> {
+                .thenAccept(claimedIds -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {
                     final List<ItemStack> claimedItems = new ArrayList<>();
                     final List<UUID> failedIds = new ArrayList<>(unavailableIds);
 
@@ -160,29 +161,13 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                             failedIds.add(item.getAuctionId());
                     }
 
-                    this.deliverClaimedItems(player, claimedItems);
+                    PlayerItemDelivery.deliver(this.player, claimedItems);
                     if (notifySuccess && !claimedItems.isEmpty())
                         player.sendMessage(ColorUtils.color(PRMessages.AUCTION_ITEM_CLAIMED.get()));
 
                     if (!failedIds.isEmpty())
                         AuctionActionUnavailableHandler.handle(player);
-                });
-    }
-
-    /**
-     * If inventory changes while the RPC is in flight, store any leftovers in lost items.
-     */
-    private void deliverClaimedItems(@NotNull Player player, @NotNull List<ItemStack> items) {
-        if (items.isEmpty()) return;
-
-        if (!player.isOnline()) {
-            this.player.addLostItems(items);
-            return;
-        }
-
-        final var leftovers = player.getInventory().addItem(items.toArray(ItemStack[]::new));
-        if (!leftovers.isEmpty())
-            this.player.addLostItems(leftovers.values());
+                })));
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {

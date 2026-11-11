@@ -20,10 +20,13 @@
         "lore": [
           "<gray>Your planet has received the following points",
           "",
-          "<light_purple>Slaying: <white><entity_kills_points>",
+          "<light_purple>Hunting: <white><entity_kills_points>",
           "<yellow>Farming: <white><crops_farmed_points>",
           "<gold>Mining: <white><blocks_broken_points>",
           "<aqua>Fishing: <white><fish_caught_points>",
+          "<gold>Smelting: <white><items_smelted_points>",
+          "<green>Taming: <white><mobs_tamed_points>",
+          "<dark_green>Woodcutting: <white><logs_chopped_points>",
           "<green>Bonus: <white><bonus>",
           "",
           "<blue>Total: <white><points> points"

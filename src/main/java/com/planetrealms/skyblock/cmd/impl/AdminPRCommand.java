@@ -48,6 +48,8 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                             INSTANCE.getPlanetSettingsConfigManager().reload(true);
                             INSTANCE.getSounds().reload(true);
                             INSTANCE.getKitConfigManager().reload(true);
+                            INSTANCE.getCrateConfigManager().reload();
+                            INSTANCE.getCrateModelManager().respawn();
                             INSTANCE.getPlanetSpawnerTypeManager().reload();
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);

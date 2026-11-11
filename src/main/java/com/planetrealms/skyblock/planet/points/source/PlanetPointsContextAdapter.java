@@ -6,6 +6,9 @@ import com.planetrealms.skyblock.planet.points.source.impl.blocks_broken.BlocksB
 import com.planetrealms.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedContext;
 import com.planetrealms.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
 import com.planetrealms.skyblock.planet.points.source.impl.fish_caught.FishCaughtContext;
+import com.planetrealms.skyblock.planet.points.source.impl.items_smelted.ItemsSmeltedContext;
+import com.planetrealms.skyblock.planet.points.source.impl.logs_chopped.LogsChoppedContext;
+import com.planetrealms.skyblock.planet.points.source.impl.mobs_tamed.MobsTamedContext;
 import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsContext;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -37,6 +40,12 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
                         jsonObject.addProperty("entityType", entityKillsContext.getEntityType().name());
                 case FishCaughtContext fishCaughtContext ->
                         jsonObject.addProperty("fishType", fishCaughtContext.getFishType().name());
+                case ItemsSmeltedContext itemsSmeltedContext ->
+                        jsonObject.addProperty("material", itemsSmeltedContext.getMaterial().name());
+                case LogsChoppedContext logsChoppedContext ->
+                        jsonObject.addProperty("material", logsChoppedContext.getMaterial().name());
+                case MobsTamedContext mobsTamedContext ->
+                        jsonObject.addProperty("entityType", mobsTamedContext.getEntityType().name());
                 default -> {}
             }
         }
@@ -79,6 +88,24 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
                 final Material fishType = Material.getMaterial(jsonObject.get("fishType").getAsString());
 
                 yield new FishCaughtContext(points, amplifiedPoints, count, playerId, multiplier, fishType);
+            }
+            case "ITEMS_SMELTED" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
+                final Material material = Material.getMaterial(jsonObject.get("material").getAsString());
+
+                yield new ItemsSmeltedContext(points, amplifiedPoints, count, playerId, multiplier, material);
+            }
+            case "LOGS_CHOPPED" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
+                final Material material = Material.getMaterial(jsonObject.get("material").getAsString());
+
+                yield new LogsChoppedContext(points, amplifiedPoints, count, playerId, multiplier, material);
+            }
+            case "MOBS_TAMED" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
+                final EntityType entityType = EntityType.valueOf(jsonObject.get("entityType").getAsString());
+
+                yield new MobsTamedContext(points, amplifiedPoints, count, playerId, multiplier, entityType);
             }
             default -> throw new IllegalStateException("Unexpected value: " + contextType);
         };

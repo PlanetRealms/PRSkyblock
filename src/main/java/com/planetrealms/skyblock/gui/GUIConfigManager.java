@@ -3,7 +3,9 @@ package com.planetrealms.skyblock.gui;
 import com.google.gson.Gson;
 import com.planetrealms.commons.data.DataSavingManager;
 import com.planetrealms.commons.data.SavingDataFilesMapManager;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.crate.gui.CrateGUIConfig;
 import com.planetrealms.skyblock.planet.bin.PlanetBinGUIConfig;
 import com.planetrealms.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import com.planetrealms.skyblock.player.filter.gui.PlayerFilterGUIConfig;
@@ -19,8 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.stream.Stream;
+
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
 public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfig> {
     private static final Map<String, Class<? extends GUIConfig>> DEFAULT_FILES = Map.ofEntries(
@@ -45,6 +48,9 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("planet_points.json", GUIConfig.class),
             Map.entry("player_trade.json", PlayerTradeConfigGUI.class),
             Map.entry("kits.json", GUIConfig.class),
+            Map.entry("crates/pet.json", CrateGUIConfig.class),
+            Map.entry("crates/frostbound.json", CrateGUIConfig.class),
+            Map.entry("crates/default.json", CrateGUIConfig.class),
             Map.entry("planet_bin.json", PlanetBinGUIConfig.class),
             Map.entry("momentum_bag_preview.json", GUIConfig.class),
             Map.entry("player_filter.json", PlayerFilterGUIConfig.class),
@@ -86,7 +92,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         final File folder = this.getFile();
         final boolean folderMissing = !folder.exists();
         if (!folder.exists() && !folder.mkdirs()) {
-            this.getLogger().severe("Cannot create GUI folder: " + folder);
+            DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "Cannot create GUI folder: " + folder);
             return false;
         }
 
@@ -99,9 +105,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
         boolean success = true;
         try (Stream<Path> stream = Files.walk(folder.toPath())) {
             final List<Path> paths = stream
-                    .filter(path -> Files.isRegularFile(path)
-                            && path.getFileName().toString().endsWith(".json")
-                    )
+                    .filter(path -> Files.isRegularFile(path) && path.getFileName().toString().endsWith(".json"))
                     .sorted()
                     .toList();
 
@@ -110,20 +114,30 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
                         .toString().replace('\\', '/');
                 final String key = relative.substring(0, relative.length() - ".json".length());
                 try (FileReader reader = new FileReader(path.toFile())) {
-                    final GUIConfig config = this.getGson().fromJson(
-                            reader, this.getTypeFromFileName(relative));
-                    if (config == null)
+                    final GUIConfig parsed = this.getGson().fromJson(reader, this.getTypeFromFileName(relative));
+                    if (parsed == null)
                         throw new IllegalArgumentException("Empty GUI config: " + relative);
 
+                    final GUIConfig config = parsed instanceof CrateGUIConfig crateConfig
+                            ? crateConfig.immutableCopy()
+                            : parsed;
                     this.add(key, config);
                     this.getNameToFileMap().put(key, path.toFile());
                 } catch (Exception exception) {
                     success = false;
-                    this.getLogger().log(Level.SEVERE, "Failed to load GUI " + relative, exception);
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CONFIG,
+                            "Failed to load GUI " + relative,
+                            exception
+                    );
                 }
             }
         } catch (IOException exception) {
-            this.getLogger().log(Level.SEVERE, "Failed to list GUI files", exception);
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.CONFIG,
+                    "Failed to list GUI files",
+                    exception
+            );
             return false;
         }
         return success;
@@ -131,6 +145,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String path) {
-        return DEFAULT_FILES.getOrDefault(path, GUIConfig.class);
+        return path.startsWith("crates/")
+                ? CrateGUIConfig.class
+                : DEFAULT_FILES.getOrDefault(path, GUIConfig.class);
     }
 }

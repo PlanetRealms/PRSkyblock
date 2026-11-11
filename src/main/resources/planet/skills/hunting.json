@@ -1,0 +1,477 @@
+{
+  "skillType": "HUNTING",
+  "item": {
+    "material": "DIAMOND_SWORD",
+    "display": "<yellow><bold>Hunting"
+  },
+  "subtypeConfigs": {
+    "CHICKEN": {
+      "points": 1,
+      "item": {
+        "material": "FEATHER",
+        "display": "<yellow><bold>Chicken",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "COW": {
+      "points": 1,
+      "item": {
+        "material": "LEATHER",
+        "display": "<yellow><bold>Cow",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "PIG": {
+      "points": 3,
+      "item": {
+        "material": "PORKCHOP",
+        "display": "<yellow><bold>Pig",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "SKELETON": {
+      "points": 5,
+      "item": {
+        "material": "BONE",
+        "display": "<yellow><bold>Skeleton",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "SPIDER": {
+      "points": 7,
+      "item": {
+        "material": "SPIDER_EYE",
+        "display": "<yellow><bold>Spider",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "ZOMBIE": {
+      "points": 9,
+      "item": {
+        "material": "ROTTEN_FLESH",
+        "display": "<yellow><bold>Zombie",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "CAVE_SPIDER": {
+      "points": 11,
+      "item": {
+        "material": "CAVE_SPIDER_SPAWN_EGG",
+        "display": "<yellow><bold>Cave Spider",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "BLAZE": {
+      "points": 13,
+      "item": {
+        "material": "BLAZE_ROD",
+        "display": "<yellow><bold>Blaze",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "WITHER_SKELETON": {
+      "points": 15,
+      "item": {
+        "material": "COAL",
+        "display": "<yellow><bold>Wither Skeleton",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "BREEZE": {
+      "points": 17,
+      "item": {
+        "material": "BREEZE_ROD",
+        "display": "<yellow><bold>Breeze",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "GUARDIAN": {
+      "points": 19,
+      "item": {
+        "material": "PRISMARINE_SHARD",
+        "display": "<yellow><bold>Guardian",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    },
+    "GLOW_SQUID": {
+      "points": 21,
+      "item": {
+        "material": "GLOW_INK_SAC",
+        "display": "<yellow><bold>Glow Squid",
+        "lore": [
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "1": {
+          "points": 0,
+          "actions": []
+        },
+        "2": {
+          "points": 25,
+          "actions": []
+        },
+        "3": {
+          "points": 50,
+          "actions": []
+        },
+        "4": {
+          "points": 75,
+          "actions": []
+        },
+        "5": {
+          "points": 100,
+          "actions": []
+        },
+        "6": {
+          "points": 125,
+          "actions": []
+        }
+      }
+    }
+  }
+}
