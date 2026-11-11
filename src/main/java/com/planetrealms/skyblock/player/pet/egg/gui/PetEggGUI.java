@@ -88,7 +88,7 @@ public class PetEggGUI extends ConfigChestGUI {
         if (!this.isCurrentEgg() || !this.egg.isHatched() || !this.egg.tryBeginOpening()) return;
 
         if (!this.egg.isHatchSuccessful()) {
-            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
                 if (!this.player.getSlottedEggs().remove(this.slot, this.egg)) {
                     this.egg.resetOpening();
                     return;
@@ -128,7 +128,7 @@ public class PetEggGUI extends ConfigChestGUI {
 
         final UUID playerId = clicker.getUniqueId();
         PlayerPetFactory.getNewPet(rewardType, playerId).whenComplete((pet, throwable) ->
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
                     if (throwable != null) {
                         this.egg.resetOpening();
                         DEBUG_LOGGER.error(
@@ -173,7 +173,7 @@ public class PetEggGUI extends ConfigChestGUI {
 
     private void returnEgg(Player clicker) {
         if (!this.isCurrentEgg() || !this.egg.tryBeginOpening()) return;
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
             if (!clicker.isOnline() || !this.isCurrentEgg()) {
                 this.egg.resetOpening();
                 return;
