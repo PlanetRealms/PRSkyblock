@@ -2,13 +2,16 @@
 max-pet-slots: 10
 egg:
   # Each rarity has its own base hatching time, item and reward weights.
-  # Each egg item also has an individual 1-100% success chance, rolled
-  # when given by /adminpet egg give. Omitted chance means random per item.
+  # Each egg has an individual 1-100% success chance.
+  # chance-range: [min, max] (inclusive) controls random egg chances for that tier.
+  # /adminpet egg give rolls independently for each egg when chance is omitted.
+  # An explicit chance argument overrides the tier's range.
   # Hatching time is divided by the player's active egg hatch-speed booster
   # (personal + planet + global) when added to a hatch slot. Rewards use "pet_impl/pet_type".
   # Weights are relative; e.g. 90 common and 10 uncommon give a 90%/10% split.
   tiers:
     common:
+      chance-range: [75, 100]
       hatch-time: 30000 # milliseconds, before boosters
       rewards:
         alien/common: 100
@@ -22,6 +25,7 @@ egg:
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
     uncommon:
+      chance-range: [60, 90]
       hatch-time: 60000 # milliseconds, before boosters
       rewards:
         alien/uncommon: 100
@@ -35,6 +39,7 @@ egg:
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
     rare:
+      chance-range: [45, 80]
       hatch-time: 120000 # milliseconds, before boosters
       rewards:
         alien/rare: 100
@@ -48,6 +53,7 @@ egg:
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
     epic:
+      chance-range: [30, 70]
       hatch-time: 300000 # milliseconds, before boosters
       rewards:
         alien/epic: 100
@@ -61,6 +67,7 @@ egg:
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
     exotic:
+      chance-range: [20, 60]
       hatch-time: 600000 # milliseconds, before boosters
       rewards:
         alien/exotic: 100
@@ -74,6 +81,7 @@ egg:
           - "<gray>Put this egg in a hatch slot"
           - "<gray>at the Pet Hatching NPC"
     demon:
+      chance-range: [10, 50]
       hatch-time: 1200000 # milliseconds, before boosters
       rewards:
         alien/demon: 100

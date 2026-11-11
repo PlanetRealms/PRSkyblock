@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import java.io.File;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @NotNullByDefault
@@ -33,6 +34,13 @@ public class PetConfig extends ConfigPropertyClass {
                 final ConfigurationSection tierSection = tiersSection.getConfigurationSection(tierId);
                 final ConfigurationSection itemSection = tierSection.getConfigurationSection("item");
                 final ConfigurationSection rewardsSection = tierSection.getConfigurationSection("rewards");
+                final List<Integer> chanceRange = tierSection.getIntegerList("chance-range");
+                final int minChance = chanceRange.isEmpty() ? 1 : chanceRange.getFirst();
+                final int maxChance = chanceRange.isEmpty() ? 100 : chanceRange.getLast();
+                if ((!chanceRange.isEmpty() && chanceRange.size() != 2)
+                        || minChance < 1 || maxChance > 100 || minChance > maxChance)
+                    throw new IllegalArgumentException("Invalid pet egg chance range for tier: " + tierId);
+
                 final Map<String, Double> rewards = new LinkedHashMap<>();
                 for (String rewardId : rewardsSection.getKeys(false))
                     rewards.put(rewardId, rewardsSection.getDouble(rewardId));
@@ -41,6 +49,8 @@ public class PetConfig extends ConfigPropertyClass {
                         tierId,
                         rewards,
                         tierSection.getLong("hatch-time"),
+                        minChance,
+                        maxChance,
                         BehaviourItem.builder(
                                         "pet_egg_" + tierId,
                                         new ConfigItemBuilder(itemSection)

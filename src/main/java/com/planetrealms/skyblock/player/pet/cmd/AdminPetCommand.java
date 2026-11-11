@@ -29,7 +29,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -88,7 +87,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                         eggs.add(tier.getItemStack(amount, chance));
                                     else {
                                         for (int i = 0; i < amount; i++) {
-                                            final int randomChance = ThreadLocalRandom.current().nextInt(1, 101);
+                                            final int randomChance = tier.rollChance();
                                             eggs.add(tier.getItemStack(1, randomChance));
                                         }
                                     }
@@ -97,7 +96,9 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     sender.sendMessage(ColorUtils.color(
                                             "<green>Gave " + amount + " " + tier.id() + " Pet Egg(s) to "
                                                     + player.getName() + " with "
-                                                    + (chance == null ? "random chances." : chance + "% hatch chance.")
+                                                    + (chance == null
+                                                            ? "random " + tier.minChance() + "-" + tier.maxChance() + "% hatch chances."
+                                                            : chance + "% hatch chance.")
                                     ));
                                 })
                 )

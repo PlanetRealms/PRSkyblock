@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -17,10 +18,16 @@ public record PetEggTier(
         String id,
         Map<String, Double> rewards,
         long hatchTime,
+        int minChance,
+        int maxChance,
         BehaviourItem item
 ) {
     public String displayName() {
         return Character.toUpperCase(this.id.charAt(0)) + this.id.substring(1);
+    }
+
+    public int rollChance() {
+        return ThreadLocalRandom.current().nextInt(this.minChance, this.maxChance + 1);
     }
 
     public ItemStack getItemStack(int amount, int chance) {
