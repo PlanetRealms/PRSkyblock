@@ -170,6 +170,17 @@
           "<gray>Available: <aqua><unlock_points>"
         ]
       }
+    },
+    "back_to_map": {
+      "slot": 47,
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<aqua><bold>Territory Map",
+        "lore": [
+          "<gray>Choose where to expand next.",
+          "<yellow>Click to return to the map"
+        ]
+      }
     }
   }
 }

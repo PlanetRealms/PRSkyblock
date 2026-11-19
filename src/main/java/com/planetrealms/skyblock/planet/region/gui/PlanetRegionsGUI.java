@@ -18,12 +18,16 @@ import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -32,8 +36,9 @@ import java.util.UUID;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
- * Progression map: the starting region is centered, and successors extend
- * outward. Additional regions paginate instead of overflowing the inventory.
+ * Region territory overview: arrange region icons by their actual X/Z centroids,
+ * so players can freely choose an adjacent border instead of following a tree.
+ * More regions paginate if the available map slots are exhausted.
  */
 public final class PlanetRegionsGUI extends ConfigChestGUI {
     private final PRPlayer player;
@@ -74,6 +79,8 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
         page = Math.clamp(page, 0, pages - 1);
 
         final int first = page * slots.size();
+        final Map<String, Integer> mapPositions = geographicPositions(
+                config, regions.subList(first, Math.min(first + slots.size(), regions.size())), slots);
 
         for (int i = first; i < Math.min(first + slots.size(), regions.size()); i++) {
             final String id = regions.get(i);
@@ -91,10 +98,16 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     case COMPLETE -> "region_complete";
                 };
                 case AVAILABLE -> !PlanetRegionUnlockRequirements.hasPoints(region, data)
-                        ? "region_no_point"
+                        ? PlanetRegionUnlockRequirements.bankCost(region) > 0
+                            && this.items.containsKey("region_no_point_bank")
+                            ? "region_no_point_bank" : "region_no_point"
                         : PlanetRegionUnlockRequirements.areMet(region, data)
-                        ? "region_available"
-                        : "region_requirements_unmet";
+                        ? PlanetRegionUnlockRequirements.bankCost(region) > 0
+                            && this.items.containsKey("region_available_bank")
+                            ? "region_available_bank" : "region_available"
+                        : PlanetRegionUnlockRequirements.bankCost(region) > 0
+                            && this.items.containsKey("region_requirements_unmet_bank")
+                            ? "region_requirements_unmet_bank" : "region_requirements_unmet";
                 case LOCKED -> "region_locked";
             };
 
@@ -124,26 +137,10 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                                     .builder(),
                             event -> {
                                 event.setCancelled(true);
-                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-                                    final RemotePlanetData current = this.getPlanetData();
-                                    final Set<String> owned = current.getUnlockedRegions();
-                                    if (owned.contains(id)) {
-                                        new PlanetRegionUnlockGUI(player, planetId, id).show(event.getWhoClicked());
-                                        return;
-                                    }
-
-                                    final PlanetRegionConfig target = current.getPlanetConfig()
-                                            .regionsConfig().getRegions().get(id);
-                                    if (target == null
-                                            || !current.getPlanetConfig().regionsConfig().canUnlock(owned, id)
-                                            || !PlanetRegionUnlockRequirements.hasPoints(target, current))
-                                        return;
-
-                                    new PlanetRegionConfirmUnlockGUI(player, planetId, id).show(event.getWhoClicked());
-                                }));
+                                this.openRegion(id, event.getWhoClicked());
                             }
                     ),
-                    Slot.fromIndex(slots.get(i - first))
+                    Slot.fromIndex(mapPositions.get(id))
             );
         }
 
@@ -158,7 +155,98 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                 this.updateDefaults();
             });
 
+        // Convenient shortcut while standing on this planet. Visitors/players
+        // viewing their own map from another world get a harmless hint instead.
+        final Player viewer = this.player.getOnlinePlayer();
+        final var instance = viewer == null ? null
+                : INSTANCE.getPlanetManager().getInstanceFromWorld(viewer.getWorld().getName());
+        final PlanetRegionConfig current = instance == null
+                || !instance.getPlanetId().equals(planetId)
+                || !instance.getWorldInstance().getBukkitWorld().equals(viewer.getWorld())
+                ? null
+                : config.regionAt(viewer.getLocation().getBlockX(), viewer.getLocation().getBlockZ());
+        if (current != null && unlocked.contains(current.id()) && this.items.containsKey("current_region")) {
+            this.setButton(contentPane, "current_region",
+                    new TagResolver[]{Placeholder.component("region", current.displayName())},
+                    event -> {
+                        event.setCancelled(true);
+                        this.openRegion(current.id(), event.getWhoClicked());
+                    });
+        } else if (this.items.containsKey("current_region_unavailable")) {
+            this.setButton(contentPane, "current_region_unavailable", new TagResolver[0],
+                    event -> event.setCancelled(true));
+        }
+
         this.addPane(Slot.fromIndex(0), contentPane);
+    }
+
+    private void openRegion(String id, HumanEntity viewer) {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
+            if (!(viewer instanceof Player online) || !online.isOnline()) return;
+            final RemotePlanetData data = this.getPlanetData();
+            final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
+            final PlanetRegionConfig region = config.getRegions().get(id);
+            if (region == null) return;
+            if (data.getUnlockedRegions().contains(id)) {
+                new PlanetRegionUnlockGUI(player, planetId, id).show(viewer);
+            } else if (config.canUnlock(data.getUnlockedRegions(), id)) {
+                // Even if the player cannot yet afford it, show the missing costs
+                // instead of letting the click silently do nothing.
+                new PlanetRegionConfirmUnlockGUI(player, planetId, id).show(viewer);
+            } else {
+                new PlanetRegionUnlockGUI(player, planetId, id).show(viewer);
+            }
+        }));
+    }
+
+    /**
+     * Place region icons geographically in the free inventory slots. Each
+     * icon is assigned the nearest unoccupied slot to its real centroid, which
+     * preserves directional relationships without forcing a quest tree.
+     * A 7x4 inventory is necessarily an approximate representation.
+     */
+    private static Map<String, Integer> geographicPositions(
+            PlanetRegionsConfig config, List<String> displayed, List<Integer> slots) {
+        final Map<String, PlanetRegionsConfig.RegionCenter> centers = config.getRegionCenters();
+        double minX = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
+        for (final var center : centers.values()) {
+            minX = Math.min(minX, center.x());
+            maxX = Math.max(maxX, center.x());
+            minZ = Math.min(minZ, center.z());
+            maxZ = Math.max(maxZ, center.z());
+        }
+
+        final int minCol = slots.stream().mapToInt(slot -> slot % 9).min().orElse(1);
+        final int maxCol = slots.stream().mapToInt(slot -> slot % 9).max().orElse(7);
+        final int minRow = slots.stream().mapToInt(slot -> slot / 9).min().orElse(1);
+        final int maxRow = slots.stream().mapToInt(slot -> slot / 9).max().orElse(4);
+        final double width = Math.max(1.0, maxX - minX);
+        final double height = Math.max(1.0, maxZ - minZ);
+        final Map<String, Integer> assigned = new HashMap<>();
+        final Set<Integer> occupied = new HashSet<>();
+
+        for (final String id : displayed) {
+            final PlanetRegionsConfig.RegionCenter center = centers.get(id);
+            final double x = minCol + (center.x() - minX) / width * (maxCol - minCol);
+            final double z = minRow + (center.z() - minZ) / height * (maxRow - minRow);
+            int closest = -1;
+            double distance = Double.POSITIVE_INFINITY;
+            for (final int slot : slots) {
+                if (occupied.contains(slot)) continue;
+                final double dx = slot % 9 - x, dz = slot / 9 - z;
+                final double candidate = dx * dx + dz * dz;
+                if (candidate < distance) {
+                    distance = candidate;
+                    closest = slot;
+                }
+            }
+            if (closest < 0)
+                throw new IllegalStateException("Region map has no free slot for " + id);
+            occupied.add(closest);
+            assigned.put(id, closest);
+        }
+        return assigned;
     }
 
     /**

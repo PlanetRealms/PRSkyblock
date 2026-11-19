@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.planet.region.gui.PlanetRegionsGUI;
 import com.planetrealms.skyblock.planet.region.listener.PlanetRegionTrackingListener;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -87,7 +88,8 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         for (final String name : List.of(
                 "status_unlocked", "status_main_complete", "status_complete",
                 "status_available", "status_locked", "previous_page", "next_page",
-                "unlock_available", "unlock_locked", "unlock_complete", "unlock_progress"
+                "unlock_available", "unlock_locked", "unlock_complete", "unlock_progress",
+                "back_to_map"
         )) {
             final var configItem = this.items.get(name);
             if (configItem != null)
@@ -231,6 +233,12 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 : "unlock_progress"
                 : "unlock_locked";
         this.setButton(this.contentPane, progressButton, resolvers, event -> event.setCancelled(true));
+
+        if (this.items.containsKey("back_to_map"))
+            this.setButton(this.contentPane, "back_to_map", resolvers, event -> {
+                event.setCancelled(true);
+                new PlanetRegionsGUI(this.player, this.planetId).show(event.getWhoClicked());
+            });
 
         this.addPane(Slot.fromIndex(0), this.contentPane);
     }

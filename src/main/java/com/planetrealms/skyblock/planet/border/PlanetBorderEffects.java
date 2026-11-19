@@ -50,7 +50,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Packet-only border panels shared between nearby viewers, plus per-viewer
- * region labels. Only members with points receive a Bukkit Interaction to confirm an unlock.
+ * region labels. Members receive an Interaction even when costs are unmet,
+ * so clicking a blocked border can explain how to unlock it.
  * Collision is updated independently. Immutable render indexes and detached
  * panel construction are prepared asynchronously, while viewer bookkeeping,
  * packets, and real Bukkit Interaction entities remain on the main thread.
@@ -678,10 +679,9 @@ public final class PlanetBorderEffects implements Listener {
                 continue;
             }
 
-            final var region = entry.getValue().region;
-            final var planetData = this.planet.getPlanetData();
-            final boolean actionable = member && PlanetRegionUnlockRequirements.canAfford(
-                    region, planetData.getRegionUnlockPoints(), planetData.getBankBalance());
+            // A blocked member border should still be clickable: the confirm
+            // screen explains missing costs and disables its unlock button.
+            final boolean actionable = member;
             RegionMarker marker = current;
             if (marker != null && (marker.member != member || marker.actionable != actionable)) {
                 this.removeMarker(viewer, id);
@@ -810,8 +810,6 @@ public final class PlanetBorderEffects implements Listener {
             final PlanetRegionConfig region = data.getPlanetConfig()
                     .regionsConfig().getRegions().get(entry.getKey());
             if (region == null
-                    || !PlanetRegionUnlockRequirements.canAfford(
-                            region, data.getRegionUnlockPoints(), data.getBankBalance())
                     || !data.getPlanetConfig().regionsConfig().canUnlock(
                             data.getUnlockedRegions(), entry.getKey()))
                 return;

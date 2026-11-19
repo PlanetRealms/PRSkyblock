@@ -20,12 +20,68 @@
         "lore": [
           "<gray>Region: <yellow><region>",
           "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<green>Ready to expand your planet"
+        ]
+      }
+    },
+    "status_blocked": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red><bold>Cannot unlock yet",
+        "lore": [
+          "<gray>Region: <yellow><region>",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<yellow>Complete objectives in owned regions",
+          "<yellow>to earn another unlock point"
+        ]
+      }
+    },
+    "confirm": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "LIME_CONCRETE",
+        "display": "<green><bold>Confirm unlock",
+        "lore": [
+          "<gray>Spend <yellow><points_cost> <gray>unlock point(s)",
+          "<yellow>Click to expand your territory"
+        ]
+      }
+    },
+    "confirm_blocked": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "GRAY_CONCRETE",
+        "display": "<red><bold>Requirements not met",
+        "lore": [
+          "<red>You need more unlock points to expand"
+        ]
+      }
+    },
+    "cancel": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "RED_CONCRETE",
+        "display": "<red><bold>Cancel",
+        "lore": [
+          "<gray>Leave without spending anything"
+        ]
+      }
+    },
+    "status_ready_bank": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<green><bold>Unlock requirements met",
+        "lore": [
+          "<gray>Region: <yellow><region>",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
           "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
           "<green>Both costs are charged when you confirm"
         ]
       }
     },
-    "status_blocked": {
+    "status_blocked_bank": {
       "slot": 11,
       "itemBuilder": {
         "material": "BARRIER",
@@ -38,7 +94,7 @@
         ]
       }
     },
-    "confirm": {
+    "confirm_bank": {
       "slot": 13,
       "itemBuilder": {
         "material": "LIME_CONCRETE",
@@ -49,23 +105,13 @@
         ]
       }
     },
-    "confirm_blocked": {
+    "confirm_blocked_bank": {
       "slot": 13,
       "itemBuilder": {
         "material": "GRAY_CONCRETE",
         "display": "<red><bold>Requirements not met",
         "lore": [
           "<gray>Not enough points or planet bank balance"
-        ]
-      }
-    },
-    "cancel": {
-      "slot": 15,
-      "itemBuilder": {
-        "material": "RED_CONCRETE",
-        "display": "<red><bold>Cancel",
-        "lore": [
-          "<gray>Leave without spending anything"
         ]
       }
     }

@@ -1,5 +1,5 @@
 {
-  "title": "<gold><bold>Planet Regions",
+  "title": "<gold><bold>Planet Territory Map",
   "pattern": [
     "111111111",
     "100000001",
@@ -85,10 +85,9 @@
         "material": "EMERALD",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Ready to expand",
+          "<green>Adjacent territory — ready to expand",
           "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<gray>Bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
-          "<yellow>Click to confirm unlock"
+          "<yellow>Click to confirm expansion"
         ]
       }
     },
@@ -98,8 +97,9 @@
         "material": "RED_STAINED_GLASS_PANE",
         "display": "<red><bold><region>",
         "lore": [
-          "<red>Not connected to an unlocked region",
-          "<gray>Unlock an adjacent region first"
+          "<red>Not adjacent to owned territory",
+          "<gray>Unlock a neighboring region first",
+          "<yellow>Click for more information"
         ]
       }
     },
@@ -109,10 +109,9 @@
         "material": "YELLOW_STAINED_GLASS_PANE",
         "display": "<yellow><bold><region>",
         "lore": [
-          "<red>Not enough unlock points",
-          "<gray>Required: <yellow><points_cost> <gray>| Available: <aqua><unlock_points>",
-          "<gray>Finish unlocked region objectives",
-          "<gray>to earn more points"
+          "<red>Earn another unlock point first",
+          "<gray>Points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<yellow>Click to see what you still need"
         ]
       }
     },
@@ -122,10 +121,70 @@
         "material": "ORANGE_STAINED_GLASS_PANE",
         "display": "<gold><bold><region>",
         "lore": [
-          "<yellow>More unlock requirements needed",
+          "<yellow>Requirements not yet met",
+          "<gray>Points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<yellow>Click to see what you still need"
+        ]
+      }
+    },
+    "current_region": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<aqua><bold>Current Region: <region>",
+        "lore": [
+          "<gray>You're standing in this region.",
+          "<yellow>Click to view its objectives"
+        ]
+      }
+    },
+    "current_region_unavailable": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "RECOVERY_COMPASS",
+        "display": "<gray><bold>Current Region",
+        "lore": [
+          "<gray>Visit your planet to use",
+          "<gray>this location shortcut."
+        ]
+      }
+    },
+    "region_available_bank": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>Adjacent territory — ready to expand",
+          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>Bank cost: <gold><bank_cost>",
+          "<yellow>Click to confirm expansion"
+        ]
+      }
+    },
+    "region_requirements_unmet_bank": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Some expansion costs are missing",
           "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
           "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
-          "<yellow>Click to review requirements"
+          "<yellow>Click to view missing requirements"
+        ]
+      }
+    },
+    "region_no_point_bank": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "YELLOW_STAINED_GLASS_PANE",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<red>Earn another unlock point first",
+          "<gray>Points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>Bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
+          "<yellow>Click to see what you still need"
         ]
       }
     }
