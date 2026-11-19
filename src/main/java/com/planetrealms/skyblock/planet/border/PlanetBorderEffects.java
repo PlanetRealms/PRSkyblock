@@ -679,8 +679,6 @@ public final class PlanetBorderEffects implements Listener {
                 continue;
             }
 
-            final var region = entry.getValue().region;
-            final var planetData = this.planet.getPlanetData();
             // A blocked member border should still be clickable: the confirm
             // screen explains missing costs and disables its unlock button.
             final boolean actionable = member;
