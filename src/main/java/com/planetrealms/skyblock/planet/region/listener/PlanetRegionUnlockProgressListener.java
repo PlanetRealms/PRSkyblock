@@ -2,10 +2,11 @@ package com.planetrealms.skyblock.planet.region.listener;
 
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRListener;
+import com.planetrealms.skyblock.actions.context.RemotePlanetActionContext;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.event.PlanetShutdownEvent;
-import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
+import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.PlanetRegionRequirement;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
@@ -25,14 +26,13 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 /**
- * Awards completed region progress once and announces milestone progress on owned regions.
+ * Observes requirement milestones for owned regions. State is transient and
+ * seeded on the first observation to avoid replaying old progress on restart.
  */
 @PRListener
 public class PlanetRegionUnlockProgressListener implements Listener {
 
-    // Only the most recently observed milestone levels need caching. This is a
-    // transient notification cache, not the source of truth for GUI progress.
-    private final Map<UUID, Map<String, float[]>> progressByPlanet = new HashMap<>();
+    private final Map<UUID, Map<String, Map<String, Float>>> progressByPlanet = new HashMap<>();
 
     @EventHandler
     public void onUpdate(PlanetDataUpdateEvent event) {
@@ -42,7 +42,6 @@ public class PlanetRegionUnlockProgressListener implements Listener {
             ));
             return;
         }
-
         this.update(event.getPlanetData());
     }
 
@@ -52,67 +51,89 @@ public class PlanetRegionUnlockProgressListener implements Listener {
     }
 
     private void update(PlanetData data) {
+        // Capture progress before awarding. Once rewarded, isMet() reports every
+        // requirement complete; comparing only after refresh misses the 100% crossing.
+        final RemotePlanetData before = RemotePlanetData.of(data);
         data.refreshRegionProgress();
-        final var config = data.getPlanetConfig().regionsConfig();
-        final var saved = data.getUnlockedRegions();
+        final RemotePlanetData after = RemotePlanetData.of(data);
         final UUID planetId = data.getPlanetId();
+        final var config = data.getPlanetConfig().regionsConfig();
+        final Map<String, Map<String, Float>> tracked =
+                progressByPlanet.computeIfAbsent(planetId, _ -> new HashMap<>());
+        final Set<String> active = new HashSet<>(data.getUnlockedRegions());
+        tracked.keySet().removeIf(id -> !active.contains(id));
 
-        final Map<String, float[]> tracked = progressByPlanet.computeIfAbsent(planetId, _ -> new HashMap<>());
+        final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(before);
+        for (final String regionId : active) {
+            final var region = config.getRegions().get(regionId);
+            if (region == null) continue;
+            final var entries = PlanetRegionProgress.entries(region);
+            if (entries.isEmpty()) continue;
 
-        final Set<String> activeRegions = new HashSet<>(saved);
-        activeRegions.removeAll(data.getRewardedRegions());
-        tracked.keySet().removeIf(id -> !activeRegions.contains(id));
-
-        final var context = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
-
-        for (final var entry : config.getRegions().entrySet()) {
-            final String regionId = entry.getKey();
-            if (!activeRegions.contains(regionId)) continue;
-
-            final PlanetRegionConfig region = entry.getValue();
-            if (region.progressRequirements().length == 0) continue;
-
-            final int requirementCount = region.requirements().size();
-            float[] previous = tracked.get(regionId);
-            final boolean firstObservation = previous == null || previous.length != requirementCount;
-
-            if (firstObservation) {
-                previous = new float[requirementCount];
-                tracked.put(regionId, previous);
-            }
-
+            final Map<String, Float> previous = tracked.computeIfAbsent(regionId, _ -> new HashMap<>());
+            final boolean newlyRewarded = !before.getRewardedRegions().contains(regionId)
+                    && after.getRewardedRegions().contains(regionId);
             for (final int index : region.progressRequirements()) {
-                final PlanetRegionRequirement requirement = region.requirements().get(index - 1);
-                if (requirement.thresholdMessage().isBlank()) continue;
+                final var entry = entries.get(index - 1);
+                final PlanetRegionRequirement requirement = entry.requirement();
+                if (requirement.thresholdMessage().isBlank() && requirement.progressActions().isEmpty())
+                    continue;
 
-                final float progress = Math.clamp(requirement.requirement().getProgress(context) * 100f, 0f, 100f);
+                final String key = PlanetRegionProgress.challengeKey(regionId, entry)
+                        + ":" + PlanetRegionProgress.currentPeriod(entry.period());
+                final float progress = newlyRewarded
+                        ? 100f
+                        : Math.clamp(PlanetRegionProgress.progress(regionId, entry, before, context) * 100f, 0f, 100f);
+                final Float oldProgress = previous.put(key, progress);
+                // The first observation is a baseline, never a notification.
+                if (oldProgress == null || progress <= oldProgress) continue;
 
-                float reached = -1;
                 for (final float threshold : region.progressIntervals()) {
-                    if (previous[index - 1] < threshold && progress >= threshold) {
-                        reached = Math.max(reached, threshold);
+                    if (oldProgress >= threshold || progress < threshold) continue;
+                    final Map<String, String> placeholders = Map.of(
+                            "<threshold>", Float.toString(threshold).replaceAll("\\.0$", ""),
+                            "<region_id>", regionId,
+                            "<requirement_index>", Integer.toString(index),
+                            "<progress>", Float.toString(progress).replaceAll("\\.0$", "")
+                    );
+                    if (!requirement.progressActions().isEmpty()) {
+                        for (final UUID memberId : data.getMembersUUIDs(true)) {
+                            final var member = Bukkit.getPlayer(memberId);
+                            if (member == null || !member.isOnline()) continue;
+                            final var prPlayer = INSTANCE.getPlayerManager().getFromCache(memberId);
+                            if (prPlayer == null) continue;
+                            INSTANCE.getCustomActionManager().runActionAsync(
+                                    new RemotePlanetActionContext(prPlayer, after),
+                                    requirement.progressActions(),
+                                    new HashMap<>(placeholders),
+                                    false
+                            );
+                        }
+                    } else if (!requirement.thresholdMessage().isBlank()) {
+                        notifyAllOnlineMembers(
+                                data.getMembersUUIDs(true),
+                                null,
+                                ColorUtils.color(
+                                        requirement.thresholdMessage(),
+                                        Placeholder.parsed("threshold", placeholders.get("<threshold>")),
+                                        Placeholder.component("region", region.displayName())
+                                ),
+                                INSTANCE.getSounds().get("planet-level-threshold-reached")
+                        );
                     }
                 }
-
-                // Do not repeat past thresholds when the server first observes
-                // an already-progressed region (e.g. after restart or config shape change).
-                if (!firstObservation && reached >= 0) {
-                    notifyAllOnlineMembers(
-                            data.getMembersUUIDs(true),
-                            null,
-                            ColorUtils.color(
-                                    requirement.thresholdMessage(),
-                                    Placeholder.parsed("threshold", Integer.toString((int) reached))
-                            ),
-                            INSTANCE.getSounds().get("planet-level-threshold-reached")
-                    );
-                }
-
-                previous[index - 1] = progress;
             }
+            // Remove obsolete period entries; a daily reset should establish a
+            // fresh baseline rather than compare against yesterday's 100%.
+            final Set<String> keys = new HashSet<>();
+            for (final int index : region.progressRequirements()) {
+                final var entry = entries.get(index - 1);
+                keys.add(PlanetRegionProgress.challengeKey(regionId, entry)
+                        + ":" + PlanetRegionProgress.currentPeriod(entry.period()));
+            }
+            previous.keySet().retainAll(keys);
         }
 
-        if (tracked.isEmpty()) 
-            progressByPlanet.remove(planetId);
+        if (tracked.isEmpty()) progressByPlanet.remove(planetId);
     }
 }
