@@ -30,6 +30,7 @@ public final class PlanetRegionsConfig {
     private final String netherRegion;
     private final Map<String, PlanetRegionConfig> regions;
     private final Map<String, Map<String, List<BorderContact>>> borderContacts;
+    private final Map<String, RegionCenter> regionCenters;
     
     @Unmodifiable
     private final @UnknownNullability Map<Material, String> unlockedMaterials;
@@ -41,6 +42,7 @@ public final class PlanetRegionsConfig {
         this.netherRegion = netherRegion;
         this.regions = Map.copyOf(regions);
         this.borderContacts = this.validate();
+        this.regionCenters = computeRegionCenters(this.regions);
 
         this.unlockedMaterials = this.regions.values().stream()
                 .flatMap(region -> region.unlockedMaterials().stream()
@@ -140,6 +142,28 @@ public final class PlanetRegionsConfig {
                 return region;
         }
         return null;
+    }
+
+    public record RegionCenter(double x, double z) {
+    }
+
+    /**
+     * Compute centroids once when the planet template loads. The territory
+     * inventory can then redraw without walking every region column.
+     */
+    private static Map<String, RegionCenter> computeRegionCenters(Map<String, PlanetRegionConfig> regions) {
+        final Map<String, RegionCenter> centers = new HashMap<>();
+        for (final PlanetRegionConfig region : regions.values()) {
+            long sumX = 0, sumZ = 0;
+            int count = 0;
+            for (final long column : region.border().getCells()) {
+                sumX += PlanetBorder.x(column);
+                sumZ += PlanetBorder.z(column);
+                count++;
+            }
+            centers.put(region.id(), new RegionCenter((double) sumX / count, (double) sumZ / count));
+        }
+        return Map.copyOf(centers);
     }
 
     public List<BorderContact> getBorderContacts(String from, String to) {
