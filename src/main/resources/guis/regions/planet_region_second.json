@@ -23,7 +23,8 @@
         "lore": [
           "<gray>Type: <aqua><requirement_period>",
           "<gray>Progress: <yellow><requirement_progress_text>",
-          "<green>Completed"
+          "<green>Completed",
+          "<tracking_status>"
         ]
       }
     },
@@ -35,7 +36,8 @@
         "lore": [
           "<gray>Type: <aqua><requirement_period>",
           "<gray>Progress: <yellow><requirement_progress_text>",
-          "<red>Not completed"
+          "<red>Not completed",
+          "<tracking_status>"
         ]
       }
     },
@@ -155,7 +157,8 @@
           "",
           "<gray>Type: <aqua><requirement_period>",
           "<gray>Progress: <yellow><requirement_progress_text>",
-          "<requirement_status>"
+          "<requirement_status>",
+          "<tracking_status>"
         ]
       }
     },
@@ -169,7 +172,8 @@
           "",
           "<gray>Type: <aqua><requirement_period>",
           "<gray>Progress: <yellow><requirement_progress_text>",
-          "<requirement_status>"
+          "<requirement_status>",
+          "<tracking_status>"
         ]
       }
     },
@@ -183,7 +187,8 @@
           "<gray>Required: <yellow>$<requirement_target>",
           "",
           "<gray>Funding progress: <yellow><requirement_progress_text>",
-          "<requirement_status>"
+          "<requirement_status>",
+          "<tracking_status>"
         ]
       }
     },
