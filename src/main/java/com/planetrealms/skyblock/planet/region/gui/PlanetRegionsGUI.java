@@ -98,10 +98,16 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     case COMPLETE -> "region_complete";
                 };
                 case AVAILABLE -> !PlanetRegionUnlockRequirements.hasPoints(region, data)
-                        ? "region_no_point"
+                        ? PlanetRegionUnlockRequirements.bankCost(region) > 0
+                            && this.items.containsKey("region_no_point_bank")
+                            ? "region_no_point_bank" : "region_no_point"
                         : PlanetRegionUnlockRequirements.areMet(region, data)
-                        ? "region_available"
-                        : "region_requirements_unmet";
+                        ? PlanetRegionUnlockRequirements.bankCost(region) > 0
+                            && this.items.containsKey("region_available_bank")
+                            ? "region_available_bank" : "region_available"
+                        : PlanetRegionUnlockRequirements.bankCost(region) > 0
+                            && this.items.containsKey("region_requirements_unmet_bank")
+                            ? "region_requirements_unmet_bank" : "region_requirements_unmet";
                 case LOCKED -> "region_locked";
             };
 
