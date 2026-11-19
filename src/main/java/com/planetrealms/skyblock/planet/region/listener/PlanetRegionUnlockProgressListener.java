@@ -88,39 +88,44 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                 // The first observation is a baseline, never a notification.
                 if (oldProgress == null || progress <= oldProgress) continue;
 
-                for (final float threshold : region.progressIntervals()) {
-                    if (oldProgress >= threshold || progress < threshold) continue;
-                    final Map<String, String> placeholders = Map.of(
-                            "<threshold>", Float.toString(threshold).replaceAll("\\.0$", ""),
-                            "<region_id>", regionId,
-                            "<requirement_index>", Integer.toString(index),
-                            "<progress>", Float.toString(progress).replaceAll("\\.0$", "")
-                    );
-                    if (!requirement.progressActions().isEmpty()) {
-                        for (final UUID memberId : data.getMembersUUIDs(true)) {
-                            final var member = Bukkit.getPlayer(memberId);
-                            if (member == null || !member.isOnline()) continue;
-                            final var prPlayer = INSTANCE.getPlayerManager().getFromCache(memberId);
-                            if (prPlayer == null) continue;
-                            INSTANCE.getCustomActionManager().runActionAsync(
-                                    new RemotePlanetActionContext(prPlayer, after),
-                                    requirement.progressActions(),
-                                    new HashMap<>(placeholders),
-                                    false
-                            );
-                        }
-                    } else if (!requirement.thresholdMessage().isBlank()) {
-                        notifyAllOnlineMembers(
-                                data.getMembersUUIDs(true),
-                                null,
-                                ColorUtils.color(
-                                        requirement.thresholdMessage(),
-                                        Placeholder.parsed("threshold", placeholders.get("<threshold>")),
-                                        Placeholder.component("region", region.displayName())
-                                ),
-                                INSTANCE.getSounds().get("planet-level-threshold-reached")
+                // Use the highest crossed milestone per update to avoid four
+                // announcements when a small target completes in one action.
+                float reached = -1f;
+                for (final float threshold : region.progressIntervals())
+                    if (oldProgress < threshold && progress >= threshold)
+                        reached = Math.max(reached, threshold);
+                if (reached < 0f) continue;
+
+                final Map<String, String> placeholders = Map.of(
+                        "<threshold>", Float.toString(reached).replaceAll("\\.0$", ""),
+                        "<region_id>", regionId,
+                        "<requirement_index>", Integer.toString(index),
+                        "<progress>", Float.toString(progress).replaceAll("\\.0$", "")
+                );
+                if (!requirement.progressActions().isEmpty()) {
+                    for (final UUID memberId : data.getMembersUUIDs(true)) {
+                        final var member = Bukkit.getPlayer(memberId);
+                        if (member == null || !member.isOnline()) continue;
+                        final var prPlayer = INSTANCE.getPlayerManager().getFromCache(memberId);
+                        if (prPlayer == null) continue;
+                        INSTANCE.getCustomActionManager().runActionAsync(
+                                new RemotePlanetActionContext(prPlayer, after),
+                                requirement.progressActions(),
+                                new HashMap<>(placeholders),
+                                false
                         );
                     }
+                } else if (!requirement.thresholdMessage().isBlank()) {
+                    notifyAllOnlineMembers(
+                            data.getMembersUUIDs(true),
+                            null,
+                            ColorUtils.color(
+                                    requirement.thresholdMessage(),
+                                    Placeholder.parsed("threshold", placeholders.get("<threshold>")),
+                                    Placeholder.component("region", region.displayName())
+                            ),
+                            INSTANCE.getSounds().get("planet-level-threshold-reached")
+                    );
                 }
             }
             // Remove obsolete period entries; a daily reset should establish a
