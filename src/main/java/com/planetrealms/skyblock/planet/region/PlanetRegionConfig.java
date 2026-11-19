@@ -84,7 +84,7 @@ public record PlanetRegionConfig(
         progressIntervals = progressIntervals.clone();
 
         for (final int index : progressRequirements) {
-            if (index < 1 || index > requirements.size())
+            if (index < 1 || index > requirements.size() + dailyChallenges.size() + weeklyChallenges.size())
                 throw new IllegalArgumentException(
                         "Invalid progress requirement " + index + " in region " + id);
         }
