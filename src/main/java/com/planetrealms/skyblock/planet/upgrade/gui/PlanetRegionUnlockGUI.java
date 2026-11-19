@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.planet.region.listener.PlanetRegionTrackingListener;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
@@ -31,6 +32,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * compact interface and never shares this detail layout.
  */
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
+    private final PRPlayer player;
     private final UUID planetId;
     private final String regionId;
     private final @Nullable RemotePlanetData updatedPlanetData;
@@ -57,6 +59,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                                  @NotNull String regionId,
                                  @Nullable RemotePlanetData updatedPlanetData) {
         super(guiName(planetId, regionId));
+        this.player = player;
         this.planetId = planetId;
         this.regionId = regionId;
         this.updatedPlanetData = updatedPlanetData;
@@ -331,7 +334,12 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         );
 
         this.contentPane.addItem(GuiButton.of(
-                this.items.get(itemName).itemBuilder().clone().addTagResolvers(tags).builder()
+                this.items.get(itemName).itemBuilder().clone().addTagResolvers(tags).builder(),
+                event -> {
+                    event.setCancelled(true);
+                    if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player clickingPlayer)) return;
+                    PlanetRegionTrackingListener.toggle(clickingPlayer, this.player, regionId, entry);
+                }
         ), Slot.fromIndex(slot));
     }
 }
