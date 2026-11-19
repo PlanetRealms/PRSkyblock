@@ -42,8 +42,8 @@ public final class PlanetRegionTrackingListener implements Listener {
         }));
     }
 
-    public static String key(String regionId, Entry entry) {
-        return PlanetRegionProgress.challengeKey(regionId, entry);
+    public static String key(UUID planetId, String regionId, Entry entry) {
+        return planetId + ":" + PlanetRegionProgress.challengeKey(regionId, entry);
     }
 
     /**
@@ -59,13 +59,15 @@ public final class PlanetRegionTrackingListener implements Listener {
     }
 
     public static boolean toggle(Player player, PRPlayer prPlayer, String regionId, Entry entry) {
-        final String key = key(regionId, entry);
         final var data = planetData(player);
         if (data == null || !data.getUnlockedRegions().contains(regionId)
                 || !data.getPlanetConfig().regionsConfig().getRegions().containsKey(regionId))
             return false;
+        final String key = key(data.getPlanetId(), regionId, entry);
         final Set<String> current = prPlayer.getTrackedRegionRequirements();
-        if (!current.contains(key) && current.size() >= limit(player)) {
+        final long activeSelections = current.stream()
+                .filter(selection -> selection.startsWith(data.getPlanetId() + ":")).count();
+        if (!current.contains(key) && activeSelections >= limit(player)) {
             player.sendMessage(ColorUtils.color("<red>You can track up to " + limit(player)
                     + " region objective(s)."));
             return false;
@@ -104,15 +106,17 @@ public final class PlanetRegionTrackingListener implements Listener {
         final Set<String> shown = new HashSet<>();
         for (final String key : keys) {
             if (shown.size() >= limit(player)) break;
-            final int separator = key.indexOf(':');
+            final String prefix = data.getPlanetId() + ":";
+            if (!key.startsWith(prefix)) continue;
+            final int separator = key.indexOf(':', prefix.length());
             if (separator <= 0) continue;
-            final String regionId = key.substring(0, separator);
+            final String regionId = key.substring(prefix.length(), separator);
             final var region = regions.get(regionId);
             if (region == null || !data.getUnlockedRegions().contains(regionId)) continue;
 
             Entry selected = null;
             for (final Entry entry : PlanetRegionProgress.entries(region)) {
-                if (key.equals(key(regionId, entry))) {
+                if (key.equals(key(data.getPlanetId(), regionId, entry))) {
                     selected = entry;
                     break;
                 }
