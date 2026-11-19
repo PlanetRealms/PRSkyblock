@@ -156,7 +156,8 @@ public final class PlanetRegionEntryListener implements Listener {
         state.lastShown = now;
 
         final String description = region.entryDescription();
-        if (description.isBlank()) return;
+        // Visitors see only the region name; progression guidance belongs to members.
+        if (!member || description.isBlank()) return;
 
         final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
         if (region.entryDescriptionFirstVisitOnly()) {
