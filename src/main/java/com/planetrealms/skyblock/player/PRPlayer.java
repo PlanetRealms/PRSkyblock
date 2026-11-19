@@ -93,6 +93,27 @@ public class PRPlayer {
     private @Nullable String playerName;
     // The planet the player is a member of, if any. This is used to determine which planet's boosters and other perks apply to the player.
     private @Nullable UUID memberPlanet;
+    /** Persisted region objectives selected for display in bossbars. */
+    @Getter(AccessLevel.NONE)
+    private Set<String> trackedRegionRequirements = new LinkedHashSet<>();
+
+    @Unmodifiable
+    public Set<String> getTrackedRegionRequirements() {
+        if (trackedRegionRequirements == null) trackedRegionRequirements = new LinkedHashSet<>();
+        return Set.copyOf(trackedRegionRequirements);
+    }
+
+    public boolean toggleTrackedRegionRequirement(String key) {
+        if (trackedRegionRequirements == null) trackedRegionRequirements = new LinkedHashSet<>();
+        final boolean added;
+        if (trackedRegionRequirements.remove(key)) added = false;
+        else {
+            trackedRegionRequirements.add(key);
+            added = true;
+        }
+        this.postRemoteChange();
+        return added;
+    }
     private @NotNull ConcurrentHashMap<@NotNull PREconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;
     // is saved on player quit
