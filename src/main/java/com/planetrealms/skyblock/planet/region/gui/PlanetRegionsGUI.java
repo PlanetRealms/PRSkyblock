@@ -207,24 +207,14 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
      */
     private static Map<String, Integer> geographicPositions(
             PlanetRegionsConfig config, List<String> displayed, List<Integer> slots) {
-        record Center(double x, double z) {}
-        final Map<String, Center> centers = new HashMap<>();
+        final Map<String, PlanetRegionsConfig.RegionCenter> centers = config.getRegionCenters();
         double minX = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
         double maxX = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
-        for (final PlanetRegionConfig region : config.getRegions().values()) {
-            long sumX = 0, sumZ = 0;
-            int count = 0;
-            for (final long column : region.border().getCells()) {
-                sumX += com.planetrealms.skyblock.planet.border.PlanetBorder.x(column);
-                sumZ += com.planetrealms.skyblock.planet.border.PlanetBorder.z(column);
-                count++;
-            }
-            final double x = (double) sumX / count, z = (double) sumZ / count;
-            centers.put(region.id(), new Center(x, z));
-            minX = Math.min(minX, x);
-            maxX = Math.max(maxX, x);
-            minZ = Math.min(minZ, z);
-            maxZ = Math.max(maxZ, z);
+        for (final var center : centers.values()) {
+            minX = Math.min(minX, center.x());
+            maxX = Math.max(maxX, center.x());
+            minZ = Math.min(minZ, center.z());
+            maxZ = Math.max(maxZ, center.z());
         }
 
         final int minCol = slots.stream().mapToInt(slot -> slot % 9).min().orElse(1);
@@ -237,7 +227,7 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
         final Set<Integer> occupied = new HashSet<>();
 
         for (final String id : displayed) {
-            final Center center = centers.get(id);
+            final PlanetRegionsConfig.RegionCenter center = centers.get(id);
             final double x = minCol + (center.x() - minX) / width * (maxCol - minCol);
             final double z = minRow + (center.z() - minZ) / height * (maxRow - minRow);
             int closest = -1;
