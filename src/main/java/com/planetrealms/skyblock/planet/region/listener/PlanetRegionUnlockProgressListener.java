@@ -51,11 +51,9 @@ public class PlanetRegionUnlockProgressListener implements Listener {
     }
 
     private void update(PlanetData data) {
-        // Capture progress before awarding. Once rewarded, isMet() reports every
-        // requirement complete; comparing only after refresh misses the 100% crossing.
+        // Observe progress before awarding: refreshRegionProgress() itself posts
+        // another data update, so refreshing first could consume the crossing.
         final RemotePlanetData before = RemotePlanetData.of(data);
-        data.refreshRegionProgress();
-        final RemotePlanetData after = RemotePlanetData.of(data);
         final UUID planetId = data.getPlanetId();
         final var config = data.getPlanetConfig().regionsConfig();
         final Map<String, Map<String, Float>> tracked =
@@ -72,7 +70,7 @@ public class PlanetRegionUnlockProgressListener implements Listener {
 
             final Map<String, Float> previous = tracked.computeIfAbsent(regionId, _ -> new HashMap<>());
             final boolean newlyRewarded = !before.getRewardedRegions().contains(regionId)
-                    && after.getRewardedRegions().contains(regionId);
+                    && PlanetRegionProgress.isComplete(region, before);
             for (final int index : region.progressRequirements()) {
                 final var entry = entries.get(index - 1);
                 final PlanetRegionRequirement requirement = entry.requirement();
@@ -84,9 +82,13 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                 final float progress = newlyRewarded
                         ? 100f
                         : Math.clamp(PlanetRegionProgress.progress(regionId, entry, before, context) * 100f, 0f, 100f);
-                final Float oldProgress = previous.put(key, progress);
-                // The first observation is a baseline, never a notification.
-                if (oldProgress == null || progress <= oldProgress) continue;
+                final Float cachedProgress = previous.put(key, progress);
+                // A newly completed region deserves its 100% announcement even
+                // when the first stat event already completes a tiny objective.
+                // Older incomplete regions still seed their baseline silently.
+                final float oldProgress = cachedProgress != null ? cachedProgress
+                        : newlyRewarded ? 0f : progress;
+                if (progress <= oldProgress) continue;
 
                 // Use the highest crossed milestone per update to avoid four
                 // announcements when a small target completes in one action.
@@ -109,7 +111,7 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                         final var prPlayer = INSTANCE.getPlayerManager().getFromCache(memberId);
                         if (prPlayer == null) continue;
                         INSTANCE.getCustomActionManager().runActionAsync(
-                                new RemotePlanetActionContext(prPlayer, after),
+                                new RemotePlanetActionContext(prPlayer, before),
                                 requirement.progressActions(),
                                 new HashMap<>(placeholders),
                                 false
@@ -140,5 +142,7 @@ public class PlanetRegionUnlockProgressListener implements Listener {
         }
 
         if (tracked.isEmpty()) progressByPlanet.remove(planetId);
+        // Awards/synchronization run only after milestone comparisons are saved.
+        data.refreshRegionProgress();
     }
 }
