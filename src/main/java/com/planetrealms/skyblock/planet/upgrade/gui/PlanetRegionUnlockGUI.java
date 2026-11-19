@@ -333,12 +333,20 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 target.isBlank() ? percentage + "%" : current + " / " + target + " (" + percentage + "%)"
         );
 
+        final TagResolver[] trackingTags = Arrays.copyOf(tags, tags.length + 1);
+        final String trackingKey = PlanetRegionTrackingListener.key(planetData.getPlanetId(), regionId, entry);
+        trackingTags[tags.length] = Placeholder.parsed("tracking_status",
+                this.player.getTrackedRegionRequirements().contains(trackingKey)
+                        ? "<green>Tracking (click to untrack)"
+                        : "<yellow>Click to track on bossbar");
+
         this.contentPane.addItem(GuiButton.of(
-                this.items.get(itemName).itemBuilder().clone().addTagResolvers(tags).builder(),
+                this.items.get(itemName).itemBuilder().clone().addTagResolvers(trackingTags).builder(),
                 event -> {
                     event.setCancelled(true);
                     if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player clickingPlayer)) return;
-                    PlanetRegionTrackingListener.toggle(clickingPlayer, this.player, regionId, entry);
+                    if (PlanetRegionTrackingListener.toggle(clickingPlayer, this.player, regionId, entry))
+                        this.updateDefaults();
                 }
         ), Slot.fromIndex(slot));
     }
