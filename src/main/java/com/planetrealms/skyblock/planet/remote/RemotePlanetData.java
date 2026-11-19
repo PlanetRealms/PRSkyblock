@@ -90,7 +90,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 Map.copyOf(planetData.getUpgradesMap()),
                 planetData.getUnlockedRegions(),
                 planetData.getRegionUnlockPoints(),
-                planetData.getRewardedRegions(),
+                Set.copyOf(planetData.getRewardedRegions()),
                 planetData.getRegionChallengeCompletions(),
                 planetData.getRegionChallengeBaselines(),
                 planetData.getRegionChallengeBaselinePeriods(),

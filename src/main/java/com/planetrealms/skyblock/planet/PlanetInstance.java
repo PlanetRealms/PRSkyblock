@@ -345,7 +345,14 @@ public class PlanetInstance {
 
     public void onLoad() {
         final PlanetData planetData = this.getPlanetData();
-        planetData.refreshRegionProgress();
+        if (Bukkit.isPrimaryThread()) {
+            planetData.refreshRegionProgress();
+        } else {
+            this.planetScheduler.schedule(
+                    "refresh_region_progress",
+                    Tasks.sync(INSTANCE, _ -> planetData.refreshRegionProgress())
+            );
+        }
 
         planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getSpawners().forEach(this::activateSpawner);
