@@ -131,10 +131,18 @@ public final class PlanetRegionTrackingListener implements Listener {
                 case WEEKLY -> "Weekly";
             };
             final int displayIndex = selected.index() + 1;
+            final double target = PlanetRegionProgress.targetValue(selected);
+            final String amount = target > 0
+                    ? (PlanetRegionProgress.isIncremental(selected)
+                            ? Long.toString((long) PlanetRegionProgress.earnedInPeriod(regionId, selected, data, context))
+                            : selected.requirement().requirement().getCurrentValueString(context))
+                            + "/" + (long) target
+                    : "";
             final String title = ColorUtils.toColoredLegacy(
                     "<aqua>" + net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                             .serialize(region.displayName())
                             + " <gray>• " + period + " #" + displayIndex
+                            + (amount.isEmpty() ? "" : " <white>" + amount)
                             + " <yellow>" + Math.round(progress * 100f) + "%"
             );
             final BossBar bar = bars.computeIfAbsent(key, _ -> {
