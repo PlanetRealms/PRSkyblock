@@ -129,6 +129,19 @@ public final class PlanetRegionsConfig {
         return result;
     }
 
+    /**
+     * Resolve the configured region containing a world column. Regions cannot
+     * overlap, and their immutable bitset borders make the lookup inexpensive.
+     * This intentionally does not check ownership; callers choose what to show.
+     */
+    public @Nullable PlanetRegionConfig regionAt(int blockX, int blockZ) {
+        for (final PlanetRegionConfig region : this.regions.values()) {
+            if (region.border().contains(blockX, blockZ))
+                return region;
+        }
+        return null;
+    }
+
     public List<BorderContact> getBorderContacts(String from, String to) {
         return this.borderContacts.getOrDefault(from, Map.of()).getOrDefault(to, List.of());
     }
