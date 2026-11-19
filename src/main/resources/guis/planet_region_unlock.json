@@ -23,7 +23,8 @@
         "lore": [
           "<gray>Type: <aqua><requirement_period>",
           "<gray>Progress: <yellow><requirement_progress_text>",
-          "<green>Completed"
+          "<green>Completed",
+          "<tracking_status>"
         ]
       }
     },
@@ -35,7 +36,8 @@
         "lore": [
           "<gray>Type: <aqua><requirement_period>",
           "<gray>Progress: <yellow><requirement_progress_text>",
-          "<red>Not completed"
+          "<red>Not completed",
+          "<tracking_status>"
         ]
       }
     },

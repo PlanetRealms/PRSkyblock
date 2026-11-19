@@ -99,7 +99,10 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
             final JsonObject entry = element.getAsJsonObject();
             requirements.add(new PlanetRegionRequirement(
                     context.deserialize(entry.get("requirement"), ActionRequirement.class),
-                    entry.has("thresholdMessage") ? entry.get("thresholdMessage").getAsString() : ""
+                    entry.has("thresholdMessage") ? entry.get("thresholdMessage").getAsString() : "",
+                    entry.has("progressActions")
+                            ? context.deserialize(entry.get("progressActions"), STRING_LIST)
+                            : List.of()
             ));
         }
         return requirements;
