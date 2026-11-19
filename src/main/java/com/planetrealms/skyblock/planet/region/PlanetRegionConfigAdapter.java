@@ -74,6 +74,8 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                                 + "<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost>"
                                 + "<newline><gray>Bank: <gold><bank_balance><gray>/<yellow><bank_cost>",
                 object.get("visitorBorderHologramText").getAsString(),
+                object.has("entryDescription") ? object.get("entryDescription").getAsString() : "",
+                object.has("entryDescriptionFirstVisitOnly") && object.get("entryDescriptionFirstVisitOnly").getAsBoolean(),
                 context.deserialize(object.get("unlocksRegions"), STRING_SET),
                 unlockRequirements,
                 requirements,
