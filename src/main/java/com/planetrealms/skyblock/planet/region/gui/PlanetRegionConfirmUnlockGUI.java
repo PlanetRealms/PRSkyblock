@@ -89,10 +89,16 @@ public final class PlanetRegionConfirmUnlockGUI extends ConfigChestGUI {
                 Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
         };
 
-        this.setButton(this.contentPane, affordable && adjacent ? "status_ready" : "status_blocked",
-                tags, event -> event.setCancelled(true));
-        this.setButton(this.contentPane, affordable && adjacent ? "confirm" : "confirm_blocked",
-                tags, event -> {
+        final boolean ready = affordable && adjacent;
+        final boolean bankRequired = PlanetRegionUnlockRequirements.bankCost(region) > 0;
+        final String statusBase = ready ? "status_ready" : "status_blocked";
+        final String confirmBase = ready ? "confirm" : "confirm_blocked";
+        final String statusItem = bankRequired && this.items.containsKey(statusBase + "_bank")
+                ? statusBase + "_bank" : statusBase;
+        final String confirmItem = bankRequired && this.items.containsKey(confirmBase + "_bank")
+                ? confirmBase + "_bank" : confirmBase;
+        this.setButton(this.contentPane, statusItem, tags, event -> event.setCancelled(true));
+        this.setButton(this.contentPane, confirmItem, tags, event -> {
                     event.setCancelled(true);
                     if (affordable && adjacent)
                         this.attemptUnlock(event.getWhoClicked());
