@@ -64,6 +64,56 @@ class PlanetRegionHudStateTest {
     }
 
     @Test
+    void compactRowsShowThreeTasksAndHideDuringEntry() {
+        final UUID id = UUID.randomUUID();
+        final UUID planetId = UUID.randomUUID();
+        try {
+            PlanetRegionHudState.updateTracked(id, List.of(
+                    new PlanetRegionHudState.Task("1", "", "", "Break 10 blocks", "4 / 10", 40),
+                    new PlanetRegionHudState.Task("2", "", "", "Kill 20 zombies", "8 / 20", 40),
+                    new PlanetRegionHudState.Task("3", "", "", "Earn 500 points", "240 / 500", 48)
+            ));
+
+            assertEquals("Break 10 blocks [4/10]", PlanetRegionHudState.trackingRow(id, 1));
+            assertEquals("Kill 20 zombies [8/20]", PlanetRegionHudState.trackingRow(id, 2));
+            assertEquals("Earn 500 points [240/500]", PlanetRegionHudState.trackingRow(id, 3));
+            assertEquals("1", PlanetRegionHudState.trackingRowVisible(id, 3));
+            assertEquals("", PlanetRegionHudState.trackingRow(id, 4));
+            assertEquals("0", PlanetRegionHudState.trackingRowVisible(id, 4));
+
+            PlanetRegionHudState.showEntry(id, planetId, "swamp", "Entering Swamp");
+            assertEquals("", PlanetRegionHudState.trackingRow(id, 1));
+            assertEquals("0", PlanetRegionHudState.trackingRowVisible(id, 1));
+            PlanetRegionHudState.clearEntry(id);
+            assertEquals("Break 10 blocks [4/10]", PlanetRegionHudState.trackingRow(id, 1));
+        } finally {
+            PlanetRegionHudState.clear(id);
+        }
+    }
+
+    @Test
+    void extraTrackedTasksArePagedInGroupsOfThree() {
+        assertEquals(0, PlanetRegionHudState.pageIndex(0, 3));
+        assertEquals(0, PlanetRegionHudState.pageIndex(40_000, 3));
+        assertEquals(0, PlanetRegionHudState.pageIndex(7_999, 4));
+        assertEquals(1, PlanetRegionHudState.pageIndex(8_000, 4));
+        assertEquals(0, PlanetRegionHudState.pageIndex(16_000, 4));
+        assertEquals(1, PlanetRegionHudState.pageIndex(8_000, 7));
+        assertEquals(2, PlanetRegionHudState.pageIndex(16_000, 7));
+        assertEquals(0, PlanetRegionHudState.pageIndex(24_000, 7));
+    }
+
+    @Test
+    void nonnumericAmountsUseShortStatusLabels() {
+        assertEquals("Finish tutorial [Done]", PlanetRegionHudState.formatRow(
+                new PlanetRegionHudState.Task("a", "", "", "Finish tutorial", "COMPLETE", 100)
+        ));
+        assertEquals("Finish tutorial [Pending]", PlanetRegionHudState.formatRow(
+                new PlanetRegionHudState.Task("a", "", "", "Finish tutorial", "IN PROGRESS", 0)
+        ));
+    }
+
+    @Test
     void changingProgressDoesNotResetTheCarousel() {
         final UUID playerId = UUID.randomUUID();
         try {

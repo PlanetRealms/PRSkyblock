@@ -68,7 +68,7 @@ public class PlanetRegionTaskPresentation {
                 + " - " + amount + " " + percent + "%";
 
         return new PlanetRegionHudState.Task(
-                key, legacyLine, title, abbreviate(description, 33), amount, percent
+                key, legacyLine, title, abbreviate(description, 29), amount, percent
         );
     }
 

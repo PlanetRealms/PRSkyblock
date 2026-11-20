@@ -46,6 +46,21 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         // Return only immutable snapshots built by the Bukkit listeners.
         final UUID playerId = player.getUniqueId();
         if (params.equals("region_entry")) return PlanetRegionHudState.entryLine(playerId);
+        if (params.startsWith("region_tracking_row_")) {
+            final String suffix = params.substring("region_tracking_row_".length());
+            final boolean visibility = suffix.endsWith("_visible");
+            final String slotString = visibility
+                    ? suffix.substring(0, suffix.length() - "_visible".length())
+                    : suffix;
+            try {
+                final int slot = Integer.parseInt(slotString);
+                return visibility
+                        ? PlanetRegionHudState.trackingRowVisible(playerId, slot)
+                        : PlanetRegionHudState.trackingRow(playerId, slot);
+            } catch (NumberFormatException ignored) {
+                return visibility ? "0" : "";
+            }
+        }
         if (params.equals("region_tracking_current")) return PlanetRegionHudState.currentTrackedLine(playerId);
         if (params.equals("region_tracking_title")) return PlanetRegionHudState.trackingTitle(playerId);
         if (params.equals("region_tracking_description")) return PlanetRegionHudState.trackingDescription(playerId);

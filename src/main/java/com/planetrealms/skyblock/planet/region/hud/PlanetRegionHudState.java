@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentMap;
 public class PlanetRegionHudState {
     private static final long ENTRY_DURATION_MILLIS = 6_000L;
     private static final long ROTATION_MILLIS = 4_000L;
+    private static final int VISIBLE_ROWS = 3;
+    private static final long PAGE_DURATION_MILLIS = 8_000L;
 
     private static final ConcurrentMap<UUID, Tracking> TRACKED = new ConcurrentHashMap<>();
     private static final ConcurrentMap<UUID, Entry> ENTRIES = new ConcurrentHashMap<>();
@@ -53,12 +55,52 @@ public class PlanetRegionHudState {
                     ? previous.startedAtMillis()
                     : now;
             final int selectedIndex = rotationIndex(now - startedAt, stableTasks.size());
-            return new Tracking(stableKeys, stableTasks, startedAt, selectedIndex);
+            final int visiblePage = pageIndex(now - startedAt, stableTasks.size());
+            return new Tracking(stableKeys, stableTasks, startedAt, selectedIndex, visiblePage);
         });
     }
 
     public static void clearTracked(UUID playerId) {
         TRACKED.remove(playerId);
+    }
+
+    /**
+     * The new compact HUD shows three independent rows. More than three
+     * selected tasks are paged in groups, not silently hidden. The page is
+     * sampled in the same immutable update as the task values so async
+     * PlaceholderAPI calls cannot mix different groups during a transition.
+     */
+    public static String trackingRow(UUID playerId, int slot) {
+        final Task task = visibleTask(playerId, slot);
+        return task == null ? "" : formatRow(task);
+    }
+
+    public static String trackingRowVisible(UUID playerId, int slot) {
+        return visibleTask(playerId, slot) == null ? "0" : "1";
+    }
+
+    private static Task visibleTask(UUID playerId, int slot) {
+        if (slot < 1 || slot > VISIBLE_ROWS || currentEntry(playerId) != null) return null;
+        final Tracking tracking = TRACKED.get(playerId);
+        if (tracking == null) return null;
+
+        final int index = tracking.visiblePage() * VISIBLE_ROWS + slot - 1;
+        return index >= tracking.tasks().size() ? null : tracking.tasks().get(index);
+    }
+
+    static String formatRow(Task task) {
+        final String amount = switch (task.amount()) {
+            case "COMPLETE" -> "Done";
+            case "IN PROGRESS" -> "Pending";
+            default -> task.amount().replace(" / ", "/");
+        };
+        return task.description() + " [" + amount + "]";
+    }
+
+    static int pageIndex(long elapsedMillis, int trackedCount) {
+        if (trackedCount <= VISIBLE_ROWS) return 0;
+        final int pages = (trackedCount + VISIBLE_ROWS - 1) / VISIBLE_ROWS;
+        return (int) ((Math.max(0L, elapsedMillis) / PAGE_DURATION_MILLIS) % pages);
     }
 
     /** Keep older numbered placeholders working with legacy BetterHud layouts. */
@@ -171,6 +213,6 @@ public class PlanetRegionHudState {
         return entry;
     }
 
-    private record Tracking(List<String> keys, List<Task> tasks, long startedAtMillis, int selectedIndex) {}
+    private record Tracking(List<String> keys, List<Task> tasks, long startedAtMillis, int selectedIndex, int visiblePage) {}
     private record Entry(UUID planetId, String regionId, String text, long expiresAt) {}
 }
