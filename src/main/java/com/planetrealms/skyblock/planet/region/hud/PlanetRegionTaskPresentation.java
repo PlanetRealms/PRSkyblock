@@ -81,7 +81,7 @@ public class PlanetRegionTaskPresentation {
             String template, Map<String, String> placeholders, String currentValue
     ) {
         final String cleanTemplate = template.replaceAll(
-                "\\s*\\([^()]*<requirement_amount>[^()]*\\)\\s*$", ""
+                "\\s*\\([^()]*<requirement_amount>[^()]*\\)(?=\\s*(?:</[^>]+>\\s*)*$)", ""
         );
         final List<TagResolver> resolvers = new ArrayList<>();
         for (final Map.Entry<String, String> entry : placeholders.entrySet()) {
