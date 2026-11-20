@@ -25,7 +25,9 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -142,7 +144,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                             + "<red> (unknown, not unlocked, or the starting region)."));
             return;
         }
-        final var revoked = new java.util.TreeSet<>(before);
+        final var revoked = new TreeSet<>(before);
         revoked.removeAll(instance.getPlanetData().getUnlockedRegions());
         player.sendMessage(ColorUtils.color("<green>Revoked regions: <white>"
                 + String.join(", ", revoked)
@@ -247,7 +249,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 final String unlocks = region.unlocksRegions().isEmpty()
                         ? "None"
                         : region.unlocksRegions().stream().sorted()
-                                .collect(java.util.stream.Collectors.joining(", "));
+                                .collect(Collectors.joining(", "));
 
                 message.append(Component.newline())
                         .append(ColorUtils.color(
