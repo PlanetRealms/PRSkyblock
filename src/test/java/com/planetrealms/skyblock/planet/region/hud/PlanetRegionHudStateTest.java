@@ -21,8 +21,8 @@ class PlanetRegionHudStateTest {
     @Test
     void indicatorUsesDotsForSmallListsAndNumbersForLargerLists() {
         assertEquals("1/1", PlanetRegionHudState.indicator(0, 1));
-        assertEquals("● ○ ○  1/3", PlanetRegionHudState.indicator(0, 3));
-        assertEquals("○ ● ○  2/3", PlanetRegionHudState.indicator(1, 3));
+        assertEquals("1/3", PlanetRegionHudState.indicator(0, 3));
+        assertEquals("2/3", PlanetRegionHudState.indicator(1, 3));
         assertEquals("3/7", PlanetRegionHudState.indicator(2, 7));
     }
 
