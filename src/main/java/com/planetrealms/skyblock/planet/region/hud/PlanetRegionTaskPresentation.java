@@ -34,11 +34,11 @@ public class PlanetRegionTaskPresentation {
     ) {
         final String name = PLAIN.serialize(region.displayName());
         final String period = switch (entry.period()) {
-            case ONCE -> "MAIN";
-            case DAILY -> "DAILY";
-            case WEEKLY -> "WEEKLY";
+            case ONCE -> "Main";
+            case DAILY -> "Daily";
+            case WEEKLY -> "Weekly";
         };
-        final String title = abbreviate(name, 18) + "  •  " + period;
+        final String title = abbreviate(name, 14) + " · " + period;
 
         final float progress = Math.clamp(
                 PlanetRegionProgress.progress(region.id(), entry, data, context), 0f, 1f
@@ -52,7 +52,7 @@ public class PlanetRegionTaskPresentation {
             final double current = PlanetRegionProgress.isIncremental(entry)
                     ? PlanetRegionProgress.earnedInPeriod(region.id(), entry, data, context)
                     : requirement.getCurrentValue(context) instanceof Number n ? n.doubleValue() : 0d;
-            amount = formatNumber(Math.clamp(current, 0d, target))
+            amount = formatNumber(displayedCurrent(current, target, percent))
                     + " / " + formatNumber(target);
         } else {
             // Non-numeric requirements cannot truthfully display a 'current / goal'.
@@ -68,7 +68,7 @@ public class PlanetRegionTaskPresentation {
                 + " - " + amount + " " + percent + "%";
 
         return new PlanetRegionHudState.Task(
-                key, legacyLine, title, abbreviate(description, 40), amount, percent
+                key, legacyLine, title, abbreviate(description, 33), amount, percent
         );
     }
 
@@ -94,6 +94,16 @@ public class PlanetRegionTaskPresentation {
         );
         final String text = rendered.replaceFirst("^[\\s✔✘✖✗✓☑•\\-]+", "").strip();
         return text.isBlank() ? "Complete the task" : text;
+    }
+
+    /**
+     * The authoritative completion state can say a daily/weekly challenge is
+     * complete even if its current lifetime-stat delta is zero (e.g. after
+     * reload). In that case the amount and the full progress bar must agree.
+     */
+    static double displayedCurrent(double current, double target, int percent) {
+        if (percent >= 100) return target;
+        return Math.clamp(current, 0d, target);
     }
 
     static int percentOf(float progress) {
