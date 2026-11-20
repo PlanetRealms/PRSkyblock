@@ -1,8 +1,9 @@
 package com.planetrealms.skyblock.planet.member.settings;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.IF.pane.OutlinePane;
+import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -14,6 +15,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
 import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerChangedMemberSettingNotification;
+import com.planetrealms.skyblock.planet.settings.PlanetSettingsLayout;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.SettingView;
@@ -42,7 +44,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
-    private final OutlinePane settingsPane;
+    private final StaticPane settingsPane;
 
     @Getter
     private final UUID planetId;
@@ -53,13 +55,12 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                                    @NotNull UUID planetMemberId) {
         super("planet_member_settings");
 
-        this.settingsPane = new OutlinePane(9, this.getRows());
-        this.settingsPane.applyMask(this.mask);
+        this.settingsPane = new StaticPane(9, this.getRows());
 
         this.planetId = planetId;
         this.planetMemberId = planetMemberId;
 
-        this.addPane(Slot.fromIndex(0), settingsPane);
+        this.addPane(Slot.fromIndex(0), this.settingsPane);
 
         this.addResolver(Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetMemberId)));
 
@@ -96,18 +97,16 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     }
 
     public void reload() {
-        this.settingsPane.clear();
         this.fill();
         this.update();
     }
 
     @Override
     protected void fill() {
-        this.setSettingButtons();
-    }
+        this.settingsPane.clear();
 
-    private void setSettingButtons() {
-        settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
+        final var settings = this.settingsConfigManager.getSorted();
+        PlanetSettingsLayout.resolveSlots(settings, this.mask).forEach((settingImpl, slot) -> {
             final RemotePlanetMember member = this.getMember();
             if (member == null) {
                 this.getViewers().forEach(viewer ->
@@ -117,10 +116,10 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
             }
 
             final SettingView<?> setting = member.settings().getSetting(settingImpl);
-            final Map<String, PlanetSettingState> stateMap = config.states();
+            final Map<String, PlanetSettingState> stateMap = settings.get(settingImpl).states();
             final PlanetSettingState state = stateMap.get(setting.getStringRepresentation());
 
-            settingsPane.addItem(GuiButton.of(
+            final GuiItem button = GuiButton.of(
                     state.builder().clone().builder().hideFlags(),
                     event -> {
                         event.setCancelled(true);
@@ -194,7 +193,8 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                             }));
                         });
                     }
-            ));
+            );
+            this.settingsPane.addItem(button, Slot.fromIndex(slot));
         });
     }
 }
