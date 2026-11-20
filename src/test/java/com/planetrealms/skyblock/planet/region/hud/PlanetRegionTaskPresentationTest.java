@@ -32,6 +32,18 @@ class PlanetRegionTaskPresentationTest {
     }
 
     @Test
+    void closingColorTagsDoNotKeepDuplicateProgress() {
+        assertEquals(
+                "Break 10 blocks",
+                PlanetRegionTaskPresentation.description(
+                        "<red>✘ Break <amount> blocks (<requirement_amount>/<amount>)</red>",
+                        Map.of("amount", "10"),
+                        "9"
+                )
+        );
+    }
+
+    @Test
     void labelsAndNumbersAreBounded() {
         assertEquals("Hello…", PlanetRegionTaskPresentation.abbreviate("Hello World", 6));
         assertEquals("12,345", PlanetRegionTaskPresentation.formatNumber(12345));
