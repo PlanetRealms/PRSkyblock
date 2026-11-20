@@ -133,14 +133,8 @@ public class PlanetRegionHudState {
     }
 
     static String indicator(int index, int count) {
-        if (count == 1 || count > 5) return (index + 1) + "/" + count;
-
-        final StringBuilder dots = new StringBuilder();
-        for (int i = 0; i < count; i++) {
-            if (i > 0) dots.append(' ');
-            dots.append(i == index ? '●' : '○');
-        }
-        return dots.append("  ").append(index + 1).append('/').append(count).toString();
+        // A short, font-safe position counter suits the compact scoreboard UI.
+        return (index + 1) + "/" + count;
     }
 
     public static void showEntry(UUID playerId, UUID planetId, String regionId, String text) {
