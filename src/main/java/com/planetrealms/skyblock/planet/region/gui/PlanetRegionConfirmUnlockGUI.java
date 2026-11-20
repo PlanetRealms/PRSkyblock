@@ -168,44 +168,43 @@ public final class PlanetRegionConfirmUnlockGUI extends ConfigChestGUI {
             PlanetRegionConfig region
     ) {
         future.whenComplete((data, error) -> {
-            if (error != null)
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.PLANET_UPGRADES,
-                        "Failed to unlock region " + regionId + " for planet " + planetId,
-                        error
-                );
+                    if (error != null)
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_UPGRADES,
+                                "Failed to unlock region " + regionId + " for planet " + planetId,
+                                error
+                        );
 
-            INSTANCE.getTaskScheduler().schedule(Tasks.sync(
-                    INSTANCE,
-                    _ -> {
-                        this.unlocking = false;
-                        final Player viewer = Bukkit.getPlayer(viewerId);
-                        if (data == null || error != null) {
-                            if (viewer != null) {
-                                viewer.sendMessage(ColorUtils.color(
-                                        "<red>The region could not be unlocked. Check its unlock requirements."
-                                ));
-                                this.updateDefaults();
-                            }
-                            return;
-                        }
-
-                        if (viewer != null)
-                            viewer.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-
-                        PlanetUpgradesActions.runRegionUnlockActions(this.player, data, region)
-                                .thenRun(() -> {
-                                    if (viewer != null)
-                                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(
-                                                INSTANCE,
-                                                _ -> new PlanetRegionUnlockGUI(player, planetId, regionId, data)
-                                                        .show(viewer)
+                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(
+                            INSTANCE,
+                            _ -> {
+                                this.unlocking = false;
+                                final Player viewer = Bukkit.getPlayer(viewerId);
+                                if (data == null || error != null) {
+                                    if (viewer != null) {
+                                        viewer.sendMessage(ColorUtils.color(
+                                                "<red>The region could not be unlocked. Check its unlock requirements."
                                         ));
+                                        this.updateDefaults();
+                                    }
+                                    return;
                                 }
-                                );
-                    }
-            ));
-        }
+
+                                if (viewer != null)
+                                    viewer.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                                PlanetUpgradesActions.runRegionUnlockActions(this.player, data, region)
+                                        .thenRun(() -> {
+                                            if (viewer != null)
+                                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(
+                                                        INSTANCE,
+                                                        _ -> new PlanetRegionUnlockGUI(player, planetId, regionId, data)
+                                                                .show(viewer)
+                                                ));
+                                        });
+                            }
+                    ));
+                }
         );
     }
 }
