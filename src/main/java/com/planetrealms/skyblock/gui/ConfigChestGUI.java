@@ -164,8 +164,12 @@ public abstract class ConfigChestGUI extends ChestGui {
     }
 
     public void updateTitle() {
+        this.updateTitle(this.config.getTitle());
+    }
+
+    protected void updateTitle(@NotNull String title) {
         final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
-        this.setTitle(ComponentHolder.of(ColorUtils.color(this.config.getTitle(), array)));
+        this.setTitle(ComponentHolder.of(ColorUtils.color(title, array)));
     }
 
     protected void setButton(@NotNull StaticPane pane,
