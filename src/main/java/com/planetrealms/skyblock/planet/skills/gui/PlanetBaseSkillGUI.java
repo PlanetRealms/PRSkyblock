@@ -25,7 +25,7 @@ public class PlanetBaseSkillGUI extends ConfigChestGUI {
     public PlanetBaseSkillGUI(@NotNull PlanetPoints points, @NotNull PlanetSkillType skillType) {
         super("planet_skills");
         this.skillType = skillType;
-        this.outlinePane = new OutlinePane(9, 5);
+        this.outlinePane = new OutlinePane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
         this.skillSource = (PlanetPlayerPointsSkillSource<String, ?>) points.getSource(skillType.getSourceType());
         this.initialize();
