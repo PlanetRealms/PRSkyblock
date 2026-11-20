@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.kit.config.KitConfig;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
+import com.planetrealms.skyblock.planet.region.hud.PlanetRegionHudState;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -41,11 +42,23 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+        // BetterHud may request PAPI on an async renderer thread.
+        // Return only immutable snapshots built by the Bukkit listeners.
+        final UUID playerId = player.getUniqueId();
+        if (params.equals("region_entry")) return PlanetRegionHudState.entryLine(playerId);
+        if (params.startsWith("region_tracking_")) {
+            try {
+                return PlanetRegionHudState.trackedLine(
+                        playerId, Integer.parseInt(params.substring("region_tracking_".length()))
+                );
+            } catch (NumberFormatException exception) {
+                return "";
+            }
+        }
+
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
         final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-        final UUID playerId = player.getUniqueId();
-
         final PRPlayer prPlayer = playerManager.get(playerId, false);
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
