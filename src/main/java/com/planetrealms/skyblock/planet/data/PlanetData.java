@@ -54,10 +54,9 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * This class stores persistent planet state in the database, including members, resources, upgrades,
  * and settings. It serves as the primary data holder.
  *
- * <p><strong>Remote Synchronization:</strong> Fields exposed via {@link RemotePlanetData} need to be immutable
- * in getters (returning unmodifiable copies via {@code Map.copyOf()} or {@code Set.copyOf()}) to prevent
- * external modifications. Setter methods (manual, no Lombok) trigger {@link #postRemoteChange()} to broadcast
- * updates via {@link PlanetDataUpdateNotification} across servers.</p>
+ * <p><strong>Remote Synchronization:</strong> {@link RemotePlanetData} copies mutable collections when a
+ * stable snapshot is needed. Changes to remote fields call {@link #postRemoteChange()} to broadcast updates
+ * via {@link PlanetDataUpdateNotification} across servers.</p>
  *
  * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., ore generators)
  * can be accessed directly using Lombok setters, as they are local to the server hosting the planet instance.</p>
@@ -388,9 +387,9 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<Integer, SeasonalPlanetData> getSeasonalData() {
-        return Map.copyOf(seasonalData);
+        return Collections.unmodifiableMap(this.seasonalData);
     }
 
     public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {
@@ -498,11 +497,6 @@ public class PlanetData implements PlanetUpgradeView {
 
     @PostLoad
     void postPlanetLoad() {
-        if (this.rewardedRegions == null) this.rewardedRegions = new HashSet<>();
-        if (this.regionChallengeCompletions == null) this.regionChallengeCompletions = new HashMap<>();
-        if (this.regionChallengeBaselines == null) this.regionChallengeBaselines = new HashMap<>();
-        if (this.regionChallengeBaselinePeriods == null) this.regionChallengeBaselinePeriods = new HashMap<>();
-        if (this.regionChallengeLastValues == null) this.regionChallengeLastValues = new HashMap<>();
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
@@ -553,30 +547,30 @@ public class PlanetData implements PlanetUpgradeView {
         return this.getPlanetConfig().regionsConfig().border(this.unlockedRegions);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<String> getRewardedRegions() {
-        return Set.copyOf(this.rewardedRegions);
+        return Collections.unmodifiableSet(this.rewardedRegions);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<String, Long> getRegionChallengeCompletions() {
-        return Map.copyOf(this.regionChallengeCompletions);
+        return Collections.unmodifiableMap(this.regionChallengeCompletions);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<String, Double> getRegionChallengeBaselines() {
-        return Map.copyOf(this.regionChallengeBaselines);
+        return Collections.unmodifiableMap(this.regionChallengeBaselines);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<String, Long> getRegionChallengeBaselinePeriods() {
-        return Map.copyOf(this.regionChallengeBaselinePeriods);
+        return Collections.unmodifiableMap(this.regionChallengeBaselinePeriods);
     }
 
     /**
-     * Store calendar challenge completions and award a single unlock point for
-     * each completed owned region. Called on the primary thread after planet
-     * data changes; broadcasting is deferred until the entire state is updated.
+     * Store calendar challenge completions and award one unlock point per completed owned region.
+     * The primary thread serializes these changes with region unlocks that spend points.
+     * Broadcast after updating the entire state.
      */
     public void refreshRegionProgress() {
         boolean changed = false;

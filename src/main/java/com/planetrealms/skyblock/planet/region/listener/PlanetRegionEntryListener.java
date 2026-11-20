@@ -45,14 +45,19 @@ public final class PlanetRegionEntryListener implements Listener {
     private final Map<UUID, Presence> presenceByPlayer = new HashMap<>();
 
     public PlanetRegionEntryListener() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 10L, 10L, _ -> {
-            final long now = System.currentTimeMillis();
-            for (final Presence state : presenceByPlayer.values()) {
-                if (state.bar == null || now < state.expiresAt) continue;
-                state.bar.removeAll();
-                state.bar = null;
-            }
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.timer(
+                INSTANCE,
+                10L,
+                10L,
+                _ -> {
+                    final long now = System.currentTimeMillis();
+                    for (final Presence state : presenceByPlayer.values()) {
+                        if (state.bar == null || now < state.expiresAt) continue;
+                        state.bar.removeAll();
+                        state.bar = null;
+                    }
+                }
+        ));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -78,19 +83,27 @@ public final class PlanetRegionEntryListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         // The planet join handler may teleport asynchronously after login.
         final UUID id = event.getPlayer().getUniqueId();
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 40L, _ -> {
-            final Player player = Bukkit.getPlayer(id);
-            if (player != null && player.isOnline()) this.update(player, player.getLocation());
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(
+                INSTANCE,
+                40L,
+                _ -> {
+                    final Player player = Bukkit.getPlayer(id);
+                    if (player != null && player.isOnline()) this.update(player, player.getLocation());
+                }
+        ));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         final UUID id = event.getPlayer().getUniqueId();
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 1L, _ -> {
-            final Player player = Bukkit.getPlayer(id);
-            if (player != null && player.isOnline()) this.update(player, player.getLocation());
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(
+                INSTANCE,
+                1L,
+                _ -> {
+                    final Player player = Bukkit.getPlayer(id);
+                    if (player != null && player.isOnline()) this.update(player, player.getLocation());
+                }
+        ));
     }
 
     @EventHandler
@@ -140,13 +153,17 @@ public final class PlanetRegionEntryListener implements Listener {
         final String name = PlainTextComponentSerializer.plainText().serialize(region.displayName());
         final String title = ColorUtils.toColoredLegacy(
                 "<gold>Entering <white>" + name
-                + (member ? complete
-                        ? " <green>• Completed"
-                        : " <yellow>• " + Math.round(progress * 100f) + "%" : "")
+                        + (member
+                                ? complete
+                                        ? " <green>• Completed"
+                                        : " <yellow>• " + Math.round(progress * 100f) + "%"
+                                : "")
         );
 
         final BossBar bar = Bukkit.createBossBar(
-                title, complete ? BarColor.GREEN : member ? BarColor.YELLOW : BarColor.WHITE, BarStyle.SOLID
+                title,
+                complete ? BarColor.GREEN : member ? BarColor.YELLOW : BarColor.WHITE,
+                BarStyle.SOLID
         );
         bar.setProgress(Math.clamp(progress, 0f, 1f));
         bar.addPlayer(player);
@@ -165,8 +182,10 @@ public final class PlanetRegionEntryListener implements Listener {
                 return;
         }
 
-        player.sendActionBar(ColorUtils.color(description,
-                Placeholder.component("region", region.displayName())));
+        player.sendActionBar(ColorUtils.color(
+                description,
+                Placeholder.component("region", region.displayName())
+        ));
     }
 
     private void clear(UUID playerId) {

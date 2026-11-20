@@ -131,7 +131,10 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             case "REGION_UNLOCK_POINTS", "UNLOCK_POINT" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
                 yield new RemotePlanetRegionUnlockPointsRequirement(
-                        metDescription, notMetDescription, notMetActions, amount
+                        metDescription,
+                        notMetDescription,
+                        notMetActions,
+                        amount
                 );
             }
             case "PLAYER_ECONOMY" -> {

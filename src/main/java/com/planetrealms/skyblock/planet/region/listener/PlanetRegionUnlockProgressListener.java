@@ -86,7 +86,8 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                 // A newly completed region deserves its 100% announcement even
                 // when the first stat event already completes a tiny objective.
                 // Older incomplete regions still seed their baseline silently.
-                final float oldProgress = cachedProgress != null ? cachedProgress
+                final float oldProgress = cachedProgress != null
+                        ? cachedProgress
                         : newlyRewarded ? 0f : progress;
                 if (progress <= oldProgress) continue;
 
@@ -99,10 +100,14 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                 if (reached < 0f) continue;
 
                 final Map<String, String> placeholders = Map.of(
-                        "<threshold>", Float.toString(reached).replaceAll("\\.0$", ""),
-                        "<region_id>", regionId,
-                        "<requirement_index>", Integer.toString(index),
-                        "<progress>", Float.toString(progress).replaceAll("\\.0$", "")
+                        "<threshold>",
+                        Float.toString(reached).replaceAll("\\.0$", ""),
+                        "<region_id>",
+                        regionId,
+                        "<requirement_index>",
+                        Integer.toString(index),
+                        "<progress>",
+                        Float.toString(progress).replaceAll("\\.0$", "")
                 );
                 if (!requirement.progressActions().isEmpty()) {
                     for (final UUID memberId : data.getMembersUUIDs(true)) {
@@ -135,8 +140,10 @@ public class PlanetRegionUnlockProgressListener implements Listener {
             final Set<String> keys = new HashSet<>();
             for (final int index : region.progressRequirements()) {
                 final var entry = entries.get(index - 1);
-                keys.add(PlanetRegionProgress.challengeKey(regionId, entry)
-                        + ":" + PlanetRegionProgress.currentPeriod(entry.period()));
+                keys.add(
+                        PlanetRegionProgress.challengeKey(regionId, entry)
+                                + ":" + PlanetRegionProgress.currentPeriod(entry.period())
+                );
             }
             previous.keySet().retainAll(keys);
         }

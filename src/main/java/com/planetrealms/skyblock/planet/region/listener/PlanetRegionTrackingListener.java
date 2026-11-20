@@ -37,9 +37,14 @@ public final class PlanetRegionTrackingListener implements Listener {
     private static final Map<UUID, Map<String, BossBar>> BARS = new HashMap<>();
 
     public PlanetRegionTrackingListener() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 20L, 20L, _ -> {
-            for (final Player player : Bukkit.getOnlinePlayers()) refresh(player);
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.timer(
+                INSTANCE,
+                20L,
+                20L,
+                _ -> {
+                    for (final Player player : Bukkit.getOnlinePlayers()) refresh(player);
+                }
+        ));
     }
 
     public static String key(UUID planetId, String regionId, Entry entry) {
@@ -66,16 +71,20 @@ public final class PlanetRegionTrackingListener implements Listener {
         final String key = key(data.getPlanetId(), regionId, entry);
         final Set<String> current = prPlayer.getTrackedRegionRequirements();
         final long activeSelections = current.stream()
-                .filter(selection -> selection.startsWith(data.getPlanetId() + ":")).count();
+                .filter(selection -> selection.startsWith(data.getPlanetId() + ":"))
+                .count();
         if (!current.contains(key) && activeSelections >= limit(player)) {
-            player.sendMessage(ColorUtils.color("<red>You can track up to " + limit(player)
-                    + " region objective(s)."));
+            player.sendMessage(ColorUtils.color(
+                    "<red>You can track up to " + limit(player) + " region objective(s)."
+            ));
             return false;
         }
         final boolean added = prPlayer.toggleTrackedRegionRequirement(key);
-        player.sendMessage(ColorUtils.color(added
-                ? "<green>Now tracking this region objective."
-                : "<yellow>Stopped tracking this region objective."));
+        player.sendMessage(ColorUtils.color(
+                added
+                        ? "<green>Now tracking this region objective."
+                        : "<yellow>Stopped tracking this region objective."
+        ));
         refresh(player);
         return true;
     }
@@ -145,12 +154,15 @@ public final class PlanetRegionTrackingListener implements Listener {
                             + (amount.isEmpty() ? "" : " <white>" + amount)
                             + " <yellow>" + Math.round(progress * 100f) + "%"
             );
-            final BossBar bar = bars.computeIfAbsent(key, _ -> {
-                final BossBar created = Bukkit.createBossBar("", BarColor.BLUE, BarStyle.SOLID);
-                created.addPlayer(player);
-                created.setVisible(true);
-                return created;
-            });
+            final BossBar bar = bars.computeIfAbsent(
+                    key,
+                    _ -> {
+                        final BossBar created = Bukkit.createBossBar("", BarColor.BLUE, BarStyle.SOLID);
+                        created.addPlayer(player);
+                        created.setVisible(true);
+                        return created;
+                    }
+            );
             bar.setTitle(title);
             bar.setProgress(progress);
             bar.setColor(progress >= 1f ? BarColor.GREEN : BarColor.BLUE);

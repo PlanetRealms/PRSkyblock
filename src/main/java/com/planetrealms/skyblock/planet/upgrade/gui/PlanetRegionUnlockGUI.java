@@ -49,16 +49,20 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         return region.guiConfig();
     }
 
-    public PlanetRegionUnlockGUI(@NotNull PRPlayer player,
-                                 @NotNull UUID planetId,
-                                 @NotNull String regionId) {
+    public PlanetRegionUnlockGUI(
+            @NotNull PRPlayer player,
+            @NotNull UUID planetId,
+            @NotNull String regionId
+    ) {
         this(player, planetId, regionId, null);
     }
 
-    public PlanetRegionUnlockGUI(@NotNull PRPlayer player,
-                                 @NotNull UUID planetId,
-                                 @NotNull String regionId,
-                                 @Nullable RemotePlanetData updatedPlanetData) {
+    public PlanetRegionUnlockGUI(
+            @NotNull PRPlayer player,
+            @NotNull UUID planetId,
+            @NotNull String regionId,
+            @Nullable RemotePlanetData updatedPlanetData
+    ) {
         super(guiName(planetId, regionId));
         this.player = player;
         this.planetId = planetId;
@@ -86,9 +90,17 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private @NotNull List<Integer> requirementSlots() {
         final Set<Integer> reserved = new HashSet<>();
         for (final String name : List.of(
-                "status_unlocked", "status_main_complete", "status_complete",
-                "status_available", "status_locked", "previous_page", "next_page",
-                "unlock_available", "unlock_locked", "unlock_complete", "unlock_progress",
+                "status_unlocked",
+                "status_main_complete",
+                "status_complete",
+                "status_available",
+                "status_locked",
+                "previous_page",
+                "next_page",
+                "unlock_available",
+                "unlock_locked",
+                "unlock_complete",
+                "unlock_progress",
                 "back_to_map"
         )) {
             final var configItem = this.items.get(name);
@@ -125,7 +137,8 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         final PlanetRegionLockStatus status = unlocked.contains(regionId)
                 ? PlanetRegionLockStatus.UNLOCKED
                 : regions.canUnlock(unlocked, regionId)
-                ? PlanetRegionLockStatus.AVAILABLE : PlanetRegionLockStatus.LOCKED;
+                        ? PlanetRegionLockStatus.AVAILABLE
+                        : PlanetRegionLockStatus.LOCKED;
 
         final List<PlanetRegionProgress.Entry> entries = PlanetRegionProgress.entries(region);
         final List<Requirement> requirements = entries.stream()
@@ -139,28 +152,36 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
         final TagResolver[] resolvers = Arrays.copyOf(requirementResolvers, requirementResolvers.length + 7);
         resolvers[requirementResolvers.length] = Placeholder.parsed(
-                "index", Integer.toString(unlocked.size() + 1)
+                "index",
+                Integer.toString(unlocked.size() + 1)
         );
         resolvers[requirementResolvers.length + 1] = Placeholder.component(
-                "region", region.displayName()
+                "region",
+                region.displayName()
         );
         resolvers[requirementResolvers.length + 2] = Placeholder.parsed(
-                "progress", RequirementUtils.formatProgressPercentage(
+                "progress",
+                RequirementUtils.formatProgressPercentage(
                         status == PlanetRegionLockStatus.UNLOCKED
-                                ? PlanetRegionProgress.totalProgress(region, planetData) : 0f
+                                ? PlanetRegionProgress.totalProgress(region, planetData)
+                                : 0f
                 )
         );
         resolvers[requirementResolvers.length + 3] = Placeholder.parsed(
-                "unlock_points", Integer.toString(planetData.getRegionUnlockPoints())
+                "unlock_points",
+                Integer.toString(planetData.getRegionUnlockPoints())
         );
         resolvers[requirementResolvers.length + 4] = Placeholder.parsed(
-                "main_progress", progressByPeriod(region, planetData, PlanetRegionProgress.Period.ONCE)
+                "main_progress",
+                progressByPeriod(region, planetData, PlanetRegionProgress.Period.ONCE)
         );
         resolvers[requirementResolvers.length + 5] = Placeholder.parsed(
-                "daily_progress", progressByPeriod(region, planetData, PlanetRegionProgress.Period.DAILY)
+                "daily_progress",
+                progressByPeriod(region, planetData, PlanetRegionProgress.Period.DAILY)
         );
         resolvers[requirementResolvers.length + 6] = Placeholder.parsed(
-                "weekly_progress", progressByPeriod(region, planetData, PlanetRegionProgress.Period.WEEKLY)
+                "weekly_progress",
+                progressByPeriod(region, planetData, PlanetRegionProgress.Period.WEEKLY)
         );
 
         final String preferredStatusItem = switch (status) {
@@ -179,9 +200,10 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 : preferredStatusItem;
         final var statusBuilder = this.items.get(statusItem).itemBuilder();
         for (final int slot : this.items.get(statusItem).slots())
-            this.contentPane.addItem(GuiButton.of(
-                    statusBuilder.clone().addTagResolvers(resolvers).builder()
-            ), Slot.fromIndex(slot));
+            this.contentPane.addItem(
+                    GuiButton.of(statusBuilder.clone().addTagResolvers(resolvers).builder()),
+                    Slot.fromIndex(slot)
+            );
 
         // Locked regions never show their requirements. Once unlocked, their
         // permanent and calendar challenges become the active progression.
@@ -195,8 +217,15 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                     automatic.add(index);
                 } else {
                     for (final int slot : this.items.get(explicit).slots())
-                        this.drawRequirement(entry, index, explicit, slot,
-                                planetData, context, resolvers);
+                        this.drawRequirement(
+                                entry,
+                                index,
+                                explicit,
+                                slot,
+                                planetData,
+                                context,
+                                resolvers
+                        );
                 }
             }
 
@@ -209,42 +238,66 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                     final int index = automatic.get(position);
                     final var entry = entries.get(index);
                     final boolean met = PlanetRegionProgress.isMet(regionId, entry, planetData, context);
-                    this.drawRequirement(entry, index,
-                            met ? "requirement_met" : "requirement_unmet", slots.get(position - first),
-                            planetData, context, resolvers);
+                    this.drawRequirement(
+                            entry,
+                            index,
+                            met ? "requirement_met" : "requirement_unmet",
+                            slots.get(position - first),
+                            planetData,
+                            context,
+                            resolvers
+                    );
                 }
 
                 if (page > 0)
-                    this.setButton(contentPane, "previous_page", resolvers, _ -> {
-                        page--;
-                        this.updateDefaults();
-                    });
+                    this.setButton(
+                            contentPane,
+                            "previous_page",
+                            resolvers,
+                            _ -> {
+                                page--;
+                                this.updateDefaults();
+                            }
+                    );
                 if (page + 1 < pageCount)
-                    this.setButton(contentPane, "next_page", resolvers, _ -> {
-                        page++;
-                        this.updateDefaults();
-                    });
+                    this.setButton(
+                            contentPane,
+                            "next_page",
+                            resolvers,
+                            _ -> {
+                                page++;
+                                this.updateDefaults();
+                            }
+                    );
             }
         }
 
         final String progressButton = status == PlanetRegionLockStatus.UNLOCKED
                 ? planetData.getRewardedRegions().contains(regionId)
-                ? "unlock_complete"
-                : "unlock_progress"
+                        ? "unlock_complete"
+                        : "unlock_progress"
                 : "unlock_locked";
         this.setButton(this.contentPane, progressButton, resolvers, event -> event.setCancelled(true));
 
         if (this.items.containsKey("back_to_map"))
-            this.setButton(this.contentPane, "back_to_map", resolvers, event -> {
-                event.setCancelled(true);
-                new PlanetRegionsGUI(this.player, this.planetId).show(event.getWhoClicked());
-            });
+            this.setButton(
+                    this.contentPane,
+                    "back_to_map",
+                    resolvers,
+                    event -> {
+                        event.setCancelled(true);
+                        new PlanetRegionsGUI(this.player, this.planetId).show(event.getWhoClicked());
+                    }
+            );
 
         this.addPane(Slot.fromIndex(0), this.contentPane);
     }
 
-    private static String progressByPeriod(PlanetRegionConfig region, RemotePlanetData data,
-                                           PlanetRegionProgress.Period period) {
+    private static String progressByPeriod(
+            PlanetRegionConfig region,
+            RemotePlanetData data,
+            PlanetRegionProgress.Period period
+    ) {
         final int count = switch (period) {
             case ONCE -> region.requirements().size();
             case DAILY -> region.dailyChallenges().size();
@@ -273,13 +326,14 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 : null;
     }
 
-    private void drawRequirement(PlanetRegionProgress.Entry entry,
-                                 int index,
-                                 String itemName,
-                                 int slot,
-                                 RemotePlanetData planetData,
-                                 RemotePlanetRequirementContext context,
-                                 TagResolver[] commonResolvers
+    private void drawRequirement(
+            PlanetRegionProgress.Entry entry,
+            int index,
+            String itemName,
+            int slot,
+            RemotePlanetData planetData,
+            RemotePlanetRequirementContext context,
+            TagResolver[] commonResolvers
     ) {
         final ActionRequirement requirement = entry.requirement().requirement();
         final boolean met = PlanetRegionProgress.isMet(regionId, entry, planetData, context);
@@ -290,7 +344,11 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         if (PlanetRegionProgress.isIncremental(entry)) {
             final long targetAmount = (long) PlanetRegionProgress.targetValue(entry);
             final long earned = (long) PlanetRegionProgress.earnedInPeriod(
-                    regionId, entry, planetData, context);
+                    regionId,
+                    entry,
+                    planetData,
+                    context
+            );
             // Persisted challenge completions still display as complete after
             // a rollover or once this region has already awarded its point.
             current = Long.toString(met ? targetAmount : Math.min(earned, targetAmount));
@@ -324,7 +382,8 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         tags[start + 1] = Placeholder.parsed("requirement_index", Integer.toString(index + 1));
         tags[start + 2] = Placeholder.parsed("requirement_progress", percentage);
         tags[start + 3] = Placeholder.component(
-                "requirement_status", ColorUtils.color(met ? "<green>Completed" : "<red>Not completed")
+                "requirement_status",
+                ColorUtils.color(met ? "<green>Completed" : "<red>Not completed")
         );
         tags[start + 4] = Placeholder.parsed("requirement_current", current);
         tags[start + 5] = Placeholder.parsed("requirement_target", target);
@@ -343,19 +402,28 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
 
         final TagResolver[] trackingTags = Arrays.copyOf(tags, tags.length + 1);
         final String trackingKey = PlanetRegionTrackingListener.key(planetData.getPlanetId(), regionId, entry);
-        trackingTags[tags.length] = Placeholder.parsed("tracking_status",
+        trackingTags[tags.length] = Placeholder.parsed(
+                "tracking_status",
                 this.player.getTrackedRegionRequirements().contains(trackingKey)
                         ? "<green>Tracking (click to untrack)"
-                        : "<yellow>Click to track on bossbar");
+                        : "<yellow>Click to track on bossbar"
+        );
 
-        this.contentPane.addItem(GuiButton.of(
-                this.items.get(itemName).itemBuilder().clone().addTagResolvers(trackingTags).builder(),
-                event -> {
-                    event.setCancelled(true);
-                    if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player clickingPlayer)) return;
-                    if (PlanetRegionTrackingListener.toggle(clickingPlayer, this.player, regionId, entry))
-                        this.updateDefaults();
-                }
-        ), Slot.fromIndex(slot));
+        this.contentPane.addItem(
+                GuiButton.of(
+                        this.items.get(itemName)
+                                .itemBuilder()
+                                .clone()
+                                .addTagResolvers(trackingTags)
+                                .builder(),
+                        event -> {
+                            event.setCancelled(true);
+                            if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player clickingPlayer)) return;
+                            if (PlanetRegionTrackingListener.toggle(clickingPlayer, this.player, regionId, entry))
+                                this.updateDefaults();
+                        }
+                ),
+                Slot.fromIndex(slot)
+        );
     }
 }

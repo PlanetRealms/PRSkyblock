@@ -267,7 +267,7 @@ public class PlanetInstance {
         // Identical immutable geometry needs neither a collision swap nor a
         // renderer refresh (the region template cache reuses the same object).
         if (Objects.equals(this.border, updated)) return;
-        
+
         this.border = updated;
         if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
@@ -303,7 +303,14 @@ public class PlanetInstance {
 
     public void onLoad() {
         final PlanetData planetData = this.getPlanetData();
-        planetData.refreshRegionProgress();
+        if (Bukkit.isPrimaryThread()) {
+            planetData.refreshRegionProgress();
+        } else {
+            this.planetScheduler.schedule(
+                    "refresh_region_progress",
+                    Tasks.sync(INSTANCE, _ -> planetData.refreshRegionProgress())
+            );
+        }
 
         planetData.getSpawners().forEach(this::activateSpawner);
         planetData.getCrops().forEach(this::activateCrop);

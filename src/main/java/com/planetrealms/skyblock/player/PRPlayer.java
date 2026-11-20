@@ -112,10 +112,10 @@ public class PRPlayer {
     @Getter(AccessLevel.NONE)
     private Set<String> trackedRegionRequirements = new LinkedHashSet<>();
 
-    @Unmodifiable
+    @UnmodifiableView
     public Set<String> getTrackedRegionRequirements() {
-        if (trackedRegionRequirements == null) trackedRegionRequirements = new LinkedHashSet<>();
-        return Set.copyOf(trackedRegionRequirements);
+        if (this.trackedRegionRequirements == null) this.trackedRegionRequirements = new LinkedHashSet<>();
+        return Collections.unmodifiableSet(this.trackedRegionRequirements);
     }
 
     public boolean toggleTrackedRegionRequirement(String key) {
