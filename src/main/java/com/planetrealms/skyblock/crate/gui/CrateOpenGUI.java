@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.crate.config.CrateSection;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.task.Tasks;
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
@@ -36,6 +37,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
     private final CrateConfig crate;
     private final CrateGUIConfig guiConfig;
+    private final Player viewer;
     private final StaticPane reelPane;
     private final StaticPane controlsPane;
     private final int[][] reelItems = new int[REEL_COUNT][REEL_HEIGHT];
@@ -60,6 +62,7 @@ public class CrateOpenGUI extends ConfigChestGUI {
 
         this.crate = crate;
         this.guiConfig = config;
+        this.viewer = player;
         this.selectedSection = crate.getDefaultSectionId();
         this.validateLayout();
         this.selectedCount = this.guiConfig.getSelections().keySet().stream()
@@ -266,6 +269,11 @@ public class CrateOpenGUI extends ConfigChestGUI {
             this.addResolver(Placeholder.unparsed("shards_" + sectionId, String.valueOf(sectionShards)));
             this.addResolver(Placeholder.unparsed("shards_required_" + sectionId, String.valueOf(section.shardsRequired())));
         }
+    }
+
+    @Override
+    public void updateTitle() {
+        super.updateTitle(PlaceholderAPI.setPlaceholders(this.viewer, this.config.getTitle()));
     }
 
     private void refreshShardTitle(Player player) {
