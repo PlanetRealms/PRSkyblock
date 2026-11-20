@@ -23,6 +23,7 @@ import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
@@ -561,62 +562,100 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Store calendar challenge completions and award one unlock point per completed owned region.
-     * The primary thread serializes these changes with region unlocks that spend points.
-     * Broadcast after updating the entire state.
+     * Refresh progression in three phases: sample cumulative baselines, complete
+     * calendar challenges, then award region points. Snapshot data is rebuilt
+     * between phases, not after every individual map write.
+     *
+     * Call on the primary thread; region unlocks use the same thread.
      */
     public void refreshRegionProgress() {
-        boolean changed = false;
         final var config = this.getPlanetConfig().regionsConfig();
+        final List<PlanetRegionConfig> pending = new ArrayList<>();
+        for (final String regionId : this.unlockedRegions) {
+            if (this.rewardedRegions.contains(regionId)) continue;
+            final PlanetRegionConfig region = config.getRegions().get(regionId);
+            if (region != null) pending.add(region);
+        }
+        if (pending.isEmpty()) return;
 
         RemotePlanetData snapshot = RemotePlanetData.of(this);
         RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(snapshot);
-        for (final String id : this.unlockedRegions) {
-            if (this.rewardedRegions.contains(id)) continue;
-            final var region = config.getRegions().get(id);
-            if (region == null) continue;
 
+        final boolean baselinesChanged = this.observeChallengeBaselines(pending, context);
+        if (baselinesChanged) {
+            snapshot = RemotePlanetData.of(this);
+            context = new RemotePlanetRequirementContext(snapshot);
+        }
+
+        final boolean completionsChanged = this.completeCalendarChallenges(pending, snapshot, context);
+        if (completionsChanged) snapshot = RemotePlanetData.of(this);
+
+        boolean rewardsChanged = false;
+        for (final PlanetRegionConfig region : pending) {
+            if (!PlanetRegionProgress.isComplete(region, snapshot)) continue;
+
+            this.rewardedRegions.add(region.id());
+            this.regionUnlockPoints++;
+            rewardsChanged = true;
+            // A later region may use unlock points as a requirement.
+            snapshot = RemotePlanetData.of(this);
+        }
+
+        if (baselinesChanged || completionsChanged || rewardsChanged)
+            this.postRemoteChange();
+    }
+
+    /**
+     * Observe lifetime stats before evaluating requirements. A new UTC window
+     * starts from the last observed value, preserving the first action after
+     * rollover even if its stat update was already applied.
+     */
+    private boolean observeChallengeBaselines(
+            List<PlanetRegionConfig> regions, RemotePlanetRequirementContext context
+    ) {
+        boolean changed = false;
+        for (final PlanetRegionConfig region : regions) {
+            for (final var entry : PlanetRegionProgress.entries(region)) {
+                if (!PlanetRegionProgress.isIncremental(entry)) continue;
+
+                final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
+                final long period = PlanetRegionProgress.currentPeriod(entry.period());
+                final double current = PlanetRegionProgress.currentValue(entry, context);
+                final double previous = this.regionChallengeLastValues.getOrDefault(key, current);
+
+                if (this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
+                    this.regionChallengeBaselines.put(key, previous);
+                    this.regionChallengeBaselinePeriods.put(key, period);
+                    changed = true;
+                }
+                this.regionChallengeLastValues.put(key, current);
+            }
+        }
+        return changed;
+    }
+
+    /** Save once-per-period completion flags without rebuilding the snapshot on each write. */
+    private boolean completeCalendarChallenges(
+            List<PlanetRegionConfig> regions,
+            RemotePlanetData snapshot,
+            RemotePlanetRequirementContext context
+    ) {
+        boolean changed = false;
+        for (final PlanetRegionConfig region : regions) {
             for (final var entry : PlanetRegionProgress.entries(region)) {
                 if (entry.period() == PlanetRegionProgress.Period.ONCE) continue;
 
-                final String key = PlanetRegionProgress.challengeKey(id, entry);
+                final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
                 final long period = PlanetRegionProgress.currentPeriod(entry.period());
-
-                if (PlanetRegionProgress.isIncremental(entry)) {
-                    final double current = PlanetRegionProgress.currentValue(entry, context);
-                    final double previous = this.regionChallengeLastValues.getOrDefault(key, current);
-                    if (this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
-                        // The first stat update of a new day/week may already include
-                        // progress. Start from the last observed value instead.
-                        this.regionChallengeBaselines.put(key, previous);
-                        this.regionChallengeBaselinePeriods.put(key, period);
-                        changed = true;
-                        snapshot = RemotePlanetData.of(this);
-                        context = new RemotePlanetRequirementContext(snapshot);
-                    }
-                    this.regionChallengeLastValues.put(key, current);
-                }
-
-                if (!PlanetRegionProgress.isMet(id, entry, snapshot, context)
-                        || Long.valueOf(period).equals(this.regionChallengeCompletions.get(key)))
+                if (this.regionChallengeCompletions.getOrDefault(key, Long.MIN_VALUE) == period)
                     continue;
+                if (!PlanetRegionProgress.isMet(region.id(), entry, snapshot, context)) continue;
 
                 this.regionChallengeCompletions.put(key, period);
                 changed = true;
-                snapshot = RemotePlanetData.of(this);
-                context = new RemotePlanetRequirementContext(snapshot);
-            }
-
-            if (PlanetRegionProgress.isComplete(region, snapshot)) {
-                this.rewardedRegions.add(id);
-                this.regionUnlockPoints++;
-                changed = true;
-                snapshot = RemotePlanetData.of(this);
-                context = new RemotePlanetRequirementContext(snapshot);
             }
         }
-
-        if (changed) this.postRemoteChange();
+        return changed;
     }
 
     /**
