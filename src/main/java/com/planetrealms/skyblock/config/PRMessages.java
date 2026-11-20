@@ -214,6 +214,7 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_HOME_BREAK_BLOCK = new ConfigProperty<>("planet-home-break-block");
     public static final ConfigProperty<String> PLANET_HOME_PLACE_BLOCK = new ConfigProperty<>("planet-home-place-block");
 
+    public static final ConfigProperty<String> PLAYER_PET_EGG_VISIT_NPC = new ConfigProperty<>("player-pet-egg-visit-npc");
     public static final ConfigProperty<String> PLAYER_PET_EGG_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-egg-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_EGG_ADDED_SLOT = new ConfigProperty<>("player-pet-egg-added-slot");
     public static final ConfigProperty<String> PLAYER_PET_EGG_RETURNED = new ConfigProperty<>("player-pet-egg-returned");
