@@ -97,7 +97,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 "status_locked",
                 "previous_page",
                 "next_page",
-                "unlock_available",
                 "unlock_locked",
                 "unlock_complete",
                 "unlock_progress",
@@ -184,7 +183,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 progressByPeriod(region, planetData, PlanetRegionProgress.Period.WEEKLY)
         );
 
-        final String preferredStatusItem = switch (status) {
+        final String statusItem = switch (status) {
             case UNLOCKED -> switch (PlanetRegionProgress.completionStatus(region, planetData)) {
                 case IN_PROGRESS -> "status_unlocked";
                 case MAIN_COMPLETE -> "status_main_complete";
@@ -193,11 +192,6 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
             case AVAILABLE -> "status_available";
             case LOCKED -> "status_locked";
         };
-        // Older custom region layouts can continue to use their unlocked item.
-        final String statusItem = status == PlanetRegionLockStatus.UNLOCKED
-                && !this.items.containsKey(preferredStatusItem)
-                ? "status_unlocked"
-                : preferredStatusItem;
         final var statusBuilder = this.items.get(statusItem).itemBuilder();
         for (final int slot : this.items.get(statusItem).slots())
             this.contentPane.addItem(

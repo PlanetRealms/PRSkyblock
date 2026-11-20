@@ -81,24 +81,19 @@ public final class PlanetRegionConfirmUnlockGUI extends ConfigChestGUI {
 
         final boolean adjacent = config.canUnlock(data.getUnlockedRegions(), regionId);
         final boolean affordable = PlanetRegionUnlockRequirements.areMet(region, data);
+        final long bankCost = PlanetRegionUnlockRequirements.bankCost(region);
         final TagResolver[] tags = {
                 Placeholder.component("region", region.displayName()),
                 Placeholder.parsed("points_cost", Integer.toString(PlanetRegionUnlockRequirements.pointsCost(region))),
                 Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints())),
-                Placeholder.parsed("bank_cost", Long.toString(PlanetRegionUnlockRequirements.bankCost(region))),
+                Placeholder.parsed("bank_cost", Long.toString(bankCost)),
                 Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
         };
 
         final boolean ready = affordable && adjacent;
-        final boolean bankRequired = PlanetRegionUnlockRequirements.bankCost(region) > 0;
-        final String statusBase = ready ? "status_ready" : "status_blocked";
-        final String confirmBase = ready ? "confirm" : "confirm_blocked";
-        final String statusItem = bankRequired && this.items.containsKey(statusBase + "_bank")
-                ? statusBase + "_bank"
-                : statusBase;
-        final String confirmItem = bankRequired && this.items.containsKey(confirmBase + "_bank")
-                ? confirmBase + "_bank"
-                : confirmBase;
+        final String bankSuffix = bankCost > 0 ? "_bank" : "";
+        final String statusItem = (ready ? "status_ready" : "status_blocked") + bankSuffix;
+        final String confirmItem = (ready ? "confirm" : "confirm_blocked") + bankSuffix;
         this.setButton(this.contentPane, statusItem, tags, event -> event.setCancelled(true));
         this.setButton(
                 this.contentPane,

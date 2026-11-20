@@ -500,8 +500,10 @@ public class PlanetData implements PlanetUpgradeView {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
-        if (this.templateName != null)
+        if (this.templateName != null) {
             this.upgrades.setTemplateName(this.templateName);
+            this.unlockedRegions = Set.copyOf(this.unlockedRegions);
+        }
     }
 
     /*
@@ -525,16 +527,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Return the actual persisted unlocked-region state.
-     * <p>
-     * PlanetUpgradeView's default implementation is only for config-only
-     * views and always returns the starting region. Without this override,
-     * callers such as region commands, GUI snapshots, remote synchronization
-     * and locked-region markers all see stale starting-region-only data.
-     * <p>
-     * The field is replaced with an immutable snapshot on each mutation.
-     * Defensive copying also protects against mutable collections restored
-     * by persistence.
+     * Returns an immutable snapshot of the planet's unlocked regions.
      */
     @Override
     @Unmodifiable
@@ -644,10 +637,6 @@ public class PlanetData implements PlanetUpgradeView {
         this.bankBalance -= bankCost;
         this.postRemoteChange();
         return true;
-    }
-
-    public boolean unlockRegion(String id, boolean spendPoint) {
-        return this.unlockRegion(id, spendPoint ? 1 : 0, 0);
     }
 
     /**

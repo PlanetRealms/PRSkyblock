@@ -94,26 +94,21 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                             ? PlanetRegionLockStatus.AVAILABLE
                             : PlanetRegionLockStatus.LOCKED;
 
+            final long bankCost = PlanetRegionUnlockRequirements.bankCost(region);
             final String button = switch (status) {
                 case UNLOCKED -> switch (PlanetRegionProgress.completionStatus(region, data)) {
                     case IN_PROGRESS -> "region_unlocked";
                     case MAIN_COMPLETE -> "region_main_complete";
                     case COMPLETE -> "region_complete";
                 };
-                case AVAILABLE -> !PlanetRegionUnlockRequirements.hasPoints(region, data)
-                        ? PlanetRegionUnlockRequirements.bankCost(region) > 0
-                                && this.items.containsKey("region_no_point_bank")
-                                ? "region_no_point_bank"
-                                : "region_no_point"
-                        : PlanetRegionUnlockRequirements.areMet(region, data)
-                                ? PlanetRegionUnlockRequirements.bankCost(region) > 0
-                                        && this.items.containsKey("region_available_bank")
-                                        ? "region_available_bank"
-                                        : "region_available"
-                                : PlanetRegionUnlockRequirements.bankCost(region) > 0
-                                        && this.items.containsKey("region_requirements_unmet_bank")
-                                        ? "region_requirements_unmet_bank"
-                                        : "region_requirements_unmet";
+                case AVAILABLE -> {
+                    final String item = !PlanetRegionUnlockRequirements.hasPoints(region, data)
+                            ? "region_no_point"
+                            : PlanetRegionUnlockRequirements.areMet(region, data)
+                                    ? "region_available"
+                                    : "region_requirements_unmet";
+                    yield bankCost > 0 ? item + "_bank" : item;
+                }
                 case LOCKED -> "region_locked";
             };
 
@@ -131,7 +126,7 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     Placeholder.parsed("weekly_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.WEEKLY)),
                     Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints())),
                     Placeholder.parsed("points_cost", Integer.toString(PlanetRegionUnlockRequirements.pointsCost(region))),
-                    Placeholder.parsed("bank_cost", Long.toString(PlanetRegionUnlockRequirements.bankCost(region))),
+                    Placeholder.parsed("bank_cost", Long.toString(bankCost)),
                     Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
             };
 

@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
-import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
 import lombok.experimental.UtilityClass;
@@ -30,28 +29,15 @@ public class PlanetRegionUnlockRequirements {
     }
 
     public static boolean areMet(PlanetRegionConfig region, RemotePlanetData data) {
-        final var context = new RemotePlanetRequirementContext(data);
-        for (final PlanetRegionRequirement entry : region.unlockRequirements()) {
-            switch (entry.requirement()) {
-                case RemotePlanetRegionUnlockPointsRequirement points -> {
-                    if (!points.isMet(context)) return false;
-                }
-                case RemotePlanetBankBalanceRequirement balance -> {
-                    if (!balance.isMet(context)) return false;
-                }
-                default -> {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return PlanetRegionUnlockRequirements.canAfford(region, data.getRegionUnlockPoints(), data.getBankBalance());
     }
 
     public static boolean hasPoints(PlanetRegionConfig region, RemotePlanetData data) {
-        return data.getRegionUnlockPoints() >= pointsCost(region);
+        return data.getRegionUnlockPoints() >= PlanetRegionUnlockRequirements.pointsCost(region);
     }
 
     public static boolean canAfford(PlanetRegionConfig region, int points, long bankBalance) {
-        return points >= pointsCost(region) && bankBalance >= bankCost(region);
+        return points >= PlanetRegionUnlockRequirements.pointsCost(region)
+                && bankBalance >= PlanetRegionUnlockRequirements.bankCost(region);
     }
 }

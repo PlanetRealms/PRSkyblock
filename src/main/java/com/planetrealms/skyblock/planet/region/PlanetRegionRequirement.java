@@ -11,14 +11,9 @@ import java.util.List;
 @NotNullByDefault
 public record PlanetRegionRequirement(
         ActionRequirement requirement,
-        String thresholdMessage,
         List<String> progressActions
 ) {
     public PlanetRegionRequirement {
         progressActions = List.copyOf(progressActions);
-    }
-
-    public PlanetRegionRequirement(ActionRequirement requirement, String thresholdMessage) {
-        this(requirement, thresholdMessage, List.of());
     }
 }
