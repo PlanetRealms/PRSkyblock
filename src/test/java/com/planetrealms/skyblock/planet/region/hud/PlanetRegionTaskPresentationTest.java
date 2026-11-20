@@ -36,5 +36,8 @@ class PlanetRegionTaskPresentationTest {
         assertEquals("Hello…", PlanetRegionTaskPresentation.abbreviate("Hello World", 6));
         assertEquals("12,345", PlanetRegionTaskPresentation.formatNumber(12345));
         assertEquals("2.5", PlanetRegionTaskPresentation.formatNumber(2.5));
+        assertEquals(90, PlanetRegionTaskPresentation.percentOf(0.9f));
+        assertEquals(99, PlanetRegionTaskPresentation.percentOf(0.999f));
+        assertEquals(100, PlanetRegionTaskPresentation.percentOf(1f));
     }
 }
