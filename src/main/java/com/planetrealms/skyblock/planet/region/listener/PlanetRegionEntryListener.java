@@ -5,8 +5,8 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
-import com.planetrealms.skyblock.planet.region.event.PlayerPlanetRegionEnterEvent;
-import com.planetrealms.skyblock.planet.region.event.PlayerPlanetRegionLeaveEvent;
+import com.planetrealms.skyblock.planet.region.event.PlanetPlayerRegionEnterEvent;
+import com.planetrealms.skyblock.planet.region.event.PlanetPlayerRegionLeaveEvent;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.toolkit.task.Tasks;
@@ -57,8 +57,9 @@ public final class PlanetRegionEntryListener implements Listener {
     }
 
     @EventHandler
-    public void onRegionEnter(PlayerPlanetRegionEnterEvent event) {
-        final Player player = event.getPlayer();
+    public void onRegionEnter(PlanetPlayerRegionEnterEvent event) {
+        final Player player = event.getPlayer().getOnlinePlayer();
+        if (player == null) return;
         final UUID playerId = player.getUniqueId();
         final long now = System.currentTimeMillis();
         final EntryDisplay previous = this.displaysByPlayer.get(playerId);
@@ -112,10 +113,10 @@ public final class PlanetRegionEntryListener implements Listener {
     }
 
     @EventHandler
-    public void onRegionLeave(PlayerPlanetRegionLeaveEvent event) {
+    public void onRegionLeave(PlanetPlayerRegionLeaveEvent event) {
         // Direct transitions keep the cooldown. The next entry replaces the bar.
         if (event.isEnteringAnotherRegion()) return;
-        final EntryDisplay display = this.displaysByPlayer.remove(event.getPlayer().getUniqueId());
+        final EntryDisplay display = this.displaysByPlayer.remove(event.getPlayer().getPlayerId());
         if (display != null)
             display.hide();
     }
