@@ -122,13 +122,11 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 final String[] subTypes = ctx.deserialize(jsonObject.get("subTypes"), String[].class);
                 yield new RemotePlanetSkillSubTypePointsRequirement(metDescription, notMetDescription, notMetActions, source, amount, dataType, subTypes);
             }
-            case "PLANET_BANK_BALANCE", "BALANCE" -> {
-                final long balance = jsonObject.has("balance")
-                        ? jsonObject.get("balance").getAsLong()
-                        : jsonObject.get("amount").getAsLong();
+            case "PLANET_BANK_BALANCE" -> {
+                final long balance = jsonObject.get("balance").getAsLong();
                 yield new RemotePlanetBankBalanceRequirement(metDescription, notMetDescription, notMetActions, balance);
             }
-            case "REGION_UNLOCK_POINTS", "UNLOCK_POINT" -> {
+            case "REGION_UNLOCK_POINTS" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
                 yield new RemotePlanetRegionUnlockPointsRequirement(
                         metDescription,

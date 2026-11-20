@@ -23,7 +23,6 @@ public record PlanetRegionConfig(
         Component displayName,
         String guiConfig,
         PlanetBorder border,
-        String memberBorderHologramText,
         String memberBorderHologramReadyText,
         String memberBorderHologramNoPointText,
         String visitorBorderHologramText,
@@ -34,7 +33,6 @@ public record PlanetRegionConfig(
         @Unmodifiable List<PlanetRegionRequirement> requirements,
         @Unmodifiable List<PlanetRegionRequirement> dailyChallenges,
         @Unmodifiable List<PlanetRegionRequirement> weeklyChallenges,
-        int[] progressRequirements,
         float[] progressIntervals,
         @Unmodifiable List<String> actionsForInitiator,
         @Unmodifiable List<String> actionsForMembers,
@@ -85,19 +83,13 @@ public record PlanetRegionConfig(
         unlockedMaterials = Set.copyOf(unlockedMaterials);
         unlockedSpawners = Set.copyOf(unlockedSpawners);
         unlockedGenerators = Set.copyOf(unlockedGenerators);
-        progressRequirements = progressRequirements.clone();
         progressIntervals = progressIntervals.clone();
 
-        for (final int index : progressRequirements) {
-            if (index < 1 || index > requirements.size() + dailyChallenges.size() + weeklyChallenges.size())
-                throw new IllegalArgumentException(
-                        "Invalid progress requirement " + index + " in region " + id
-                );
-        }
         for (final float threshold : progressIntervals) {
             if (!Float.isFinite(threshold) || threshold < 0 || threshold > 100)
                 throw new IllegalArgumentException(
-                        "Invalid progress threshold " + threshold + " in region " + id);
+                        "Invalid progress threshold " + threshold + " in region " + id
+                );
         }
         validateConnected(id, border.getCells());
     }

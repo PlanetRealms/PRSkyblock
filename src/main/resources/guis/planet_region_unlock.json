@@ -55,17 +55,6 @@
         "display": "<yellow>Next page"
       }
     },
-    "unlock_available": {
-      "slot": 49,
-      "itemBuilder": {
-        "material": "EMERALD",
-        "display": "<green><bold>Unlock border for 1 point",
-        "lore": [
-          "<gray>Available: <aqua><unlock_points>",
-          "<yellow>Click to unlock this region"
-        ]
-      }
-    },
     "unlock_locked": {
       "slot": 49,
       "itemBuilder": {

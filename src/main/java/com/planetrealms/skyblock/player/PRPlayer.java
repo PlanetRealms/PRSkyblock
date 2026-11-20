@@ -101,33 +101,23 @@ public class PRPlayer {
     private Set<String> seenRegionIntroductions = new HashSet<>();
 
     public boolean markRegionIntroductionSeen(UUID planetId, String regionId) {
-        if (seenRegionIntroductions == null) seenRegionIntroductions = new HashSet<>();
-        if (!seenRegionIntroductions.add(planetId + ":" + regionId)) return false;
-        this.postRemoteChange();
-        return true;
+        return this.seenRegionIntroductions.add(planetId + ":" + regionId);
     }
 
     /** Persisted region objectives selected for display in bossbars. */
     @Getter(AccessLevel.NONE)
-    private Set<String> trackedRegionRequirements = new LinkedHashSet<>();
+    private Set<String> trackedRegionRequirements = new HashSet<>();
 
     @UnmodifiableView
     public Set<String> getTrackedRegionRequirements() {
-        if (this.trackedRegionRequirements == null) this.trackedRegionRequirements = new LinkedHashSet<>();
         return Collections.unmodifiableSet(this.trackedRegionRequirements);
     }
 
     public boolean toggleTrackedRegionRequirement(String key) {
-        if (trackedRegionRequirements == null) trackedRegionRequirements = new LinkedHashSet<>();
-        final boolean added;
-        if (trackedRegionRequirements.remove(key)) added = false;
-        else {
-            trackedRegionRequirements.add(key);
-            added = true;
-        }
-        this.postRemoteChange();
-        return added;
+        if (this.trackedRegionRequirements.remove(key)) return false;
+        return this.trackedRegionRequirements.add(key);
     }
+
     private @NotNull ConcurrentHashMap<@NotNull PREconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;
     // is saved on player quit
