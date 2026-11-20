@@ -47,6 +47,14 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         final UUID playerId = player.getUniqueId();
         if (params.equals("region_entry")) return PlanetRegionHudState.entryLine(playerId);
         if (params.equals("region_tracking_current")) return PlanetRegionHudState.currentTrackedLine(playerId);
+        if (params.equals("region_tracking_title")) return PlanetRegionHudState.trackingTitle(playerId);
+        if (params.equals("region_tracking_description")) return PlanetRegionHudState.trackingDescription(playerId);
+        if (params.equals("region_tracking_amount")) return PlanetRegionHudState.trackingAmount(playerId);
+        if (params.equals("region_tracking_percent")) return PlanetRegionHudState.trackingPercent(playerId);
+        if (params.equals("region_tracking_progress")) return PlanetRegionHudState.trackingProgress(playerId);
+        if (params.equals("region_hud_visible")) return PlanetRegionHudState.hudVisible(playerId);
+        if (params.equals("region_tracking_visible")) return PlanetRegionHudState.trackingVisible(playerId);
+        if (params.equals("region_entry_visible")) return PlanetRegionHudState.entryVisible(playerId);
         if (params.equals("region_tracking_indicator")) return PlanetRegionHudState.trackingIndicator(playerId);
         if (params.startsWith("region_tracking_")) {
             try {

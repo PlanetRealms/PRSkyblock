@@ -8,9 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Immutable presentation snapshots for PlaceholderAPI/BetterHud readers.
- * Bukkit listeners update these on the primary thread; placeholders never
- * inspect worlds, live planet data or mutable player selections.
+ * Immutable, cross-thread-safe HUD snapshots. The Bukkit-side listener
+ * prepares every rendered value; BetterHud/PAPI never touches mutable data.
  */
 @UtilityClass
 public class PlanetRegionHudState {
@@ -20,23 +19,37 @@ public class PlanetRegionHudState {
     private static final ConcurrentMap<UUID, Tracking> TRACKED = new ConcurrentHashMap<>();
     private static final ConcurrentMap<UUID, Entry> ENTRIES = new ConcurrentHashMap<>();
 
+    /** Single task payload; all player-facing strings have been resolved on the main thread. */
+    public record Task(
+            String key,
+            String legacyLine,
+            String title,
+            String description,
+            String amount,
+            int percent
+    ) {
+        public Task {
+            if (key == null || legacyLine == null || title == null || description == null || amount == null)
+                throw new IllegalArgumentException("HUD task fields cannot be null");
+            percent = Math.clamp(percent, 0, 100);
+        }
+    }
+
     /**
-     * Preserve the carousel phase while progress values change. Only a change
-     * to the ordered *selection keys* should restart it at the first objective.
+     * Progress changes each second, but the carousel must only restart when
+     * the selection changes. Compare stable keys, not changing task values.
      */
-    public static void updateTracked(UUID playerId, List<String> keys, List<String> lines) {
-        if (keys.size() != lines.size())
-            throw new IllegalArgumentException("Tracking keys and lines must have the same size");
-        if (keys.isEmpty()) {
+    public static void updateTracked(UUID playerId, List<Task> tasks) {
+        if (tasks.isEmpty()) {
             TRACKED.remove(playerId);
             return;
         }
 
-        final List<String> stableKeys = List.copyOf(keys);
-        final List<String> stableLines = List.copyOf(lines);
+        final List<Task> stableTasks = List.copyOf(tasks);
+        final List<String> stableKeys = stableTasks.stream().map(Task::key).toList();
         TRACKED.compute(playerId, (ignored, previous) -> new Tracking(
                 stableKeys,
-                stableLines,
+                stableTasks,
                 previous != null && previous.keys().equals(stableKeys)
                         ? previous.startedAtMillis()
                         : System.currentTimeMillis()
@@ -47,23 +60,43 @@ public class PlanetRegionHudState {
         TRACKED.remove(playerId);
     }
 
-    /** Legacy numbered slots remain available to older HUD configurations. */
+    /** Keep older numbered placeholders working with legacy BetterHud layouts. */
     public static String trackedLine(UUID playerId, int slot) {
         if (slot < 1 || slot > 10) return "";
         final Tracking tracking = TRACKED.get(playerId);
-        return tracking == null || slot > tracking.lines().size()
-                ? "" : tracking.lines().get(slot - 1);
+        return tracking == null || slot > tracking.tasks().size()
+                ? "" : tracking.tasks().get(slot - 1).legacyLine();
     }
 
-    /** One objective at a time; entry announcements temporarily take priority. */
     public static String currentTrackedLine(UUID playerId) {
-        if (currentEntry(playerId) != null) return "";
-        final Tracking tracking = TRACKED.get(playerId);
-        if (tracking == null) return "";
-        return tracking.lines().get(rotationIndex(
-                System.currentTimeMillis() - tracking.startedAtMillis(),
-                tracking.lines().size()
-        ));
+        final Task task = currentTask(playerId);
+        return task == null ? "" : task.legacyLine();
+    }
+
+    public static String trackingTitle(UUID playerId) {
+        final Task task = currentTask(playerId);
+        return task == null ? "" : task.title();
+    }
+
+    public static String trackingDescription(UUID playerId) {
+        final Task task = currentTask(playerId);
+        return task == null ? "" : task.description();
+    }
+
+    public static String trackingAmount(UUID playerId) {
+        final Task task = currentTask(playerId);
+        return task == null ? "" : task.amount();
+    }
+
+    public static String trackingPercent(UUID playerId) {
+        final Task task = currentTask(playerId);
+        return task == null ? "" : task.percent() + "%";
+    }
+
+    /** BetterHud's listener image expects a numeric placeholder and a fixed max of 100. */
+    public static String trackingProgress(UUID playerId) {
+        final Task task = currentTask(playerId);
+        return task == null ? "0" : Integer.toString(task.percent());
     }
 
     public static String trackingIndicator(UUID playerId) {
@@ -72,17 +105,39 @@ public class PlanetRegionHudState {
         if (tracking == null) return "";
         final int index = rotationIndex(
                 System.currentTimeMillis() - tracking.startedAtMillis(),
-                tracking.lines().size()
+                tracking.tasks().size()
         );
-        return indicator(index, tracking.lines().size());
+        return indicator(index, tracking.tasks().size());
     }
 
-    /** Exposed to package-local tests; callers ensure count is positive. */
+    /** The panel is conditional: never leave an empty background on screen. */
+    public static String hudVisible(UUID playerId) {
+        return currentEntry(playerId) != null || TRACKED.containsKey(playerId) ? "1" : "0";
+    }
+
+    /** During region entry the tracker is suppressed, including its progress images. */
+    public static String trackingVisible(UUID playerId) {
+        return currentEntry(playerId) == null && TRACKED.containsKey(playerId) ? "1" : "0";
+    }
+
+    public static String entryVisible(UUID playerId) {
+        return currentEntry(playerId) != null ? "1" : "0";
+    }
+
+    private static Task currentTask(UUID playerId) {
+        if (currentEntry(playerId) != null) return null;
+        final Tracking tracking = TRACKED.get(playerId);
+        if (tracking == null) return null;
+        return tracking.tasks().get(rotationIndex(
+                System.currentTimeMillis() - tracking.startedAtMillis(),
+                tracking.tasks().size()
+        ));
+    }
+
     static int rotationIndex(long elapsedMillis, int count) {
         return (int) ((Math.max(0L, elapsedMillis) / ROTATION_MILLIS) % count);
     }
 
-    /** Dots for small lists; a compact number for six to ten objectives. */
     static String indicator(int index, int count) {
         if (count == 1 || count > 5) return (index + 1) + "/" + count;
 
@@ -128,6 +183,6 @@ public class PlanetRegionHudState {
         return entry;
     }
 
-    private record Tracking(List<String> keys, List<String> lines, long startedAtMillis) {}
+    private record Tracking(List<String> keys, List<Task> tasks, long startedAtMillis) {}
     private record Entry(UUID planetId, String regionId, String text, long expiresAt) {}
 }

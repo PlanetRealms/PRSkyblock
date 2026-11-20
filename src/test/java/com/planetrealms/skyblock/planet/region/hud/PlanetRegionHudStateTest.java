@@ -32,15 +32,24 @@ class PlanetRegionHudStateTest {
         final UUID planetId = UUID.randomUUID();
 
         try {
-            PlanetRegionHudState.updateTracked(playerId, List.of("region:DAILY:0"), List.of("Meadow Daily 20%"));
+            PlanetRegionHudState.updateTracked(playerId, List.of(new PlanetRegionHudState.Task("region:DAILY:0", "Meadow Daily 20%", "MEADOW • DAILY", "Break 10 blocks today", "2 / 10", 20)));
             assertEquals("Meadow Daily 20%", PlanetRegionHudState.currentTrackedLine(playerId));
             assertEquals("1/1", PlanetRegionHudState.trackingIndicator(playerId));
+            assertEquals("MEADOW • DAILY", PlanetRegionHudState.trackingTitle(playerId));
+            assertEquals("Break 10 blocks today", PlanetRegionHudState.trackingDescription(playerId));
+            assertEquals("2 / 10", PlanetRegionHudState.trackingAmount(playerId));
+            assertEquals("20%", PlanetRegionHudState.trackingPercent(playerId));
+            assertEquals("20", PlanetRegionHudState.trackingProgress(playerId));
+            assertEquals("1", PlanetRegionHudState.trackingVisible(playerId));
             assertEquals("Meadow Daily 20%", PlanetRegionHudState.trackedLine(playerId, 1));
 
             PlanetRegionHudState.showEntry(playerId, planetId, "meadow", "Entering Meadow");
             assertEquals("Entering Meadow", PlanetRegionHudState.entryLine(playerId));
             assertEquals("", PlanetRegionHudState.currentTrackedLine(playerId));
             assertEquals("", PlanetRegionHudState.trackingIndicator(playerId));
+            assertEquals("0", PlanetRegionHudState.trackingVisible(playerId));
+            assertEquals("1", PlanetRegionHudState.entryVisible(playerId));
+            assertEquals("1", PlanetRegionHudState.hudVisible(playerId));
 
             PlanetRegionHudState.clearEntry(playerId);
             assertEquals("", PlanetRegionHudState.entryLine(playerId));
@@ -51,14 +60,15 @@ class PlanetRegionHudStateTest {
 
         assertEquals("", PlanetRegionHudState.currentTrackedLine(playerId));
         assertEquals("", PlanetRegionHudState.trackingIndicator(playerId));
+        assertEquals("0", PlanetRegionHudState.hudVisible(playerId));
     }
 
     @Test
     void changingProgressDoesNotResetTheCarousel() {
         final UUID playerId = UUID.randomUUID();
         try {
-            PlanetRegionHudState.updateTracked(playerId, List.of("a", "b"), List.of("A 10%", "B 0%"));
-            PlanetRegionHudState.updateTracked(playerId, List.of("a", "b"), List.of("A 15%", "B 0%"));
+            PlanetRegionHudState.updateTracked(playerId, List.of(new PlanetRegionHudState.Task("a", "A 10%", "A", "Break blocks", "1 / 10", 10), new PlanetRegionHudState.Task("b", "B 0%", "B", "Earn points", "0 / 10", 0)));
+            PlanetRegionHudState.updateTracked(playerId, List.of(new PlanetRegionHudState.Task("a", "A 15%", "A", "Break blocks", "2 / 10", 15), new PlanetRegionHudState.Task("b", "B 0%", "B", "Earn points", "0 / 10", 0)));
             assertEquals("A 15%", PlanetRegionHudState.currentTrackedLine(playerId));
         } finally {
             PlanetRegionHudState.clear(playerId);

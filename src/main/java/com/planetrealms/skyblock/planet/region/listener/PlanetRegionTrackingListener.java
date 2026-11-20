@@ -5,12 +5,12 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress.Entry;
 import com.planetrealms.skyblock.planet.region.hud.PlanetRegionHudState;
+import com.planetrealms.skyblock.planet.region.hud.PlanetRegionTaskPresentation;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.task.Tasks;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -101,14 +101,13 @@ public final class PlanetRegionTrackingListener implements Listener {
         final var regions = data.getPlanetConfig().regionsConfig().getRegions();
         final List<String> keys = new ArrayList<>(prPlayer.getTrackedRegionRequirements());
         keys.sort(String::compareTo);
-        final List<String> lines = new ArrayList<>();
-        final List<String> activeKeys = new ArrayList<>();
+        final List<PlanetRegionHudState.Task> tasks = new ArrayList<>();
         final String prefix = data.getPlanetId() + ":";
         final var context = new RemotePlanetRequirementContext(data);
         final int visible = limit(player);
 
         for (final String key : keys) {
-            if (lines.size() >= visible) break;
+            if (tasks.size() >= visible) break;
             if (!key.startsWith(prefix)) continue;
             final int separator = key.indexOf(':', prefix.length());
             if (separator <= 0) continue;
@@ -125,27 +124,11 @@ public final class PlanetRegionTrackingListener implements Listener {
             }
             if (selected == null) continue;
 
-            final float progress = Math.clamp(
-                    PlanetRegionProgress.progress(regionId, selected, data, context), 0f, 1f
-            );
-            final String period = switch (selected.period()) {
-                case ONCE -> "Main";
-                case DAILY -> "Daily";
-                case WEEKLY -> "Weekly";
-            };
-            final double target = PlanetRegionProgress.targetValue(selected);
-            final String amount = target > 0
-                    ? (PlanetRegionProgress.isIncremental(selected)
-                            ? Long.toString((long) PlanetRegionProgress.earnedInPeriod(regionId, selected, data, context))
-                            : selected.requirement().requirement().getCurrentValueString(context))
-                            + "/" + (long) target + " "
-                    : "";
-            final String name = PlainTextComponentSerializer.plainText().serialize(region.displayName());
-            activeKeys.add(key);
-            lines.add(name + " - " + period + " #" + (selected.index() + 1)
-                    + " - " + amount + Math.round(progress * 100f) + "%");
+            tasks.add(PlanetRegionTaskPresentation.forRequirement(
+                    key, region, selected, data, context
+            ));
         }
-        PlanetRegionHudState.updateTracked(id, activeKeys, lines);
+        PlanetRegionHudState.updateTracked(id, tasks);
     }
 
     @EventHandler
