@@ -389,9 +389,9 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<Integer, SeasonalPlanetData> getSeasonalData() {
-        return Map.copyOf(seasonalData);
+        return Collections.unmodifiableMap(this.seasonalData);
     }
 
     public void addPetEgg(PetEgg petEgg) {
@@ -573,19 +573,19 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableSet(this.rewardedRegions);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<String, Long> getRegionChallengeCompletions() {
-        return Map.copyOf(this.regionChallengeCompletions);
+        return Collections.unmodifiableMap(this.regionChallengeCompletions);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<String, Double> getRegionChallengeBaselines() {
-        return Map.copyOf(this.regionChallengeBaselines);
+        return Collections.unmodifiableMap(this.regionChallengeBaselines);
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<String, Long> getRegionChallengeBaselinePeriods() {
-        return Map.copyOf(this.regionChallengeBaselinePeriods);
+        return Collections.unmodifiableMap(this.regionChallengeBaselinePeriods);
     }
 
     /**
