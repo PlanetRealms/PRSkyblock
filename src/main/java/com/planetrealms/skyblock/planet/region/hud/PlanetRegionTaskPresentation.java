@@ -38,12 +38,12 @@ public class PlanetRegionTaskPresentation {
             case DAILY -> "DAILY";
             case WEEKLY -> "WEEKLY";
         };
-        final String title = abbreviate(name, 22) + "  •  " + period;
+        final String title = abbreviate(name, 18) + "  •  " + period;
 
         final float progress = Math.clamp(
                 PlanetRegionProgress.progress(region.id(), entry, data, context), 0f, 1f
         );
-        final int percent = Math.clamp((int) Math.floor(progress * 100.0), 0, 100);
+        final int percent = percentOf(progress);
 
         final var requirement = entry.requirement().requirement();
         final double target = PlanetRegionProgress.targetValue(entry);
@@ -68,7 +68,7 @@ public class PlanetRegionTaskPresentation {
                 + " - " + amount + " " + percent + "%";
 
         return new PlanetRegionHudState.Task(
-                key, legacyLine, title, abbreviate(description, 48), amount, percent
+                key, legacyLine, title, abbreviate(description, 40), amount, percent
         );
     }
 
@@ -94,6 +94,12 @@ public class PlanetRegionTaskPresentation {
         );
         final String text = rendered.replaceFirst("^[\\s✔✘✖✗✓☑•\\-]+", "").strip();
         return text.isBlank() ? "Complete the task" : text;
+    }
+
+    static int percentOf(float progress) {
+        final int rounded = Math.clamp(Math.round(Math.clamp(progress, 0f, 1f) * 100f), 0, 100);
+        // Do not display 100% while the requirement is technically unfinished.
+        return rounded == 100 && progress < 1f ? 99 : rounded;
     }
 
     static String abbreviate(String value, int maxChars) {
