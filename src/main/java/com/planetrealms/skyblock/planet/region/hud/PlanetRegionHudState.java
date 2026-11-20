@@ -8,31 +8,90 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Read-only, immutable presentation snapshots for async PlaceholderAPI consumers.
- * Listeners update these on the Bukkit thread; HUD renderers never touch Bukkit
- * worlds, mutable planet data, or player selections.
+ * Immutable presentation snapshots for PlaceholderAPI/BetterHud readers.
+ * Bukkit listeners update these on the primary thread; placeholders never
+ * inspect worlds, live planet data or mutable player selections.
  */
 @UtilityClass
 public class PlanetRegionHudState {
     private static final long ENTRY_DURATION_MILLIS = 6_000L;
+    private static final long ROTATION_MILLIS = 4_000L;
 
-    private static final ConcurrentMap<UUID, List<String>> TRACKED = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<UUID, Tracking> TRACKED = new ConcurrentHashMap<>();
     private static final ConcurrentMap<UUID, Entry> ENTRIES = new ConcurrentHashMap<>();
 
-    public static void updateTracked(UUID playerId, List<String> lines) {
-        if (lines.isEmpty()) TRACKED.remove(playerId);
-        else TRACKED.put(playerId, List.copyOf(lines));
+    /**
+     * Preserve the carousel phase while progress values change. Only a change
+     * to the ordered *selection keys* should restart it at the first objective.
+     */
+    public static void updateTracked(UUID playerId, List<String> keys, List<String> lines) {
+        if (keys.size() != lines.size())
+            throw new IllegalArgumentException("Tracking keys and lines must have the same size");
+        if (keys.isEmpty()) {
+            TRACKED.remove(playerId);
+            return;
+        }
+
+        final List<String> stableKeys = List.copyOf(keys);
+        final List<String> stableLines = List.copyOf(lines);
+        TRACKED.compute(playerId, (ignored, previous) -> new Tracking(
+                stableKeys,
+                stableLines,
+                previous != null && previous.keys().equals(stableKeys)
+                        ? previous.startedAtMillis()
+                        : System.currentTimeMillis()
+        ));
     }
 
     public static void clearTracked(UUID playerId) {
         TRACKED.remove(playerId);
     }
 
-    /** Slots are 1-based, matching the tracking permission tiers (1..10). */
+    /** Legacy numbered slots remain available to older HUD configurations. */
     public static String trackedLine(UUID playerId, int slot) {
         if (slot < 1 || slot > 10) return "";
-        final List<String> lines = TRACKED.get(playerId);
-        return lines == null || slot > lines.size() ? "" : lines.get(slot - 1);
+        final Tracking tracking = TRACKED.get(playerId);
+        return tracking == null || slot > tracking.lines().size()
+                ? "" : tracking.lines().get(slot - 1);
+    }
+
+    /** One objective at a time; entry announcements temporarily take priority. */
+    public static String currentTrackedLine(UUID playerId) {
+        if (currentEntry(playerId) != null) return "";
+        final Tracking tracking = TRACKED.get(playerId);
+        if (tracking == null) return "";
+        return tracking.lines().get(rotationIndex(
+                System.currentTimeMillis() - tracking.startedAtMillis(),
+                tracking.lines().size()
+        ));
+    }
+
+    public static String trackingIndicator(UUID playerId) {
+        if (currentEntry(playerId) != null) return "";
+        final Tracking tracking = TRACKED.get(playerId);
+        if (tracking == null) return "";
+        final int index = rotationIndex(
+                System.currentTimeMillis() - tracking.startedAtMillis(),
+                tracking.lines().size()
+        );
+        return indicator(index, tracking.lines().size());
+    }
+
+    /** Exposed to package-local tests; callers ensure count is positive. */
+    static int rotationIndex(long elapsedMillis, int count) {
+        return (int) ((Math.max(0L, elapsedMillis) / ROTATION_MILLIS) % count);
+    }
+
+    /** Dots for small lists; a compact number for six to ten objectives. */
+    static String indicator(int index, int count) {
+        if (count == 1 || count > 5) return (index + 1) + "/" + count;
+
+        final StringBuilder dots = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) dots.append(' ');
+            dots.append(i == index ? '●' : '○');
+        }
+        return dots.append("  ").append(index + 1).append('/').append(count).toString();
     }
 
     public static void showEntry(UUID playerId, UUID planetId, String regionId, String text) {
@@ -69,5 +128,6 @@ public class PlanetRegionHudState {
         return entry;
     }
 
+    private record Tracking(List<String> keys, List<String> lines, long startedAtMillis) {}
     private record Entry(UUID planetId, String regionId, String text, long expiresAt) {}
 }

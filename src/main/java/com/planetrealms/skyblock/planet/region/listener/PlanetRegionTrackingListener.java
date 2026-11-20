@@ -102,6 +102,7 @@ public final class PlanetRegionTrackingListener implements Listener {
         final List<String> keys = new ArrayList<>(prPlayer.getTrackedRegionRequirements());
         keys.sort(String::compareTo);
         final List<String> lines = new ArrayList<>();
+        final List<String> activeKeys = new ArrayList<>();
         final String prefix = data.getPlanetId() + ":";
         final var context = new RemotePlanetRequirementContext(data);
         final int visible = limit(player);
@@ -140,10 +141,11 @@ public final class PlanetRegionTrackingListener implements Listener {
                             + "/" + (long) target + " "
                     : "";
             final String name = PlainTextComponentSerializer.plainText().serialize(region.displayName());
+            activeKeys.add(key);
             lines.add(name + " - " + period + " #" + (selected.index() + 1)
                     + " - " + amount + Math.round(progress * 100f) + "%");
         }
-        PlanetRegionHudState.updateTracked(id, lines);
+        PlanetRegionHudState.updateTracked(id, activeKeys, lines);
     }
 
     @EventHandler

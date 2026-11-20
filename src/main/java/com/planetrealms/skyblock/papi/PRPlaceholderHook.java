@@ -46,6 +46,8 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
         // Return only immutable snapshots built by the Bukkit listeners.
         final UUID playerId = player.getUniqueId();
         if (params.equals("region_entry")) return PlanetRegionHudState.entryLine(playerId);
+        if (params.equals("region_tracking_current")) return PlanetRegionHudState.currentTrackedLine(playerId);
+        if (params.equals("region_tracking_indicator")) return PlanetRegionHudState.trackingIndicator(playerId);
         if (params.startsWith("region_tracking_")) {
             try {
                 return PlanetRegionHudState.trackedLine(
