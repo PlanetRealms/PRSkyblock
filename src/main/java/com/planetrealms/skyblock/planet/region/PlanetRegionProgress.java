@@ -84,23 +84,35 @@ public class PlanetRegionProgress {
         };
     }
 
-    public static double earnedInPeriod(String regionId, Entry entry,
-                                        RemotePlanetData data, RemotePlanetRequirementContext context) {
+    public static double earnedInPeriod(
+            String regionId,
+            Entry entry,
+            RemotePlanetData data,
+            RemotePlanetRequirementContext context
+    ) {
         final String key = challengeKey(regionId, entry);
         if (data.getRegionChallengeBaselinePeriods().getOrDefault(key, Long.MIN_VALUE)
                 != currentPeriod(entry.period()))
             return 0;
 
-        return Math.max(0, currentValue(entry, context)
-                - data.getRegionChallengeBaselines().getOrDefault(key, currentValue(entry, context)));
+        return Math.max(
+                0,
+                currentValue(entry, context)
+                        - data.getRegionChallengeBaselines().getOrDefault(key, currentValue(entry, context))
+        );
     }
 
-    public static boolean isMet(String regionId, Entry entry,
-                                RemotePlanetData data, RemotePlanetRequirementContext context) {
+    public static boolean isMet(
+            String regionId,
+            Entry entry,
+            RemotePlanetData data,
+            RemotePlanetRequirementContext context
+    ) {
         if (data.getRewardedRegions().contains(regionId)) return true;
         if (entry.period() != Period.ONCE
                 && data.getRegionChallengeCompletions().getOrDefault(
-                        challengeKey(regionId, entry), Long.MIN_VALUE
+                        challengeKey(regionId, entry),
+                        Long.MIN_VALUE
                 ) == currentPeriod(entry.period()))
             return true;
 
@@ -111,14 +123,22 @@ public class PlanetRegionProgress {
         return entry.requirement().requirement().isMet(context);
     }
 
-    public static float progress(String regionId, Entry entry,
-                                 RemotePlanetData data, RemotePlanetRequirementContext context) {
+    public static float progress(
+            String regionId,
+            Entry entry,
+            RemotePlanetData data,
+            RemotePlanetRequirementContext context
+    ) {
         if (isMet(regionId, entry, data, context)) return 1f;
         if (isIncremental(entry)) {
             final double goal = targetValue(entry);
-            return goal <= 0 ? 1f : Math.clamp(
-                    (float) (earnedInPeriod(regionId, entry, data, context) / goal), 0f, 1f
-            );
+            return goal <= 0
+                    ? 1f
+                    : Math.clamp(
+                            (float) (earnedInPeriod(regionId, entry, data, context) / goal),
+                            0f,
+                            1f
+                    );
         }
         return Math.clamp(entry.requirement().requirement().getProgress(context), 0f, 1f);
     }

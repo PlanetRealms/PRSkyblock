@@ -80,7 +80,10 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
 
         final int first = page * slots.size();
         final Map<String, Integer> mapPositions = geographicPositions(
-                config, regions.subList(first, Math.min(first + slots.size(), regions.size())), slots);
+                config,
+                regions.subList(first, Math.min(first + slots.size(), regions.size())),
+                slots
+        );
 
         for (int i = first; i < Math.min(first + slots.size(), regions.size()); i++) {
             final String id = regions.get(i);
@@ -88,8 +91,8 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
             final PlanetRegionLockStatus status = unlocked.contains(id)
                     ? PlanetRegionLockStatus.UNLOCKED
                     : config.canUnlock(unlocked, id)
-                    ? PlanetRegionLockStatus.AVAILABLE
-                    : PlanetRegionLockStatus.LOCKED;
+                            ? PlanetRegionLockStatus.AVAILABLE
+                            : PlanetRegionLockStatus.LOCKED;
 
             final String button = switch (status) {
                 case UNLOCKED -> switch (PlanetRegionProgress.completionStatus(region, data)) {
@@ -99,15 +102,18 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                 };
                 case AVAILABLE -> !PlanetRegionUnlockRequirements.hasPoints(region, data)
                         ? PlanetRegionUnlockRequirements.bankCost(region) > 0
-                            && this.items.containsKey("region_no_point_bank")
-                            ? "region_no_point_bank" : "region_no_point"
+                                && this.items.containsKey("region_no_point_bank")
+                                ? "region_no_point_bank"
+                                : "region_no_point"
                         : PlanetRegionUnlockRequirements.areMet(region, data)
-                        ? PlanetRegionUnlockRequirements.bankCost(region) > 0
-                            && this.items.containsKey("region_available_bank")
-                            ? "region_available_bank" : "region_available"
-                        : PlanetRegionUnlockRequirements.bankCost(region) > 0
-                            && this.items.containsKey("region_requirements_unmet_bank")
-                            ? "region_requirements_unmet_bank" : "region_requirements_unmet";
+                                ? PlanetRegionUnlockRequirements.bankCost(region) > 0
+                                        && this.items.containsKey("region_available_bank")
+                                        ? "region_available_bank"
+                                        : "region_available"
+                                : PlanetRegionUnlockRequirements.bankCost(region) > 0
+                                        && this.items.containsKey("region_requirements_unmet_bank")
+                                        ? "region_requirements_unmet_bank"
+                                        : "region_requirements_unmet";
                 case LOCKED -> "region_locked";
             };
 
@@ -129,7 +135,8 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
             };
 
-            contentPane.addItem(GuiButton.of(
+            contentPane.addItem(
+                    GuiButton.of(
                             this.items.get(button)
                                     .itemBuilder()
                                     .clone()
@@ -158,7 +165,8 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
         // Convenient shortcut while standing on this planet. Visitors/players
         // viewing their own map from another world get a harmless hint instead.
         final Player viewer = this.player.getOnlinePlayer();
-        final var instance = viewer == null ? null
+        final var instance = viewer == null
+                ? null
                 : INSTANCE.getPlanetManager().getInstanceFromWorld(viewer.getWorld().getName());
         final PlanetRegionConfig current = instance == null
                 || !instance.getPlanetId().equals(planetId)
@@ -166,37 +174,47 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                 ? null
                 : config.regionAt(viewer.getLocation().getBlockX(), viewer.getLocation().getBlockZ());
         if (current != null && unlocked.contains(current.id()) && this.items.containsKey("current_region")) {
-            this.setButton(contentPane, "current_region",
+            this.setButton(
+                    contentPane,
+                    "current_region",
                     new TagResolver[]{Placeholder.component("region", current.displayName())},
                     event -> {
                         event.setCancelled(true);
                         this.openRegion(current.id(), event.getWhoClicked());
-                    });
+                    }
+            );
         } else if (this.items.containsKey("current_region_unavailable")) {
-            this.setButton(contentPane, "current_region_unavailable", new TagResolver[0],
-                    event -> event.setCancelled(true));
+            this.setButton(
+                    contentPane,
+                    "current_region_unavailable",
+                    new TagResolver[0],
+                    event -> event.setCancelled(true)
+            );
         }
 
         this.addPane(Slot.fromIndex(0), contentPane);
     }
 
     private void openRegion(String id, HumanEntity viewer) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, _ -> {
-            if (!(viewer instanceof Player online) || !online.isOnline()) return;
-            final RemotePlanetData data = this.getPlanetData();
-            final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
-            final PlanetRegionConfig region = config.getRegions().get(id);
-            if (region == null) return;
-            if (data.getUnlockedRegions().contains(id)) {
-                new PlanetRegionUnlockGUI(player, planetId, id).show(viewer);
-            } else if (config.canUnlock(data.getUnlockedRegions(), id)) {
-                // Even if the player cannot yet afford it, show the missing costs
-                // instead of letting the click silently do nothing.
-                new PlanetRegionConfirmUnlockGUI(player, planetId, id).show(viewer);
-            } else {
-                new PlanetRegionUnlockGUI(player, planetId, id).show(viewer);
-            }
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(
+                INSTANCE,
+                _ -> {
+                    if (!(viewer instanceof Player online) || !online.isOnline()) return;
+                    final RemotePlanetData data = this.getPlanetData();
+                    final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
+                    final PlanetRegionConfig region = config.getRegions().get(id);
+                    if (region == null) return;
+                    if (data.getUnlockedRegions().contains(id)) {
+                        new PlanetRegionUnlockGUI(player, planetId, id).show(viewer);
+                    } else if (config.canUnlock(data.getUnlockedRegions(), id)) {
+                        // Even if the player cannot yet afford it, show the missing costs
+                        // instead of letting the click silently do nothing.
+                        new PlanetRegionConfirmUnlockGUI(player, planetId, id).show(viewer);
+                    } else {
+                        new PlanetRegionUnlockGUI(player, planetId, id).show(viewer);
+                    }
+                }
+        ));
     }
 
     /**
@@ -206,7 +224,10 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
      * A 7x4 inventory is necessarily an approximate representation.
      */
     private static Map<String, Integer> geographicPositions(
-            PlanetRegionsConfig config, List<String> displayed, List<Integer> slots) {
+            PlanetRegionsConfig config,
+            List<String> displayed,
+            List<Integer> slots
+    ) {
         final Map<String, PlanetRegionsConfig.RegionCenter> centers = config.getRegionCenters();
         double minX = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
         double maxX = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
@@ -272,8 +293,11 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
         return ordered;
     }
 
-    private static String progressByPeriod(PlanetRegionConfig region, RemotePlanetData data,
-                                           PlanetRegionProgress.Period period) {
+    private static String progressByPeriod(
+            PlanetRegionConfig region,
+            RemotePlanetData data,
+            PlanetRegionProgress.Period period
+    ) {
         final int count = switch (period) {
             case ONCE -> region.requirements().size();
             case DAILY -> region.dailyChallenges().size();

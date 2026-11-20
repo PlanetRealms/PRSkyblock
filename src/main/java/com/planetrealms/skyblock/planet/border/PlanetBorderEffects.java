@@ -625,17 +625,21 @@ public final class PlanetBorderEffects implements Listener {
                     Placeholder.component("region", region.displayName()),
                     Placeholder.parsed("unlock_points", Integer.toString(points)),
                     Placeholder.parsed("points_cost", Integer.toString(
-                            PlanetRegionUnlockRequirements.pointsCost(region))),
+                            PlanetRegionUnlockRequirements.pointsCost(region))
+                    ),
                     Placeholder.parsed("bank_balance", Long.toString(bankBalance)),
                     Placeholder.parsed("bank_cost", Long.toString(
-                            PlanetRegionUnlockRequirements.bankCost(region)))
+                            PlanetRegionUnlockRequirements.bankCost(region))
+                    )
             };
 
             final RegionText text = new RegionText(
-                    ColorUtils.color(PlanetRegionUnlockRequirements.canAfford(region, points, bankBalance)
+                    ColorUtils.color(
+                            PlanetRegionUnlockRequirements.canAfford(region, points, bankBalance)
                                     ? region.memberBorderHologramReadyText()
                                     : region.memberBorderHologramNoPointText(),
-                            resolvers),
+                            resolvers
+                    ),
                     ColorUtils.color(region.visitorBorderHologramText(), resolvers)
             );
             if (text.equals(this.regionTexts.put(entry.getKey(), text))) continue;
@@ -692,8 +696,17 @@ public final class PlanetBorderEffects implements Listener {
             final Location textLocation = base.clone().add(0, MARKER_TEXT_Y, 0);
             if (marker == null) {
                 try {
-                    viewer.markers.put(id, this.spawnMarker(player, this.regionTexts.get(id),
-                            textLocation, base, member, actionable));
+                    viewer.markers.put(
+                            id,
+                            this.spawnMarker(
+                                    player,
+                                    this.regionTexts.get(id),
+                                    textLocation,
+                                    base,
+                                    member,
+                                    actionable
+                            )
+                    );
                 } catch (RuntimeException exception) {
                     this.logPacketFailure(exception);
                 }
@@ -714,8 +727,14 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private RegionMarker spawnMarker(Player player, RegionText texts, Location textLocation,
-                                     Location interactionLocation, boolean member, boolean actionable) {
+    private RegionMarker spawnMarker(
+            Player player,
+            RegionText texts,
+            Location textLocation,
+            Location interactionLocation,
+            boolean member,
+            boolean actionable
+    ) {
         final PacketTextDisplay text = new PacketTextDisplay(
                 textLocation,
                 texts.forMember(member),
@@ -811,7 +830,9 @@ public final class PlanetBorderEffects implements Listener {
                     .regionsConfig().getRegions().get(entry.getKey());
             if (region == null
                     || !data.getPlanetConfig().regionsConfig().canUnlock(
-                            data.getUnlockedRegions(), entry.getKey()))
+                            data.getUnlockedRegions(),
+                            entry.getKey()
+                    ))
                 return;
             if (interaction.getLocation().distanceSquared(player.getLocation()) > 36) return;
             final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
@@ -919,7 +940,11 @@ public final class PlanetBorderEffects implements Listener {
         private long seenAt = Long.MIN_VALUE;
     }
 
-    private record RegionMarker(PacketTextDisplay text, @Nullable Interaction interaction,
-                                boolean member, boolean actionable) {
+    private record RegionMarker(
+            PacketTextDisplay text,
+            @Nullable Interaction interaction,
+            boolean member,
+            boolean actionable
+    ) {
     }
 }

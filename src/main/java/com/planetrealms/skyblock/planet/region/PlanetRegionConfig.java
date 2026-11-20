@@ -74,7 +74,8 @@ public record PlanetRegionConfig(
                     balanceRequired = true;
                 }
                 default -> throw new IllegalArgumentException(
-                        "Unsupported region unlock requirement in " + id);
+                        "Unsupported region unlock requirement in " + id
+                );
             }
         }
         dailyChallenges = List.copyOf(dailyChallenges);
@@ -90,7 +91,8 @@ public record PlanetRegionConfig(
         for (final int index : progressRequirements) {
             if (index < 1 || index > requirements.size() + dailyChallenges.size() + weeklyChallenges.size())
                 throw new IllegalArgumentException(
-                        "Invalid progress requirement " + index + " in region " + id);
+                        "Invalid progress requirement " + index + " in region " + id
+                );
         }
         for (final float threshold : progressIntervals) {
             if (!Float.isFinite(threshold) || threshold < 0 || threshold > 100)

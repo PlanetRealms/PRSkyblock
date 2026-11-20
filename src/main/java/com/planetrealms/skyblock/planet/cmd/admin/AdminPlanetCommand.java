@@ -120,9 +120,10 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         }
 
         final boolean unlocked = instance.unlockRegion(regionId, bypassPoints);
-        player.sendMessage(ColorUtils.color(unlocked
-                ? "<green>Unlocked region: <white>" + regionId
-                : "<red>Region is unavailable, already unlocked, or no unlock points remain: <white>" + regionId
+        player.sendMessage(ColorUtils.color(
+                unlocked
+                        ? "<green>Unlocked region: <white>" + regionId
+                        : "<red>Region is unavailable, already unlocked, or no unlock points remain: <white>" + regionId
         ));
     }
 
@@ -196,14 +197,16 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
 
         config.getRegions().values().stream()
                 .sorted(Comparator.comparing(PlanetRegionConfig::id))
-                .forEach(region -> {
-                    final PlanetRegionLockStatus status = unlocked.contains(region.id())
-                            ? PlanetRegionLockStatus.UNLOCKED
-                            : config.canUnlock(unlocked, region.id())
-                                    ? PlanetRegionLockStatus.AVAILABLE
-                                    : PlanetRegionLockStatus.LOCKED;
-                    groups.get(status).add(region);
-                });
+                .forEach(
+                        region -> {
+                            final PlanetRegionLockStatus status = unlocked.contains(region.id())
+                                    ? PlanetRegionLockStatus.UNLOCKED
+                                    : config.canUnlock(unlocked, region.id())
+                                            ? PlanetRegionLockStatus.AVAILABLE
+                                            : PlanetRegionLockStatus.LOCKED;
+                            groups.get(status).add(region);
+                        }
+                );
 
         final int total = config.getRegions().size();
         final int available = groups.get(PlanetRegionLockStatus.AVAILABLE).size();
@@ -222,7 +225,8 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                         "<gray>Progress: <green>" + unlocked.size() + "<gray>/" + total
                                 + " unlocked <dark_gray>• <aqua>" + planet.getRegionUnlockPoints()
                                 + " points <dark_gray>• <yellow>" + available
-                                + " available <dark_gray>• <red>" + locked + " locked"));
+                                + " available <dark_gray>• <red>" + locked + " locked"
+                ));
 
         for (final PlanetRegionLockStatus status : PlanetRegionLockStatus.values()) {
             final List<PlanetRegionConfig> regions = groups.get(status);

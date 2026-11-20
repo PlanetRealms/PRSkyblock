@@ -13,10 +13,12 @@ import java.util.Map;
 public final class RemotePlanetRegionUnlockPointsRequirement extends RemotePlanetRequirement<Integer> {
     private int amount;
 
-    public RemotePlanetRegionUnlockPointsRequirement(String metDescription,
-                                                     String notMetDescription,
-                                                     List<String> notMetActions,
-                                                     int amount) {
+    public RemotePlanetRegionUnlockPointsRequirement(
+            String metDescription,
+            String notMetDescription,
+            List<String> notMetActions,
+            int amount
+    ) {
         super(metDescription, notMetDescription, notMetActions);
         this.amount = amount;
     }
@@ -28,8 +30,12 @@ public final class RemotePlanetRegionUnlockPointsRequirement extends RemotePlane
 
     @Override
     public float getProgress(RemotePlanetRequirementContext context) {
-        return amount <= 0 ? 1f : Math.min(1f,
-                (float) context.getRemotePlanetData().getRegionUnlockPoints() / amount);
+        return amount <= 0
+                ? 1f
+                : Math.min(
+                        1f,
+                        (float) context.getRemotePlanetData().getRegionUnlockPoints() / amount
+                );
     }
 
     @Override

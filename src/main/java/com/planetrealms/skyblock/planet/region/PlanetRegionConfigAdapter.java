@@ -91,9 +91,11 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
         );
     }
 
-    private static List<PlanetRegionRequirement> parseRequirements(JsonObject object,
-                                                                   String name,
-                                                                   JsonDeserializationContext context) {
+    private static List<PlanetRegionRequirement> parseRequirements(
+            JsonObject object,
+            String name,
+            JsonDeserializationContext context
+    ) {
         final List<PlanetRegionRequirement> requirements = new ArrayList<>();
         if (!object.has(name)) return requirements;
 
