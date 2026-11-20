@@ -9,12 +9,15 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
+import com.planetrealms.skyblock.gui.GUIConfig;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.pet.PlayerPetFactory;
 import com.planetrealms.skyblock.player.pet.config.PetConfig;
 import com.planetrealms.skyblock.player.pet.config.PetImplTypeConfig;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
 import com.planetrealms.skyblock.player.pet.egg.PetEggTier;
+import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -39,6 +42,7 @@ public class PetEggGUI extends ConfigChestGUI {
     private final PRPlayer player;
     private final PetEgg egg;
     private final int slot;
+    private final ItemStack eggItem;
     private final StaticPane actionsPane;
     private final PRSounds sounds = INSTANCE.getSounds();
 
@@ -47,9 +51,11 @@ public class PetEggGUI extends ConfigChestGUI {
         this.player = player;
         this.egg = egg;
         this.slot = slot;
+        final PetEggTier tier = PetConfig.Egg.getTier(egg.getTierId());
+        this.eggItem = tier.item().getItemStack();
         this.actionsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
 
-        this.addResolver(Placeholder.parsed("tier", PetConfig.Egg.getTier(egg.getTierId()).displayName()));
+        this.addResolver(Placeholder.parsed("tier", tier.displayName()));
         this.initialize();
         this.runRefreshTask();
     }
@@ -66,17 +72,30 @@ public class PetEggGUI extends ConfigChestGUI {
 
     private void drawButtons() {
         this.actionsPane.clear();
-        this.setButton(this.actionsPane, this.egg.isHatched() ? "hatched" : "not_hatched",
-                new TagResolver[]{
-                        Placeholder.parsed("time", TimeUtils.formatTime(
-                                Math.max(0L, (this.egg.getHatchTimestamp() - System.currentTimeMillis() + 999) / 1000)
-                        )),
-                        Placeholder.parsed("bonus", String.valueOf(Math.round((this.egg.getHatchSpeedMultiplier() - 1) * 100))),
+        final GUIConfig.GUIButton status = this.items.get(this.egg.isHatched() ? "hatched" : "not_hatched");
+        final String time = TimeUtils.formatTime(
+                Math.max(0L, (this.egg.getHatchTimestamp() - System.currentTimeMillis() + 999) / 1000)
+        );
+        final int bonus = Math.round((this.egg.getHatchSpeedMultiplier() - 1) * 100);
+        final ConfigItemBuilder statusItem = status.itemBuilder().clone()
+                .setTypeFrom(this.eggItem)
+                .addTagResolvers(
+                        Placeholder.parsed("time", time),
+                        Placeholder.parsed("bonus", String.valueOf(bonus)),
                         Placeholder.parsed("chance", String.valueOf(this.egg.getChance()))
-                }, event -> {
-                    event.setCancelled(true);
-                    if (this.egg.isHatched()) this.claim((Player) event.getWhoClicked());
-                });
+                );
+        for (int buttonSlot : status.slots()) {
+            this.actionsPane.addItem(
+                    GuiButton.of(
+                            statusItem.builder().hideFlags(),
+                            event -> {
+                                event.setCancelled(true);
+                                if (this.egg.isHatched()) this.claim((Player) event.getWhoClicked());
+                            }
+                    ),
+                    Slot.fromIndex(buttonSlot)
+            );
+        }
 
         this.setButton(this.actionsPane, "take_out", new TagResolver[0], event -> {
             event.setCancelled(true);
