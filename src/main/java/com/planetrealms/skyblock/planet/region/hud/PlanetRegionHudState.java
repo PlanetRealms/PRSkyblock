@@ -47,13 +47,14 @@ public class PlanetRegionHudState {
 
         final List<Task> stableTasks = List.copyOf(tasks);
         final List<String> stableKeys = stableTasks.stream().map(Task::key).toList();
-        TRACKED.compute(playerId, (ignored, previous) -> new Tracking(
-                stableKeys,
-                stableTasks,
-                previous != null && previous.keys().equals(stableKeys)
-                        ? previous.startedAtMillis()
-                        : System.currentTimeMillis()
-        ));
+        TRACKED.compute(playerId, (ignored, previous) -> {
+            final long now = System.currentTimeMillis();
+            final long startedAt = previous != null && previous.keys().equals(stableKeys)
+                    ? previous.startedAtMillis()
+                    : now;
+            final int selectedIndex = rotationIndex(now - startedAt, stableTasks.size());
+            return new Tracking(stableKeys, stableTasks, startedAt, selectedIndex);
+        });
     }
 
     public static void clearTracked(UUID playerId) {
@@ -103,11 +104,7 @@ public class PlanetRegionHudState {
         if (currentEntry(playerId) != null) return "";
         final Tracking tracking = TRACKED.get(playerId);
         if (tracking == null) return "";
-        final int index = rotationIndex(
-                System.currentTimeMillis() - tracking.startedAtMillis(),
-                tracking.tasks().size()
-        );
-        return indicator(index, tracking.tasks().size());
+        return indicator(tracking.selectedIndex(), tracking.tasks().size());
     }
 
     /** The panel is conditional: never leave an empty background on screen. */
@@ -128,10 +125,7 @@ public class PlanetRegionHudState {
         if (currentEntry(playerId) != null) return null;
         final Tracking tracking = TRACKED.get(playerId);
         if (tracking == null) return null;
-        return tracking.tasks().get(rotationIndex(
-                System.currentTimeMillis() - tracking.startedAtMillis(),
-                tracking.tasks().size()
-        ));
+        return tracking.tasks().get(tracking.selectedIndex());
     }
 
     static int rotationIndex(long elapsedMillis, int count) {
@@ -183,6 +177,6 @@ public class PlanetRegionHudState {
         return entry;
     }
 
-    private record Tracking(List<String> keys, List<Task> tasks, long startedAtMillis) {}
+    private record Tracking(List<String> keys, List<Task> tasks, long startedAtMillis, int selectedIndex) {}
     private record Entry(UUID planetId, String regionId, String text, long expiresAt) {}
 }
