@@ -8,6 +8,8 @@ import com.planetrealms.skyblock.crate.config.CrateReward;
 import com.planetrealms.skyblock.crate.config.CrateSection;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.lost_items.PlayerItemDelivery;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,7 +21,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -27,15 +31,23 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 @NotNullByDefault
 @UtilityClass
 public class CrateOpeningService {
+    // Spins start, complete, and settle on the server thread.
+    private static final Map<UUID, Opening> PENDING_OPENINGS = new HashMap<>();
 
     /**
-     * Consumes keys and credits the selected rewards before the visual animation.
+     * Consumes keys and records the rolled rewards for delivery when the spin finishes.
      */
-    public @Nullable int[] open(Player player, CrateConfig crate, String sectionId, int count) {
+    public @Nullable Opening open(Player player, CrateConfig crate, String sectionId, int count) {
         if (count < 1 || count > 5)
             throw new IllegalArgumentException("Invalid crate opening count: " + count);
 
-        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final UUID playerId = player.getUniqueId();
+        if (PENDING_OPENINGS.containsKey(playerId)) {
+            player.sendMessage(ColorUtils.color("<red>Your crate is still spinning."));
+            return null;
+        }
+
+        final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
         if (prPlayer == null) return null;
 
         final CrateSection section = crate.getSection(sectionId);
@@ -117,14 +129,48 @@ public class CrateOpeningService {
         for (final String rewardId : collected)
             prPlayer.collectCrateReward(sectionKey, rewardId);
 
-        if (!prizeItems.isEmpty())
-            PlayerItemDelivery.deliver(prPlayer, prizeItems);
+        final Opening opening = new Opening(prPlayer, crate, results, prizeItems, actionRewards);
+        PENDING_OPENINGS.put(playerId, opening);
+        return opening;
+    }
 
-        for (final CrateReward reward : actionRewards)
-            CrateOpeningService.runRewardActions(prPlayer, crate, reward);
+    public void finishPendingOpening(UUID playerId) {
+        final Opening opening = PENDING_OPENINGS.get(playerId);
+        if (opening != null)
+            opening.finish();
+    }
 
-        INSTANCE.getCrateModelManager().refreshHolograms(player);
-        return results;
+    public void finishPendingOpenings() {
+        for (final UUID playerId : List.copyOf(PENDING_OPENINGS.keySet()))
+            CrateOpeningService.finishPendingOpening(playerId);
+    }
+
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class Opening {
+        private final PRPlayer player;
+        private final CrateConfig crate;
+        private final int[] rewardIndices;
+        private final List<ItemStack> prizeItems;
+        private final List<CrateReward> actionRewards;
+
+        public int rewardIndex(int lane) {
+            return this.rewardIndices[lane];
+        }
+
+        public boolean isPending() {
+            return PENDING_OPENINGS.get(this.player.getPlayerId()) == this;
+        }
+
+        public boolean finish() {
+            if (!PENDING_OPENINGS.remove(this.player.getPlayerId(), this))
+                return false;
+
+            PlayerItemDelivery.deliver(this.player, this.prizeItems);
+            for (final CrateReward reward : this.actionRewards)
+                CrateOpeningService.runRewardActions(this.player, this.crate, reward);
+
+            return true;
+        }
     }
 
     public void runRewardActions(PRPlayer prPlayer, CrateConfig crate, CrateReward reward) {

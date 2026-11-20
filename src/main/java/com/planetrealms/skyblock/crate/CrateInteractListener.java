@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.crate.config.CrateConfig;
 import com.planetrealms.skyblock.crate.gui.CrateOpenGUI;
 import org.bukkit.entity.Interaction;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,5 +32,10 @@ public class CrateInteractListener implements Listener {
 
         event.setCancelled(true);
         new CrateOpenGUI(crate, event.getPlayer()).show(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    private void onQuit(PlayerQuitEvent event) {
+        CrateOpeningService.finishPendingOpening(event.getPlayer().getUniqueId());
     }
 }

@@ -292,11 +292,15 @@ public class CrateOpenGUI extends ConfigChestGUI {
             return;
         }
 
-        final int[] results = CrateOpeningService.open(player, this.crate, this.selectedSection, this.selectedCount);
-        if (results == null)
+        final CrateOpeningService.Opening opening = CrateOpeningService.open(
+                player,
+                this.crate,
+                this.selectedSection,
+                this.selectedCount
+        );
+        if (opening == null)
             return;
 
-        this.refreshShardTitle(player);
         this.previewRunning = true;
         this.flashing = false;
         this.flashVisible = true;
@@ -306,40 +310,62 @@ public class CrateOpenGUI extends ConfigChestGUI {
         Arrays.fill(this.spinSteps, 0);
         for (int lane = 0; lane < this.selectedCount; lane++) {
             this.nextSpinTicks[lane] = lane * this.guiConfig.getAnimation().staggerTicks();
-            this.outcomeIndices[lane] = results[lane];
+            this.outcomeIndices[lane] = opening.rewardIndex(lane);
         }
 
-        INSTANCE.getTaskScheduler().schedule(
-                Tasks.timer(
-                        INSTANCE,
-                        0L,
-                        1L,
-                        context -> {
-                            if (this.getViewerCount() == 0 || !player.isOnline()) {
-                                this.previewRunning = false;
-                                this.flashing = false;
-                                this.flashVisible = true;
-                                context.cancel();
-                                return;
-                            }
+        final var animationTask = Tasks.timer(
+                INSTANCE,
+                0L,
+                1L,
+                context -> {
+                    if (!opening.isPending()) {
+                        context.cancel();
+                        this.resetAnimation();
+                        return;
+                    }
 
-                            if (this.advanceAnimation(player)) {
-                                this.drawReels();
-                                this.update();
-                            }
-
-                            if (!this.previewRunning) {
-                                context.cancel();
-                                player.sendMessage(ColorUtils.color(
-                                        "<green>Crate opening finished. Your rewards were credited when the spin started."
-                                ));
-                            }
+                    final boolean viewing = player.isOnline() && this.getViewerCount() > 0;
+                    try {
+                        if (this.advanceAnimation(player, viewing) && viewing) {
+                            this.drawReels();
+                            this.update();
                         }
-                )
+                    } catch (RuntimeException exception) {
+                        context.cancel();
+                        this.resetAnimation();
+                        opening.finish();
+                        throw exception;
+                    }
+
+                    if (!this.previewRunning) {
+                        context.cancel();
+                        if (opening.finish() && player.isOnline()) {
+                            player.sendMessage(ColorUtils.color(
+                                    "<green>Crate opening finished. Your rewards have been granted."
+                            ));
+                        }
+                    }
+                }
         );
+        try {
+            INSTANCE.getTaskScheduler().schedule(animationTask);
+        } catch (RuntimeException exception) {
+            this.resetAnimation();
+            opening.finish();
+            throw exception;
+        }
+
+        INSTANCE.getCrateModelManager().refreshHolograms(player);
+        this.refreshShardTitle(player);
     }
 
-    private boolean advanceAnimation(Player player) {
+    private void resetAnimation() {
+        this.previewRunning = false;
+        this.flashing = false;
+        this.flashVisible = true;
+    }
+
+    private boolean advanceAnimation(Player player, boolean viewing) {
         if (this.flashing) {
             if (this.flashTick < 0) {
                 this.flashTick++;
@@ -350,11 +376,8 @@ public class CrateOpenGUI extends ConfigChestGUI {
                 return false;
 
             this.flashVisible = !this.flashVisible;
-            if (++this.flashTransitions >= this.guiConfig.getAnimation().flashTransitions()) {
-                this.flashing = false;
-                this.previewRunning = false;
-                this.flashVisible = true;
-            }
+            if (++this.flashTransitions >= this.guiConfig.getAnimation().flashTransitions())
+                this.resetAnimation();
             return true;
         }
 
@@ -374,11 +397,13 @@ public class CrateOpenGUI extends ConfigChestGUI {
             this.reelItems[lane][0] = step == this.guiConfig.getAnimation().spinSteps() - REEL_HEIGHT / 2
                     ? this.outcomeIndices[lane]
                     : this.crate.rollOccurrenceIndex(this.activeSection().rewards());
-            final float progress = (step - 1f) / Math.max(1, this.guiConfig.getAnimation().spinSteps() - 1);
-            final float pitch = 1.6f - progress * 0.9f + lane * 0.03f;
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, pitch);
-            if (step == this.guiConfig.getAnimation().spinSteps())
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.3f, 1.0f + lane * 0.08f);
+            if (viewing) {
+                final float progress = (step - 1f) / Math.max(1, this.guiConfig.getAnimation().spinSteps() - 1);
+                final float pitch = 1.6f - progress * 0.9f + lane * 0.03f;
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, pitch);
+                if (step == this.guiConfig.getAnimation().spinSteps())
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.3f, 1.0f + lane * 0.08f);
+            }
 
             this.nextSpinTicks[lane] = this.animationTick + 2 + step / 3;
             changed = true;

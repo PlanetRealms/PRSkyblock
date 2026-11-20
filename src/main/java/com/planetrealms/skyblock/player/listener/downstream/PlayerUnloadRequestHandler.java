@@ -4,6 +4,7 @@ import com.planetrealms.protocol.annotation.PRRequestListener;
 import com.planetrealms.protocol.communication.RequestHandler;
 import com.planetrealms.protocol.communication.player.connection.PlayerUnloadRequest;
 import com.planetrealms.protocol.communication.player.connection.PlayerUnloadResult;
+import com.planetrealms.skyblock.crate.CrateOpeningService;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -28,6 +29,7 @@ public final class PlayerUnloadRequestHandler implements RequestHandler<PlayerUn
         // and dispatch the quit event synchronously, then persist off-thread.
         return INSTANCE.getTaskScheduler().supplySync(INSTANCE, () -> {
             final UUID playerId = request.getPlayerId();
+            CrateOpeningService.finishPendingOpening(playerId);
             final PRPlayer prPlayer = this.playerManager.getAndRemove(playerId);
             if (prPlayer == null) {
                 return new UnloadContext(new PlayerUnloadResult(playerId, null), null);
