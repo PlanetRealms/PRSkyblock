@@ -15,7 +15,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
 import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerChangedMemberSettingNotification;
-import com.planetrealms.skyblock.planet.settings.PlanetSettingsLayout;
 import com.planetrealms.skyblock.planet.settings.config.PlanetSettingState;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.setttings.type.SettingView;
@@ -105,13 +104,17 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     protected void fill() {
         this.settingsPane.clear();
 
-        final var settings = this.settingsConfigManager.getSorted();
-        final var slots = PlanetSettingsLayout.resolveSlots(
-                settings,
-                this.getRows() * 9,
-                index -> this.getActualSlotFromLogicalIndex(this.mask, index)
-        );
-        slots.forEach((settingImpl, slot) -> {
+        this.settingsConfigManager.getMap().forEach((settingImpl, config) -> {
+            final Integer slot = config.slot();
+            if (slot == null || slot < 0 || slot >= this.getRows() * 9
+                    || this.settingsPane.getItem(Slot.fromIndex(slot)) != null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.CONFIG,
+                        "Invalid or duplicate slot " + slot + " for planet member setting " + settingImpl
+                );
+                return;
+            }
+
             final RemotePlanetMember member = this.getMember();
             if (member == null) {
                 this.getViewers().forEach(viewer ->
@@ -121,7 +124,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
             }
 
             final SettingView<?> setting = member.settings().getSetting(settingImpl);
-            final Map<String, PlanetSettingState> stateMap = settings.get(settingImpl).states();
+            final Map<String, PlanetSettingState> stateMap = config.states();
             final PlanetSettingState state = stateMap.get(setting.getStringRepresentation());
 
             final GuiItem button = GuiButton.of(

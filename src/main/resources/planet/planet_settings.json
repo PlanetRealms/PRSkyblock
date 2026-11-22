@@ -1,6 +1,6 @@
 {
   "PUBLIC_WARP": {
-    "priority": 100,
+    "slot": 10,
     "states": {
       "true": {
         "sound": {
@@ -37,7 +37,7 @@
     }
   },
   "FIRE_SPREAD": {
-    "priority": 110,
+    "slot": 11,
     "states": {
       "true": {
         "sound": {
@@ -74,7 +74,7 @@
     }
   },
   "PVP": {
-    "priority": 120,
+    "slot": 12,
     "states": {
       "DISABLED": {
         "sound": {
