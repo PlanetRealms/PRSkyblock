@@ -5,8 +5,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Persisted calendar state for one region requirement. All values belonging to
- * a challenge stay together instead of living in four unrelated maps.
+ * Persisted calendar state for one region requirement.
  *
  * Values are replaced rather than mutated so RemotePlanetData snapshots can
  * safely share them with other servers and asynchronous readers.
@@ -61,5 +60,4 @@ public final class RegionChallengeState {
     public double earnedIn(long period, double current) {
         return this.baselinePeriod == period ? Math.max(0d, current - this.baseline) : 0d;
     }
-
 }
