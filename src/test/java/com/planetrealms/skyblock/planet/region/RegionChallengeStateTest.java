@@ -2,8 +2,6 @@ package com.planetrealms.skyblock.planet.region;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class RegionChallengeStateTest {
@@ -27,21 +25,6 @@ class RegionChallengeStateTest {
         assertFalse(done.isCompletedIn(201L));
         assertSame(done, done.complete(200L));
         assertEquals(200L, done.getCompletedPeriod());
-    }
-
-    @Test
-    void migrationPreservesOldProgressAndPrefersCombinedState() {
-        final var result = RegionChallengeState.migrate(
-                Map.of("new:DAILY:0", new RegionChallengeState(15L, 16L, 30d, 35d)),
-                Map.of("old:DAILY:0", 15L, "new:DAILY:0", 4L),
-                Map.of("old:DAILY:0", 20d),
-                Map.of("old:DAILY:0", 16L),
-                Map.of("old:DAILY:0", 25d)
-        );
-        assertEquals(2, result.size());
-        assertEquals(15L, result.get("old:DAILY:0").getCompletedPeriod());
-        assertEquals(5d, result.get("old:DAILY:0").earnedIn(16L, 25d));
-        assertEquals(15L, result.get("new:DAILY:0").getCompletedPeriod());
     }
 
     @Test

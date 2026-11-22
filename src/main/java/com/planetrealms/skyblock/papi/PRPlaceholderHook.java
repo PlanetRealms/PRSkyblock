@@ -6,7 +6,6 @@ import com.planetrealms.skyblock.kit.config.KitConfig;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
-import com.planetrealms.skyblock.planet.region.hud.PlanetRegionHudState;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -42,45 +41,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
-        // BetterHud may request PAPI on an async renderer thread.
-        // Return only immutable snapshots built by the Bukkit listeners.
         final UUID playerId = player.getUniqueId();
-        if (params.equals("region_entry")) return PlanetRegionHudState.entryLine(playerId);
-        if (params.startsWith("region_tracking_row_")) {
-            final String suffix = params.substring("region_tracking_row_".length());
-            final boolean visibility = suffix.endsWith("_visible");
-            final String slotString = visibility
-                    ? suffix.substring(0, suffix.length() - "_visible".length())
-                    : suffix;
-            try {
-                final int slot = Integer.parseInt(slotString);
-                return visibility
-                        ? PlanetRegionHudState.trackingRowVisible(playerId, slot)
-                        : PlanetRegionHudState.trackingRow(playerId, slot);
-            } catch (NumberFormatException ignored) {
-                return visibility ? "0" : "";
-            }
-        }
-        if (params.equals("region_tracking_current")) return PlanetRegionHudState.currentTrackedLine(playerId);
-        if (params.equals("region_tracking_title")) return PlanetRegionHudState.trackingTitle(playerId);
-        if (params.equals("region_tracking_description")) return PlanetRegionHudState.trackingDescription(playerId);
-        if (params.equals("region_tracking_amount")) return PlanetRegionHudState.trackingAmount(playerId);
-        if (params.equals("region_tracking_percent")) return PlanetRegionHudState.trackingPercent(playerId);
-        if (params.equals("region_tracking_progress")) return PlanetRegionHudState.trackingProgress(playerId);
-        if (params.equals("region_hud_visible")) return PlanetRegionHudState.hudVisible(playerId);
-        if (params.equals("region_tracking_visible")) return PlanetRegionHudState.trackingVisible(playerId);
-        if (params.equals("region_entry_visible")) return PlanetRegionHudState.entryVisible(playerId);
-        if (params.equals("region_tracking_indicator")) return PlanetRegionHudState.trackingIndicator(playerId);
-        if (params.startsWith("region_tracking_")) {
-            try {
-                return PlanetRegionHudState.trackedLine(
-                        playerId, Integer.parseInt(params.substring("region_tracking_".length()))
-                );
-            } catch (NumberFormatException exception) {
-                return "";
-            }
-        }
-
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
         final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

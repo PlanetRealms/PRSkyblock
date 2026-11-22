@@ -112,12 +112,6 @@ public class PlanetData implements PlanetUpgradeView {
     private Set<String> rewardedRegions = new HashSet<>();
     private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
 
-    // Legacy fields from the original progression PR. Read only on database
-    // load, migrate into regionChallenges, then write the consolidated format.
-    @Deprecated private @Nullable Map<String, Long> regionChallengeCompletions;
-    @Deprecated private @Nullable Map<String, Double> regionChallengeBaselines;
-    @Deprecated private @Nullable Map<String, Long> regionChallengeBaselinePeriods;
-    @Deprecated private @Nullable Map<String, Double> regionChallengeLastValues;
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     @Getter
@@ -502,16 +496,6 @@ public class PlanetData implements PlanetUpgradeView {
 
     @PostLoad
     void postPlanetLoad() {
-        this.regionChallenges = RegionChallengeState.migrate(
-                this.regionChallenges, this.regionChallengeCompletions,
-                this.regionChallengeBaselines, this.regionChallengeBaselinePeriods,
-                this.regionChallengeLastValues
-        );
-        this.regionChallengeCompletions = null;
-        this.regionChallengeBaselines = null;
-        this.regionChallengeBaselinePeriods = null;
-        this.regionChallengeLastValues = null;
-
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 

@@ -4,11 +4,6 @@ import com.planetrealms.morphia.annotations.Entity;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
 /**
  * Persisted calendar state for one region requirement. All values belonging to
  * a challenge stay together instead of living in four unrelated maps.
@@ -24,7 +19,7 @@ public final class RegionChallengeState {
     private double baseline;
     private @Nullable Double lastObserved;
 
-    /** Required by Morphia when loading existing planet documents. */
+    /** Required by Morphia for challenge-state persistence. */
     public RegionChallengeState() {
     }
 
@@ -67,33 +62,4 @@ public final class RegionChallengeState {
         return this.baselinePeriod == period ? Math.max(0d, current - this.baseline) : 0d;
     }
 
-    /**
-     * Migrate the field names used by the first iteration of region progression.
-     * Existing combined states win over legacy values if both are present.
-     */
-    public static Map<String, RegionChallengeState> migrate(
-            @Nullable Map<String, RegionChallengeState> combined,
-            @Nullable Map<String, Long> completions,
-            @Nullable Map<String, Double> baselines,
-            @Nullable Map<String, Long> baselinePeriods,
-            @Nullable Map<String, Double> lastValues
-    ) {
-        final Map<String, RegionChallengeState> result =
-                combined == null ? new HashMap<>() : new HashMap<>(combined);
-        final Set<String> keys = new HashSet<>();
-        if (completions != null) keys.addAll(completions.keySet());
-        if (baselines != null) keys.addAll(baselines.keySet());
-        if (baselinePeriods != null) keys.addAll(baselinePeriods.keySet());
-        if (lastValues != null) keys.addAll(lastValues.keySet());
-
-        for (final String key : keys) {
-            result.putIfAbsent(key, new RegionChallengeState(
-                    completions == null ? Long.MIN_VALUE : completions.getOrDefault(key, Long.MIN_VALUE),
-                    baselinePeriods == null ? Long.MIN_VALUE : baselinePeriods.getOrDefault(key, Long.MIN_VALUE),
-                    baselines == null ? 0d : baselines.getOrDefault(key, 0d),
-                    lastValues == null ? null : lastValues.get(key)
-            ));
-        }
-        return result;
-    }
 }

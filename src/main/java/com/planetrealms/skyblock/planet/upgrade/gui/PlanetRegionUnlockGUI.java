@@ -10,7 +10,6 @@ import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.gui.PlanetRegionsGUI;
-import com.planetrealms.skyblock.planet.region.listener.PlanetRegionTrackingListener;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
@@ -394,28 +393,14 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
                 target.isBlank() ? percentage + "%" : current + " / " + target + " (" + percentage + "%)"
         );
 
-        final TagResolver[] trackingTags = Arrays.copyOf(tags, tags.length + 1);
-        final String trackingKey = PlanetRegionTrackingListener.key(planetData.getPlanetId(), regionId, entry);
-        trackingTags[tags.length] = Placeholder.parsed(
-                "tracking_status",
-                this.player.getTrackedRegionRequirements().contains(trackingKey)
-                        ? "<green>Tracking (click to untrack)"
-                        : "<yellow>Click to track on bossbar"
-        );
-
         this.contentPane.addItem(
                 GuiButton.of(
                         this.items.get(itemName)
                                 .itemBuilder()
                                 .clone()
-                                .addTagResolvers(trackingTags)
+                                .addTagResolvers(tags)
                                 .builder(),
-                        event -> {
-                            event.setCancelled(true);
-                            if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player clickingPlayer)) return;
-                            if (PlanetRegionTrackingListener.toggle(clickingPlayer, this.player, regionId, entry))
-                                this.updateDefaults();
-                        }
+                        event -> event.setCancelled(true)
                 ),
                 Slot.fromIndex(slot)
         );

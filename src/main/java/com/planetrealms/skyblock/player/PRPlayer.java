@@ -105,20 +105,6 @@ public class PRPlayer {
         return this.seenRegionIntroductions.add(planetId + ":" + regionId);
     }
 
-    /** Persisted region objectives selected for display in bossbars. */
-    @Getter(AccessLevel.NONE)
-    private Set<String> trackedRegionRequirements = new HashSet<>();
-
-    @UnmodifiableView
-    public Set<String> getTrackedRegionRequirements() {
-        return Collections.unmodifiableSet(this.trackedRegionRequirements);
-    }
-
-    public boolean toggleTrackedRegionRequirement(String key) {
-        if (this.trackedRegionRequirements.remove(key)) return false;
-        return this.trackedRegionRequirements.add(key);
-    }
-
     private @NotNull ConcurrentHashMap<@NotNull PREconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;
     // is saved on player quit
