@@ -664,9 +664,6 @@ public class PlanetData implements PlanetUpgradeView {
                     || !PlanetRegionUnlockRequirements.areMet(region, RemotePlanetData.of(this)))
                 return false;
             final var costs = PlanetRegionUnlockRequirements.costs(region);
-            if (this.regionUnlockPoints < costs.points() || this.bankBalance < costs.bank())
-                return false;
-
             this.regionUnlockPoints -= costs.points();
             this.bankBalance -= costs.bank();
         }
