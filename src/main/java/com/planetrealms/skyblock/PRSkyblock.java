@@ -41,6 +41,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.economy.vault.LegacyVaultEconomy;
 import com.planetrealms.skyblock.economy.vault.VaultUnlockedEconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
+import com.planetrealms.skyblock.crate.CrateOpeningService;
 import com.planetrealms.skyblock.crate.config.CrateConfigManager;
 import com.planetrealms.skyblock.crate.model.CrateModelManager;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
@@ -335,6 +336,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     @Override
     public void onDisable() {
+        CrateOpeningService.finishPendingOpenings();
         this.crateModelManager.removeAll();
         this.tradeManager.shutdown();
         this.planetManager.serverShutdown();
