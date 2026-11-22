@@ -547,30 +547,21 @@ public class PlanetInstance {
     }
 
     /**
-     * Unlock a physically adjacent region allowed by the progression graph.
-     * The caller must be on the primary thread so data, collision geometry,
-     * and visible panels are refreshed together.
+     * Unlock a region on the primary thread. Admin force unlocks skip adjacency
+     * and all entry costs; regular unlocks are validated by PlanetData.
      */
-    public boolean unlockRegion(String regionId, boolean bypassPoints) {
+    public boolean unlockRegion(String regionId, boolean force) {
         if (!Bukkit.isPrimaryThread())
             throw new IllegalStateException("Region unlocks must run on the primary thread");
 
         final PlanetData data = this.getPlanetData();
-        final var config = data.getPlanetConfig().regionsConfig();
-        if (!config.canUnlock(data.getUnlockedRegions(), regionId))
-            return false;
+        final var region = data.getPlanetConfig().regionsConfig().getRegions().get(regionId);
+        if (region == null) return false;
 
-        final var region = config.getRegions().get(regionId);
-        int pointCost = 0;
-        long bankCost = 0;
-        if (!bypassPoints) {
-            if (!PlanetRegionUnlockRequirements.areMet(region, RemotePlanetData.of(this)))
-                return false;
-            pointCost = PlanetRegionUnlockRequirements.pointsCost(region);
-            bankCost = PlanetRegionUnlockRequirements.bankCost(region);
-        }
+        final int pointCost = force ? 0 : PlanetRegionUnlockRequirements.pointsCost(region);
+        final long bankCost = force ? 0 : PlanetRegionUnlockRequirements.bankCost(region);
+        if (!data.unlockRegion(regionId, pointCost, bankCost, force)) return false;
 
-        if (!data.unlockRegion(regionId, pointCost, bankCost)) return false;
         this.setBorder();
         return true;
     }

@@ -7,7 +7,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.planet.cmd.admin.sub.*;
 import com.planetrealms.skyblock.planet.cmd.arg.LockablePlanetRegionArgument;
-import com.planetrealms.skyblock.planet.cmd.arg.UnlockablePlanetRegionArgument;
+import com.planetrealms.skyblock.planet.cmd.arg.LockedPlanetRegionArgument;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -70,7 +70,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("unlock"),
-                        new UnlockablePlanetRegionArgument()
+                        new LockedPlanetRegionArgument()
                                 .executesPlayer((player, args) -> {
                                     this.unlockRegion(player, args.getUnchecked(0), true);
                                 })
@@ -78,8 +78,8 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("unlock"),
-                        new UnlockablePlanetRegionArgument(),
-                        new BooleanArgument("bypassPoints")
+                        new LockedPlanetRegionArgument(),
+                        new BooleanArgument("force")
                                 .executesPlayer((player, args) -> {
                                     this.unlockRegion(player, args.getUnchecked(0), args.getUnchecked(1));
                                 })
@@ -113,7 +113,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     private void unlockRegion(
             @NotNull Player player,
             @NotNull String regionId,
-            boolean bypassPoints
+            boolean force
     ) {
         final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
@@ -121,11 +121,11 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final boolean unlocked = instance.unlockRegion(regionId, bypassPoints);
+        final boolean unlocked = instance.unlockRegion(regionId, force);
         player.sendMessage(ColorUtils.color(
                 unlocked
                         ? "<green>Unlocked region: <white>" + regionId
-                        : "<red>Region is unavailable, already unlocked, or no unlock points remain: <white>" + regionId
+                        : "<red>Could not unlock region (already unlocked, unknown, or requirements unmet): <white>" + regionId
         ));
     }
 

@@ -13,9 +13,9 @@ import java.util.List;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-/** Region ID argument limited to regions currently available for unlocking. */
-public final class UnlockablePlanetRegionArgument extends CustomArgument<String, String> {
-    public UnlockablePlanetRegionArgument() {
+/** Admin region ID argument accepting any configured region not already unlocked. */
+public final class LockedPlanetRegionArgument extends CustomArgument<String, String> {
+    public LockedPlanetRegionArgument() {
         super(new StringArgument("regionId"), info -> {
             if (!(info.sender() instanceof Player player))
                 throw CustomArgumentException.fromAdventureComponent(
@@ -30,11 +30,12 @@ public final class UnlockablePlanetRegionArgument extends CustomArgument<String,
                 );
 
             final PlanetData data = instance.getPlanetData();
-            if (data.getPlanetConfig().regionsConfig().canUnlock(data.getUnlockedRegions(), regionId))
+            if (data.getPlanetConfig().regionsConfig().getRegions().containsKey(regionId)
+                    && !data.getUnlockedRegions().contains(regionId))
                 return regionId;
 
             throw CustomArgumentException.fromAdventureComponent(
-                    ColorUtils.color("<red>Region cannot currently be unlocked: <white>" + regionId)
+                    ColorUtils.color("<red>Unknown or already unlocked region: <white>" + regionId)
             );
         });
 
@@ -49,7 +50,7 @@ public final class UnlockablePlanetRegionArgument extends CustomArgument<String,
             final PlanetData data = instance.getPlanetData();
             final var regions = data.getPlanetConfig().regionsConfig();
             return regions.getRegions().keySet().stream()
-                    .filter(regionId -> regions.canUnlock(data.getUnlockedRegions(), regionId))
+                    .filter(regionId -> !data.getUnlockedRegions().contains(regionId))
                     .sorted()
                     .toList();
         }));
