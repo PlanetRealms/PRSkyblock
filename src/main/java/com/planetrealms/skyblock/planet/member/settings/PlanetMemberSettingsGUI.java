@@ -106,7 +106,12 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
         this.settingsPane.clear();
 
         final var settings = this.settingsConfigManager.getSorted();
-        PlanetSettingsLayout.resolveSlots(settings, this.mask).forEach((settingImpl, slot) -> {
+        final var slots = PlanetSettingsLayout.resolveSlots(
+                settings,
+                this.getRows() * 9,
+                index -> this.getActualSlotFromLogicalIndex(this.mask, index)
+        );
+        slots.forEach((settingImpl, slot) -> {
             final RemotePlanetMember member = this.getMember();
             if (member == null) {
                 this.getViewers().forEach(viewer ->

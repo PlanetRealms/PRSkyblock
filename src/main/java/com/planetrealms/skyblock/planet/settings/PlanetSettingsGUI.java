@@ -86,7 +86,12 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
         this.settingsPane.clear();
 
         final var settings = this.settingsConfigManager.getSorted();
-        PlanetSettingsLayout.resolveSlots(settings, this.mask).forEach((settingImpl, slot) -> {
+        final var slots = PlanetSettingsLayout.resolveSlots(
+                settings,
+                this.getRows() * 9,
+                index -> this.getActualSlotFromLogicalIndex(this.mask, index)
+        );
+        slots.forEach((settingImpl, slot) -> {
             final SettingView<?> setting = getPlanetData(planetId).getSettings().getSetting(settingImpl);
             final Map<String, PlanetSettingState> stateMap = settings.get(settingImpl).states();
             final PlanetSettingState state = stateMap.get(setting.getStringRepresentation());
