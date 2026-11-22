@@ -1,6 +1,6 @@
 {
   "PUBLIC_WARP": {
-    "slot": [10],
+    "slots": [10],
     "states": {
       "true": {
         "sound": {
@@ -37,7 +37,7 @@
     }
   },
   "FIRE_SPREAD": {
-    "slot": [11],
+    "slots": [11],
     "states": {
       "true": {
         "sound": {
@@ -74,7 +74,7 @@
     }
   },
   "PVP": {
-    "slot": [12],
+    "slots": [12],
     "states": {
       "DISABLED": {
         "sound": {
