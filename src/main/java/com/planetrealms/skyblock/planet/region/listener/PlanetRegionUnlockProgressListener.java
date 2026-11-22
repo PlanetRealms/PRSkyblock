@@ -30,6 +30,10 @@ public class PlanetRegionUnlockProgressListener implements Listener {
 
     private final Map<UUID, Map<String, Float>> progressByPlanet = new HashMap<>();
 
+    private static String formatPercent(float value) {
+        return value == (int) value ? Integer.toString((int) value) : Float.toString(value);
+    }
+
     @EventHandler
     public void onUpdate(PlanetDataUpdateEvent event) {
         if (!Bukkit.isPrimaryThread()) {
@@ -94,13 +98,13 @@ public class PlanetRegionUnlockProgressListener implements Listener {
 
                 final Map<String, String> placeholders = Map.of(
                         "<threshold>",
-                        Float.toString(reached).replaceAll("\\.0$", ""),
+                        formatPercent(reached),
                         "<region_id>",
                         regionId,
                         "<requirement_index>",
                         Integer.toString(index + 1),
                         "<progress>",
-                        Float.toString(progress).replaceAll("\\.0$", "")
+                        formatPercent(progress)
                 );
                 for (final UUID memberId : data.getMembersUUIDs(true)) {
                     final var member = Bukkit.getPlayer(memberId);
