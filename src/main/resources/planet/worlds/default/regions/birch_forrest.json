@@ -33837,17 +33837,181 @@
   ],
   "requirements": [
     {
+      "id": "q01.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 9,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 2000,
+        "subTypes": [
+          "BIRCH_LOG"
+        ],
+        "metDescription": "<green>✔ Deforestation — Chop 2000 Birch Log",
+        "notMetDescription": "<red>✘ Deforestation — Chop 2000 Birch Log (<requirement_amount>/2000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>birch forrest <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q01.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_PLACE",
+        "aggregation": "SUM",
+        "amount": 500,
+        "filters": {
+          "material": "BIRCH_PLANKS"
+        },
+        "metDescription": "<green>✔ Deforestation — Place 500 Birch Planks",
+        "notMetDescription": "<red>✘ Deforestation — Place 500 Birch Planks (<requirement_amount>/500)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": [
+            "DIAMOND_SWORD",
+            "NETHERITE_SWORD"
+          ]
+        },
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Sword, Netherite Sword",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Sword, Netherite Sword (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": [
+            "DIAMOND_PICKAXE",
+            "NETHERITE_PICKAXE"
+          ]
+        },
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Pickaxe, Netherite Pickaxe",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Pickaxe, Netherite Pickaxe (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part3",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": [
+            "DIAMOND_AXE",
+            "NETHERITE_AXE"
+          ]
+        },
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Axe, Netherite Axe",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Axe, Netherite Axe (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part4",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": [
+            "DIAMOND_SHOVEL",
+            "NETHERITE_SHOVEL"
+          ]
+        },
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Shovel, Netherite Shovel",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Shovel, Netherite Shovel (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part5",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": [
+            "DIAMOND_HOE",
+            "NETHERITE_HOE"
+          ]
+        },
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Hoe, Netherite Hoe",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Hoe, Netherite Hoe (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part6",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": [
+            "DIAMOND_SPEAR",
+            "NETHERITE_SPEAR"
+          ]
+        },
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Spear, Netherite Spear",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Spear, Netherite Spear (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_BREAK",
+        "aggregation": "SUM",
+        "amount": 200,
+        "filters": {
+          "material": "BIRCH_LOG",
+          "weapon": [
+            "WOODEN_SWORD",
+            "STONE_SWORD",
+            "COPPER_SWORD",
+            "IRON_SWORD",
+            "GOLDEN_SWORD",
+            "DIAMOND_SWORD",
+            "NETHERITE_SWORD"
+          ]
+        },
+        "metDescription": "<green>✔ Barking Up the Wrong Tree — Break 200 Birch Log with a sword",
+        "notMetDescription": "<red>✘ Barking Up the Wrong Tree — Break 200 Birch Log with a sword (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q06",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_PLACE",
+        "aggregation": "SUM",
+        "amount": 500,
+        "filters": {
+          "material": "BIRCH_SAPLING"
+        },
+        "metDescription": "<green>✔ Turn Over a New Leaf — Place 500 Birch Sapling",
+        "notMetDescription": "<red>✘ Turn Over a New Leaf — Place 500 Birch Sapling (<requirement_amount>/500)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

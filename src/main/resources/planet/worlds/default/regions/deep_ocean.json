@@ -34121,17 +34121,37 @@
   ],
   "requirements": [
     {
+      "id": "q03",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 3,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "DIAMOND_HELMET": 1,
+          "DIAMOND_CHESTPLATE": 1,
+          "DIAMOND_LEGGINGS": 1,
+          "DIAMOND_BOOTS": 1
+        },
+        "metDescription": "<green>✔ Diamonds Are Forever — Have 1 Diamond Helmet, 1 Diamond Chestplate, 1 Diamond Leggings, 1 Diamond Boots",
+        "notMetDescription": "<red>✘ Diamonds Are Forever — Have 1 Diamond Helmet, 1 Diamond Chestplate, 1 Diamond Leggings, 1 Diamond Boots (<requirement_amount>/1)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>deep ocean <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q06",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_BREAK",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": "STONE",
+          "effect": "minecraft:mining_fatigue"
+        },
+        "metDescription": "<green>✔ Pain is a state of mind — Break 1 Stone under Mining Fatigue",
+        "notMetDescription": "<red>✘ Pain is a state of mind — Break 1 Stone under Mining Fatigue (<requirement_amount>/1)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

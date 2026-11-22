@@ -26777,17 +26777,64 @@
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
         "dataType": "COUNT",
-        "amount": 4,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 300,
+        "subTypes": [
+          "SLIME"
+        ],
+        "metDescription": "<green>✔ The Blob — Kill 300 Slime",
+        "notMetDescription": "<red>✘ The Blob — Kill 300 Slime (<requirement_amount>/300)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>swamp <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02.part1",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
+        "dataType": "COUNT",
+        "amount": 500,
+        "subTypes": [
+          "MANGROVE_LOG"
+        ],
+        "metDescription": "<green>✔ Root of the Problem — Chop 500 Mangrove Log",
+        "notMetDescription": "<red>✘ Root of the Problem — Chop 500 Mangrove Log (<requirement_amount>/500)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_PLACE",
+        "aggregation": "SUM",
+        "amount": 100,
+        "filters": {
+          "material": "MANGROVE_PROPAGULE"
+        },
+        "metDescription": "<green>✔ Root of the Problem — Place 100 Mangrove Propagule",
+        "notMetDescription": "<red>✘ Root of the Problem — Place 100 Mangrove Propagule (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "aggregation": "SUM",
+        "amount": 200,
+        "filters": {
+          "material": "MUD_BRICKS"
+        },
+        "metDescription": "<green>✔ Mud, Sweat and Gears — Craft 200 Mud Bricks",
+        "notMetDescription": "<red>✘ Mud, Sweat and Gears — Craft 200 Mud Bricks (<requirement_amount>/200)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

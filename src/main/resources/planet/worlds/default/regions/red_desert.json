@@ -21399,17 +21399,62 @@
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 10,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "CACTUS": 256
+        },
+        "metDescription": "<green>✔ Beware of the cactus juice — Have 256 Cactus",
+        "notMetDescription": "<red>✘ Beware of the cactus juice — Have 256 Cactus (<requirement_amount>/1)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>red desert <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q03",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "WHITE_TERRACOTTA": 1,
+          "ORANGE_TERRACOTTA": 1,
+          "MAGENTA_TERRACOTTA": 1,
+          "LIGHT_BLUE_TERRACOTTA": 1,
+          "YELLOW_TERRACOTTA": 1,
+          "LIME_TERRACOTTA": 1,
+          "PINK_TERRACOTTA": 1,
+          "GRAY_TERRACOTTA": 1,
+          "LIGHT_GRAY_TERRACOTTA": 1,
+          "CYAN_TERRACOTTA": 1,
+          "PURPLE_TERRACOTTA": 1,
+          "BLUE_TERRACOTTA": 1,
+          "BROWN_TERRACOTTA": 1,
+          "GREEN_TERRACOTTA": 1,
+          "RED_TERRACOTTA": 1,
+          "BLACK_TERRACOTTA": 1
+        },
+        "metDescription": "<green>✔ Versatile selection — Have all 16 terracotta colors",
+        "notMetDescription": "<red>✘ Versatile selection — Have all 16 terracotta colors (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ITEMS_SMELTED",
+        "dataType": "COUNT",
+        "amount": 256,
+        "subTypes": [
+          "GLASS"
+        ],
+        "metDescription": "<green>✔ Hourglass — Smelt 256 Glass",
+        "notMetDescription": "<red>✘ Hourglass — Smelt 256 Glass (<requirement_amount>/256)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

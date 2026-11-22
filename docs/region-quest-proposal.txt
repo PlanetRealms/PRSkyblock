@@ -1,0 +1,202 @@
+# Region requirements final proposal
+
+Start region quests (forced to unlock savanna next):
+
+1. Chop 20 wooden logs [Humble beginnings]
+2. Craft a full set of stone tools [Slow and steady]
+3. Check out at least 5 of the spawn merchants [New guy in town] 
+4. Hold exactly 42 of a single item in your inventory - [The Answer]
+5. Get to half a heart by fall damage [Leap of Faith]
+
+Savanna (forced to unlock desert next)
+
+1. Get two stacks of acacia logs [Timber!]
+2. Kill 20 hostile mobs [Are You Not Entertained?]
+3. Obtain a full set of iron armor [Cold Iron]
+4. Obtain a horse, ride it for 1000 blocks [Yip Yip!]
+5. Trade with someone using the trading middleman (x times) - [What a deal!] 
+
+Desert
+
+1. Dig 500 sand and kill 50 husks - [Sand in Your Shoes]
+2. Kill 10 rabbits [Rabbaroo Season]
+3. Explode 20 TNT [Short Fuse] 
+4. Ride a horse 500 blocks without dismounting - [Wild Goose Chase]
+5. Be online on the server for 42 minutes straight [Enlightenment]
+6. Beat the desert temple boss [Curse of the Pharaoh] - maybe can drop something for crafting the notch apple in the red desert? 
+
+Red desert (medium quest difficulty)
+
+1. Collect 4 stacks of cacti [Beware of the cactus juice]
+2. Place 500 red sand and 500 regular sand of the ground and break it back [True beauty is in balance] 
+3. Have all the base colors of terracotta in your inventory [Versatile selection]
+4. Smelt 256 sand into glass - [Hourglass]
+5. Obtain (craft) an enchanted golden apple - [aN Ode To our anCient Heroes] 
+
+Ocean (medium quest difficulty)
+
+1. Have 100 successful water fishing catches [Smells fishy]
+2. Obtain a trident [Is that you Tritan?]
+3. Find the buried treasure - [No stone unturned / Hidden Artifact Hunt]
+4. Eat dried kelp 64 times [Eat your vegetables… sort of]
+5. Swim for 1000 blocks [Just Keep Swimming]
+6. Kill 42 drowned using a trident - [Taste of your own medicine]
+
+Deep Ocean (hard quest difficulty) 
+
+1. Reach the monument and kill 100 guardians
+2. Buy something from another player for more than it is on store - [It’s a scam!]
+3. Obtain a full set of diamond armor [Diamonds Are Forever]
+4. Mine the 8 gold blocks in a monument’s treasure room - [Treasure Island]
+5. Collect 5 wet sponges and dry them in a furnace - [Soak It Up]
+6. Mine a stone block while under Mining Fatigue - [Pain is a state of mind]
+7. Spend 42 minutes in a looped afk water stream [Deep thought]
+8. Kill the deep ocean boss [The Emperor of the Infinite Ocean]
+
+Meadow (medium quest difficulty)
+
+1. Obtain 64 of every obtainable flower (will exclude the swamp flowers + wither rose) [Flowering heights]
+2. Breed 20 bees, craft 4 beehives, collect 32 honey bottles [Ya Like Jazz?]
+3. Use the spawn merchants 100 times [All roads lead to spawn]
+4. Craft 42 cakes - [Piece of Cake]
+5. Create dyed leather armor sets of each of the basic 16 colors [At the end of the Rainbow / The Fairy Queen’s Wardrobe]
+
+Mushroom Island (hard quest difficulty)
+
+1. Break 1,000 mushroom blocks [Shroom Raider]
+2. Breed 20 mooshrooms, collect 32 mushroom stews [Got Soup?]
+3. Place a diamond block to exactly coordinates 0 0 0 - [Journey to the center of the Earth] 
+4. Shear a mooshroom 10 times - [Shear Madness]
+5. Obtain a brown mooshroom - [Plot Twist]
+6. Eat 42 mushroom stews - [Fungus Among Us]
+7. Complete a [specific] dungeon without killing a single mob - [Air Nomads]
+
+Ice Spikes (medium quest difficulty) - needs nether island unlocked (quest 5)
+
+1. Mine 2 stacks of ice blocks with silk touch [Icebreakers]
+2. Kill 200 strays [Siege of the North]
+3. Build 25 snow golem - [Snowball Fight]
+4. Eat 20 different food items - [Feast or Famine]
+5. Stand in powder snow for 20 seconds without freezing - [Cold Turkey]
+6. Collect 16 powder snow buckets - [Frozen in Time] 
+7. Kill a blaze using snowballs [Humiliating defeat] (needs to figure out how the nether will be accessible)
+
+Birch forest (hard quest difficulty)
+
+1. Chop 2,000 birch logs, place 500 birch planks [Deforestation]
+2. Kill 150 wildlife animals (MythicMobs) [Enemy of the Fair Folk]
+3. Enchant 42 items, earn 5,000 XP [The Sorcerer’s Apprentice]
+4. Use up the entire durability of all types of diamond or netherite tools (sword, pickaxe, axe, shovel, hoe, spear) - [Serious Dedication]
+5. Break 200 birch logs with a sword instead of an axe - [Barking Up the Wrong Tree]
+6. Plant 500 birch saplings - [Turn Over a New Leaf]
+
+Nether island (extra hard quest difficulty, unlocks nether dimension)
+
+1. Mine 64 of all types of nether resources [Hell’s Kitchen]
+2. Obtain a wither skeleton skull [Spooky scary skeleton]
+3. Finish your first nether dungeon - [Dante’s Inferno]
+4. Build a nether portal both on the bottom and top of the world - [Highway to Hell, stairway to Heaven] 
+5. Die in the nether (or pop a totem) while wearing full gold armor - [Dysfunctional shine] 
+6. Participate in a nether public event, a duel and a ffa pvp [Fully grown up / agni kai]
+7. Stand in lava for 42 seconds straight without fire resistance effect (need to check if that is even possible) - [Floor is lava]
+8. Lava fishing quest (no idea what here, feature not implemented)
+
+Taiga (hard quest difficulty) 
+
+1. Chop 1000 spruce logs [I Speak for the Trees]
+2. Spend 500 emeralds while trading [Fueling the economy]
+3. Breed x villagers - [Re-population]
+4. Kill x Iron golems (in x minutes) - [Iron Fist]
+5. Tame x cats (cat variants) - [Complete Catalogue]
+6. Trade with a villager in every region you have unlocked already - [Same day delivery]
+7. Build 100 iron golems - [Hugo the Golem]
+8. Fill a double chest with iron ingots - [Aquire hardware… a lot of it]
+9. Kill x hostile mobs in the last minecraft day before village elections - [Manipulator] 
+
+Cherry Forest (medium quest difficulty)
+
+1. Chop 1000 cherry logs, place 500 cherry planks [The Last Samurai]
+2. Kill 100 Rootlings (MythicMobs), collect 256 pink petals [Attack of the Killer Rootlings]
+3. Collect 64 honeycomb, breed 20 bees []
+4. Have a stack of emerald, diamond and gold blocks in your inventory - [All that glitters] 
+5. Craft 42 cherry-wood decor items (signs, hanging signs, doors) - [Cherry on Top]
+6. QUESTION: are we going fantasy (fairy-unicorn-etc. style like we discussed in very early ideas? quests would need to be redone for that) 
+
+Beach  (medium quest difficulty)
+
+1. Breed 10 turtles, craft a turtle helmet, catch 100 fish [Turtle Power]
+2. Mine 1000 sand and kill 100 drowned  [Dead Men Tell No Tales]
+3. Loot 5 shipwrecks - [Lost and Found]
+4. Ride a boat 1000 blocks along the coastline - [Surf’s Up]
+5. Build an underwater base with a conduit - [Twenty Thousand Blocks Under the Sea]
+6. Complete a dungeon without any melee weapons on you [Sharpshooter]
+7. Defeat the Drowned Captain ×3 [Davy Jones’ Locker]
+
+Jungle
+
+1. Chop 2000 jungle logs, harvest 1000 cocoa beans, 1000 melons, 1000 bamboo [Jumanji]
+2. Breed 4 pandas, tame 2 parrots, kill 200 spiders and 200 creepers [Kung Fu Panda]
+3. Break 1,000 leaves with shears - [Clear the Path]
+4. Trust 10 ocelots with fish - [Cat’s Out of the Bag]
+5. Kill 42 passive mobs with your bare hands - [Mostly Harmless]
+6. Spend 42 seconds while being on “Poison” effect - [No more cactus juice]
+
+Swamp
+
+1. Kill 300 slimes [The Blob]
+2. Break 500 mangrove logs and plant 100 propagules - [Root of the Problem]
+3. Craft 200 mud bricks - [Mud, Sweat and Gears]
+4. Reach the witch house, kill 100 witches, brew 64 potions [Double, Double, Toil and Trouble]
+5. Defeat the Witch boss ×4 (let’s make the witch boss have to take the last hit from fire :D) [Burn the Witch]
+6. Kill x frogs in x minutes - [Slimy]
+7. Kill a witch using a potion [Fire with Fire]
+8. Brew and drink 10 different potions in a row - [We’re All Mad Here]
+
+Dark Forest:
+
+1. Chop 3000 dark oak logs, break 500 giant mushroom blocks [The Darkest Part of the Forest]
+2. Reach the woodland mansion, kill 100 vindicators, obtain 3 Totems of Undying (won’t be possible with vanila mob gen) [Welcome, Foolish Mortals]
+3. Defeat the Pillager and Illusioner bosses ×5 [Are You Watching Closely?]
+4. Kill 20 vexes - [Shadow Plague]
+5. Place 200 torches in the forest - [Knights of the Dawn]
+6. Kill a mob while your entire inventory is filled with wooden swords (sharpness one) - [Quantity over quality / Mass Production]
+7. Write a 42-word book and quill and read it to a villager - [Is that Shakespeare?]
+
+Warm Ocean
+
+1. Catch 300 fish, collect 64 sea pickles, kill 100 drowned [The Old Man and the Sea]
+2. Fish up 8 nautilus shells, obtain a Heart of the Sea [Heart of the Ocean]
+3. Catch 200 tropical fish, 100 pufferfish, craft a conduit []
+4. Catch 10 different tropical fish variants - [Finding Nemo]
+5. Grow coral with bone meal and place 200 coral blocks - [Green Thumb]
+6. Activate a conduit with the full 16-block frame - [Spirit Oasis]
+7. Hand 42 fish to a villager - [So Long, and Thanks for All the Fish]
+
+Icy Peaks 
+
+1. Mine 32 emerald ore, obtain 2 goat horns []
+2. Apply 5 different armor trims at a smithing table - [Dressed to Kill]
+3. Reach the highest block in the region - [Top of the World]
+4. Craft an anvil and a smithing table, earn 8,000 XP [Forged in Fire]
+5. Walk/run 2000 blocks on ice [Walking on thin ice]
+6. Ride the boat on blue ice - [Supersonic]
+
+Mountain
+
+1. Mine 200 diamond ore, 2,000 deepslate
+2. kill 300 zombies and 300 skeletons [The Forsaken]
+3. Ride a pig (other mountable mob) from a cliff so it dies - [When pigs fly]
+4. Get down to half a heart after fall damage (twice) - [Livin’on d’edge] 
+5. Place a diamond block to exactly coordinates 42 42 42 - [Deja vu?] 
+6. Defeat then befriend the dragon [Dragon of the West]
+
+Open quests (can go to any region or can be standard quests): 
+
+1. Visit all regions in one minecraft day - [Around the World in 80 Chunks]
+2. Complete all the “42” labeled quests - [The Answer to the Ultimate Question of Life, the Universe and Everything]
+3. Complete a dungeon without any melee weapons on you [Sharpshooter]
+4. Complete a dungeon without any weapons on you (sword, axe, mace, spear, bow, crossbow, trident) [Fear is the mind-killer] 
+5. Complete all dungeons without any melee weapons on you (sword, axe, mace, spear) [In the bow we trust] 
+6. Complete a dungeon without wearing armor (Light on your feet)
+7. Complete all dungeons without wearing armor - [The glass canon]
+8. Complete a dungeon while being on “Poison” effect the entire time - [No more cactus juice]

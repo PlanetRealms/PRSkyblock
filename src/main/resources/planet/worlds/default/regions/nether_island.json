@@ -6521,17 +6521,18 @@
   ],
   "requirements": [
     {
+      "id": "q02",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 5,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "WITHER_SKELETON_SKULL": 1
+        },
+        "metDescription": "<green>✔ Spooky scary skeleton — Have 1 Wither Skeleton Skull",
+        "notMetDescription": "<red>✘ Spooky scary skeleton — Have 1 Wither Skeleton Skull (<requirement_amount>/1)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>nether island <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

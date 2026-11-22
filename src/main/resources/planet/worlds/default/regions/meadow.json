@@ -10620,17 +10620,102 @@
   ],
   "requirements": [
     {
+      "id": "q02.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BREED",
+        "aggregation": "SUM",
+        "amount": 20,
+        "filters": {
+          "entity": "BEE"
+        },
+        "metDescription": "<green>✔ Ya Like Jazz? — Breed 20 Bee",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Breed 20 Bee (<requirement_amount>/20)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>meadow <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "aggregation": "SUM",
+        "amount": 4,
+        "filters": {
+          "material": "BEEHIVE"
+        },
+        "metDescription": "<green>✔ Ya Like Jazz? — Craft 4 Beehive",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Craft 4 Beehive (<requirement_amount>/4)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part3",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "HONEY_BOTTLE": 32
+        },
+        "metDescription": "<green>✔ Ya Like Jazz? — Have 32 Honey Bottle",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Have 32 Honey Bottle (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "aggregation": "SUM",
+        "amount": 42,
+        "filters": {
+          "material": "CAKE"
+        },
+        "metDescription": "<green>✔ Piece of Cake — Craft 42 Cake",
+        "notMetDescription": "<red>✘ Piece of Cake — Craft 42 Cake (<requirement_amount>/42)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "aggregation": "DISTINCT",
+        "distinctBy": "variant",
+        "amount": 64,
+        "filters": {
+          "material": [
+            "LEATHER_HELMET",
+            "LEATHER_CHESTPLATE",
+            "LEATHER_LEGGINGS",
+            "LEATHER_BOOTS"
+          ],
+          "dye": [
+            "WHITE",
+            "ORANGE",
+            "MAGENTA",
+            "LIGHT_BLUE",
+            "YELLOW",
+            "LIME",
+            "PINK",
+            "GRAY",
+            "LIGHT_GRAY",
+            "CYAN",
+            "PURPLE",
+            "BLUE",
+            "BROWN",
+            "GREEN",
+            "RED",
+            "BLACK"
+          ]
+        },
+        "metDescription": "<green>✔ At the end of the Rainbow / The Fairy Queen’s Wardrobe — Craft 64 leather armor and base-color combinations",
+        "notMetDescription": "<red>✘ At the end of the Rainbow / The Fairy Queen’s Wardrobe — Craft 64 leather armor and base-color combinations (<requirement_amount>/64)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

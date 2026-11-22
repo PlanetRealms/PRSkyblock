@@ -26,6 +26,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import com.planetrealms.skyblock.planet.region.quest.QuestEventListener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -191,6 +192,9 @@ public class EntityDeathHandler {
                 event.getDrops().addAll(drops);
             }
         }
+
+        if (killer != null)
+            QuestEventListener.recordKill(killer, entity, mobsToDrop);
 
         // Automatically give exp to killer instead of dropping it on ground
         event.setDroppedExp(0);

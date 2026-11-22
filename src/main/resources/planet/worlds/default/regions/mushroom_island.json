@@ -25506,17 +25506,97 @@
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 7,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "BROWN_MUSHROOM_BLOCK",
+          "RED_MUSHROOM_BLOCK"
+        ],
+        "metDescription": "<green>✔ Shroom Raider — Break 1000 Brown Mushroom Block, Red Mushroom Block",
+        "notMetDescription": "<red>✘ Shroom Raider — Break 1000 Brown Mushroom Block, Red Mushroom Block (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mushroom island <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BREED",
+        "aggregation": "SUM",
+        "amount": 20,
+        "filters": {
+          "entity": "MOOSHROOM"
+        },
+        "metDescription": "<green>✔ Got Soup? — Breed 20 Mooshroom",
+        "notMetDescription": "<red>✘ Got Soup? — Breed 20 Mooshroom (<requirement_amount>/20)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "MUSHROOM_STEW": 32
+        },
+        "metDescription": "<green>✔ Got Soup? — Have 32 Mushroom Stew",
+        "notMetDescription": "<red>✘ Got Soup? — Have 32 Mushroom Stew (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_PLACE",
+        "aggregation": "SUM",
+        "amount": 1,
+        "filters": {
+          "material": "DIAMOND_BLOCK",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metDescription": "<green>✔ Journey to the center of the Earth — Place 1 Diamond Block at (0, 0, 0)",
+        "notMetDescription": "<red>✘ Journey to the center of the Earth — Place 1 Diamond Block at (0, 0, 0) (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_SHEAR",
+        "aggregation": "SUM",
+        "amount": 10,
+        "filters": {
+          "entity": "MOOSHROOM"
+        },
+        "metDescription": "<green>✔ Shear Madness — Shear 10 Mooshroom",
+        "notMetDescription": "<red>✘ Shear Madness — Shear 10 Mooshroom (<requirement_amount>/10)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q06",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CONSUME",
+        "aggregation": "SUM",
+        "amount": 42,
+        "filters": {
+          "material": "MUSHROOM_STEW"
+        },
+        "metDescription": "<green>✔ Fungus Among Us — Consume 42 Mushroom Stew",
+        "notMetDescription": "<red>✘ Fungus Among Us — Consume 42 Mushroom Stew (<requirement_amount>/42)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

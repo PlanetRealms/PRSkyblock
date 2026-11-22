@@ -44186,17 +44186,50 @@
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "SPRUCE_LOG"
+        ],
+        "metDescription": "<green>✔ I Speak for the Trees — Chop 1000 Spruce Log",
+        "notMetDescription": "<red>✘ I Speak for the Trees — Chop 1000 Spruce Log (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>taiga <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "TRADE_SPEND",
+        "aggregation": "SUM",
+        "amount": 500,
+        "filters": {
+          "material": "EMERALD",
+          "entity": "VILLAGER"
+        },
+        "metDescription": "<green>✔ Fueling the economy — Spend 500 Emerald",
+        "notMetDescription": "<red>✘ Fueling the economy — Spend 500 Emerald (<requirement_amount>/500)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q08",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "IRON_INGOT": 3456
+        },
+        "slots": "DOUBLE_CHEST",
+        "metDescription": "<green>✔ Aquire hardware… a lot of it — Have 3456 Iron Ingot",
+        "notMetDescription": "<red>✘ Aquire hardware… a lot of it — Have 3456 Iron Ingot (<requirement_amount>/1)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

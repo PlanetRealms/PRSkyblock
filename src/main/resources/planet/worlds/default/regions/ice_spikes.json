@@ -22403,17 +22403,121 @@
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 8,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_BREAK",
+        "aggregation": "SUM",
+        "amount": 128,
+        "filters": {
+          "material": "ICE",
+          "silkTouch": true
+        },
+        "metDescription": "<green>✔ Icebreakers — Break 128 Ice with Silk Touch",
+        "notMetDescription": "<red>✘ Icebreakers — Break 128 Ice with Silk Touch (<requirement_amount>/128)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ice spikes <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "STRAY"
+        ],
+        "metDescription": "<green>✔ Siege of the North — Kill 200 Stray",
+        "notMetDescription": "<red>✘ Siege of the North — Kill 200 Stray (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CONSUME",
+        "aggregation": "DISTINCT",
+        "distinctBy": "material",
+        "amount": 20,
+        "filters": {
+          "material": [
+            "APPLE",
+            "BAKED_POTATO",
+            "BEETROOT",
+            "BEETROOT_SOUP",
+            "BREAD",
+            "CARROT",
+            "CHORUS_FRUIT",
+            "COOKED_BEEF",
+            "COOKED_CHICKEN",
+            "COOKED_COD",
+            "COOKED_MUTTON",
+            "COOKED_PORKCHOP",
+            "COOKED_RABBIT",
+            "COOKED_SALMON",
+            "COOKIE",
+            "DRIED_KELP",
+            "ENCHANTED_GOLDEN_APPLE",
+            "GLOW_BERRIES",
+            "GOLDEN_APPLE",
+            "GOLDEN_CARROT",
+            "HONEY_BOTTLE",
+            "MELON_SLICE",
+            "MUSHROOM_STEW",
+            "POISONOUS_POTATO",
+            "POTATO",
+            "PUFFERFISH",
+            "PUMPKIN_PIE",
+            "RABBIT_STEW",
+            "BEEF",
+            "CHICKEN",
+            "COD",
+            "MUTTON",
+            "PORKCHOP",
+            "RABBIT",
+            "SALMON",
+            "ROTTEN_FLESH",
+            "SPIDER_EYE",
+            "SUSPICIOUS_STEW",
+            "SWEET_BERRIES",
+            "TROPICAL_FISH"
+          ]
+        },
+        "metDescription": "<green>✔ Feast or Famine — Consume 20 different foods",
+        "notMetDescription": "<red>✘ Feast or Famine — Consume 20 different foods (<requirement_amount>/20)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "DURATION",
+        "amount": 20,
+        "continuous": true,
+        "filters": {
+          "block": "POWDER_SNOW",
+          "freezing": false
+        },
+        "metDescription": "<green>✔ Cold Turkey — Stay in powder snow without freezing for 20 seconds",
+        "notMetDescription": "<red>✘ Cold Turkey — Stay in powder snow without freezing for 20 seconds (<requirement_amount>/20)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q06",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "POWDER_SNOW_BUCKET": 16
+        },
+        "metDescription": "<green>✔ Frozen in Time — Have 16 Powder Snow Bucket",
+        "notMetDescription": "<red>✘ Frozen in Time — Have 16 Powder Snow Bucket (<requirement_amount>/1)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

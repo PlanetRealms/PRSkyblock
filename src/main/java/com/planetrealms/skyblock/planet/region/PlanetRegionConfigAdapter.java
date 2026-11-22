@@ -10,13 +10,16 @@ import com.google.gson.reflect.TypeToken;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetProgressionRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetQuestRequirement;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -54,10 +57,10 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 object.get("memberBorderHologramNoPointText").getAsString(),
                 object.get("visitorBorderHologramText").getAsString(),
                 context.deserialize(object.get("unlocksRegions"), STRING_SET),
-                PlanetRegionConfigAdapter.parseRequirements(unlockRequirements, context),
-                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("requirements"), context),
-                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("dailyChallenges"), context),
-                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("weeklyChallenges"), context),
+                PlanetRegionConfigAdapter.parseRequirements(unlockRequirements, context, id, null),
+                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("requirements"), context, id, PlanetRegionProgress.Period.ONCE),
+                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("dailyChallenges"), context, id, PlanetRegionProgress.Period.DAILY),
+                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("weeklyChallenges"), context, id, PlanetRegionProgress.Period.WEEKLY),
                 context.deserialize(object.get("progressIntervals"), float[].class),
                 context.deserialize(object.get("actionsForInitiator"), STRING_LIST),
                 context.deserialize(object.get("actionsForMembers"), STRING_LIST),
@@ -69,15 +72,30 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
 
     private static List<PlanetRegionRequirement> parseRequirements(
             @Nullable JsonArray entries,
-            JsonDeserializationContext context
+            JsonDeserializationContext context,
+            String regionId,
+            @Nullable PlanetRegionProgress.Period period
     ) {
         if (entries == null) return List.of();
 
         final List<PlanetRegionRequirement> requirements = new ArrayList<>(entries.size());
+        final Set<String> ids = new HashSet<>();
         for (final JsonElement element : entries) {
             final JsonObject entry = element.getAsJsonObject();
+            final String id = entry.has("id") ? entry.get("id").getAsString() : "";
+            if (!id.isEmpty() && !ids.add(id)) throw new JsonParseException("Duplicate requirement ID in " + regionId + ": " + id);
+            final ActionRequirement requirement = context.deserialize(entry.get("requirement"), ActionRequirement.class);
+            if (requirement == null) throw new JsonParseException("Unknown requirement in " + regionId + ": " + id);
+            if (requirement instanceof RemotePlanetProgressionRequirement && period != PlanetRegionProgress.Period.ONCE)
+                throw new JsonParseException("PROGRESSION currently supports main requirements only: " + regionId);
+            if (requirement instanceof RemotePlanetQuestRequirement quest) {
+                if (id.isEmpty() || period == null)
+                    throw new JsonParseException("Tracked quests need a stable entry id and cannot be unlock costs: " + regionId);
+                quest.bind(regionId + ":" + period.name() + ":" + id, period);
+            }
             requirements.add(new PlanetRegionRequirement(
-                    context.deserialize(entry.get("requirement"), ActionRequirement.class),
+                    id,
+                    requirement,
                     entry.has("progressActions")
                             ? context.deserialize(entry.get("progressActions"), STRING_LIST)
                             : List.of()

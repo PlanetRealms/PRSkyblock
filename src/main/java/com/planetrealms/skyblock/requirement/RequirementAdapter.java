@@ -3,6 +3,9 @@ package com.planetrealms.skyblock.requirement;
 import com.google.gson.*;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.economy.PREconomyType;
+import com.planetrealms.skyblock.planet.region.quest.QuestSpec;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetQuestRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetProgressionRequirement;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.requirement.defaults.impl.ConstantRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
@@ -36,7 +39,13 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             jsonObject.add("notMetActions", ctx.serialize(actionRequirement.getNotMetActions()));
         }
 
-        if (src instanceof ConstantRequirement constantRequirement) {
+        if (src instanceof RemotePlanetProgressionRequirement progression) {
+            jsonObject.addProperty("type", "PROGRESSION");
+            jsonObject.addProperty("source", progression.getSource().name());
+            jsonObject.add("ids", ctx.serialize(progression.getIds()));
+        } else if (src instanceof RemotePlanetQuestRequirement quest) {
+            quest.getSpec().json().entrySet().forEach(entry -> jsonObject.add(entry.getKey(), entry.getValue().deepCopy()));
+        } else if (src instanceof ConstantRequirement constantRequirement) {
             jsonObject.addProperty("type", "CONSTANT");
             jsonObject.addProperty("result", constantRequirement.isResult());
         } else if (src instanceof RemotePlanetPointsRequirement planetPointsRequirement) {
@@ -80,6 +89,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
         if (jsonObject.has("template")) {
             final String templateToUse = jsonObject.get("template").getAsString();
             final ActionRequirement<?, ?> requirement = INSTANCE.getRequirementTemplateManager().get(templateToUse);
+            if (requirement instanceof RemotePlanetQuestRequirement || requirement instanceof RemotePlanetProgressionRequirement)
+                throw new JsonParseException("Tracked/progression quests require explicit definitions, not templates: " + templateToUse);
 
             for (Map.Entry<String, Object> entry : requirement.getTemplateMap().entrySet()) {
                 final String key = entry.getKey();
@@ -104,6 +115,18 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 : List.of();
 
         return switch (type.toUpperCase()) {
+            case "PROGRESSION" -> new RemotePlanetProgressionRequirement(
+                    metDescription,
+                    notMetDescription,
+                    notMetActions,
+                    jsonObject
+            );
+            case "EVENT_COUNT", "INVENTORY", "DISTANCE", "DURATION" -> new RemotePlanetQuestRequirement(
+                    metDescription,
+                    notMetDescription,
+                    notMetActions,
+                    QuestSpec.parse(jsonObject)
+            );
             case "CONSTANT" -> {
                 final boolean result = jsonObject.get("result").getAsBoolean();
                 yield new ConstantRequirement(metDescription, notMetDescription, notMetActions, result);

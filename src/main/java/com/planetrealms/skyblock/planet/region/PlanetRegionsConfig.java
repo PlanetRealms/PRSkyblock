@@ -3,6 +3,8 @@ package com.planetrealms.skyblock.planet.region;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerType;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypePDC;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetProgressionRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetQuestRequirement;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
 import lombok.Getter;
 import org.bukkit.Material;
@@ -41,6 +43,7 @@ public final class PlanetRegionsConfig {
         this.netherRegion = netherRegion;
         this.regions = Map.copyOf(regions);
         this.borderContacts = this.validate();
+        this.validateQuestReferences();
         this.regionCenters = computeRegionCenters(this.regions);
 
         this.unlockedMaterials = this.regions.values().stream()
@@ -57,6 +60,50 @@ public final class PlanetRegionsConfig {
                         ))
                 )
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private void validateQuestReferences() {
+        final Set<String> keys = new HashSet<>();
+        for (var region : this.regions.values())
+            for (var entry : PlanetRegionProgress.entries(region))
+                if (!entry.requirement().id().isEmpty()) keys.add(PlanetRegionProgress.challengeKey(region.id(), entry));
+        final Map<String, Set<String>> dependencies = new HashMap<>();
+        for (var region : this.regions.values()) {
+            final Set<String> regionDependencies = new HashSet<>();
+            for (var entry : PlanetRegionProgress.entries(region)) {
+                final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
+                regionDependencies.add(key);
+                if (entry.requirement().requirement() instanceof RemotePlanetProgressionRequirement progression) {
+                    final boolean quests = progression.getSource() == RemotePlanetProgressionRequirement.Source.COMPLETED_QUESTS;
+                    if (!(quests ? keys : this.regions.keySet()).containsAll(progression.getIds()))
+                        throw new IllegalArgumentException("Unknown progression reference in " + key);
+                    if (quests || progression.getSource() == RemotePlanetProgressionRequirement.Source.REWARDED_REGIONS)
+                        dependencies.put(key, progression.getIds());
+                }
+                if (entry.requirement().requirement() instanceof RemotePlanetQuestRequirement quest) {
+                    final var filter = quest.getSpec().filters().get("region");
+                    if (filter != null) {
+                        final var values = filter.isJsonArray() ? filter.getAsJsonArray().asList() : List.of(filter);
+                        for (var value : values)
+                            if (!this.regions.containsKey(value.getAsString()))
+                                throw new IllegalArgumentException("Unknown region filter in " + key + ": " + value);
+                    }
+                }
+            }
+            dependencies.put(region.id(), regionDependencies);
+        }
+        final Set<String> visited = new HashSet<>();
+        for (String key : dependencies.keySet())
+            PlanetRegionsConfig.visitQuest(key, dependencies, visited, new HashSet<>());
+    }
+
+    private static void visitQuest(String key, Map<String, Set<String>> dependencies, Set<String> visited, Set<String> active) {
+        if (visited.contains(key)) return;
+        if (!active.add(key)) throw new IllegalArgumentException("Cyclic quest progression: " + key);
+        for (String dependency : dependencies.getOrDefault(key, Set.of()))
+            PlanetRegionsConfig.visitQuest(dependency, dependencies, visited, active);
+        active.remove(key);
+        visited.add(key);
     }
 
     /**

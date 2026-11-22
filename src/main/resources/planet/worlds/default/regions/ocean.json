@@ -27146,17 +27146,63 @@
   ],
   "requirements": [
     {
+      "id": "q02",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 3,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "TRIDENT": 1
+        },
+        "metDescription": "<green>✔ Is that you Tritan? — Have 1 Trident",
+        "notMetDescription": "<red>✘ Is that you Tritan? — Have 1 Trident (<requirement_amount>/1)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ocean <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CONSUME",
+        "aggregation": "SUM",
+        "amount": 64,
+        "filters": {
+          "material": "DRIED_KELP"
+        },
+        "metDescription": "<green>✔ Eat your vegetables… sort of — Consume 64 Dried Kelp",
+        "notMetDescription": "<red>✘ Eat your vegetables… sort of — Consume 64 Dried Kelp (<requirement_amount>/64)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "DISTANCE",
+        "amount": 1000,
+        "continuous": false,
+        "filters": {
+          "movement": "SWIMMING"
+        },
+        "metDescription": "<green>✔ Just Keep Swimming — Swim 1000 blocks",
+        "notMetDescription": "<red>✘ Just Keep Swimming — Swim 1000 blocks (<requirement_amount>/1000)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q06",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_KILL",
+        "aggregation": "SUM",
+        "amount": 42,
+        "filters": {
+          "entity": "DROWNED",
+          "weapon": "TRIDENT"
+        },
+        "metDescription": "<green>✔ Taste of your own medicine — Kill 42 Drowned with Trident",
+        "notMetDescription": "<red>✘ Taste of your own medicine — Kill 42 Drowned with Trident (<requirement_amount>/42)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

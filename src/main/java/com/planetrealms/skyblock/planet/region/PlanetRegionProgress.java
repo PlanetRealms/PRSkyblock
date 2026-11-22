@@ -43,7 +43,9 @@ public class PlanetRegionProgress {
     }
 
     public static String challengeKey(String regionId, Entry entry) {
-        return regionId + ":" + entry.period().name() + ":" + entry.index();
+        return regionId + ":" + entry.period().name() + ":" + (entry.requirement().id().isEmpty()
+                ? entry.index()
+                : entry.requirement().id());
     }
 
     public static long currentPeriod(Period period) {
@@ -104,8 +106,7 @@ public class PlanetRegionProgress {
     ) {
         if (data.getRewardedRegions().contains(regionId)) return true;
         final RegionChallengeState state = data.getRegionChallenges().get(challengeKey(regionId, entry));
-        if (entry.period() != Period.ONCE && state != null
-                && state.isCompletedIn(currentPeriod(entry.period())))
+        if (state != null && state.isCompletedIn(currentPeriod(entry.period())))
             return true;
 
         if (isIncremental(entry))

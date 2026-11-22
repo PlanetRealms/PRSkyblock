@@ -38990,17 +38990,54 @@
   ],
   "requirements": [
     {
+      "id": "q01.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 6,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 32,
+        "subTypes": [
+          "EMERALD_ORE",
+          "DEEPSLATE_EMERALD_ORE"
+        ],
+        "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore",
+        "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore (<requirement_amount>/32)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>icy peaks <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q01.part2",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "GOAT_HORN": 2
+        },
+        "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Have 2 Goat Horn",
+        "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Have 2 Goat Horn (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "DISTANCE",
+        "amount": 2000,
+        "continuous": false,
+        "filters": {
+          "movement": "WALKING",
+          "surface": [
+            "ICE",
+            "PACKED_ICE",
+            "BLUE_ICE",
+            "FROSTED_ICE"
+          ]
+        },
+        "metDescription": "<green>✔ Walking on thin ice — Walk on ice 2000 blocks",
+        "notMetDescription": "<red>✘ Walking on thin ice — Walk on ice 2000 blocks (<requirement_amount>/2000)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

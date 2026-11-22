@@ -25200,17 +25200,34 @@
   ],
   "requirements": [
     {
+      "id": "q02.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "SAND"
+        ],
+        "metDescription": "<green>✔ Dead Men Tell No Tales — Break 1000 Sand",
+        "notMetDescription": "<red>✘ Dead Men Tell No Tales — Break 1000 Sand (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>beach <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 100,
+        "subTypes": [
+          "DROWNED"
+        ],
+        "metDescription": "<green>✔ Dead Men Tell No Tales — Kill 100 Drowned",
+        "notMetDescription": "<red>✘ Dead Men Tell No Tales — Kill 100 Drowned (<requirement_amount>/100)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

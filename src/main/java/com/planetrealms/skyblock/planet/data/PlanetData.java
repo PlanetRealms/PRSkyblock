@@ -26,6 +26,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.RegionChallengeState;
+import com.planetrealms.skyblock.planet.region.quest.QuestState;
 import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
@@ -47,6 +48,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.*;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
@@ -112,6 +114,8 @@ public class PlanetData implements PlanetUpgradeView {
     private int regionUnlockPoints;
     private Set<String> rewardedRegions = new HashSet<>();
     private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
+    private Map<String, QuestState> questProgress = new ConcurrentHashMap<>();
+
 
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
@@ -497,6 +501,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     @PostLoad
     void postPlanetLoad() {
+        this.questProgress = new ConcurrentHashMap<>(this.questProgress);
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
@@ -550,9 +555,23 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableMap(this.regionChallenges);
     }
 
+    @Unmodifiable
+    public Map<String, QuestState> getQuestProgress() {
+        return Map.copyOf(this.questProgress);
+    }
+
+    public QuestState getQuestState(String key) {
+        return this.questProgress.getOrDefault(key, new QuestState());
+    }
+
+    /** Main-thread updates are batched by QuestTracker before publishing. */
+    public void setQuestProgress(String key, QuestState state) {
+        this.questProgress.put(key, state);
+    }
+
     /**
      * Refresh progression in three phases: sample cumulative baselines, complete
-     * calendar challenges, then award region points. Snapshot data is rebuilt
+     * named main/calendar challenges, then award region points. Snapshot data is rebuilt
      * between phases, not after every individual map write.
      *
      * Call on the primary thread; region unlocks use the same thread.
@@ -576,7 +595,7 @@ public class PlanetData implements PlanetUpgradeView {
             context = new RemotePlanetRequirementContext(snapshot);
         }
 
-        final boolean completionsChanged = this.completeCalendarChallenges(pending, snapshot, context);
+        final boolean completionsChanged = this.completeChallenges(pending, snapshot, context);
         if (completionsChanged) snapshot = RemotePlanetData.of(this);
 
         boolean rewardsChanged = false;
@@ -624,8 +643,8 @@ public class PlanetData implements PlanetUpgradeView {
         return changed;
     }
 
-    /** Save once-per-period completion flags without rebuilding the snapshot on each write. */
-    private boolean completeCalendarChallenges(
+    /** Save named main and calendar completion flags without rebuilding the snapshot on each write. */
+    private boolean completeChallenges(
             List<PlanetRegionConfig> regions,
             RemotePlanetData snapshot,
             RemotePlanetRequirementContext context
@@ -633,7 +652,7 @@ public class PlanetData implements PlanetUpgradeView {
         boolean changed = false;
         for (final PlanetRegionConfig region : regions) {
             for (final var entry : PlanetRegionProgress.entries(region)) {
-                if (entry.period() == PlanetRegionProgress.Period.ONCE) continue;
+                if (entry.period() == PlanetRegionProgress.Period.ONCE && entry.requirement().id().isEmpty()) continue;
 
                 final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
                 final long period = PlanetRegionProgress.currentPeriod(entry.period());

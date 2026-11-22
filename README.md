@@ -119,3 +119,7 @@ Before starting, ensure you have the following infrastructure ready:
     mob-spawner: -1
   ```
   
+
+## Region quest configuration
+
+See the [authoring and rollout guide](docs/region-quests.md) and [all 138 proposal entries with implementation status](docs/region-quest-coverage.md). The coordinated quest changes remain a draft pending the listed content/integration blockers and staging checks.

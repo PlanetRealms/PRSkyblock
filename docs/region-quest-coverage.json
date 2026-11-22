@@ -1,0 +1,1324 @@
+{
+  "proposalDate": "2026-11-22",
+  "configured": 64,
+  "blocked": 74,
+  "quests": [
+    {
+      "region": "spawn",
+      "number": 1,
+      "proposal": "Chop 20 wooden logs [Humble beginnings]",
+      "id": "spawn.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "spawn",
+      "number": 2,
+      "proposal": "Craft a full set of stone tools [Slow and steady]",
+      "id": "spawn.q02",
+      "status": "CONFIGURED",
+      "notes": "Stone set explicitly means sword, pickaxe, axe, shovel, hoe; spear excluded pending designer decision.",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "spawn",
+      "number": 3,
+      "proposal": "Check out at least 5 of the spawn merchants [New guy in town]",
+      "id": "spawn.q03",
+      "status": "BLOCKED",
+      "blocker": "Spawn merchant IDs and a successful merchant-interaction adapter are not present; vanilla villagers are not a substitute."
+    },
+    {
+      "region": "spawn",
+      "number": 4,
+      "proposal": "Hold exactly 42 of a single item in your inventory - [The Answer]",
+      "id": "spawn.q04",
+      "status": "CONFIGURED",
+      "notes": "Exactly 42 of one material summed across the 36 storage/hotbar slots; metadata variants share the material total. Latches once observed.",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "spawn",
+      "number": 5,
+      "proposal": "Get to half a heart by fall damage [Leap of Faith]",
+      "id": "spawn.q05",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "savanna",
+      "number": 1,
+      "proposal": "Get two stacks of acacia logs [Timber!]",
+      "id": "savanna.q01",
+      "status": "CONFIGURED",
+      "notes": "Get/collect means simultaneous possession, latched once observed, rather than lifetime chopping.",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "savanna",
+      "number": 2,
+      "proposal": "Kill 20 hostile mobs [Are You Not Entertained?]",
+      "id": "savanna.q02",
+      "status": "CONFIGURED",
+      "notes": "Explicit hostile set is stored in JSON, including day-neutral spiders but excluding neutral piglins/endermen; review this content choice.",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "savanna",
+      "number": 3,
+      "proposal": "Obtain a full set of iron armor [Cold Iron]",
+      "id": "savanna.q03",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "savanna",
+      "number": 4,
+      "proposal": "Obtain a horse, ride it for 1000 blocks [Yip Yip!]",
+      "id": "savanna.q04",
+      "status": "CONFIGURED",
+      "notes": "Obtain means a horse tamed by the rider; cumulative travel on their owned horses, credited to the planet.",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "savanna",
+      "number": 5,
+      "proposal": "Trade with someone using the trading middleman (x times) - [What a deal!]",
+      "id": "savanna.q05",
+      "status": "BLOCKED",
+      "blocker": "Trading middleman amount x is unspecified. Existing remote trade success handler needs a planet-credit adapter after quantity and qualifying trades are defined."
+    },
+    {
+      "region": "desert",
+      "number": 1,
+      "proposal": "Dig 500 sand and kill 50 husks - [Sand in Your Shoes]",
+      "id": "desert.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01.part1",
+        "q01.part2"
+      ]
+    },
+    {
+      "region": "desert",
+      "number": 2,
+      "proposal": "Kill 10 rabbits [Rabbaroo Season]",
+      "id": "desert.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "desert",
+      "number": 3,
+      "proposal": "Explode 20 TNT [Short Fuse]",
+      "id": "desert.q03",
+      "status": "CONFIGURED",
+      "notes": "Successful detonation of TNT whose Bukkit source is the acting member; unattributed redstone/TNT chains are not credited.",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "desert",
+      "number": 4,
+      "proposal": "Ride a horse 500 blocks without dismounting - [Wild Goose Chase]",
+      "id": "desert.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "desert",
+      "number": 5,
+      "proposal": "Be online on the server for 42 minutes straight [Enlightenment]",
+      "id": "desert.q05",
+      "status": "BLOCKED",
+      "blocker": "Server-wide online time needs credit routing from lobby/other backends. DURATION currently tracks members on their own hosted planet; it must not substitute for 42 minutes anywhere on the server."
+    },
+    {
+      "region": "desert",
+      "number": 6,
+      "proposal": "Beat the desert temple boss [Curse of the Pharaoh] - maybe can drop something for crafting the notch apple in the red desert?",
+      "id": "desert.q06",
+      "status": "BLOCKED",
+      "blocker": "Desert-temple boss ID and authoritative completion event are missing; optional apple drop is an unapproved design suggestion."
+    },
+    {
+      "region": "red_desert",
+      "number": 1,
+      "proposal": "Collect 4 stacks of cacti [Beware of the cactus juice]",
+      "id": "red_desert.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "red_desert",
+      "number": 2,
+      "proposal": "Place 500 red sand and 500 regular sand of the ground and break it back [True beauty is in balance]",
+      "id": "red_desert.q02",
+      "status": "BLOCKED",
+      "blocker": "Needs durable placement/break provenance through gravity, pistons, explosions and reloads. Existing playerOwnedBlocks is cleared before generic break observers and is insufficient for this sequence."
+    },
+    {
+      "region": "red_desert",
+      "number": 3,
+      "proposal": "Have all the base colors of terracotta in your inventory [Versatile selection]",
+      "id": "red_desert.q03",
+      "status": "CONFIGURED",
+      "notes": "All 16 dyed terracotta colors simultaneously; uncolored terracotta excluded.",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "red_desert",
+      "number": 4,
+      "proposal": "Smelt 256 sand into glass - [Hourglass]",
+      "id": "red_desert.q04",
+      "status": "CONFIGURED",
+      "notes": "Uses existing skill semantics: glass extracted from a furnace; both vanilla sand inputs qualify.",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "red_desert",
+      "number": 5,
+      "proposal": "Obtain (craft) an enchanted golden apple - [aN Ode To our anCient Heroes]",
+      "id": "red_desert.q05",
+      "status": "BLOCKED",
+      "blocker": "Requires the custom enchanted-golden-apple recipe and its unlock/drop design. A configurable ITEM_CRAFT source is ready once the recipe exists."
+    },
+    {
+      "region": "ocean",
+      "number": 1,
+      "proposal": "Have 100 successful water fishing catches [Smells fishy]",
+      "id": "ocean.q01",
+      "status": "BLOCKED",
+      "blocker": "Existing FISH_CAUGHT updater is disabled pending custom fishing loot semantics. Restore authoritative successful-catch statistics before enabling; no duplicate event counter is introduced."
+    },
+    {
+      "region": "ocean",
+      "number": 2,
+      "proposal": "Obtain a trident [Is that you Tritan?]",
+      "id": "ocean.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "ocean",
+      "number": 3,
+      "proposal": "Find the buried treasure - [No stone unturned / Hidden Artifact Hunt]",
+      "id": "ocean.q03",
+      "status": "BLOCKED",
+      "blocker": "Buried-treasure identity/location and loot completion boundary are missing for the custom planet map."
+    },
+    {
+      "region": "ocean",
+      "number": 4,
+      "proposal": "Eat dried kelp 64 times [Eat your vegetables… sort of]",
+      "id": "ocean.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "ocean",
+      "number": 5,
+      "proposal": "Swim for 1000 blocks [Just Keep Swimming]",
+      "id": "ocean.q05",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "ocean",
+      "number": 6,
+      "proposal": "Kill 42 drowned using a trident - [Taste of your own medicine]",
+      "id": "ocean.q06",
+      "status": "CONFIGURED",
+      "notes": "Final melee trident hit or a trident projectile attributed to that player; holding a trident after another damage source does not count.",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "deep_ocean",
+      "number": 1,
+      "proposal": "Reach the monument and kill 100 guardians",
+      "id": "deep_ocean.q01",
+      "status": "BLOCKED",
+      "blocker": "Guardian skill quota is available; monument visit needs a configured structure identity or coordinates."
+    },
+    {
+      "region": "deep_ocean",
+      "number": 2,
+      "proposal": "Buy something from another player for more than it is on store - [It’s a scam!]",
+      "id": "deep_ocean.q02",
+      "status": "BLOCKED",
+      "blocker": "Needs authoritative completed player-trade values and matching store-price comparison; no shared pricing/completion integration is defined."
+    },
+    {
+      "region": "deep_ocean",
+      "number": 3,
+      "proposal": "Obtain a full set of diamond armor [Diamonds Are Forever]",
+      "id": "deep_ocean.q03",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "deep_ocean",
+      "number": 4,
+      "proposal": "Mine the 8 gold blocks in a monument’s treasure room - [Treasure Island]",
+      "id": "deep_ocean.q04",
+      "status": "BLOCKED",
+      "blocker": "Needs original treasure-room block coordinates/provenance; arbitrary placed gold blocks must not qualify."
+    },
+    {
+      "region": "deep_ocean",
+      "number": 5,
+      "proposal": "Collect 5 wet sponges and dry them in a furnace - [Soak It Up]",
+      "id": "deep_ocean.q05",
+      "status": "BLOCKED",
+      "blocker": "Needs linked acquisition-to-furnace sequence and sponge smelting stats (SPONGE is not a configured smelting subtype). Independent counters do not prove the collected sponges were dried."
+    },
+    {
+      "region": "deep_ocean",
+      "number": 6,
+      "proposal": "Mine a stone block while under Mining Fatigue - [Pain is a state of mind]",
+      "id": "deep_ocean.q06",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "deep_ocean",
+      "number": 7,
+      "proposal": "Spend 42 minutes in a looped afk water stream [Deep thought]",
+      "id": "deep_ocean.q07",
+      "status": "BLOCKED",
+      "blocker": "Looped AFK stream topology/allowed movement is undefined. Being in water alone does not prove a looped AFK stream."
+    },
+    {
+      "region": "deep_ocean",
+      "number": 8,
+      "proposal": "Kill the deep ocean boss [The Emperor of the Infinite Ocean]",
+      "id": "deep_ocean.q08",
+      "status": "BLOCKED",
+      "blocker": "Deep-ocean boss ID and authoritative completion integration are missing."
+    },
+    {
+      "region": "meadow",
+      "number": 1,
+      "proposal": "Obtain 64 of every obtainable flower (will exclude the swamp flowers + wither rose) [Flowering heights]",
+      "id": "meadow.q01",
+      "status": "BLOCKED",
+      "blocker": "Specify obtainable flower set and exact swamp exclusions. INVENTORY supports separate per-material minima once the set is approved."
+    },
+    {
+      "region": "meadow",
+      "number": 2,
+      "proposal": "Breed 20 bees, craft 4 beehives, collect 32 honey bottles [Ya Like Jazz?]",
+      "id": "meadow.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02.part1",
+        "q02.part2",
+        "q02.part3"
+      ]
+    },
+    {
+      "region": "meadow",
+      "number": 3,
+      "proposal": "Use the spawn merchants 100 times [All roads lead to spawn]",
+      "id": "meadow.q03",
+      "status": "BLOCKED",
+      "blocker": "Needs spawn merchant IDs and successful-use adapter; generic vanilla-villager purchases do not prove use of spawn merchants."
+    },
+    {
+      "region": "meadow",
+      "number": 4,
+      "proposal": "Craft 42 cakes - [Piece of Cake]",
+      "id": "meadow.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "meadow",
+      "number": 5,
+      "proposal": "Create dyed leather armor sets of each of the basic 16 colors [At the end of the Rainbow / The Fairy Queen’s Wardrobe]",
+      "id": "meadow.q05",
+      "status": "CONFIGURED",
+      "notes": "Distinct material/base-dye pairs: all four armor pieces in each of the 16 base colors, made through crafting. Mixed RGB colors do not satisfy base-color quotas.",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "mushroom_island",
+      "number": 1,
+      "proposal": "Break 1,000 mushroom blocks [Shroom Raider]",
+      "id": "mushroom_island.q01",
+      "status": "CONFIGURED",
+      "notes": "Mushroom cap blocks; stems excluded.",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "mushroom_island",
+      "number": 2,
+      "proposal": "Breed 20 mooshrooms, collect 32 mushroom stews [Got Soup?]",
+      "id": "mushroom_island.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02.part1",
+        "q02.part2"
+      ]
+    },
+    {
+      "region": "mushroom_island",
+      "number": 3,
+      "proposal": "Place a diamond block to exactly coordinates 0 0 0 - [Journey to the center of the Earth]",
+      "id": "mushroom_island.q03",
+      "status": "CONFIGURED",
+      "notes": "Absolute coordinates in the member planet world; target must be accessible under the existing border.",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "mushroom_island",
+      "number": 4,
+      "proposal": "Shear a mooshroom 10 times - [Shear Madness]",
+      "id": "mushroom_island.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "mushroom_island",
+      "number": 5,
+      "proposal": "Obtain a brown mooshroom - [Plot Twist]",
+      "id": "mushroom_island.q05",
+      "status": "BLOCKED",
+      "blocker": "Define obtain for an untameable mooshroom (spawn, breed, transform, transport, or presence in an enclosure); requires a variant/ownership adapter."
+    },
+    {
+      "region": "mushroom_island",
+      "number": 6,
+      "proposal": "Eat 42 mushroom stews - [Fungus Among Us]",
+      "id": "mushroom_island.q06",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "mushroom_island",
+      "number": 7,
+      "proposal": "Complete a [specific] dungeon without killing a single mob - [Air Nomads]",
+      "id": "mushroom_island.q07",
+      "status": "BLOCKED",
+      "blocker": "Specific dungeon is unnamed; requires run start/end IDs and an entire-run no-kills invariant."
+    },
+    {
+      "region": "ice_spikes",
+      "number": 1,
+      "proposal": "Mine 2 stacks of ice blocks with silk touch [Icebreakers]",
+      "id": "ice_spikes.q01",
+      "status": "CONFIGURED",
+      "notes": "Literal block breaking with Silk Touch; unlike mining skill this also counts placed ice, matching the stated action.",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "ice_spikes",
+      "number": 2,
+      "proposal": "Kill 200 strays [Siege of the North]",
+      "id": "ice_spikes.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "ice_spikes",
+      "number": 3,
+      "proposal": "Build 25 snow golem - [Snowball Fight]",
+      "id": "ice_spikes.q03",
+      "status": "BLOCKED",
+      "blocker": "Creature build spawn reason lacks authoritative player attribution; needs a verified build adapter, not nearest-player guessing."
+    },
+    {
+      "region": "ice_spikes",
+      "number": 4,
+      "proposal": "Eat 20 different food items - [Feast or Famine]",
+      "id": "ice_spikes.q04",
+      "status": "CONFIGURED",
+      "notes": "Food-only filter is applied below; drinks are excluded.",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "ice_spikes",
+      "number": 5,
+      "proposal": "Stand in powder snow for 20 seconds without freezing - [Cold Turkey]",
+      "id": "ice_spikes.q05",
+      "status": "CONFIGURED",
+      "notes": "400 qualifying server ticks, one living player, zero freeze ticks throughout sampled ticks. Leather protection may be used.",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "ice_spikes",
+      "number": 6,
+      "proposal": "Collect 16 powder snow buckets - [Frozen in Time]",
+      "id": "ice_spikes.q06",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "ice_spikes",
+      "number": 7,
+      "proposal": "Kill a blaze using snowballs [Humiliating defeat] (needs to figure out how the nether will be accessible)",
+      "id": "ice_spikes.q07",
+      "status": "BLOCKED",
+      "blocker": "Final snowball-hit predicate is available, but current tracking only credits the owned planet world. Nether-dimension routing/access needs an integration before enabling this quest."
+    },
+    {
+      "region": "birch_forrest",
+      "number": 1,
+      "proposal": "Chop 2,000 birch logs, place 500 birch planks [Deforestation]",
+      "id": "birch_forrest.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01.part1",
+        "q01.part2"
+      ]
+    },
+    {
+      "region": "birch_forrest",
+      "number": 2,
+      "proposal": "Kill 150 wildlife animals (MythicMobs) [Enemy of the Fair Folk]",
+      "id": "birch_forrest.q02",
+      "status": "BLOCKED",
+      "blocker": "Wildlife MythicMobs internal IDs/group and stack-safe Mythic death adapter are missing."
+    },
+    {
+      "region": "birch_forrest",
+      "number": 3,
+      "proposal": "Enchant 42 items, earn 5,000 XP [The Sorcerer’s Apprentice]",
+      "id": "birch_forrest.q03",
+      "status": "BLOCKED",
+      "blocker": "Enchant action is supported. XP_GAIN observes Bukkit experience changes; custom giveExp paths need verified earned-XP coverage before claiming all 5000 XP sources."
+    },
+    {
+      "region": "birch_forrest",
+      "number": 4,
+      "proposal": "Use up the entire durability of all types of diamond or netherite tools (sword, pickaxe, axe, shovel, hoe, spear) - [Serious Dedication]",
+      "id": "birch_forrest.q04",
+      "status": "CONFIGURED",
+      "notes": "One fully broken diamond OR netherite tool of EACH of the six listed kinds, including Paper 1.21.11 spears.",
+      "entries": [
+        "q04.part1",
+        "q04.part2",
+        "q04.part3",
+        "q04.part4",
+        "q04.part5",
+        "q04.part6"
+      ]
+    },
+    {
+      "region": "birch_forrest",
+      "number": 5,
+      "proposal": "Break 200 birch logs with a sword instead of an axe - [Barking Up the Wrong Tree]",
+      "id": "birch_forrest.q05",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "birch_forrest",
+      "number": 6,
+      "proposal": "Plant 500 birch saplings - [Turn Over a New Leaf]",
+      "id": "birch_forrest.q06",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "nether_island",
+      "number": 1,
+      "proposal": "Mine 64 of all types of nether resources [Hell’s Kitchen]",
+      "id": "nether_island.q01",
+      "status": "BLOCKED",
+      "blocker": "All types of nether resources needs an explicit material set; quotas must be 64 each. Cross-dimension credit routing is also required for nether mining."
+    },
+    {
+      "region": "nether_island",
+      "number": 2,
+      "proposal": "Obtain a wither skeleton skull [Spooky scary skeleton]",
+      "id": "nether_island.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "nether_island",
+      "number": 3,
+      "proposal": "Finish your first nether dungeon - [Dante’s Inferno]",
+      "id": "nether_island.q03",
+      "status": "BLOCKED",
+      "blocker": "Nether dungeon IDs, completion events and cross-dimension credit routing are missing."
+    },
+    {
+      "region": "nether_island",
+      "number": 4,
+      "proposal": "Build a nether portal both on the bottom and top of the world - [Highway to Hell, stairway to Heaven]",
+      "id": "nether_island.q04",
+      "status": "BLOCKED",
+      "blocker": "Define top/bottom Y thresholds and portal dimensions; requires successful portal-creation attribution and cross-dimension routing."
+    },
+    {
+      "region": "nether_island",
+      "number": 5,
+      "proposal": "Die in the nether (or pop a totem) while wearing full gold armor - [Dysfunctional shine]",
+      "id": "nether_island.q05",
+      "status": "BLOCKED",
+      "blocker": "Requires death/totem event with contemporaneous gold equipment plus nether-dimension planet credit routing."
+    },
+    {
+      "region": "nether_island",
+      "number": 6,
+      "proposal": "Participate in a nether public event, a duel and a ffa pvp [Fully grown up / agni kai]",
+      "id": "nether_island.q06",
+      "status": "BLOCKED",
+      "blocker": "Public-event, duel and FFA participation definitions and completion integrations are missing."
+    },
+    {
+      "region": "nether_island",
+      "number": 7,
+      "proposal": "Stand in lava for 42 seconds straight without fire resistance effect (need to check if that is even possible) - [Floor is lava]",
+      "id": "nether_island.q07",
+      "status": "BLOCKED",
+      "blocker": "The proposal explicitly leaves survival feasibility open. DURATION supports lava/no-fire-resistance predicates, but the intended survival/health rules and nether routing need approval."
+    },
+    {
+      "region": "nether_island",
+      "number": 8,
+      "proposal": "Lava fishing quest (no idea what here, feature not implemented)",
+      "id": "nether_island.q08",
+      "status": "BLOCKED",
+      "blocker": "Lava fishing feature and quest amount/action are explicitly undefined."
+    },
+    {
+      "region": "taiga",
+      "number": 1,
+      "proposal": "Chop 1000 spruce logs [I Speak for the Trees]",
+      "id": "taiga.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "taiga",
+      "number": 2,
+      "proposal": "Spend 500 emeralds while trading [Fueling the economy]",
+      "id": "taiga.q02",
+      "status": "CONFIGURED",
+      "notes": "Adjusted first ingredient cost plus second ingredient on successful vanilla villager purchases; excludes custom middleman trades.",
+      "entries": [
+        "q02"
+      ]
+    },
+    {
+      "region": "taiga",
+      "number": 3,
+      "proposal": "Breed x villagers - [Re-population]",
+      "id": "taiga.q03",
+      "status": "BLOCKED",
+      "blocker": "Villager breeding quantity x is unspecified; vanilla villager breeding also has no player breeder for attribution."
+    },
+    {
+      "region": "taiga",
+      "number": 4,
+      "proposal": "Kill x Iron golems (in x minutes) - [Iron Fist]",
+      "id": "taiga.q04",
+      "status": "BLOCKED",
+      "blocker": "Kill amount x and time window x are unspecified; needs player-scoped timed-window aggregation."
+    },
+    {
+      "region": "taiga",
+      "number": 5,
+      "proposal": "Tame x cats (cat variants) - [Complete Catalogue]",
+      "id": "taiga.q05",
+      "status": "BLOCKED",
+      "blocker": "Cat quantity x and required variant set are unspecified; existing taming skill has entity type, not variant."
+    },
+    {
+      "region": "taiga",
+      "number": 6,
+      "proposal": "Trade with a villager in every region you have unlocked already - [Same day delivery]",
+      "id": "taiga.q06",
+      "status": "BLOCKED",
+      "blocker": "Define when the unlocked-region target set is captured and whether same-day title is a deadline; needs dynamic target-set snapshots."
+    },
+    {
+      "region": "taiga",
+      "number": 7,
+      "proposal": "Build 100 iron golems - [Hugo the Golem]",
+      "id": "taiga.q07",
+      "status": "BLOCKED",
+      "blocker": "Requires verified player attribution for successful iron-golem construction; spawn reason alone is not enough."
+    },
+    {
+      "region": "taiga",
+      "number": 8,
+      "proposal": "Fill a double chest with iron ingots - [Aquire hardware… a lot of it]",
+      "id": "taiga.q08",
+      "status": "CONFIGURED",
+      "notes": "Close a real double chest containing 3456 iron ingots (54 full normal stacks); checked from its inventory, not player storage.",
+      "entries": [
+        "q08"
+      ]
+    },
+    {
+      "region": "taiga",
+      "number": 9,
+      "proposal": "Kill x hostile mobs in the last minecraft day before village elections - [Manipulator]",
+      "id": "taiga.q09",
+      "status": "BLOCKED",
+      "blocker": "Election time/integration, hostile set, kill amount x and exact previous-Minecraft-day boundary are missing."
+    },
+    {
+      "region": "cherry_forrest",
+      "number": 1,
+      "proposal": "Chop 1000 cherry logs, place 500 cherry planks [The Last Samurai]",
+      "id": "cherry_forrest.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01.part1",
+        "q01.part2"
+      ]
+    },
+    {
+      "region": "cherry_forrest",
+      "number": 2,
+      "proposal": "Kill 100 Rootlings (MythicMobs), collect 256 pink petals [Attack of the Killer Rootlings]",
+      "id": "cherry_forrest.q02",
+      "status": "BLOCKED",
+      "blocker": "Rootling MythicMobs ID and stack-safe death integration missing; do not substitute vanilla entities."
+    },
+    {
+      "region": "cherry_forrest",
+      "number": 3,
+      "proposal": "Collect 64 honeycomb, breed 20 bees []",
+      "id": "cherry_forrest.q03",
+      "status": "CONFIGURED",
+      "notes": "Title is blank in proposal; descriptive task text used without inventing a quest title.",
+      "entries": [
+        "q03.part1",
+        "q03.part2"
+      ]
+    },
+    {
+      "region": "cherry_forrest",
+      "number": 4,
+      "proposal": "Have a stack of emerald, diamond and gold blocks in your inventory - [All that glitters]",
+      "id": "cherry_forrest.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "cherry_forrest",
+      "number": 5,
+      "proposal": "Craft 42 cherry-wood decor items (signs, hanging signs, doors) - [Cherry on Top]",
+      "id": "cherry_forrest.q05",
+      "status": "CONFIGURED",
+      "notes": "42 output items total across the three explicitly listed decor materials.",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "cherry_forrest",
+      "number": 6,
+      "proposal": "QUESTION: are we going fantasy (fairy-unicorn-etc. style like we discussed in very early ideas? quests would need to be redone for that)",
+      "id": "cherry_forrest.q06",
+      "status": "BLOCKED",
+      "blocker": "Open fantasy-theme question, not an executable quest; requires designer decision."
+    },
+    {
+      "region": "beach",
+      "number": 1,
+      "proposal": "Breed 10 turtles, craft a turtle helmet, catch 100 fish [Turtle Power]",
+      "id": "beach.q01",
+      "status": "BLOCKED",
+      "blocker": "Breeding and crafting checks are supported; existing fishing count updater is disabled pending authoritative loot semantics."
+    },
+    {
+      "region": "beach",
+      "number": 2,
+      "proposal": "Mine 1000 sand and kill 100 drowned  [Dead Men Tell No Tales]",
+      "id": "beach.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02.part1",
+        "q02.part2"
+      ]
+    },
+    {
+      "region": "beach",
+      "number": 3,
+      "proposal": "Loot 5 shipwrecks - [Lost and Found]",
+      "id": "beach.q03",
+      "status": "BLOCKED",
+      "blocker": "Needs shipwreck identities and distinct original-loot tracking in the custom map."
+    },
+    {
+      "region": "beach",
+      "number": 4,
+      "proposal": "Ride a boat 1000 blocks along the coastline - [Surf’s Up]",
+      "id": "beach.q04",
+      "status": "BLOCKED",
+      "blocker": "Define coastline boundary/biomes or region band. RIDING supports boats but arbitrary boat travel must not substitute for coastal travel."
+    },
+    {
+      "region": "beach",
+      "number": 5,
+      "proposal": "Build an underwater base with a conduit - [Twenty Thousand Blocks Under the Sea]",
+      "id": "beach.q05",
+      "status": "BLOCKED",
+      "blocker": "Underwater-base definition/structure bounds and conduit activation evidence are unspecified."
+    },
+    {
+      "region": "beach",
+      "number": 6,
+      "proposal": "Complete a dungeon without any melee weapons on you [Sharpshooter]",
+      "id": "beach.q06",
+      "status": "BLOCKED",
+      "blocker": "Needs dungeon run integration with full-run equipment invariant; duplicate of open-03 is preserved."
+    },
+    {
+      "region": "beach",
+      "number": 7,
+      "proposal": "Defeat the Drowned Captain ×3 [Davy Jones’ Locker]",
+      "id": "beach.q07",
+      "status": "BLOCKED",
+      "blocker": "Drowned Captain custom boss ID and authoritative completion adapter are missing."
+    },
+    {
+      "region": "jungle",
+      "number": 1,
+      "proposal": "Chop 2000 jungle logs, harvest 1000 cocoa beans, 1000 melons, 1000 bamboo [Jumanji]",
+      "id": "jungle.q01",
+      "status": "BLOCKED",
+      "blocker": "Woodcutting quota exists, but current crop stats count broken crop blocks, not harvested cocoa beans/melons/bamboo quantities. Clarify item versus block quotas and stacked-crop semantics."
+    },
+    {
+      "region": "jungle",
+      "number": 2,
+      "proposal": "Breed 4 pandas, tame 2 parrots, kill 200 spiders and 200 creepers [Kung Fu Panda]",
+      "id": "jungle.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02.part1",
+        "q02.part2",
+        "q02.part3",
+        "q02.part4"
+      ]
+    },
+    {
+      "region": "jungle",
+      "number": 3,
+      "proposal": "Break 1,000 leaves with shears - [Clear the Path]",
+      "id": "jungle.q03",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "jungle",
+      "number": 4,
+      "proposal": "Trust 10 ocelots with fish - [Cat’s Out of the Bag]",
+      "id": "jungle.q04",
+      "status": "BLOCKED",
+      "blocker": "Trust is distinct from taming. Needs successful ocelot-trust transition attribution and distinct-entity semantics."
+    },
+    {
+      "region": "jungle",
+      "number": 5,
+      "proposal": "Kill 42 passive mobs with your bare hands - [Mostly Harmless]",
+      "id": "jungle.q05",
+      "status": "CONFIGURED",
+      "notes": "Explicit passive entity set in JSON; direct final melee hit with an empty main hand. Review chosen passive set.",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "jungle",
+      "number": 6,
+      "proposal": "Spend 42 seconds while being on “Poison” effect - [No more cactus juice]",
+      "id": "jungle.q06",
+      "status": "CONFIGURED",
+      "notes": "One continuous 840-server-tick session with Poison; planet owns the latched result.",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "swamp",
+      "number": 1,
+      "proposal": "Kill 300 slimes [The Blob]",
+      "id": "swamp.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01"
+      ]
+    },
+    {
+      "region": "swamp",
+      "number": 2,
+      "proposal": "Break 500 mangrove logs and plant 100 propagules - [Root of the Problem]",
+      "id": "swamp.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02.part1",
+        "q02.part2"
+      ]
+    },
+    {
+      "region": "swamp",
+      "number": 3,
+      "proposal": "Craft 200 mud bricks - [Mud, Sweat and Gears]",
+      "id": "swamp.q03",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q03"
+      ]
+    },
+    {
+      "region": "swamp",
+      "number": 4,
+      "proposal": "Reach the witch house, kill 100 witches, brew 64 potions [Double, Double, Toil and Trouble]",
+      "id": "swamp.q04",
+      "status": "BLOCKED",
+      "blocker": "Witch-house location/structure ID and player-attributed successful brewing adapter are missing; witch kills alone are insufficient."
+    },
+    {
+      "region": "swamp",
+      "number": 5,
+      "proposal": "Defeat the Witch boss ×4 (let’s make the witch boss have to take the last hit from fire :D) [Burn the Witch]",
+      "id": "swamp.q05",
+      "status": "BLOCKED",
+      "blocker": "Witch boss ID and authoritative final fire-damage attribution are missing; last-hit-fire remains a designer suggestion."
+    },
+    {
+      "region": "swamp",
+      "number": 6,
+      "proposal": "Kill x frogs in x minutes - [Slimy]",
+      "id": "swamp.q06",
+      "status": "BLOCKED",
+      "blocker": "Frog amount x and time limit x are unspecified; requires timed-window aggregation."
+    },
+    {
+      "region": "swamp",
+      "number": 7,
+      "proposal": "Kill a witch using a potion [Fire with Fire]",
+      "id": "swamp.q07",
+      "status": "BLOCKED",
+      "blocker": "Witches resist magic and indirect potion damage needs verified shooter/final-hit attribution; no valid damage mechanism has been established for this task."
+    },
+    {
+      "region": "swamp",
+      "number": 8,
+      "proposal": "Brew and drink 10 different potions in a row - [We’re All Mad Here]",
+      "id": "swamp.q08",
+      "status": "BLOCKED",
+      "blocker": "Needs linked brewing/drinking provenance, distinct potion definition and exact sequence/reset rules; independent event totals cannot prove the sequence."
+    },
+    {
+      "region": "dark_forrest",
+      "number": 1,
+      "proposal": "Chop 3000 dark oak logs, break 500 giant mushroom blocks [The Darkest Part of the Forest]",
+      "id": "dark_forrest.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01.part1",
+        "q01.part2"
+      ]
+    },
+    {
+      "region": "dark_forrest",
+      "number": 2,
+      "proposal": "Reach the woodland mansion, kill 100 vindicators, obtain 3 Totems of Undying (won’t be possible with vanila mob gen) [Welcome, Foolish Mortals]",
+      "id": "dark_forrest.q02",
+      "status": "BLOCKED",
+      "blocker": "Mansion identity/location and the explicitly missing vindicator/evoker spawn supply are unresolved."
+    },
+    {
+      "region": "dark_forrest",
+      "number": 3,
+      "proposal": "Defeat the Pillager and Illusioner bosses ×5 [Are You Watching Closely?]",
+      "id": "dark_forrest.q03",
+      "status": "BLOCKED",
+      "blocker": "Pillager/Illusioner boss IDs, completion adapter and whether five each or five combined are unspecified."
+    },
+    {
+      "region": "dark_forrest",
+      "number": 4,
+      "proposal": "Kill 20 vexes - [Shadow Plague]",
+      "id": "dark_forrest.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "dark_forrest",
+      "number": 5,
+      "proposal": "Place 200 torches in the forest - [Knights of the Dawn]",
+      "id": "dark_forrest.q05",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "dark_forrest",
+      "number": 6,
+      "proposal": "Kill a mob while your entire inventory is filled with wooden swords (sharpness one) - [Quantity over quality / Mass Production]",
+      "id": "dark_forrest.q06",
+      "status": "CONFIGURED",
+      "notes": "Every one of the 36 storage/hotbar slots must hold a wooden sword with exactly Sharpness I at the killing event; other enchantments are allowed. Armor/offhand are not inventory storage.",
+      "entries": [
+        "q06"
+      ]
+    },
+    {
+      "region": "dark_forrest",
+      "number": 7,
+      "proposal": "Write a 42-word book and quill and read it to a villager - [Is that Shakespeare?]",
+      "id": "dark_forrest.q07",
+      "status": "BLOCKED",
+      "blocker": "Define word counting and read-to-villager action. Vanilla has no read-aloud completion event; requires explicit interaction adapter."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 1,
+      "proposal": "Catch 300 fish, collect 64 sea pickles, kill 100 drowned [The Old Man and the Sea]",
+      "id": "warm_ocean.q01",
+      "status": "BLOCKED",
+      "blocker": "Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 2,
+      "proposal": "Fish up 8 nautilus shells, obtain a Heart of the Sea [Heart of the Ocean]",
+      "id": "warm_ocean.q02",
+      "status": "BLOCKED",
+      "blocker": "Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 3,
+      "proposal": "Catch 200 tropical fish, 100 pufferfish, craft a conduit []",
+      "id": "warm_ocean.q03",
+      "status": "BLOCKED",
+      "blocker": "Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 4,
+      "proposal": "Catch 10 different tropical fish variants - [Finding Nemo]",
+      "id": "warm_ocean.q04",
+      "status": "BLOCKED",
+      "blocker": "Define bucket-catching versus rod fishing. Vanilla tropical-fish items do not retain live entity pattern/color variants; requires fish-variant capture source."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 5,
+      "proposal": "Grow coral with bone meal and place 200 coral blocks - [Green Thumb]",
+      "id": "warm_ocean.q05",
+      "status": "BLOCKED",
+      "blocker": "Vanilla bone meal does not grow coral in arbitrary locations. Needs intended coral-growth feature and successful-growth attribution, plus block placement."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 6,
+      "proposal": "Activate a conduit with the full 16-block frame - [Spirit Oasis]",
+      "id": "warm_ocean.q06",
+      "status": "BLOCKED",
+      "blocker": "A full conduit frame is 42 blocks; 16 is the minimum active frame. Resolve the contradictory target and provide activation/structure adapter."
+    },
+    {
+      "region": "warm_ocean",
+      "number": 7,
+      "proposal": "Hand 42 fish to a villager - [So Long, and Thanks for All the Fish]",
+      "id": "warm_ocean.q07",
+      "status": "BLOCKED",
+      "blocker": "Hand fish must be defined as trade, item drop, or custom interaction. Vanilla villagers do not accept arbitrary fish handoffs."
+    },
+    {
+      "region": "icy_peaks",
+      "number": 1,
+      "proposal": "Mine 32 emerald ore, obtain 2 goat horns []",
+      "id": "icy_peaks.q01",
+      "status": "CONFIGURED",
+      "notes": "Both emerald ore variants count; two horns may have the same instrument. Title left descriptive.",
+      "entries": [
+        "q01.part1",
+        "q01.part2"
+      ]
+    },
+    {
+      "region": "icy_peaks",
+      "number": 2,
+      "proposal": "Apply 5 different armor trims at a smithing table - [Dressed to Kill]",
+      "id": "icy_peaks.q02",
+      "status": "BLOCKED",
+      "blocker": "Requires verified successful smithing extraction with trim metadata and five distinct trim patterns; click attempts/possession are not enough."
+    },
+    {
+      "region": "icy_peaks",
+      "number": 3,
+      "proposal": "Reach the highest block in the region - [Top of the World]",
+      "id": "icy_peaks.q03",
+      "status": "BLOCKED",
+      "blocker": "Define highest block of original terrain versus player builds, and eligible dimensions/height; needs a bounded map-height target."
+    },
+    {
+      "region": "icy_peaks",
+      "number": 4,
+      "proposal": "Craft an anvil and a smithing table, earn 8,000 XP [Forged in Fire]",
+      "id": "icy_peaks.q04",
+      "status": "BLOCKED",
+      "blocker": "Craft checks supported; custom earned-XP paths need verification before claiming all 8000 XP sources."
+    },
+    {
+      "region": "icy_peaks",
+      "number": 5,
+      "proposal": "Walk/run 2000 blocks on ice [Walking on thin ice]",
+      "id": "icy_peaks.q05",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "icy_peaks",
+      "number": 6,
+      "proposal": "Ride the boat on blue ice - [Supersonic]",
+      "id": "icy_peaks.q06",
+      "status": "BLOCKED",
+      "blocker": "Travel amount/duration is unspecified. DISTANCE supports boat vehicle and BLUE_ICE surface once a threshold is chosen."
+    },
+    {
+      "region": "mountain",
+      "number": 1,
+      "proposal": "Mine 200 diamond ore, 2,000 deepslate",
+      "id": "mountain.q01",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q01.part1",
+        "q01.part2"
+      ]
+    },
+    {
+      "region": "mountain",
+      "number": 2,
+      "proposal": "kill 300 zombies and 300 skeletons [The Forsaken]",
+      "id": "mountain.q02",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q02.part1",
+        "q02.part2"
+      ]
+    },
+    {
+      "region": "mountain",
+      "number": 3,
+      "proposal": "Ride a pig (other mountable mob) from a cliff so it dies - [When pigs fly]",
+      "id": "mountain.q03",
+      "status": "BLOCKED",
+      "blocker": "Needs previous-rider/death cause linkage and definition of cliff/fatal fall; proximity or unrelated pig deaths must not count."
+    },
+    {
+      "region": "mountain",
+      "number": 4,
+      "proposal": "Get down to half a heart after fall damage (twice) - [Livin’on d’edge]",
+      "id": "mountain.q04",
+      "status": "CONFIGURED",
+      "notes": "",
+      "entries": [
+        "q04"
+      ]
+    },
+    {
+      "region": "mountain",
+      "number": 5,
+      "proposal": "Place a diamond block to exactly coordinates 42 42 42 - [Deja vu?]",
+      "id": "mountain.q05",
+      "status": "CONFIGURED",
+      "notes": "Absolute member-planet coordinates; target must be accessible under current border.",
+      "entries": [
+        "q05"
+      ]
+    },
+    {
+      "region": "mountain",
+      "number": 6,
+      "proposal": "Defeat then befriend the dragon [Dragon of the West]",
+      "id": "mountain.q06",
+      "status": "BLOCKED",
+      "blocker": "Dragon boss/friendship integration and ordered defeat-then-befriend conditions are missing."
+    },
+    {
+      "region": "open",
+      "number": 1,
+      "proposal": "Visit all regions in one minecraft day - [Around the World in 80 Chunks]",
+      "id": "open.q01",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination and rolling versus calendar Minecraft-day window are unspecified; requires timed distinct-region session."
+    },
+    {
+      "region": "open",
+      "number": 2,
+      "proposal": "Complete all the “42” labeled quests - [The Answer to the Ultimate Question of Life, the Universe and Everything]",
+      "id": "open.q02",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination and complete canonical 42-tagged set are unspecified; several prerequisite quests remain blocked. PROGRESSION can reference completed stable quest-part IDs once the set is defined."
+    },
+    {
+      "region": "open",
+      "number": 3,
+      "proposal": "Complete a dungeon without any melee weapons on you [Sharpshooter]",
+      "id": "open.q03",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."
+    },
+    {
+      "region": "open",
+      "number": 4,
+      "proposal": "Complete a dungeon without any weapons on you (sword, axe, mace, spear, bow, crossbow, trident) [Fear is the mind-killer]",
+      "id": "open.q04",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."
+    },
+    {
+      "region": "open",
+      "number": 5,
+      "proposal": "Complete all dungeons without any melee weapons on you (sword, axe, mace, spear) [In the bow we trust]",
+      "id": "open.q05",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."
+    },
+    {
+      "region": "open",
+      "number": 6,
+      "proposal": "Complete a dungeon without wearing armor (Light on your feet)",
+      "id": "open.q06",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."
+    },
+    {
+      "region": "open",
+      "number": 7,
+      "proposal": "Complete all dungeons without wearing armor - [The glass canon]",
+      "id": "open.q07",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."
+    },
+    {
+      "region": "open",
+      "number": 8,
+      "proposal": "Complete a dungeon while being on “Poison” effect the entire time - [No more cactus juice]",
+      "id": "open.q08",
+      "status": "BLOCKED",
+      "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."
+    }
+  ]
+}

@@ -55012,17 +55012,98 @@
   ],
   "requirements": [
     {
+      "id": "q01.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 7,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "CHERRY_LOG"
+        ],
+        "metDescription": "<green>✔ The Last Samurai — Chop 1000 Cherry Log",
+        "notMetDescription": "<red>✘ The Last Samurai — Chop 1000 Cherry Log (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>cherry forrest <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q01.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_PLACE",
+        "aggregation": "SUM",
+        "amount": 500,
+        "filters": {
+          "material": "CHERRY_PLANKS"
+        },
+        "metDescription": "<green>✔ The Last Samurai — Place 500 Cherry Planks",
+        "notMetDescription": "<red>✘ The Last Samurai — Place 500 Cherry Planks (<requirement_amount>/500)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03.part1",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "HONEYCOMB": 64
+        },
+        "metDescription": "<green>✔ Collect 64 honeycomb, breed 20 bees — Have 64 Honeycomb",
+        "notMetDescription": "<red>✘ Collect 64 honeycomb, breed 20 bees — Have 64 Honeycomb (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BREED",
+        "aggregation": "SUM",
+        "amount": 20,
+        "filters": {
+          "entity": "BEE"
+        },
+        "metDescription": "<green>✔ Collect 64 honeycomb, breed 20 bees — Breed 20 Bee",
+        "notMetDescription": "<red>✘ Collect 64 honeycomb, breed 20 bees — Breed 20 Bee (<requirement_amount>/20)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "EMERALD_BLOCK": 64,
+          "DIAMOND_BLOCK": 64,
+          "GOLD_BLOCK": 64
+        },
+        "metDescription": "<green>✔ All that glitters — Have 64 Emerald Block, 64 Diamond Block, 64 Gold Block",
+        "notMetDescription": "<red>✘ All that glitters — Have 64 Emerald Block, 64 Diamond Block, 64 Gold Block (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "aggregation": "SUM",
+        "amount": 42,
+        "filters": {
+          "material": [
+            "CHERRY_SIGN",
+            "CHERRY_HANGING_SIGN",
+            "CHERRY_DOOR"
+          ]
+        },
+        "metDescription": "<green>✔ Cherry on Top — Craft 42 Cherry Sign, Cherry Hanging Sign, Cherry Door",
+        "notMetDescription": "<red>✘ Cherry on Top — Craft 42 Cherry Sign, Cherry Hanging Sign, Cherry Door (<requirement_amount>/42)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

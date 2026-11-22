@@ -52034,17 +52034,152 @@
   ],
   "requirements": [
     {
+      "id": "q02.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BREED",
+        "aggregation": "SUM",
         "amount": 4,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "filters": {
+          "entity": "PANDA"
+        },
+        "metDescription": "<green>✔ Kung Fu Panda — Breed 4 Panda",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Breed 4 Panda (<requirement_amount>/4)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>jungle <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "MOBS_TAMED",
+        "dataType": "COUNT",
+        "amount": 2,
+        "subTypes": [
+          "PARROT"
+        ],
+        "metDescription": "<green>✔ Kung Fu Panda — Tame 2 Parrot",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Tame 2 Parrot (<requirement_amount>/2)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part3",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "SPIDER"
+        ],
+        "metDescription": "<green>✔ Kung Fu Panda — Kill 200 Spider",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Kill 200 Spider (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part4",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "CREEPER"
+        ],
+        "metDescription": "<green>✔ Kung Fu Panda — Kill 200 Creeper",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Kill 200 Creeper (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_BREAK",
+        "aggregation": "SUM",
+        "amount": 1000,
+        "filters": {
+          "material": [
+            "OAK_LEAVES",
+            "SPRUCE_LEAVES",
+            "BIRCH_LEAVES",
+            "JUNGLE_LEAVES",
+            "ACACIA_LEAVES",
+            "DARK_OAK_LEAVES",
+            "MANGROVE_LEAVES",
+            "CHERRY_LEAVES",
+            "PALE_OAK_LEAVES",
+            "AZALEA_LEAVES",
+            "FLOWERING_AZALEA_LEAVES"
+          ],
+          "weapon": "SHEARS"
+        },
+        "metDescription": "<green>✔ Clear the Path — Break 1000 leaves with Shears",
+        "notMetDescription": "<red>✘ Clear the Path — Break 1000 leaves with Shears (<requirement_amount>/1000)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_KILL",
+        "aggregation": "SUM",
+        "amount": 42,
+        "filters": {
+          "entity": [
+            "ALLAY",
+            "AXOLOTL",
+            "BAT",
+            "CAMEL",
+            "CAT",
+            "CHICKEN",
+            "COD",
+            "COW",
+            "DONKEY",
+            "FOX",
+            "FROG",
+            "GLOW_SQUID",
+            "HORSE",
+            "MOOSHROOM",
+            "MULE",
+            "OCELOT",
+            "PARROT",
+            "PIG",
+            "RABBIT",
+            "SALMON",
+            "SHEEP",
+            "SNIFFER",
+            "SQUID",
+            "STRIDER",
+            "TADPOLE",
+            "TROPICAL_FISH",
+            "TURTLE",
+            "VILLAGER",
+            "WANDERING_TRADER"
+          ],
+          "weapon": "AIR"
+        },
+        "metDescription": "<green>✔ Mostly Harmless — Kill 42 passive mobs with bare hands",
+        "notMetDescription": "<red>✘ Mostly Harmless — Kill 42 passive mobs with bare hands (<requirement_amount>/42)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q06",
+      "requirement": {
+        "type": "DURATION",
+        "amount": 42,
+        "continuous": true,
+        "filters": {
+          "effect": "minecraft:poison"
+        },
+        "metDescription": "<green>✔ No more cactus juice — Stay poisoned for 42 seconds",
+        "notMetDescription": "<red>✘ No more cactus juice — Stay poisoned for 42 seconds (<requirement_amount>/42)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [
