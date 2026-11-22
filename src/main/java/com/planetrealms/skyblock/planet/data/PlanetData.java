@@ -25,6 +25,7 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.planet.region.RegionChallengeState;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
@@ -109,11 +110,14 @@ public class PlanetData implements PlanetUpgradeView {
     @Getter
     private int regionUnlockPoints;
     private Set<String> rewardedRegions = new HashSet<>();
-    private Map<String, Long> regionChallengeCompletions = new HashMap<>();
-    private Map<String, Double> regionChallengeBaselines = new HashMap<>();
-    private Map<String, Long> regionChallengeBaselinePeriods = new HashMap<>();
-    // Last observed cumulative stat, used to credit the first action after a UTC rollover.
-    private Map<String, Double> regionChallengeLastValues = new HashMap<>();
+    private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
+
+    // Legacy fields from the original progression PR. Read only on database
+    // load, migrate into regionChallenges, then write the consolidated format.
+    @Deprecated private @Nullable Map<String, Long> regionChallengeCompletions;
+    @Deprecated private @Nullable Map<String, Double> regionChallengeBaselines;
+    @Deprecated private @Nullable Map<String, Long> regionChallengeBaselinePeriods;
+    @Deprecated private @Nullable Map<String, Double> regionChallengeLastValues;
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     @Getter
@@ -498,6 +502,16 @@ public class PlanetData implements PlanetUpgradeView {
 
     @PostLoad
     void postPlanetLoad() {
+        this.regionChallenges = RegionChallengeState.migrate(
+                this.regionChallenges, this.regionChallengeCompletions,
+                this.regionChallengeBaselines, this.regionChallengeBaselinePeriods,
+                this.regionChallengeLastValues
+        );
+        this.regionChallengeCompletions = null;
+        this.regionChallengeBaselines = null;
+        this.regionChallengeBaselinePeriods = null;
+        this.regionChallengeLastValues = null;
+
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
@@ -547,18 +561,8 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     @UnmodifiableView
-    public Map<String, Long> getRegionChallengeCompletions() {
-        return Collections.unmodifiableMap(this.regionChallengeCompletions);
-    }
-
-    @UnmodifiableView
-    public Map<String, Double> getRegionChallengeBaselines() {
-        return Collections.unmodifiableMap(this.regionChallengeBaselines);
-    }
-
-    @UnmodifiableView
-    public Map<String, Long> getRegionChallengeBaselinePeriods() {
-        return Collections.unmodifiableMap(this.regionChallengeBaselinePeriods);
+    public Map<String, RegionChallengeState> getRegionChallenges() {
+        return Collections.unmodifiableMap(this.regionChallenges);
     }
 
     /**
@@ -621,14 +625,15 @@ public class PlanetData implements PlanetUpgradeView {
                 final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
                 final long period = PlanetRegionProgress.currentPeriod(entry.period());
                 final double current = PlanetRegionProgress.currentValue(entry, context);
-                final double previous = this.regionChallengeLastValues.getOrDefault(key, current);
+                final RegionChallengeState previous = this.regionChallenges.getOrDefault(
+                        key, new RegionChallengeState()
+                );
+                final RegionChallengeState observed = previous.observe(period, current);
+                if (observed == previous) continue;
 
-                if (this.regionChallengeBaselinePeriods.getOrDefault(key, Long.MIN_VALUE) != period) {
-                    this.regionChallengeBaselines.put(key, previous);
-                    this.regionChallengeBaselinePeriods.put(key, period);
+                this.regionChallenges.put(key, observed);
+                if (previous.getBaselinePeriod() != observed.getBaselinePeriod())
                     changed = true;
-                }
-                this.regionChallengeLastValues.put(key, current);
             }
         }
         return changed;
@@ -647,11 +652,13 @@ public class PlanetData implements PlanetUpgradeView {
 
                 final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
                 final long period = PlanetRegionProgress.currentPeriod(entry.period());
-                if (this.regionChallengeCompletions.getOrDefault(key, Long.MIN_VALUE) == period)
-                    continue;
+                final RegionChallengeState previous = this.regionChallenges.getOrDefault(
+                        key, new RegionChallengeState()
+                );
+                if (previous.isCompletedIn(period)) continue;
                 if (!PlanetRegionProgress.isMet(region.id(), entry, snapshot, context)) continue;
 
-                this.regionChallengeCompletions.put(key, period);
+                this.regionChallenges.put(key, previous.complete(period));
                 changed = true;
             }
         }

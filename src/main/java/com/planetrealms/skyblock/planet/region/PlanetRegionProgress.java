@@ -90,16 +90,10 @@ public class PlanetRegionProgress {
             RemotePlanetData data,
             RemotePlanetRequirementContext context
     ) {
-        final String key = challengeKey(regionId, entry);
-        if (data.getRegionChallengeBaselinePeriods().getOrDefault(key, Long.MIN_VALUE)
-                != currentPeriod(entry.period()))
-            return 0;
-
-        return Math.max(
-                0,
-                currentValue(entry, context)
-                        - data.getRegionChallengeBaselines().getOrDefault(key, currentValue(entry, context))
-        );
+        final RegionChallengeState state = data.getRegionChallenges().get(challengeKey(regionId, entry));
+        return state == null
+                ? 0d
+                : state.earnedIn(currentPeriod(entry.period()), currentValue(entry, context));
     }
 
     public static boolean isMet(
@@ -109,11 +103,9 @@ public class PlanetRegionProgress {
             RemotePlanetRequirementContext context
     ) {
         if (data.getRewardedRegions().contains(regionId)) return true;
-        if (entry.period() != Period.ONCE
-                && data.getRegionChallengeCompletions().getOrDefault(
-                        challengeKey(regionId, entry),
-                        Long.MIN_VALUE
-                ) == currentPeriod(entry.period()))
+        final RegionChallengeState state = data.getRegionChallenges().get(challengeKey(regionId, entry));
+        if (entry.period() != Period.ONCE && state != null
+                && state.isCompletedIn(currentPeriod(entry.period())))
             return true;
 
         if (isIncremental(entry))

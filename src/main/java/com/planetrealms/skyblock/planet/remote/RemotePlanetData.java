@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
+import com.planetrealms.skyblock.planet.region.RegionChallengeState;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingsView;
 import com.planetrealms.skyblock.planet.settings.RemotePlanetSettings;
@@ -41,9 +42,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final Set<String> unlockedRegions;
     private final int regionUnlockPoints;
     private final Set<String> rewardedRegions;
-    private final Map<String, Long> regionChallengeCompletions;
-    private final Map<String, Double> regionChallengeBaselines;
-    private final Map<String, Long> regionChallengeBaselinePeriods;
+    private final Map<String, RegionChallengeState> regionChallenges;
     private final PlanetPoints points;
     private final Set<ProtocolBooster> boosters;
     private final Map<Integer, SeasonalPlanetData> seasonalData;
@@ -91,9 +90,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getUnlockedRegions(),
                 planetData.getRegionUnlockPoints(),
                 Set.copyOf(planetData.getRewardedRegions()),
-                Map.copyOf(planetData.getRegionChallengeCompletions()),
-                Map.copyOf(planetData.getRegionChallengeBaselines()),
-                Map.copyOf(planetData.getRegionChallengeBaselinePeriods()),
+                Map.copyOf(planetData.getRegionChallenges()),
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 Map.copyOf(planetData.getSeasonalData()),
