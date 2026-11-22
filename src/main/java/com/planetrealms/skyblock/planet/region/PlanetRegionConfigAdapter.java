@@ -51,8 +51,6 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 object.get("memberBorderHologramReadyText").getAsString(),
                 object.get("memberBorderHologramNoPointText").getAsString(),
                 object.get("visitorBorderHologramText").getAsString(),
-                object.has("entryDescription") ? object.get("entryDescription").getAsString() : "",
-                object.has("entryDescriptionFirstVisitOnly") && object.get("entryDescriptionFirstVisitOnly").getAsBoolean(),
                 context.deserialize(object.get("unlocksRegions"), STRING_SET),
                 PlanetRegionConfigAdapter.parseRequirements(unlockRequirements, context),
                 PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("requirements"), context),

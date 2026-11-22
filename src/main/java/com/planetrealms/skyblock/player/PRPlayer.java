@@ -94,17 +94,6 @@ public class PRPlayer {
     private @Nullable String playerName;
     // The planet the player is a member of, if any. This is used to determine which planet's boosters and other perks apply to the player.
     private @Nullable UUID memberPlanet;
-    /**
-     * Permanent per-planet region-introduction acknowledgements. Used only by
-     * configs that request first-visit-only introduction messages.
-     */
-    @Getter(AccessLevel.NONE)
-    private Set<String> seenRegionIntroductions = new HashSet<>();
-
-    public boolean markRegionIntroductionSeen(UUID planetId, String regionId) {
-        return this.seenRegionIntroductions.add(planetId + ":" + regionId);
-    }
-
     private @NotNull ConcurrentHashMap<@NotNull PREconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;
     // is saved on player quit

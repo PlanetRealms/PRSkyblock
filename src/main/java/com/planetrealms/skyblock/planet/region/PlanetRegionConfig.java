@@ -26,8 +26,6 @@ public record PlanetRegionConfig(
         String memberBorderHologramReadyText,
         String memberBorderHologramNoPointText,
         String visitorBorderHologramText,
-        String entryDescription,
-        boolean entryDescriptionFirstVisitOnly,
         @Unmodifiable Set<String> unlocksRegions,
         @Unmodifiable List<PlanetRegionRequirement> unlockRequirements,
         @Unmodifiable List<PlanetRegionRequirement> requirements,
@@ -46,8 +44,6 @@ public record PlanetRegionConfig(
             throw new IllegalArgumentException("Invalid region ID: " + id);
         if (PlainTextComponentSerializer.plainText().serialize(displayName).isBlank())
             throw new IllegalArgumentException("Empty display name for region " + id);
-        if (entryDescription == null)
-            throw new IllegalArgumentException("Null entry description in region " + id);
         if (guiConfig.isBlank())
             throw new IllegalArgumentException("Empty GUI config for region " + id);
         if (border.getCells().isEmpty())
