@@ -29,7 +29,8 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -37,6 +38,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Administrative planet operations; region editing lives in PRRegionTool.
  */
 @PRCommand
+@NotNullByDefault
 public final class AdminPlanetCommand extends PaperUsageCommandTree {
     public AdminPlanetCommand() {
         super("adminplanet");
@@ -111,8 +113,8 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     }
 
     private void unlockRegion(
-            @NotNull Player player,
-            @NotNull String regionId,
+            Player player,
+            String regionId,
             boolean force
     ) {
         final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
@@ -129,7 +131,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         ));
     }
 
-    private void lockRegion(@NotNull Player player, @NotNull String regionId) {
+    private void lockRegion(Player player, String regionId) {
         final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
             player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
@@ -151,7 +153,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 + "<gray>. These can be unlocked again normally."));
     }
 
-    private void regionInfo(@NotNull Player sender, String playerName) {
+    private void regionInfo(Player sender, @Nullable String playerName) {
         if (playerName == null) {
             final var instance = INSTANCE.getPlanetManager()
                     .getInstanceFromWorld(sender.getWorld().getName());
@@ -187,7 +189,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private void sendRegionInfo(@NotNull Player sender, @NotNull RemotePlanetData planet) {
+    private void sendRegionInfo(Player sender, RemotePlanetData planet) {
         final var config = planet.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = planet.getUnlockedRegions();
 

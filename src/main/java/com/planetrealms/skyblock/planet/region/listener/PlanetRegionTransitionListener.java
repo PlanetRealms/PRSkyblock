@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.region.listener;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
@@ -20,6 +21,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,6 +35,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Publishes region transitions after movement and border validation.
  */
 @PRListener
+@NotNullByDefault
 public final class PlanetRegionTransitionListener implements Listener {
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final Map<UUID, RegionVisit> regionsByPlayer = new HashMap<>();
@@ -41,7 +44,8 @@ public final class PlanetRegionTransitionListener implements Listener {
     public void onMove(PlayerMoveEvent event) {
         if (event instanceof PlayerTeleportEvent) return;
         final Location from = event.getFrom();
-        final Location to = event.getTo();
+        final @Nullable Location to = event.getTo();
+        if (to == null) return;
         if (Objects.equals(from.getWorld(), to.getWorld()) && from.getBlockX() == to.getBlockX() && from.getBlockZ() == to.getBlockZ())
             return;
         this.update(event.getPlayer(), to);
@@ -49,8 +53,9 @@ public final class PlanetRegionTransitionListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
-        final Location destination = event.getTo();
-        this.update(event.getPlayer(), destination);
+        final @Nullable Location destination = event.getTo();
+        if (destination != null)
+            this.update(event.getPlayer(), destination);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

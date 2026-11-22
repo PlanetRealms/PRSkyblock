@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.region.listener;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.region.event.PlanetPlayerRegionEnterEvent;
@@ -8,13 +9,16 @@ import com.planetrealms.toolkit.actionbar.ActionBar;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 @PRListener
+@NotNullByDefault
 public final class PlanetRegionEntryListener implements Listener {
 
     @EventHandler
     public void onRegionEnter(PlanetPlayerRegionEnterEvent event) {
-        final var player = event.getPlayer().getOnlinePlayer();
+        final @Nullable Player player = event.getPlayer().getOnlinePlayer();
         if (player == null) return;
 
         final var region = event.getRegion();

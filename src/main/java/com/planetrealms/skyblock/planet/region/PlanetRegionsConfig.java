@@ -9,7 +9,6 @@ import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayDeque;
@@ -33,9 +32,9 @@ public final class PlanetRegionsConfig {
     private final Map<String, RegionCenter> regionCenters;
     
     @Unmodifiable
-    private final @UnknownNullability Map<Material, String> unlockedMaterials;
+    private final Map<Material, String> unlockedMaterials;
     @Unmodifiable
-    private final @UnknownNullability Map<PlanetSpawnerType, String> unlockedSpawners;
+    private final Map<PlanetSpawnerType, String> unlockedSpawners;
 
     public PlanetRegionsConfig(String startingRegion, String netherRegion, Map<String, PlanetRegionConfig> regions) {
         this.startingRegion = startingRegion;

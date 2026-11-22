@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.cmd.arg;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
@@ -14,6 +15,7 @@ import java.util.List;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /** Admin region ID argument accepting any configured region not already unlocked. */
+@NotNullByDefault
 public final class LockedPlanetRegionArgument extends CustomArgument<String, String> {
     public LockedPlanetRegionArgument() {
         super(new StringArgument("regionId"), info -> {

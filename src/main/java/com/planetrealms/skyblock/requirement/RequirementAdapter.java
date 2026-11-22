@@ -1,7 +1,9 @@
 package com.planetrealms.skyblock.requirement;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import com.google.gson.*;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
+import org.jetbrains.annotations.Nullable;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.requirement.defaults.impl.ConstantRequirement;
@@ -21,6 +23,7 @@ import java.util.Map;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRJsonAdapter(value = Requirement.class, hierarchy = true)
+@NotNullByDefault
 public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonDeserializer<Requirement<?>> {
 
     @Override
@@ -72,7 +75,7 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
     }
 
     @Override
-    public Requirement<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public @Nullable Requirement<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
         if (jsonObject.has("template")) {
             final String templateToUse = jsonObject.get("template").getAsString();

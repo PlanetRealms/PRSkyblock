@@ -17,7 +17,7 @@ import com.planetrealms.toolkit.gui.button.GuiButton;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.Nullable;
@@ -40,20 +40,21 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * so players can freely choose an adjacent border instead of following a tree.
  * More regions paginate if the available map slots are exhausted.
  */
+@NotNullByDefault
 public final class PlanetRegionsGUI extends ConfigChestGUI {
     private final PRPlayer player;
     private final UUID planetId;
     private @Nullable StaticPane contentPane;
     private int page;
 
-    public PlanetRegionsGUI(@NotNull PRPlayer player, @NotNull UUID planetId) {
+    public PlanetRegionsGUI(PRPlayer player, UUID planetId) {
         super("planet_regions");
         this.player = player;
         this.planetId = planetId;
         this.initialize();
     }
 
-    private @NotNull RemotePlanetData getPlanetData() {
+    private RemotePlanetData getPlanetData() {
         return Objects.requireNonNull(
                 INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false),
                 "Planet data unavailable: " + planetId

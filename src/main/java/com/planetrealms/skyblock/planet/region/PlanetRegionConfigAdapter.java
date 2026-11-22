@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.requirement.ActionRequirement;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 @PRJsonAdapter(PlanetRegionConfig.class)
+@NotNullByDefault
 public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetRegionConfig> {
 
     private static final Type STRING_LIST = new TypeToken<List<String>>() {}.getType();

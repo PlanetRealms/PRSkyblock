@@ -1,5 +1,6 @@
 package com.planetrealms.skyblock.planet.region.listener;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.actions.context.RemotePlanetActionContext;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -12,6 +13,7 @@ import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,6 +28,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * seeded on the first observation to avoid replaying old progress on restart.
  */
 @PRListener
+@NotNullByDefault
 public class PlanetRegionUnlockProgressListener implements Listener {
 
     private final Map<UUID, Map<String, Float>> progressByPlanet = new HashMap<>();
@@ -79,7 +82,7 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                 final float progress = newlyRewarded
                         ? 100f
                         : Math.clamp(PlanetRegionProgress.progress(regionId, entry, before, context) * 100f, 0f, 100f);
-                final Float cachedProgress = tracked.put(key, progress);
+                final @Nullable Float cachedProgress = tracked.put(key, progress);
                 // A newly completed region deserves its 100% announcement even
                 // when the first stat event already completes a tiny objective.
                 // Incomplete regions seed their baseline on first observation.

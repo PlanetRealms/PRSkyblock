@@ -20,7 +20,7 @@ import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalance
 import com.planetrealms.toolkit.gui.button.GuiButton;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -31,6 +31,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Region progression objectives GUI. Unlock confirmation has a separate
  * compact interface and never shares this detail layout.
  */
+@NotNullByDefault
 public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     private final PRPlayer player;
     private final UUID planetId;
@@ -49,17 +50,17 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
     }
 
     public PlanetRegionUnlockGUI(
-            @NotNull PRPlayer player,
-            @NotNull UUID planetId,
-            @NotNull String regionId
+            PRPlayer player,
+            UUID planetId,
+            String regionId
     ) {
         this(player, planetId, regionId, null);
     }
 
     public PlanetRegionUnlockGUI(
-            @NotNull PRPlayer player,
-            @NotNull UUID planetId,
-            @NotNull String regionId,
+            PRPlayer player,
+            UUID planetId,
+            String regionId,
             @Nullable RemotePlanetData updatedPlanetData
     ) {
         super(guiName(planetId, regionId));
@@ -75,7 +76,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
         this.initialize();
     }
 
-    private static @NotNull RemotePlanetData getPlanetData(UUID planetId) {
+    private static RemotePlanetData getPlanetData(UUID planetId) {
         return Objects.requireNonNull(
                 PRSkyblock.INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false),
                 "Planet data unavailable: " + planetId
@@ -86,7 +87,7 @@ public final class PlanetRegionUnlockGUI extends ConfigChestGUI {
      * Requirement slots are the free (0) cells in the GUI pattern that are
      * not reserved by controls or explicitly positioned requirements.
      */
-    private @NotNull List<Integer> requirementSlots() {
+    private List<Integer> requirementSlots() {
         final Set<Integer> reserved = new HashSet<>();
         for (final String name : List.of(
                 "status_unlocked",

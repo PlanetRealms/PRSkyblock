@@ -1,8 +1,11 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.morphia.annotations.Entity;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNullByDefault;
 
 /**
  * Persisted calendar state for one region requirement.
@@ -11,25 +14,15 @@ import org.jetbrains.annotations.Nullable;
  * safely share them with other servers and asynchronous readers.
  */
 @Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@NotNullByDefault
 @Entity
 public final class RegionChallengeState {
     private long completedPeriod = Long.MIN_VALUE;
     private long baselinePeriod = Long.MIN_VALUE;
     private double baseline;
     private @Nullable Double lastObserved;
-
-    /** Required by Morphia for challenge-state persistence. */
-    public RegionChallengeState() {
-    }
-
-    public RegionChallengeState(
-            long completedPeriod, long baselinePeriod, double baseline, @Nullable Double lastObserved
-    ) {
-        this.completedPeriod = completedPeriod;
-        this.baselinePeriod = baselinePeriod;
-        this.baseline = baseline;
-        this.lastObserved = lastObserved;
-    }
 
     /**
      * Observe a cumulative statistic. The first observation in a new UTC
