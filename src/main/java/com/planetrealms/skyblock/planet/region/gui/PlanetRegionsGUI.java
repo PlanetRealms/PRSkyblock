@@ -95,7 +95,6 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                             ? PlanetRegionLockStatus.AVAILABLE
                             : PlanetRegionLockStatus.LOCKED;
 
-            final var costs = PlanetRegionUnlockRequirements.costs(region);
             final String button = switch (status) {
                 case UNLOCKED -> switch (PlanetRegionProgress.completionStatus(region, data)) {
                     case IN_PROGRESS -> "region_unlocked";
@@ -120,10 +119,7 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     Placeholder.parsed("main_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.ONCE)),
                     Placeholder.parsed("daily_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.DAILY)),
                     Placeholder.parsed("weekly_progress", progressByPeriod(region, data, PlanetRegionProgress.Period.WEEKLY)),
-                    Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints())),
-                    Placeholder.parsed("points_cost", Integer.toString(costs.points())),
-                    Placeholder.parsed("bank_cost", Long.toString(costs.bank())),
-                    Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
+                    Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints()))
             };
 
             contentPane.addItem(

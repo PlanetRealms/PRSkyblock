@@ -86,7 +86,7 @@
         "display": "<green><bold><region>",
         "lore": [
           "<green>Adjacent territory — ready to expand",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
+          "<gray>All unlock requirements are met",
           "<yellow>Click to confirm expansion"
         ]
       }
@@ -103,27 +103,15 @@
         ]
       }
     },
-    "region_no_point": {
-      "slot": 23,
-      "itemBuilder": {
-        "material": "YELLOW_STAINED_GLASS_PANE",
-        "display": "<yellow><bold><region>",
-        "lore": [
-          "<red>Earn another unlock point first",
-          "<gray>Points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<yellow>Click to see what you still need"
-        ]
-      }
-    },
     "region_requirements_unmet": {
       "slot": 23,
       "itemBuilder": {
         "material": "ORANGE_STAINED_GLASS_PANE",
         "display": "<gold><bold><region>",
         "lore": [
-          "<yellow>Requirements not yet met",
-          "<gray>Points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<yellow>Click to see what you still need"
+          "<yellow>Some unlock requirements are missing",
+          "<gray>Click to inspect every requirement",
+          "<yellow>Unlock this region when all are met"
         ]
       }
     },
@@ -146,45 +134,6 @@
         "lore": [
           "<gray>Visit your planet to use",
           "<gray>this location shortcut."
-        ]
-      }
-    },
-    "region_available_bank": {
-      "slot": 23,
-      "itemBuilder": {
-        "material": "EMERALD",
-        "display": "<green><bold><region>",
-        "lore": [
-          "<green>Adjacent territory — ready to expand",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<gray>Bank cost: <gold><bank_cost>",
-          "<yellow>Click to confirm expansion"
-        ]
-      }
-    },
-    "region_requirements_unmet_bank": {
-      "slot": 23,
-      "itemBuilder": {
-        "material": "ORANGE_STAINED_GLASS_PANE",
-        "display": "<gold><bold><region>",
-        "lore": [
-          "<yellow>Some expansion costs are missing",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
-          "<yellow>Click to view missing requirements"
-        ]
-      }
-    },
-    "region_no_point_bank": {
-      "slot": 23,
-      "itemBuilder": {
-        "material": "YELLOW_STAINED_GLASS_PANE",
-        "display": "<yellow><bold><region>",
-        "lore": [
-          "<red>Earn another unlock point first",
-          "<gray>Points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<gray>Bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
-          "<yellow>Click to see what you still need"
         ]
       }
     }

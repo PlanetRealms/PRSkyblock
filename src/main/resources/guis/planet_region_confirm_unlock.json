@@ -13,27 +13,64 @@
   },
   "items": {
     "status_ready": {
-      "slot": 11,
+      "slot": 10,
       "itemBuilder": {
         "material": "BOOK",
-        "display": "<green><bold>Unlock requirements met",
+        "display": "<green><bold>Ready to unlock",
         "lore": [
-          "<gray>Region: <yellow><region>",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<green>Ready to expand your planet"
+          "<gray>All configured requirements are met",
+          "<yellow>Confirm to expand your planet"
         ]
       }
     },
     "status_blocked": {
-      "slot": 11,
+      "slot": 10,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<red><bold>Cannot unlock yet",
         "lore": [
-          "<gray>Region: <yellow><region>",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<yellow>Complete objectives in owned regions",
-          "<yellow>to earn another unlock point"
+          "<gray>Some unlock requirements are missing",
+          "<yellow>Check the requirements beside this item"
+        ]
+      }
+    },
+    "requirement_1": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "PAPER",
+        "display": "<requirement_1>",
+        "lore": [
+          "<gray>Unlock requirement 1"
+        ]
+      }
+    },
+    "requirement_2": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "PAPER",
+        "display": "<requirement_2>",
+        "lore": [
+          "<gray>Unlock requirement 2"
+        ]
+      }
+    },
+    "requirement_3": {
+      "slot": 12,
+      "itemBuilder": {
+        "material": "PAPER",
+        "display": "<requirement_3>",
+        "lore": [
+          "<gray>Unlock requirement 3"
+        ]
+      }
+    },
+    "requirement_4": {
+      "slot": 14,
+      "itemBuilder": {
+        "material": "PAPER",
+        "display": "<requirement_4>",
+        "lore": [
+          "<gray>Unlock requirement 4"
         ]
       }
     },
@@ -43,8 +80,9 @@
         "material": "LIME_CONCRETE",
         "display": "<green><bold>Confirm unlock",
         "lore": [
-          "<gray>Spend <yellow><points_cost> <gray>unlock point(s)",
-          "<yellow>Click to expand your territory"
+          "<gray>Meet all requirements to unlock",
+          "<gray>Required points and money are charged",
+          "<yellow>Click to expand your planet"
         ]
       }
     },
@@ -54,64 +92,18 @@
         "material": "GRAY_CONCRETE",
         "display": "<red><bold>Requirements not met",
         "lore": [
-          "<red>You need more unlock points to expand"
+          "<gray>Check the missing requirements",
+          "<gray>Nothing will be charged"
         ]
       }
     },
     "cancel": {
-      "slot": 15,
+      "slot": 16,
       "itemBuilder": {
         "material": "RED_CONCRETE",
         "display": "<red><bold>Cancel",
         "lore": [
-          "<gray>Leave without spending anything"
-        ]
-      }
-    },
-    "status_ready_bank": {
-      "slot": 11,
-      "itemBuilder": {
-        "material": "BOOK",
-        "display": "<green><bold>Unlock requirements met",
-        "lore": [
-          "<gray>Region: <yellow><region>",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
-          "<green>Both costs are charged when you confirm"
-        ]
-      }
-    },
-    "status_blocked_bank": {
-      "slot": 11,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<red><bold>Cannot unlock yet",
-        "lore": [
-          "<gray>Region: <yellow><region>",
-          "<gray>Unlock points: <aqua><unlock_points> <gray>/ <yellow><points_cost>",
-          "<gray>Planet bank: <gold><bank_balance> <gray>/ <yellow><bank_cost>",
-          "<red>Meet all unlock requirements first"
-        ]
-      }
-    },
-    "confirm_bank": {
-      "slot": 13,
-      "itemBuilder": {
-        "material": "LIME_CONCRETE",
-        "display": "<green><bold>Confirm unlock",
-        "lore": [
-          "<gray>Spend the listed points and bank money",
-          "<yellow>Click to expand the region"
-        ]
-      }
-    },
-    "confirm_blocked_bank": {
-      "slot": 13,
-      "itemBuilder": {
-        "material": "GRAY_CONCRETE",
-        "display": "<red><bold>Requirements not met",
-        "lore": [
-          "<gray>Not enough points or planet bank balance"
+          "<gray>Leave without unlocking"
         ]
       }
     }
