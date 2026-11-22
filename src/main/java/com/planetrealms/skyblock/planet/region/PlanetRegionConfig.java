@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.region;
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -56,6 +57,8 @@ public record PlanetRegionConfig(
         boolean pointsRequired = false;
         boolean balanceRequired = false;
         for (final PlanetRegionRequirement entry : unlockRequirements) {
+            if (!(entry.requirement() instanceof RemotePlanetRequirement<?>))
+                throw new IllegalArgumentException("Unlock requirements must be planet requirements in " + id);
             switch (entry.requirement()) {
                 case RemotePlanetRegionUnlockPointsRequirement points -> {
                     if (pointsRequired || points.getAmount() < 0)
@@ -67,9 +70,9 @@ public record PlanetRegionConfig(
                         throw new IllegalArgumentException("Invalid bank balance requirement in " + id);
                     balanceRequired = true;
                 }
-                default -> throw new IllegalArgumentException(
-                        "Unsupported region unlock requirement in " + id
-                );
+                default -> {
+                    // Other planet requirements are non-spendable unlock conditions.
+                }
             }
         }
         dailyChallenges = List.copyOf(dailyChallenges);

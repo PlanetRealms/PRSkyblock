@@ -26,6 +26,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.RegionChallengeState;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
@@ -650,26 +651,29 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Persist an unlock and any costs as a single mutation. Admin force unlocks
-     * ignore adjacency and all costs, but never create unknown or duplicate regions.
+     * Check all configured unlock requirements and commit ownership plus any
+     * resource charges together. Admin force bypasses both checks and charges.
      */
-    public boolean unlockRegion(String id, int pointsCost, long bankCost, boolean force) {
+    public boolean unlockRegion(String id, boolean force) {
         final var regions = this.getPlanetConfig().regionsConfig();
-        if (!regions.getRegions().containsKey(id) || this.unlockedRegions.contains(id))
-            return false;
-        if (!force && (pointsCost < 0 || bankCost < 0
-                || !regions.canUnlock(this.unlockedRegions, id)
-                || this.regionUnlockPoints < pointsCost
-                || this.bankBalance < bankCost))
-            return false;
+        final PlanetRegionConfig region = regions.getRegions().get(id);
+        if (region == null || this.unlockedRegions.contains(id)) return false;
+
+        if (!force) {
+            if (!regions.canUnlock(this.unlockedRegions, id)
+                    || !PlanetRegionUnlockRequirements.areMet(region, RemotePlanetData.of(this)))
+                return false;
+            final var costs = PlanetRegionUnlockRequirements.costs(region);
+            if (this.regionUnlockPoints < costs.points() || this.bankBalance < costs.bank())
+                return false;
+
+            this.regionUnlockPoints -= costs.points();
+            this.bankBalance -= costs.bank();
+        }
 
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
         updated.add(id);
         this.unlockedRegions = Set.copyOf(updated);
-        if (!force) {
-            this.regionUnlockPoints -= pointsCost;
-            this.bankBalance -= bankCost;
-        }
         this.postRemoteChange();
         return true;
     }

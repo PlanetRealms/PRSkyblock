@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.region.gui.PlanetRegionConfirmUnlockGUI;
 import com.planetrealms.toolkit.entity.PacketItemDisplay;
 import com.planetrealms.toolkit.entity.PacketTextDisplay;
@@ -611,25 +612,23 @@ public final class PlanetBorderEffects implements Listener {
     private void refreshTexts() {
         if (this.regionBorders.isEmpty()) return;
 
-        final int points = this.planet.getPlanetData().getRegionUnlockPoints();
-        final long bankBalance = this.planet.getPlanetData().getBankBalance();
+        final RemotePlanetData data = RemotePlanetData.of(this.planet);
+        final int points = data.getRegionUnlockPoints();
+        final long bankBalance = data.getBankBalance();
         for (final var entry : this.regionBorders.entrySet()) {
             final PlanetRegionConfig region = entry.getValue().region;
+            final var costs = PlanetRegionUnlockRequirements.costs(region);
             final TagResolver[] resolvers = {
                     Placeholder.component("region", region.displayName()),
                     Placeholder.parsed("unlock_points", Integer.toString(points)),
-                    Placeholder.parsed("points_cost", Integer.toString(
-                            PlanetRegionUnlockRequirements.pointsCost(region))
-                    ),
+                    Placeholder.parsed("points_cost", Integer.toString(costs.points())),
                     Placeholder.parsed("bank_balance", Long.toString(bankBalance)),
-                    Placeholder.parsed("bank_cost", Long.toString(
-                            PlanetRegionUnlockRequirements.bankCost(region))
-                    )
+                    Placeholder.parsed("bank_cost", Long.toString(costs.bank()))
             };
 
             final RegionText text = new RegionText(
                     ColorUtils.color(
-                            PlanetRegionUnlockRequirements.canAfford(region, points, bankBalance)
+                            PlanetRegionUnlockRequirements.areMet(region, data)
                                     ? region.memberBorderHologramReadyText()
                                     : region.memberBorderHologramNoPointText(),
                             resolvers

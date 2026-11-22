@@ -8,6 +8,9 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.gui.ConfigChestGUI;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
+import com.planetrealms.skyblock.requirement.Requirement;
+import com.planetrealms.skyblock.requirement.RequirementUtils;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockService;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.region.PlanetRegionUnlockRequest;
@@ -81,23 +84,31 @@ public final class PlanetRegionConfirmUnlockGUI extends ConfigChestGUI {
 
         final boolean adjacent = config.canUnlock(data.getUnlockedRegions(), regionId);
         final boolean affordable = PlanetRegionUnlockRequirements.areMet(region, data);
-        final long bankCost = PlanetRegionUnlockRequirements.bankCost(region);
         final TagResolver[] tags = {
-                Placeholder.component("region", region.displayName()),
-                Placeholder.parsed("points_cost", Integer.toString(PlanetRegionUnlockRequirements.pointsCost(region))),
-                Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints())),
-                Placeholder.parsed("bank_cost", Long.toString(bankCost)),
-                Placeholder.parsed("bank_balance", Long.toString(data.getBankBalance()))
+                Placeholder.component("region", region.displayName())
         };
 
         final boolean ready = affordable && adjacent;
-        final String bankSuffix = bankCost > 0 ? "_bank" : "";
-        final String statusItem = (ready ? "status_ready" : "status_blocked") + bankSuffix;
-        final String confirmItem = (ready ? "confirm" : "confirm_blocked") + bankSuffix;
-        this.setButton(this.contentPane, statusItem, tags, event -> event.setCancelled(true));
+        this.setButton(this.contentPane, ready ? "status_ready" : "status_blocked", tags,
+                event -> event.setCancelled(true));
+
+        // The GUI chooses where to display each requirement through its
+        // requirement_1, requirement_2, ... item slots.
+        final var requirements = region.unlockRequirements().stream()
+                .map(entry -> (Requirement) entry.requirement())
+                .toList();
+        final TagResolver[] requirementTags = RequirementUtils.parseRequirementPlaceholders(
+                requirements, new RemotePlanetRequirementContext(data)
+        ).toArray(TagResolver[]::new);
+        for (int index = 0; index < requirements.size(); index++) {
+            final String item = "requirement_" + (index + 1);
+            if (!this.items.containsKey(item))
+                throw new IllegalStateException("Missing " + item + " in planet_region_confirm_unlock");
+            this.setButton(this.contentPane, item, requirementTags, event -> event.setCancelled(true));
+        }
         this.setButton(
                 this.contentPane,
-                confirmItem,
+                ready ? "confirm" : "confirm_blocked",
                 tags,
                 event -> {
                     event.setCancelled(true);

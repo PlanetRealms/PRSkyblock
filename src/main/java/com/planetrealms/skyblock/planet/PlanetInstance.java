@@ -17,7 +17,6 @@ import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
-import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdownNotification;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
@@ -554,13 +553,7 @@ public class PlanetInstance {
         if (!Bukkit.isPrimaryThread())
             throw new IllegalStateException("Region unlocks must run on the primary thread");
 
-        final PlanetData data = this.getPlanetData();
-        final var region = data.getPlanetConfig().regionsConfig().getRegions().get(regionId);
-        if (region == null) return false;
-
-        final int pointCost = force ? 0 : PlanetRegionUnlockRequirements.pointsCost(region);
-        final long bankCost = force ? 0 : PlanetRegionUnlockRequirements.bankCost(region);
-        if (!data.unlockRegion(regionId, pointCost, bankCost, force)) return false;
+        if (!this.getPlanetData().unlockRegion(regionId, force)) return false;
 
         this.setBorder();
         return true;
