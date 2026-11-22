@@ -12,6 +12,8 @@ import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.requirement.ActionRequirement;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 @PRJsonAdapter(PlanetRegionConfig.class)
+@NotNullByDefault
 public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetRegionConfig> {
 
     private static final Type STRING_LIST = new TypeToken<List<String>>() {}.getType();
@@ -30,6 +33,10 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
         final JsonObject object = json.getAsJsonObject();
         final String id = object.get("id").getAsString();
 
+        final JsonArray unlockRequirements = object.getAsJsonArray("unlockRequirements");
+        if (unlockRequirements == null)
+            throw new JsonParseException("Missing unlockRequirements in region " + id);
+
         final List<Long> columns = new ArrayList<>();
         for (final JsonElement element : object.getAsJsonArray("columns")) {
             final JsonArray pair = element.getAsJsonArray();
@@ -38,25 +45,19 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
             columns.add(PlanetBorder.key(pair.get(0).getAsInt(), pair.get(1).getAsInt()));
         }
 
-        final List<PlanetRegionRequirement> requirements = new ArrayList<>();
-        for (final JsonElement element : object.getAsJsonArray("requirements")) {
-            final JsonObject entry = element.getAsJsonObject();
-            requirements.add(new PlanetRegionRequirement(
-                    context.deserialize(entry.get("requirement"), ActionRequirement.class),
-                    entry.get("thresholdMessage").getAsString()
-            ));
-        }
-
         return new PlanetRegionConfig(
                 id,
                 MiniMessage.miniMessage().deserialize(object.get("displayName").getAsString()),
                 object.get("guiConfig").getAsString(),
                 PlanetRegionConfig.borderFromColumns(id, columns),
-                object.get("memberBorderHologramText").getAsString(),
+                object.get("memberBorderHologramReadyText").getAsString(),
+                object.get("memberBorderHologramNoPointText").getAsString(),
                 object.get("visitorBorderHologramText").getAsString(),
                 context.deserialize(object.get("unlocksRegions"), STRING_SET),
-                requirements,
-                context.deserialize(object.get("progressRequirements"), int[].class),
+                PlanetRegionConfigAdapter.parseRequirements(unlockRequirements, context),
+                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("requirements"), context),
+                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("dailyChallenges"), context),
+                PlanetRegionConfigAdapter.parseRequirements(object.getAsJsonArray("weeklyChallenges"), context),
                 context.deserialize(object.get("progressIntervals"), float[].class),
                 context.deserialize(object.get("actionsForInitiator"), STRING_LIST),
                 context.deserialize(object.get("actionsForMembers"), STRING_LIST),
@@ -64,5 +65,24 @@ public final class PlanetRegionConfigAdapter implements JsonDeserializer<PlanetR
                 context.deserialize(object.get("unlockedSpawners"), STRING_SET),
                 context.deserialize(object.get("unlockedGenerators"), STRING_SET)
         );
+    }
+
+    private static List<PlanetRegionRequirement> parseRequirements(
+            @Nullable JsonArray entries,
+            JsonDeserializationContext context
+    ) {
+        if (entries == null) return List.of();
+
+        final List<PlanetRegionRequirement> requirements = new ArrayList<>(entries.size());
+        for (final JsonElement element : entries) {
+            final JsonObject entry = element.getAsJsonObject();
+            requirements.add(new PlanetRegionRequirement(
+                    context.deserialize(entry.get("requirement"), ActionRequirement.class),
+                    entry.has("progressActions")
+                            ? context.deserialize(entry.get("progressActions"), STRING_LIST)
+                            : List.of()
+            ));
+        }
+        return requirements;
     }
 }

@@ -1,5 +1,5 @@
 {
-  "title": "<gold><bold>Planet Regions",
+  "title": "<gold><bold>Planet Territory Map",
   "pattern": [
     "111111111",
     "100000001",
@@ -18,25 +18,50 @@
     "region_unlocked": {
       "slot": 22,
       "itemBuilder": {
-        "material": "LIME_STAINED_GLASS_PANE",
-        "display": "<green><bold><region>",
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
         "lore": [
-          "<green>Unlocked",
-          "<gray>Region #<region_number>",
-          "<gray>Progress: <green><progress>%",
-          "<yellow>Click to view details"
+          "<yellow>Main requirements in progress",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Total progress: <yellow><progress>%",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view objectives"
         ]
       }
     },
-    "region_in_progress": {
-      "slot": 23,
+    "region_main_complete": {
+      "slot": 22,
       "itemBuilder": {
-        "material": "YELLOW_STAINED_GLASS_PANE",
-        "display": "<yellow><bold><region>",
+        "material": "CYAN_STAINED_GLASS_PANE",
+        "display": "<aqua><bold><region>",
         "lore": [
-          "<yellow>In progress",
-          "<gray>Requirements: <yellow><progress>%",
-          "<yellow>Click to view details"
+          "<green>Main requirements completed",
+          "<yellow>Daily/weekly challenges remaining",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Total progress: <yellow><progress>%",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view challenges"
+        ]
+      }
+    },
+    "region_complete": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>All requirements and challenges completed",
+          "<gray>Unlock point earned from this region",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Overall: <yellow><progress>%",
+          "<gray>Available unlock points: <aqua><unlock_points>",
+          "<yellow>Click to view objectives"
         ]
       }
     },
@@ -60,10 +85,9 @@
         "material": "EMERALD",
         "display": "<green><bold><region>",
         "lore": [
-          "<green>Ready to unlock!",
-          "<gray>All requirements completed",
-          "<gray>Progress: <green><progress>%",
-          "<yellow>Click to open unlock menu"
+          "<green>Adjacent territory — ready to expand",
+          "<gray>All unlock requirements are met",
+          "<yellow>Click to confirm expansion"
         ]
       }
     },
@@ -73,10 +97,43 @@
         "material": "RED_STAINED_GLASS_PANE",
         "display": "<red><bold><region>",
         "lore": [
-          "<red>Locked",
-          "<gray>Unlock an adjacent region first",
-          "<gray>Requirements: <yellow><progress>%",
-          "<yellow>Click to view details"
+          "<red>Not adjacent to owned territory",
+          "<gray>Unlock a neighboring region first",
+          "<yellow>Click for more information"
+        ]
+      }
+    },
+    "region_requirements_unmet": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Some unlock requirements are missing",
+          "<gray>Click to inspect every requirement",
+          "<yellow>Unlock this region when all are met"
+        ]
+      }
+    },
+    "current_region": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<aqua><bold>Current Region: <region>",
+        "lore": [
+          "<gray>You're standing in this region.",
+          "<yellow>Click to view its objectives"
+        ]
+      }
+    },
+    "current_region_unavailable": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "RECOVERY_COMPASS",
+        "display": "<gray><bold>Current Region",
+        "lore": [
+          "<gray>Visit your planet to use",
+          "<gray>this location shortcut."
         ]
       }
     }

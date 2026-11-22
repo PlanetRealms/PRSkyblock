@@ -5,10 +5,9 @@ import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
-import com.planetrealms.skyblock.planet.upgrade.gui.PlanetRegionUnlockGUI;
-import com.planetrealms.skyblock.requirement.Requirement;
-import com.planetrealms.skyblock.requirement.RequirementUtils;
-import com.planetrealms.skyblock.requirement.planet.PlanetInstanceRequirementContext;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.region.gui.PlanetRegionConfirmUnlockGUI;
 import com.planetrealms.toolkit.entity.PacketItemDisplay;
 import com.planetrealms.toolkit.entity.PacketTextDisplay;
 import com.planetrealms.toolkit.task.TaskContext;
@@ -52,7 +51,8 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Packet-only border panels shared between nearby viewers, plus per-viewer
- * region labels. Only members receive a Bukkit Interaction for opening the GUI.
+ * region labels. Members receive an Interaction even when costs are unmet,
+ * so clicking a blocked border can explain how to unlock it.
  * Collision is updated independently. Immutable render indexes and detached
  * panel construction are prepared asynchronously, while viewer bookkeeping,
  * packets, and real Bukkit Interaction entities remain on the main thread.
@@ -78,7 +78,7 @@ public final class PlanetBorderEffects implements Listener {
     private static final double MARKER_ENTER_RADIUS = 24.0;
     private static final double MARKER_EXIT_RADIUS = 28.0;
     private static final double MARKER_FRONT_OFFSET = 0.75;
-    private static final float MARKER_TEXT_SCALE = 1.45f;
+    private static final float MARKER_TEXT_SCALE = 1.25f;
     private static final Color MARKER_TEXT_BACKGROUND = Color.fromARGB(218, 12, 16, 25);
     private static final double MARKER_INTERACTION_Y = 0.6;
     private static final double MARKER_TEXT_Y = 1.1;
@@ -223,6 +223,8 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         this.tickCount += UPDATE_TICKS;
+        // Updating hologram text once a second is sufficient; refreshTexts()
+        // already skips packet updates when the rendered text is unchanged.
         if (this.tickCount % TEXT_UPDATE_TICKS == 0)
             this.refreshTexts();
         this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty()
@@ -610,24 +612,28 @@ public final class PlanetBorderEffects implements Listener {
     private void refreshTexts() {
         if (this.regionBorders.isEmpty()) return;
 
-        final var context = new PlanetInstanceRequirementContext(this.planet);
+        final RemotePlanetData data = RemotePlanetData.of(this.planet);
+        final int points = data.getRegionUnlockPoints();
+        final long bankBalance = data.getBankBalance();
         for (final var entry : this.regionBorders.entrySet()) {
             final PlanetRegionConfig region = entry.getValue().region;
-            final List<Requirement> requirements = region.requirements().stream()
-                    .map(r -> (Requirement) r.requirement())
-                    .toList();
-
-            final TagResolver[] parsed = RequirementUtils.parseRequirementPlaceholders(requirements, context)
-                    .toArray(TagResolver[]::new);
-            final TagResolver[] resolvers = java.util.Arrays.copyOf(parsed, parsed.length + 1);
-            resolvers[parsed.length] = Placeholder.component("region", region.displayName());
+            final var costs = PlanetRegionUnlockRequirements.costs(region);
+            final TagResolver[] resolvers = {
+                    Placeholder.component("region", region.displayName()),
+                    Placeholder.parsed("unlock_points", Integer.toString(points)),
+                    Placeholder.parsed("points_cost", Integer.toString(costs.points())),
+                    Placeholder.parsed("bank_balance", Long.toString(bankBalance)),
+                    Placeholder.parsed("bank_cost", Long.toString(costs.bank()))
+            };
 
             final RegionText text = new RegionText(
-                    ColorUtils.color(region.memberBorderHologramText(), resolvers),
                     ColorUtils.color(
-                            region.visitorBorderHologramText(),
-                            Placeholder.component("region", region.displayName())
-                    )
+                            PlanetRegionUnlockRequirements.areMet(region, data)
+                                    ? region.memberBorderHologramReadyText()
+                                    : region.memberBorderHologramNoPointText(),
+                            resolvers
+                    ),
+                    ColorUtils.color(region.visitorBorderHologramText(), resolvers)
             );
             if (text.equals(this.regionTexts.put(entry.getKey(), text))) continue;
 
@@ -670,8 +676,11 @@ public final class PlanetBorderEffects implements Listener {
                 continue;
             }
 
+            // A blocked member border should still be clickable: the confirm
+            // screen explains missing costs and disables its unlock button.
+            final boolean actionable = member;
             RegionMarker marker = current;
-            if (marker != null && marker.member != member) {
+            if (marker != null && (marker.member != member || marker.actionable != actionable)) {
                 this.removeMarker(viewer, id);
                 marker = null;
             }
@@ -680,8 +689,17 @@ public final class PlanetBorderEffects implements Listener {
             final Location textLocation = base.clone().add(0, MARKER_TEXT_Y, 0);
             if (marker == null) {
                 try {
-                    viewer.markers.put(id, this.spawnMarker(player, this.regionTexts.get(id),
-                            textLocation, base, member));
+                    viewer.markers.put(
+                            id,
+                            this.spawnMarker(
+                                    player,
+                                    this.regionTexts.get(id),
+                                    textLocation,
+                                    base,
+                                    member,
+                                    actionable
+                            )
+                    );
                 } catch (RuntimeException exception) {
                     this.logPacketFailure(exception);
                 }
@@ -702,8 +720,14 @@ public final class PlanetBorderEffects implements Listener {
         }
     }
 
-    private RegionMarker spawnMarker(Player player, RegionText texts, Location textLocation,
-                                     Location interactionLocation, boolean member) {
+    private RegionMarker spawnMarker(
+            Player player,
+            RegionText texts,
+            Location textLocation,
+            Location interactionLocation,
+            boolean member,
+            boolean actionable
+    ) {
         final PacketTextDisplay text = new PacketTextDisplay(
                 textLocation,
                 texts.forMember(member),
@@ -713,7 +737,7 @@ public final class PlanetBorderEffects implements Listener {
         Interaction interaction = null;
         try {
             text.show(player);
-            if (member) {
+            if (actionable) {
                 interaction = player.getWorld().spawn(interactionLocation, Interaction.class, entity -> {
                     entity.setPersistent(false);
                     entity.setVisibleByDefault(false);
@@ -723,7 +747,7 @@ public final class PlanetBorderEffects implements Listener {
                 });
                 player.showEntity(INSTANCE, interaction);
             }
-            return new RegionMarker(text, interaction, member);
+            return new RegionMarker(text, interaction, member, actionable);
         } catch (RuntimeException exception) {
             if (interaction != null) 
                 interaction.remove();
@@ -795,10 +819,18 @@ public final class PlanetBorderEffects implements Listener {
                 this.removeMarker(viewer, entry.getKey());
                 return;
             }
+            final PlanetRegionConfig region = data.getPlanetConfig()
+                    .regionsConfig().getRegions().get(entry.getKey());
+            if (region == null
+                    || !data.getPlanetConfig().regionsConfig().canUnlock(
+                            data.getUnlockedRegions(),
+                            entry.getKey()
+                    ))
+                return;
             if (interaction.getLocation().distanceSquared(player.getLocation()) > 36) return;
             final var prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
             if (prPlayer != null)
-                new PlanetRegionUnlockGUI(prPlayer, this.planet.getPlanetId(), entry.getKey()).show(player);
+                new PlanetRegionConfirmUnlockGUI(prPlayer, this.planet.getPlanetId(), entry.getKey()).show(player);
             return;
         }
     }
@@ -901,6 +933,11 @@ public final class PlanetBorderEffects implements Listener {
         private long seenAt = Long.MIN_VALUE;
     }
 
-    private record RegionMarker(PacketTextDisplay text, @Nullable Interaction interaction, boolean member) {
+    private record RegionMarker(
+            PacketTextDisplay text,
+            @Nullable Interaction interaction,
+            boolean member,
+            boolean actionable
+    ) {
     }
 }

@@ -9,7 +9,6 @@ import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayDeque;
@@ -30,17 +29,19 @@ public final class PlanetRegionsConfig {
     private final String netherRegion;
     private final Map<String, PlanetRegionConfig> regions;
     private final Map<String, Map<String, List<BorderContact>>> borderContacts;
+    private final Map<String, RegionCenter> regionCenters;
     
     @Unmodifiable
-    private final @UnknownNullability Map<Material, String> unlockedMaterials;
+    private final Map<Material, String> unlockedMaterials;
     @Unmodifiable
-    private final @UnknownNullability Map<PlanetSpawnerType, String> unlockedSpawners;
+    private final Map<PlanetSpawnerType, String> unlockedSpawners;
 
     public PlanetRegionsConfig(String startingRegion, String netherRegion, Map<String, PlanetRegionConfig> regions) {
         this.startingRegion = startingRegion;
         this.netherRegion = netherRegion;
         this.regions = Map.copyOf(regions);
         this.borderContacts = this.validate();
+        this.regionCenters = computeRegionCenters(this.regions);
 
         this.unlockedMaterials = this.regions.values().stream()
                 .flatMap(region -> region.unlockedMaterials().stream()
@@ -127,6 +128,41 @@ public final class PlanetRegionsConfig {
                 result.add(new BorderContact(x + 0.5, z, 0, 1));
         }
         return result;
+    }
+
+    /**
+     * Resolve the configured region containing a world column. Regions cannot
+     * overlap, and their immutable bitset borders make the lookup inexpensive.
+     * This intentionally does not check ownership; callers choose what to show.
+     */
+    public @Nullable PlanetRegionConfig regionAt(int blockX, int blockZ) {
+        for (final PlanetRegionConfig region : this.regions.values()) {
+            if (region.border().contains(blockX, blockZ))
+                return region;
+        }
+        return null;
+    }
+
+    public record RegionCenter(double x, double z) {
+    }
+
+    /**
+     * Compute centroids once when the planet template loads. The territory
+     * inventory can then redraw without walking every region column.
+     */
+    private static Map<String, RegionCenter> computeRegionCenters(Map<String, PlanetRegionConfig> regions) {
+        final Map<String, RegionCenter> centers = new HashMap<>();
+        for (final PlanetRegionConfig region : regions.values()) {
+            long sumX = 0, sumZ = 0;
+            int count = 0;
+            for (final long column : region.border().getCells()) {
+                sumX += PlanetBorder.x(column);
+                sumZ += PlanetBorder.z(column);
+                count++;
+            }
+            centers.put(region.id(), new RegionCenter((double) sumX / count, (double) sumZ / count));
+        }
+        return Map.copyOf(centers);
     }
 
     public List<BorderContact> getBorderContacts(String from, String to) {

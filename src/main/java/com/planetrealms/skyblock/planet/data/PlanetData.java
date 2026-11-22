@@ -23,6 +23,11 @@ import com.planetrealms.skyblock.planet.points.PlanetPoints;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsContext;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
+import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
+import com.planetrealms.skyblock.planet.region.RegionChallengeState;
+import com.planetrealms.skyblock.planet.region.PlanetRegionUnlockRequirements;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettings;
@@ -52,10 +57,9 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * This class stores persistent planet state in the database, including members, resources, upgrades,
  * and settings. It serves as the primary data holder.
  *
- * <p><strong>Remote Synchronization:</strong> Fields exposed via {@link RemotePlanetData} need to be immutable
- * in getters (returning unmodifiable copies via {@code Map.copyOf()} or {@code Set.copyOf()}) to prevent
- * external modifications. Setter methods (manual, no Lombok) trigger {@link #postRemoteChange()} to broadcast
- * updates via {@link PlanetDataUpdateNotification} across servers.</p>
+ * <p><strong>Remote Synchronization:</strong> {@link RemotePlanetData} copies mutable collections when a
+ * stable snapshot is needed. Changes to remote fields call {@link #postRemoteChange()} to broadcast updates
+ * via {@link PlanetDataUpdateNotification} across servers.</p>
  *
  * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., ore generators)
  * can be accessed directly using Lombok setters, as they are local to the server hosting the planet instance.</p>
@@ -104,6 +108,11 @@ public class PlanetData implements PlanetUpgradeView {
     @Unmodifiable
     @UnknownNullability
     private Set<String> unlockedRegions;
+    @Getter
+    private int regionUnlockPoints;
+    private Set<String> rewardedRegions = new HashSet<>();
+    private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
+
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
     @Getter
@@ -378,9 +387,9 @@ public class PlanetData implements PlanetUpgradeView {
         this.postRemoteChange();
     }
 
-    @Unmodifiable
+    @UnmodifiableView
     public Map<Integer, SeasonalPlanetData> getSeasonalData() {
-        return Map.copyOf(seasonalData);
+        return Collections.unmodifiableMap(this.seasonalData);
     }
 
     public <T extends PlanetPointsContext> void addPoints(PlanetPointsSourceType source, T context) {
@@ -491,8 +500,10 @@ public class PlanetData implements PlanetUpgradeView {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.purchasedPointsToday = 0;
 
-        if (this.templateName != null)
+        if (this.templateName != null) {
             this.upgrades.setTemplateName(this.templateName);
+            this.unlockedRegions = Set.copyOf(this.unlockedRegions);
+        }
     }
 
     /*
@@ -516,16 +527,7 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     /**
-     * Return the actual persisted unlocked-region state.
-     * <p>
-     * PlanetUpgradeView's default implementation is only for config-only
-     * views and always returns the starting region. Without this override,
-     * callers such as region commands, GUI snapshots, remote synchronization
-     * and locked-region markers all see stale starting-region-only data.
-     * <p>
-     * The field is replaced with an immutable snapshot on each mutation.
-     * Defensive copying also protects against mutable collections restored
-     * by persistence.
+     * Returns an immutable snapshot of the planet's unlocked regions.
      */
     @Override
     @Unmodifiable
@@ -538,14 +540,133 @@ public class PlanetData implements PlanetUpgradeView {
         return this.getPlanetConfig().regionsConfig().border(this.unlockedRegions);
     }
 
+    @UnmodifiableView
+    public Set<String> getRewardedRegions() {
+        return Collections.unmodifiableSet(this.rewardedRegions);
+    }
+
+    @UnmodifiableView
+    public Map<String, RegionChallengeState> getRegionChallenges() {
+        return Collections.unmodifiableMap(this.regionChallenges);
+    }
+
     /**
-     * The only mutation path for region ownership. Directed unlock links are
-     * enforced even for administrative unlocksRegions; requirements are checked by
-     * the caller unless explicitly bypassed.
+     * Refresh progression in three phases: sample cumulative baselines, complete
+     * calendar challenges, then award region points. Snapshot data is rebuilt
+     * between phases, not after every individual map write.
+     *
+     * Call on the primary thread; region unlocks use the same thread.
      */
-    public boolean unlockRegion(String id) {
-        if (!this.getPlanetConfig().regionsConfig().canUnlock(this.unlockedRegions, id))
-            return false;
+    public void refreshRegionProgress() {
+        final var config = this.getPlanetConfig().regionsConfig();
+        final List<PlanetRegionConfig> pending = new ArrayList<>();
+        for (final String regionId : this.unlockedRegions) {
+            if (this.rewardedRegions.contains(regionId)) continue;
+            final PlanetRegionConfig region = config.getRegions().get(regionId);
+            if (region != null) pending.add(region);
+        }
+        if (pending.isEmpty()) return;
+
+        RemotePlanetData snapshot = RemotePlanetData.of(this);
+        RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(snapshot);
+
+        final boolean baselinesChanged = this.observeChallengeBaselines(pending, context);
+        if (baselinesChanged) {
+            snapshot = RemotePlanetData.of(this);
+            context = new RemotePlanetRequirementContext(snapshot);
+        }
+
+        final boolean completionsChanged = this.completeCalendarChallenges(pending, snapshot, context);
+        if (completionsChanged) snapshot = RemotePlanetData.of(this);
+
+        boolean rewardsChanged = false;
+        for (final PlanetRegionConfig region : pending) {
+            if (!PlanetRegionProgress.isComplete(region, snapshot)) continue;
+
+            this.rewardedRegions.add(region.id());
+            this.regionUnlockPoints++;
+            rewardsChanged = true;
+            // A later region may use unlock points as a requirement.
+            snapshot = RemotePlanetData.of(this);
+        }
+
+        if (baselinesChanged || completionsChanged || rewardsChanged)
+            this.postRemoteChange();
+    }
+
+    /**
+     * Observe lifetime stats before evaluating requirements. A new UTC window
+     * starts from the last observed value, preserving the first action after
+     * rollover even if its stat update was already applied.
+     */
+    private boolean observeChallengeBaselines(
+            List<PlanetRegionConfig> regions, RemotePlanetRequirementContext context
+    ) {
+        boolean changed = false;
+        for (final PlanetRegionConfig region : regions) {
+            for (final var entry : PlanetRegionProgress.entries(region)) {
+                if (!PlanetRegionProgress.isIncremental(entry)) continue;
+
+                final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
+                final long period = PlanetRegionProgress.currentPeriod(entry.period());
+                final double current = PlanetRegionProgress.currentValue(entry, context);
+                final RegionChallengeState previous = this.regionChallenges.getOrDefault(
+                        key, new RegionChallengeState()
+                );
+                final RegionChallengeState observed = previous.observe(period, current);
+                if (observed == previous) continue;
+
+                this.regionChallenges.put(key, observed);
+                if (previous.getBaselinePeriod() != observed.getBaselinePeriod())
+                    changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** Save once-per-period completion flags without rebuilding the snapshot on each write. */
+    private boolean completeCalendarChallenges(
+            List<PlanetRegionConfig> regions,
+            RemotePlanetData snapshot,
+            RemotePlanetRequirementContext context
+    ) {
+        boolean changed = false;
+        for (final PlanetRegionConfig region : regions) {
+            for (final var entry : PlanetRegionProgress.entries(region)) {
+                if (entry.period() == PlanetRegionProgress.Period.ONCE) continue;
+
+                final String key = PlanetRegionProgress.challengeKey(region.id(), entry);
+                final long period = PlanetRegionProgress.currentPeriod(entry.period());
+                final RegionChallengeState previous = this.regionChallenges.getOrDefault(
+                        key, new RegionChallengeState()
+                );
+                if (previous.isCompletedIn(period)) continue;
+                if (!PlanetRegionProgress.isMet(region.id(), entry, snapshot, context)) continue;
+
+                this.regionChallenges.put(key, previous.complete(period));
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Check all configured unlock requirements and commit ownership plus any
+     * resource charges together. Admin force bypasses both checks and charges.
+     */
+    public boolean unlockRegion(String id, boolean force) {
+        final var regions = this.getPlanetConfig().regionsConfig();
+        final PlanetRegionConfig region = regions.getRegions().get(id);
+        if (region == null || this.unlockedRegions.contains(id)) return false;
+
+        if (!force) {
+            if (!regions.canUnlock(this.unlockedRegions, id)
+                    || !PlanetRegionUnlockRequirements.areMet(region, RemotePlanetData.of(this)))
+                return false;
+            final var costs = PlanetRegionUnlockRequirements.costs(region);
+            this.regionUnlockPoints -= costs.points();
+            this.bankBalance -= costs.bank();
+        }
 
         final Set<String> updated = new HashSet<>(this.unlockedRegions);
         updated.add(id);

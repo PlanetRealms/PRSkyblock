@@ -22,7 +22,6 @@ import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdo
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
-import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -267,7 +266,7 @@ public class PlanetInstance {
         // Identical immutable geometry needs neither a collision swap nor a
         // renderer refresh (the region template cache reuses the same object).
         if (Objects.equals(this.border, updated)) return;
-        
+
         this.border = updated;
         if (this.borderEffects != null)
             this.borderEffects.refreshBorder();
@@ -303,6 +302,14 @@ public class PlanetInstance {
 
     public void onLoad() {
         final PlanetData planetData = this.getPlanetData();
+        if (Bukkit.isPrimaryThread()) {
+            planetData.refreshRegionProgress();
+        } else {
+            this.planetScheduler.schedule(
+                    "refresh_region_progress",
+                    Tasks.sync(INSTANCE, _ -> planetData.refreshRegionProgress())
+            );
+        }
 
         planetData.getSpawners().forEach(this::activateSpawner);
         planetData.getCrops().forEach(this::activateCrop);
@@ -539,28 +546,15 @@ public class PlanetInstance {
     }
 
     /**
-     * Unlock a physically adjacent region allowed by the progression graph.
-     * The caller must be on the primary thread so data, collision geometry,
-     * and visible panels are refreshed together.
+     * Unlock a region on the primary thread. Admin force unlocks skip adjacency
+     * and all entry costs; regular unlocks are validated by PlanetData.
      */
-    public boolean unlockRegion(String regionId, boolean bypassRequirements) {
+    public boolean unlockRegion(String regionId, boolean force) {
         if (!Bukkit.isPrimaryThread())
-            throw new IllegalStateException("Region unlocksRegions must run on the primary thread");
+            throw new IllegalStateException("Region unlocks must run on the primary thread");
 
-        final PlanetData data = this.getPlanetData();
-        final var config = data.getPlanetConfig().regionsConfig();
-        if (!config.canUnlock(data.getUnlockedRegions(), regionId))
-            return false;
+        if (!this.getPlanetData().unlockRegion(regionId, force)) return false;
 
-        if (!bypassRequirements) {
-            final var requirementContext = new RemotePlanetRequirementContext(RemotePlanetData.of(data));
-            for (final var requirement : config.getRegions().get(regionId).requirements()) {
-                if (!requirement.requirement().isMet(requirementContext))
-                    return false;
-            }
-        }
-
-        if (!data.unlockRegion(regionId)) return false;
         this.setBorder();
         return true;
     }

@@ -21,7 +21,8 @@
         "material": "LIME_DYE",
         "display": "<green><requirement>",
         "lore": [
-          "<gray>Progress: <yellow><requirement_progress>%",
+          "<gray>Type: <aqua><requirement_period>",
+          "<gray>Progress: <yellow><requirement_progress_text>",
           "<green>Completed"
         ]
       }
@@ -32,7 +33,8 @@
         "material": "RED_DYE",
         "display": "<red><requirement>",
         "lore": [
-          "<gray>Progress: <yellow><requirement_progress>%",
+          "<gray>Type: <aqua><requirement_period>",
+          "<gray>Progress: <yellow><requirement_progress_text>",
           "<red>Not completed"
         ]
       }
@@ -51,24 +53,14 @@
         "display": "<yellow>Next page"
       }
     },
-    "unlock_available": {
-      "slot": 49,
-      "itemBuilder": {
-        "material": "EMERALD",
-        "display": "<green><bold>Unlock region",
-        "lore": [
-          "<gray>Complete all requirements to unlock.",
-          "<yellow>Click to unlock!"
-        ]
-      }
-    },
     "unlock_locked": {
       "slot": 49,
       "itemBuilder": {
         "material": "BARRIER",
-        "display": "<red>Region locked",
+        "display": "<red>Cannot unlock border",
         "lore": [
-          "<gray>Unlock a connected region first."
+          "<gray>Connect this border and earn an unlock point",
+          "<gray>Available points: <aqua><unlock_points>"
         ]
       }
     },
@@ -76,32 +68,58 @@
       "slot": 49,
       "itemBuilder": {
         "material": "LIME_CONCRETE",
-        "display": "<green>Region unlocked",
+        "display": "<green><bold>Unlock point earned",
         "lore": [
-          "<gray>This region has been unlocked."
+          "<green>All requirements completed",
+          "<gray>This region already awarded its unlock point",
+          "<gray>Available points: <aqua><unlock_points>"
         ]
       }
     },
     "status_unlocked": {
       "slot": 4,
       "itemBuilder": {
-        "material": "LIME_STAINED_GLASS_PANE",
-        "display": "<green><bold><region>",
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
         "lore": [
-          "<green>This region has been unlocked."
+          "<yellow>Main requirements in progress",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Progress including challenges: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
         ]
       }
     },
-    "status_in_progress": {
+    "status_main_complete": {
       "slot": 4,
       "itemBuilder": {
-        "material": "NETHER_STAR",
-        "display": "<gold><bold><region>",
+        "material": "CYAN_STAINED_GLASS_PANE",
+        "display": "<aqua><bold><region>",
         "lore": [
-          "<gray>Complete the objectives and",
-          "<gray>fund the required bank balance.",
-          "",
-          "<gray>Overall progress: <yellow><progress>%"
+          "<green>Main requirements completed",
+          "<yellow>Daily/weekly challenges remaining",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Progress including challenges: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_complete": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>All requirements and challenges completed",
+          "<gray>Unlock point earned from this region",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Overall: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
         ]
       }
     },
@@ -111,7 +129,8 @@
         "material": "RED_STAINED_GLASS_PANE",
         "display": "<red><bold><region>",
         "lore": [
-          "<gray>Unlock a connected region first."
+          "<red>Not adjacent to unlocked territory",
+          "<gray>Expand to a connecting border first"
         ]
       }
     },
@@ -123,7 +142,8 @@
         "lore": [
           "<requirement>",
           "",
-          "<gray>Progress: <yellow><requirement_progress>%",
+          "<gray>Type: <aqua><requirement_period>",
+          "<gray>Progress: <yellow><requirement_progress_text>",
           "<requirement_status>"
         ]
       }
@@ -136,7 +156,8 @@
         "lore": [
           "<requirement>",
           "",
-          "<gray>Progress: <yellow><requirement_progress>%",
+          "<gray>Type: <aqua><requirement_period>",
+          "<gray>Progress: <yellow><requirement_progress_text>",
           "<requirement_status>"
         ]
       }
@@ -150,8 +171,43 @@
           "<gray>Available: <gold>$<requirement_current>",
           "<gray>Required: <yellow>$<requirement_target>",
           "",
-          "<gray>Funding progress: <yellow><requirement_progress>%",
+          "<gray>Funding progress: <yellow><requirement_progress_text>",
           "<requirement_status>"
+        ]
+      }
+    },
+    "unlock_progress": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<yellow><bold>Region progression",
+        "lore": [
+          "<gray>Complete the requirements above",
+          "<gray>to earn <aqua>1 region unlock point",
+          "<gray>Progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "status_available": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "NETHER_STAR",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Adjacent locked border",
+          "<gray>Spend 1 point to unlock",
+          "<gray>Available: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "back_to_map": {
+      "slot": 47,
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<aqua><bold>Territory Map",
+        "lore": [
+          "<gray>Choose where to expand next.",
+          "<yellow>Click to return to the map"
         ]
       }
     }

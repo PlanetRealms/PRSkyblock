@@ -6,12 +6,15 @@ import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.requirement.defaults.impl.ConstantRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillSubTypePointsRequirement;
 import com.planetrealms.skyblock.requirement.player.impl.PlayerEconomyRequirement;
 import com.planetrealms.skyblock.requirement.player.impl.PlayerPermissionRequirement;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -20,6 +23,7 @@ import java.util.Map;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRJsonAdapter(value = Requirement.class, hierarchy = true)
+@NotNullByDefault
 public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonDeserializer<Requirement<?>> {
 
     @Override
@@ -59,7 +63,10 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             jsonObject.addProperty("status", playerPermissionRequirement.isStatus());
         } else if (src instanceof RemotePlanetBankBalanceRequirement bankBalanceRequirement) {
             jsonObject.addProperty("type", "PLANET_BANK_BALANCE");
-            jsonObject.addProperty("amount", bankBalanceRequirement.getBalance());
+            jsonObject.addProperty("balance", bankBalanceRequirement.getBalance());
+        } else if (src instanceof RemotePlanetRegionUnlockPointsRequirement unlockPoints) {
+            jsonObject.addProperty("type", "REGION_UNLOCK_POINTS");
+            jsonObject.addProperty("amount", unlockPoints.getAmount());
         } else {
             throw new JsonParseException("Unknown Requirement type: " + src.getClass().getName());
         }
@@ -68,7 +75,7 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
     }
 
     @Override
-    public Requirement<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public @Nullable Requirement<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
         if (jsonObject.has("template")) {
             final String templateToUse = jsonObject.get("template").getAsString();
@@ -121,6 +128,15 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             case "PLANET_BANK_BALANCE" -> {
                 final long balance = jsonObject.get("balance").getAsLong();
                 yield new RemotePlanetBankBalanceRequirement(metDescription, notMetDescription, notMetActions, balance);
+            }
+            case "REGION_UNLOCK_POINTS" -> {
+                final int amount = jsonObject.get("amount").getAsInt();
+                yield new RemotePlanetRegionUnlockPointsRequirement(
+                        metDescription,
+                        notMetDescription,
+                        notMetActions,
+                        amount
+                );
             }
             case "PLAYER_ECONOMY" -> {
                 final PREconomyType economyType = PREconomyType.valueOf(jsonObject.get("economyType").getAsString().toUpperCase());

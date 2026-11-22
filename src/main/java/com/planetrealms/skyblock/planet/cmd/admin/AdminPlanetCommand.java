@@ -7,7 +7,7 @@ import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.planet.cmd.admin.sub.*;
 import com.planetrealms.skyblock.planet.cmd.arg.LockablePlanetRegionArgument;
-import com.planetrealms.skyblock.planet.cmd.arg.UnlockablePlanetRegionArgument;
+import com.planetrealms.skyblock.planet.cmd.arg.LockedPlanetRegionArgument;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionLockStatus;
 import com.planetrealms.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -25,9 +25,12 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
@@ -35,6 +38,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  * Administrative planet operations; region editing lives in PRRegionTool.
  */
 @PRCommand
+@NotNullByDefault
 public final class AdminPlanetCommand extends PaperUsageCommandTree {
     public AdminPlanetCommand() {
         super("adminplanet");
@@ -68,7 +72,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("unlock"),
-                        new UnlockablePlanetRegionArgument()
+                        new LockedPlanetRegionArgument()
                                 .executesPlayer((player, args) -> {
                                     this.unlockRegion(player, args.getUnchecked(0), true);
                                 })
@@ -76,8 +80,8 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("region"),
                         new LiteralArgument("unlock"),
-                        new UnlockablePlanetRegionArgument(),
-                        new BooleanArgument("bypassRequirements")
+                        new LockedPlanetRegionArgument(),
+                        new BooleanArgument("force")
                                 .executesPlayer((player, args) -> {
                                     this.unlockRegion(player, args.getUnchecked(0), args.getUnchecked(1));
                                 })
@@ -109,9 +113,9 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
     }
 
     private void unlockRegion(
-            @NotNull Player player,
-            @NotNull String regionId,
-            boolean bypassRequirements
+            Player player,
+            String regionId,
+            boolean force
     ) {
         final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
@@ -119,14 +123,15 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
             return;
         }
 
-        final boolean unlocked = instance.unlockRegion(regionId, bypassRequirements);
-        player.sendMessage(ColorUtils.color(unlocked
-                ? "<green>Unlocked region: <white>" + regionId
-                : "<red>Region is locked, already unlocked, or requirements are not met: <white>" + regionId
+        final boolean unlocked = instance.unlockRegion(regionId, force);
+        player.sendMessage(ColorUtils.color(
+                unlocked
+                        ? "<green>Unlocked region: <white>" + regionId
+                        : "<red>Could not unlock region (already unlocked, unknown, or requirements unmet): <white>" + regionId
         ));
     }
 
-    private void lockRegion(@NotNull Player player, @NotNull String regionId) {
+    private void lockRegion(Player player, String regionId) {
         final var instance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (instance == null) {
             player.sendMessage(ColorUtils.color("<red>Enter a loaded planet world first."));
@@ -141,14 +146,14 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                             + "<red> (unknown, not unlocked, or the starting region)."));
             return;
         }
-        final var revoked = new java.util.TreeSet<>(before);
+        final var revoked = new TreeSet<>(before);
         revoked.removeAll(instance.getPlanetData().getUnlockedRegions());
         player.sendMessage(ColorUtils.color("<green>Revoked regions: <white>"
                 + String.join(", ", revoked)
                 + "<gray>. These can be unlocked again normally."));
     }
 
-    private void regionInfo(@NotNull Player sender, String playerName) {
+    private void regionInfo(Player sender, @Nullable String playerName) {
         if (playerName == null) {
             final var instance = INSTANCE.getPlanetManager()
                     .getInstanceFromWorld(sender.getWorld().getName());
@@ -184,7 +189,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private void sendRegionInfo(@NotNull Player sender, @NotNull RemotePlanetData planet) {
+    private void sendRegionInfo(Player sender, RemotePlanetData planet) {
         final var config = planet.getPlanetConfig().regionsConfig();
         final Set<String> unlocked = planet.getUnlockedRegions();
 
@@ -196,17 +201,19 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
 
         config.getRegions().values().stream()
                 .sorted(Comparator.comparing(PlanetRegionConfig::id))
-                .forEach(region -> {
-                    final PlanetRegionLockStatus status = unlocked.contains(region.id())
-                            ? PlanetRegionLockStatus.UNLOCKED
-                            : config.canUnlock(unlocked, region.id())
-                                    ? PlanetRegionLockStatus.IN_PROGRESS
-                                    : PlanetRegionLockStatus.LOCKED;
-                    groups.get(status).add(region);
-                });
+                .forEach(
+                        region -> {
+                            final PlanetRegionLockStatus status = unlocked.contains(region.id())
+                                    ? PlanetRegionLockStatus.UNLOCKED
+                                    : config.canUnlock(unlocked, region.id())
+                                            ? PlanetRegionLockStatus.AVAILABLE
+                                            : PlanetRegionLockStatus.LOCKED;
+                            groups.get(status).add(region);
+                        }
+                );
 
         final int total = config.getRegions().size();
-        final int available = groups.get(PlanetRegionLockStatus.IN_PROGRESS).size();
+        final int available = groups.get(PlanetRegionLockStatus.AVAILABLE).size();
         final int locked = groups.get(PlanetRegionLockStatus.LOCKED).size();
 
         final var message = Component.text()
@@ -220,8 +227,10 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 .append(Component.newline())
                 .append(ColorUtils.color(
                         "<gray>Progress: <green>" + unlocked.size() + "<gray>/" + total
-                                + " unlocked <dark_gray>• <yellow>" + available
-                                + " available <dark_gray>• <red>" + locked + " locked"));
+                                + " unlocked <dark_gray>• <aqua>" + planet.getRegionUnlockPoints()
+                                + " points <dark_gray>• <yellow>" + available
+                                + " available <dark_gray>• <red>" + locked + " locked"
+                ));
 
         for (final PlanetRegionLockStatus status : PlanetRegionLockStatus.values()) {
             final List<PlanetRegionConfig> regions = groups.get(status);
@@ -229,7 +238,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
 
             final String heading = switch (status) {
                 case UNLOCKED -> "<green><bold>✔ Unlocked";
-                case IN_PROGRESS -> "<yellow><bold>◆ Available";
+                case AVAILABLE -> "<yellow><bold>◆ Available";
                 case LOCKED -> "<red><bold>✖ Locked";
             };
             message.append(Component.newline())
@@ -242,7 +251,7 @@ public final class AdminPlanetCommand extends PaperUsageCommandTree {
                 final String unlocks = region.unlocksRegions().isEmpty()
                         ? "None"
                         : region.unlocksRegions().stream().sorted()
-                                .collect(java.util.stream.Collectors.joining(", "));
+                                .collect(Collectors.joining(", "));
 
                 message.append(Component.newline())
                         .append(ColorUtils.color(

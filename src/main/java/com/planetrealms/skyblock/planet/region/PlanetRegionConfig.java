@@ -1,6 +1,9 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -13,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One immutable region, its outgoing progression links and unlock requirements.
+ * One immutable region, its outgoing progression links and completion requirements.
  */
 @NotNullByDefault
 public record PlanetRegionConfig(
@@ -21,11 +24,14 @@ public record PlanetRegionConfig(
         Component displayName,
         String guiConfig,
         PlanetBorder border,
-        String memberBorderHologramText,
+        String memberBorderHologramReadyText,
+        String memberBorderHologramNoPointText,
         String visitorBorderHologramText,
         @Unmodifiable Set<String> unlocksRegions,
+        @Unmodifiable List<PlanetRegionRequirement> unlockRequirements,
         @Unmodifiable List<PlanetRegionRequirement> requirements,
-        int[] progressRequirements,
+        @Unmodifiable List<PlanetRegionRequirement> dailyChallenges,
+        @Unmodifiable List<PlanetRegionRequirement> weeklyChallenges,
         float[] progressIntervals,
         @Unmodifiable List<String> actionsForInitiator,
         @Unmodifiable List<String> actionsForMembers,
@@ -45,24 +51,44 @@ public record PlanetRegionConfig(
             throw new IllegalArgumentException("Empty region: " + id);
 
         unlocksRegions = Set.copyOf(unlocksRegions);
+        unlockRequirements = List.copyOf(unlockRequirements);
         requirements = List.copyOf(requirements);
+
+        boolean pointsRequired = false;
+        boolean balanceRequired = false;
+        for (final PlanetRegionRequirement entry : unlockRequirements) {
+            if (!(entry.requirement() instanceof RemotePlanetRequirement<?>))
+                throw new IllegalArgumentException("Unlock requirements must be planet requirements in " + id);
+            switch (entry.requirement()) {
+                case RemotePlanetRegionUnlockPointsRequirement points -> {
+                    if (pointsRequired || points.getAmount() < 0)
+                        throw new IllegalArgumentException("Invalid unlock point requirement in " + id);
+                    pointsRequired = true;
+                }
+                case RemotePlanetBankBalanceRequirement balance -> {
+                    if (balanceRequired || balance.getBalance() < 0)
+                        throw new IllegalArgumentException("Invalid bank balance requirement in " + id);
+                    balanceRequired = true;
+                }
+                default -> {
+                    // Other planet requirements are non-spendable unlock conditions.
+                }
+            }
+        }
+        dailyChallenges = List.copyOf(dailyChallenges);
+        weeklyChallenges = List.copyOf(weeklyChallenges);
         actionsForInitiator = List.copyOf(actionsForInitiator);
         actionsForMembers = List.copyOf(actionsForMembers);
         unlockedMaterials = Set.copyOf(unlockedMaterials);
         unlockedSpawners = Set.copyOf(unlockedSpawners);
         unlockedGenerators = Set.copyOf(unlockedGenerators);
-        progressRequirements = progressRequirements.clone();
         progressIntervals = progressIntervals.clone();
 
-        for (final int index : progressRequirements) {
-            if (index < 1 || index > requirements.size())
-                throw new IllegalArgumentException(
-                        "Invalid progress requirement " + index + " in region " + id);
-        }
         for (final float threshold : progressIntervals) {
             if (!Float.isFinite(threshold) || threshold < 0 || threshold > 100)
                 throw new IllegalArgumentException(
-                        "Invalid progress threshold " + threshold + " in region " + id);
+                        "Invalid progress threshold " + threshold + " in region " + id
+                );
         }
         validateConnected(id, border.getCells());
     }

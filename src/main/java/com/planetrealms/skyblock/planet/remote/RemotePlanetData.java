@@ -6,6 +6,7 @@ import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
+import com.planetrealms.skyblock.planet.region.RegionChallengeState;
 import com.planetrealms.skyblock.planet.season.SeasonalPlanetData;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingsView;
 import com.planetrealms.skyblock.planet.settings.RemotePlanetSettings;
@@ -39,6 +40,9 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     @Unmodifiable
     private final Map<PlanetUpgrade, Integer> upgrades;
     private final Set<String> unlockedRegions;
+    private final int regionUnlockPoints;
+    private final Set<String> rewardedRegions;
+    private final Map<String, RegionChallengeState> regionChallenges;
     private final PlanetPoints points;
     private final Set<ProtocolBooster> boosters;
     private final Map<Integer, SeasonalPlanetData> seasonalData;
@@ -84,9 +88,12 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getBankBalance(),
                 Map.copyOf(planetData.getUpgradesMap()),
                 planetData.getUnlockedRegions(),
+                planetData.getRegionUnlockPoints(),
+                Set.copyOf(planetData.getRewardedRegions()),
+                Map.copyOf(planetData.getRegionChallenges()),
                 planetData.getPoints(),
                 planetData.getBoosters(),
-                planetData.getSeasonalData(),
+                Map.copyOf(planetData.getSeasonalData()),
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 RemotePlanetSettings.of(planetData.getSettings()),

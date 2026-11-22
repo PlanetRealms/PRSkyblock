@@ -41,11 +41,10 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+        final UUID playerId = player.getUniqueId();
         final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
         final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-        final UUID playerId = player.getUniqueId();
-
         final PRPlayer prPlayer = playerManager.get(playerId, false);
         if (prPlayer == null) return "";
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
