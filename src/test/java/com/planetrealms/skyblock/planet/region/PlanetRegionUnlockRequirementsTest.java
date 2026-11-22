@@ -1,11 +1,13 @@
 package com.planetrealms.skyblock.planet.region;
 
 import com.planetrealms.skyblock.planet.border.PlanetBorder;
+import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetPointsRequirement;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 import java.util.Set;
@@ -13,6 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+@NotNullByDefault
 class PlanetRegionUnlockRequirementsTest {
 
     @Test
@@ -46,7 +49,7 @@ class PlanetRegionUnlockRequirementsTest {
     }
 
     private static PlanetRegionRequirement requirement(
-            com.planetrealms.skyblock.requirement.ActionRequirement<?, ?> requirement
+            RemotePlanetRequirement<?> requirement
     ) {
         return new PlanetRegionRequirement(requirement, List.of());
     }
