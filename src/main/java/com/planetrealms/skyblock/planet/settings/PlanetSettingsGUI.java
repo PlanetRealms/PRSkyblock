@@ -86,13 +86,9 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
         this.settingsPane.clear();
 
         this.settingsConfigManager.getMap().forEach((settingImpl, config) -> {
-            final Integer slot = config.slot();
-            if (slot == null || slot < 0 || slot >= this.getRows() * 9
-                    || this.settingsPane.getItem(Slot.fromIndex(slot)) != null) {
-                DEBUG_LOGGER.error(
-                        DebugSourceImpl.CONFIG,
-                        "Invalid or duplicate slot " + slot + " for planet setting " + settingImpl
-                );
+            final int[] slots = config.slot();
+            if (slots == null || slots.length == 0) {
+                DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "No slots configured for planet setting " + settingImpl);
                 return;
             }
 
@@ -185,7 +181,17 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                         });
                     }
             );
-            this.settingsPane.addItem(button, Slot.fromIndex(slot));
+            for (int slot : slots) {
+                if (slot < 0 || slot >= this.getRows() * 9
+                        || this.settingsPane.getItem(Slot.fromIndex(slot)) != null) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CONFIG,
+                            "Invalid or duplicate slot " + slot + " for planet setting " + settingImpl
+                    );
+                    continue;
+                }
+                this.settingsPane.addItem(button, Slot.fromIndex(slot));
+            }
         });
     }
 }

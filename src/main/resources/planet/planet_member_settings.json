@@ -1,6 +1,6 @@
 {
   "KICK_MEMBERS": {
-    "slot": 10,
+    "slot": [10],
     "states": {
       "true": {
         "sound": {
@@ -37,7 +37,7 @@
     }
   },
   "INVITE_MEMBERS": {
-    "slot": 11,
+    "slot": [11],
     "states": {
       "true": {
         "sound": {
@@ -74,7 +74,7 @@
     }
   },
   "ACCESS_PLANET_BANK": {
-    "slot": 12,
+    "slot": [12],
     "states": {
       "true": {
         "sound": {
@@ -111,7 +111,7 @@
     }
   },
   "PLANET_SETTINGS_MANAGE": {
-    "slot": 13,
+    "slot": [13],
     "states": {
       "true": {
         "sound": {
@@ -148,7 +148,7 @@
     }
   },
   "PLANET_TAG_MANAGE": {
-    "slot": 14,
+    "slot": [14],
     "states": {
       "true": {
         "sound": {
@@ -185,7 +185,7 @@
     }
   },
   "PLANET_WARP_LOCATION_SET": {
-    "slot": 15,
+    "slot": [15],
     "states": {
       "true": {
         "sound": {
@@ -222,7 +222,7 @@
     }
   },
   "BREAK_BLOCKS": {
-    "slot": 16,
+    "slot": [16],
     "states": {
       "true": {
         "sound": {
@@ -259,7 +259,7 @@
     }
   },
   "PLACE_BLOCKS": {
-    "slot": 19,
+    "slot": [19],
     "states": {
       "true": {
         "sound": {
@@ -296,7 +296,7 @@
     }
   },
   "OPEN_CHEST": {
-    "slot": 20,
+    "slot": [20],
     "states": {
       "true": {
         "sound": {
@@ -333,7 +333,7 @@
     }
   },
   "PLACE_AND_BREAK_SPAWNERS": {
-    "slot": 21,
+    "slot": [21],
     "states": {
       "true": {
         "sound": {
@@ -370,7 +370,7 @@
     }
   },
   "MANAGE_PERMISSIONS": {
-    "slot": 22,
+    "slot": [22],
     "states": {
       "true": {
         "sound": {
@@ -407,7 +407,7 @@
     }
   },
   "PLANET_BIN": {
-    "slot": 23,
+    "slot": [23],
     "states": {
       "true": {
         "sound": {
