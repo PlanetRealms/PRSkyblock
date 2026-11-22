@@ -9,10 +9,7 @@ import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class PlanetSettingsConfigManager extends SavingDataMapManager<PlanetSettingImpl, PlanetSettingsConfig> {
 
@@ -25,16 +22,5 @@ public class PlanetSettingsConfigManager extends SavingDataMapManager<PlanetSett
                 new TypeToken<Map<PlanetSettingImpl, PlanetSettingsConfig>>() {}.getType(),
                 true
         );
-    }
-
-    public @NotNull Map<PlanetSettingImpl, PlanetSettingsConfig> getSorted() {
-        return this.getMap().entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.comparingInt(PlanetSettingsConfig::priority)))
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        Map.Entry::getValue,
-                        (e1, e2) -> e1,
-                        LinkedHashMap::new
-                ));
     }
 }

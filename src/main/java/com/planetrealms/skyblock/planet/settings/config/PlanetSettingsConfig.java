@@ -1,11 +1,12 @@
 package com.planetrealms.skyblock.planet.settings.config;
 
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Map;
 
+@NotNullByDefault
 public record PlanetSettingsConfig(
-        int priority,
-        @NotNull Map<@NotNull String, @NotNull PlanetSettingState> states
+        int[] slots,
+        Map<String, PlanetSettingState> states
 ) {
 }

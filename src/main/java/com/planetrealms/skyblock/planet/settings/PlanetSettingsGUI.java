@@ -1,8 +1,9 @@
 package com.planetrealms.skyblock.planet.settings;
 
+import com.planetrealms.IF.gui.GuiItem;
 import com.planetrealms.IF.gui.type.util.Gui;
 import com.planetrealms.toolkit.gui.button.GuiButton;
-import com.planetrealms.IF.pane.OutlinePane;
+import com.planetrealms.IF.pane.StaticPane;
 import com.planetrealms.IF.pane.util.Slot;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
@@ -39,7 +40,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     private final PlanetSettingService settingService = INSTANCE.getPlanetSettingService();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
-    private final OutlinePane settingsPane;
+    private final StaticPane settingsPane;
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -51,10 +52,9 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     public PlanetSettingsGUI(@NotNull UUID planetId) {
         super("planet_settings");
         this.planetId = planetId;
-        this.settingsPane = new OutlinePane(9, this.getRows());
-        this.settingsPane.applyMask(this.mask);
+        this.settingsPane = new StaticPane(9, this.getRows());
 
-        this.addPane(Slot.fromIndex(0), settingsPane);
+        this.addPane(Slot.fromIndex(0), this.settingsPane);
 
         final String ownerName = this.playerManager.getPlayerNameByIdSafe(planetId);
         this.addResolver(Placeholder.parsed("planet_owner", ownerName));
@@ -77,19 +77,26 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     }
 
     public void reload() {
-        this.settingsPane.clear();
         this.fill();
         this.update();
     }
 
     @Override
     protected void fill() {
-        settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
+        this.settingsPane.clear();
+
+        this.settingsConfigManager.getMap().forEach((settingImpl, config) -> {
+            final int[] slots = config.slots();
+            if (slots.length == 0) {
+                DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "No slots configured for planet setting " + settingImpl);
+                return;
+            }
+
             final SettingView<?> setting = getPlanetData(planetId).getSettings().getSetting(settingImpl);
             final Map<String, PlanetSettingState> stateMap = config.states();
             final PlanetSettingState state = stateMap.get(setting.getStringRepresentation());
 
-            settingsPane.addItem(GuiButton.of(
+            final GuiItem button = GuiButton.of(
                     state.builder().clone().builder().hideFlags(),
                     event -> {
                         event.setCancelled(true);
@@ -173,7 +180,18 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                             }));
                         });
                     }
-            ));
+            );
+            for (int slot : slots) {
+                if (slot < 0 || slot >= this.getRows() * 9
+                        || this.settingsPane.getItem(Slot.fromIndex(slot)) != null) {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.CONFIG,
+                            "Invalid or duplicate slot " + slot + " for planet setting " + settingImpl
+                    );
+                    continue;
+                }
+                this.settingsPane.addItem(button, Slot.fromIndex(slot));
+            }
         });
     }
 }
