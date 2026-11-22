@@ -17,7 +17,7 @@ class RegionChallengeStateTest {
         final RegionChallengeState today = yesterday.observe(201L, 514d);
         assertEquals(4d, today.earnedIn(201L, 514d));
         assertEquals(510d, today.getBaseline());
-        assertEquals(514d, today.getLastObserved());
+        assertEquals(514d, today.getLastObserved().doubleValue());
     }
 
     @Test
@@ -49,8 +49,8 @@ class RegionChallengeStateTest {
         final RegionChallengeState previous = new RegionChallengeState().observe(300L, 20d);
         final RegionChallengeState updated = previous.observe(300L, 23d);
         assertNotSame(previous, updated);
-        assertEquals(20d, previous.getLastObserved());
-        assertEquals(23d, updated.getLastObserved());
+        assertEquals(20d, previous.getLastObserved().doubleValue());
+        assertEquals(23d, updated.getLastObserved().doubleValue());
         assertEquals(3d, updated.earnedIn(300L, 23d));
     }
 }
