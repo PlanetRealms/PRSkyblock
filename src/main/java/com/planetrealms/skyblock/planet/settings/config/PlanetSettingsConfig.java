@@ -4,16 +4,21 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.JsonAdapter;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.lang.reflect.Type;
 import java.util.Map;
+import java.util.Objects;
 
+@NotNullByDefault
 public record PlanetSettingsConfig(
-        @JsonAdapter(PlanetSettingsConfig.SlotArrayAdapter.class) int @Nullable [] slot,
-        @NotNull Map<@NotNull String, @NotNull PlanetSettingState> states
+        @JsonAdapter(PlanetSettingsConfig.SlotArrayAdapter.class) int[] slot,
+        Map<String, PlanetSettingState> states
 ) {
+
+    public PlanetSettingsConfig {
+        slot = Objects.requireNonNullElseGet(slot, () -> new int[0]);
+    }
 
     static final class SlotArrayAdapter implements JsonDeserializer<int[]> {
 

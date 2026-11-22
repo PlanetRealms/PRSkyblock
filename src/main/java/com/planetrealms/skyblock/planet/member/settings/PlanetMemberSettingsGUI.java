@@ -106,7 +106,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 
         this.settingsConfigManager.getMap().forEach((settingImpl, config) -> {
             final int[] slots = config.slot();
-            if (slots == null || slots.length == 0) {
+            if (slots.length == 0) {
                 DEBUG_LOGGER.error(DebugSourceImpl.CONFIG, "No slots configured for planet member setting " + settingImpl);
                 return;
             }
