@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.planet.region.listener;
 
-import org.jetbrains.annotations.NotNullByDefault;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.actions.context.RemotePlanetActionContext;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -13,6 +12,7 @@ import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;

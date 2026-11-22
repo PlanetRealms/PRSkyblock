@@ -1,9 +1,7 @@
 package com.planetrealms.skyblock.requirement;
 
-import org.jetbrains.annotations.NotNullByDefault;
 import com.google.gson.*;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
-import org.jetbrains.annotations.Nullable;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.requirement.defaults.impl.ConstantRequirement;
@@ -15,6 +13,8 @@ import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkil
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillSubTypePointsRequirement;
 import com.planetrealms.skyblock.requirement.player.impl.PlayerEconomyRequirement;
 import com.planetrealms.skyblock.requirement.player.impl.PlayerPermissionRequirement;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.List;

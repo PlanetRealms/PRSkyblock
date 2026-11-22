@@ -1,6 +1,5 @@
 package com.planetrealms.skyblock.planet.cmd.arg;
 
-import org.jetbrains.annotations.NotNullByDefault;
 import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
 import com.planetrealms.commandapi.arguments.CustomArgument;
 import com.planetrealms.commandapi.arguments.StringArgument;
@@ -9,6 +8,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.List;
 
