@@ -122,10 +122,13 @@ public final class PlanetRegionsGUI extends ConfigChestGUI {
                     Placeholder.parsed("unlock_points", Integer.toString(data.getRegionUnlockPoints()))
             };
 
+            final var buttonConfig = Objects.requireNonNull(
+                    this.items.get(button),
+                    "Missing GUI item '" + button + "' in guis/planet_regions.json"
+            );
             contentPane.addItem(
                     GuiButton.of(
-                            this.items.get(button)
-                                    .itemBuilder()
+                            buttonConfig.itemBuilder()
                                     .clone()
                                     .addTagResolvers(tags)
                                     .builder(),
