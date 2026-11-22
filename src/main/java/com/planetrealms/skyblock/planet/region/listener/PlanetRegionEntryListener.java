@@ -19,8 +19,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -29,8 +27,6 @@ import java.util.UUID;
  */
 @PRListener
 public final class PlanetRegionEntryListener implements Listener {
-    private static final long RAPID_CROSSING_COOLDOWN_MILLIS = 1_500L;
-    private final Map<UUID, Long> lastEntryByPlayer = new HashMap<>();
 
     @EventHandler
     public void onRegionEnter(PlanetPlayerRegionEnterEvent event) {
@@ -39,10 +35,8 @@ public final class PlanetRegionEntryListener implements Listener {
         if (player == null) return;
 
         final UUID playerId = player.getUniqueId();
-        final long now = System.currentTimeMillis();
-        final Long previous = lastEntryByPlayer.put(playerId, now);
-        PlanetRegionHudState.clearEntry(playerId);
-        if (previous != null && now - previous < RAPID_CROSSING_COOLDOWN_MILLIS) return;
+        // Always show the latest region when crossing borders quickly. The
+        // transition listener already filters repeated entry to the same region.
 
         final PlanetInstance planet = event.getPlanetInstance();
         final PlanetRegionConfig region = event.getRegion();
@@ -86,7 +80,6 @@ public final class PlanetRegionEntryListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         final UUID id = event.getPlayer().getUniqueId();
-        lastEntryByPlayer.remove(id);
         PlanetRegionHudState.clearEntry(id);
     }
 }

@@ -96,8 +96,6 @@ public final class PlanetBorderEffects implements Listener {
     private Set<String> unlockedSnapshot = Set.of();
     private @Nullable TaskContext task;
     private long tickCount;
-    private int displayedUnlockPoints = -1;
-    private long displayedBankBalance = -1;
     private boolean packetFailureLogged;
     private boolean asynchronousPanelConstruction = true;
     private volatile boolean closed;
@@ -200,8 +198,6 @@ public final class PlanetBorderEffects implements Listener {
         this.runsByChunk.clear();
         this.runs = List.of();
         this.regionTexts.clear();
-        this.displayedUnlockPoints = -1;
-        this.displayedBankBalance = -1;
         this.unlockedSnapshot = Set.of();
     }
 
@@ -226,9 +222,9 @@ public final class PlanetBorderEffects implements Listener {
         }
 
         this.tickCount += UPDATE_TICKS;
-        if (this.tickCount % TEXT_UPDATE_TICKS == 0
-                || this.displayedUnlockPoints != this.planet.getPlanetData().getRegionUnlockPoints()
-                || this.displayedBankBalance != this.planet.getPlanetData().getBankBalance())
+        // Updating hologram text once a second is sufficient; refreshTexts()
+        // already skips packet updates when the rendered text is unchanged.
+        if (this.tickCount % TEXT_UPDATE_TICKS == 0)
             this.refreshTexts();
         this.panels.entrySet().removeIf(entry -> entry.getValue().viewers.isEmpty()
                 && this.tickCount - entry.getValue().emptySince >= IDLE_RETENTION_TICKS);
@@ -617,8 +613,6 @@ public final class PlanetBorderEffects implements Listener {
 
         final int points = this.planet.getPlanetData().getRegionUnlockPoints();
         final long bankBalance = this.planet.getPlanetData().getBankBalance();
-        this.displayedUnlockPoints = points;
-        this.displayedBankBalance = bankBalance;
         for (final var entry : this.regionBorders.entrySet()) {
             final PlanetRegionConfig region = entry.getValue().region;
             final TagResolver[] resolvers = {
