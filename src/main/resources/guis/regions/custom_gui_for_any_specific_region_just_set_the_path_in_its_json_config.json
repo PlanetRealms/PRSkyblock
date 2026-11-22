@@ -3,12 +3,25 @@
   "pattern": [
     "111111111",
     "100000001",
-    "111101111"
+    "111101211"
   ],
   "buttonMappings": {
     "1": {
       "material": "GREEN_STAINED_GLASS_PANE",
       "display": ""
+    },
+    "2": {
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<aqua><bold>Territory Map",
+        "lore": [
+          "<gray>Choose where to expand next.",
+          "<yellow>Click to return to the map"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:planet regions"
+      ]
     }
   },
   "items": {
@@ -152,17 +165,6 @@
           "<yellow>Adjacent locked border",
           "<gray>Spend 1 point to unlock",
           "<gray>Available: <aqua><unlock_points>"
-        ]
-      }
-    },
-    "back_to_map": {
-      "slot": 24,
-      "itemBuilder": {
-        "material": "COMPASS",
-        "display": "<aqua><bold>Territory Map",
-        "lore": [
-          "<gray>Choose where to expand next.",
-          "<yellow>Click to return to the map"
         ]
       }
     }
