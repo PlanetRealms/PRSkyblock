@@ -174,8 +174,10 @@ public class PlanetRegionProgress {
      * with pending calendar challenges, and from full completion.
      */
     public static CompletionStatus completionStatus(PlanetRegionConfig region, RemotePlanetData data) {
-        if (isComplete(region, data)) return CompletionStatus.COMPLETE;
-        if (areMainRequirementsComplete(region, data)) return CompletionStatus.MAIN_COMPLETE;
+        if (isComplete(region, data)) 
+            return CompletionStatus.COMPLETE;
+        if (areMainRequirementsComplete(region, data)) 
+            return CompletionStatus.MAIN_COMPLETE;
         return CompletionStatus.IN_PROGRESS;
     }
 

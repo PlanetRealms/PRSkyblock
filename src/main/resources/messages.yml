@@ -428,3 +428,4 @@ redeemed-physical-booster: "<green>You have redeemed a physical <type> <multipli
 not-enough-stars: "<red>Not enough stars to buy this!"
 planet-not-created-other: "<red>(!) This player does not have a planet created"
 planet-nether-not-unlocked: "<red>(!) You need to unlock the nether region on your planet first before you can access the nether!"
+planet-region-not-adjacent: "<red>Not adjacent to owned territory. Unlock a neighboring region first."

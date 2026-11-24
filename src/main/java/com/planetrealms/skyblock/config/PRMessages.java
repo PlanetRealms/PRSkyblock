@@ -419,7 +419,7 @@ public class PRMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> ITEM_REMOVED_BY_SCANNER = new ConfigProperty<>("item-removed-by-scanner");
     public static final ConfigProperty<String> ITEM_LOCKED_OUT = new ConfigProperty<>("item-locked-out");
 
-    public static final ConfigProperty<String> NOT_ENOUGH_STARS = new ConfigProperty<>("not-enough-stars");
     public static final ConfigProperty<String> PLANET_NOT_CREATED_OTHER = new ConfigProperty<>("planet-not-created-other");
     public static final ConfigProperty<String> PLANET_NETHER_NOT_UNLOCKED = new ConfigProperty<>("planet-nether-not-unlocked");
+    public static final ConfigProperty<String> PLANET_REGION_NOT_ADJACENT = new ConfigProperty<>("planet-region-not-adjacent");
 }
