@@ -59,6 +59,7 @@ import com.planetrealms.skyblock.papi.PRCratePlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlayerVariablesPlaceholderHook;
 import com.planetrealms.skyblock.papi.PRPlaceholderTransformationsHook;
+import com.planetrealms.skyblock.papi.PRRegionPlaceholderHook;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import com.planetrealms.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
@@ -324,10 +325,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
             return null;
         });
 
-        new PRPlaceholderHook().register();
-        new PRCratePlaceholderHook().register();
-        new PRPlayerVariablesPlaceholderHook().register();
-        new PRPlaceholderTransformationsHook().register();
+        this.registerPapiHooks();
 
         this.scheduleTasks();
 
@@ -631,6 +629,14 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.planetDataManager.saveAction();
         this.playerManager.saveAction();
         this.leaderboardHologramManager.saveAction();
+    }
+    
+    private void registerPapiHooks() {
+        new PRPlaceholderHook().register();
+        new PRCratePlaceholderHook().register();
+        new PRPlayerVariablesPlaceholderHook().register();
+        new PRPlaceholderTransformationsHook().register();
+        new PRRegionPlaceholderHook().register();
     }
 
     private void scheduleTasks() {

@@ -289,5 +289,6 @@
   "item-locked-out": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
   "planet-home-break-block": {"sound": "minecraft:block.anvil.land", "volume": 1.0, "pitch": 1.2},
   "planet-home-place-block": {"sound": "minecraft:block.note_block.bell", "volume": 0.8, "pitch": 1.0},
-  "planet-nether-not-unlocked": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0}
+  "planet-nether-not-unlocked": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0},
+  "planet-region-not-adjacent": {"sound": "minecraft:entity.villager.no", "volume": 0.6, "pitch": 1.0}
 }

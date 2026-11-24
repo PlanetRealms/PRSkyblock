@@ -95,8 +95,11 @@ public class PlanetCommand extends PaperUsageCommandTree {
                 .then(new LiteralArgument("upgrades")
                         .executesPlayer(new PlanetUpgradeCmdExecutor())
                 )
-                .then(new LiteralArgument("regions")
-                        .executesPlayer(new PlanetRegionsCmdExecutor())
+                .thenNestedWithUsage(
+                        new LiteralArgument("region"),
+                        new LiteralArgument("open"),
+                        new PlanetRegionArgument()
+                                .executesPlayer(new PlanetRegionOpenCmdExecutor())
                 )
                 .then(new LiteralArgument("skills")
                         .executesPlayer(new PlanetSkillsCmdExecutor())

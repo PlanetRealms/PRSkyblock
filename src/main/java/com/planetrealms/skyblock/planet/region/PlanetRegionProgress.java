@@ -104,8 +104,7 @@ public class PlanetRegionProgress {
     ) {
         if (data.getRewardedRegions().contains(regionId)) return true;
         final RegionChallengeState state = data.getRegionChallenges().get(challengeKey(regionId, entry));
-        if (entry.period() != Period.ONCE && state != null
-                && state.isCompletedIn(currentPeriod(entry.period())))
+        if (entry.period() != Period.ONCE && state != null && state.isCompletedIn(currentPeriod(entry.period())))
             return true;
 
         if (isIncremental(entry))
@@ -173,8 +172,10 @@ public class PlanetRegionProgress {
      * with pending calendar challenges, and from full completion.
      */
     public static CompletionStatus completionStatus(PlanetRegionConfig region, RemotePlanetData data) {
-        if (isComplete(region, data)) return CompletionStatus.COMPLETE;
-        if (areMainRequirementsComplete(region, data)) return CompletionStatus.MAIN_COMPLETE;
+        if (isComplete(region, data)) 
+            return CompletionStatus.COMPLETE;
+        if (areMainRequirementsComplete(region, data)) 
+            return CompletionStatus.MAIN_COMPLETE;
         return CompletionStatus.IN_PROGRESS;
     }
 
