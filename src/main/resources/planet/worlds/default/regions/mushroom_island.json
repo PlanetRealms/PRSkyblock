@@ -25484,9 +25484,9 @@
       140
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "birch_forrest",
     "deep_ocean",
@@ -25499,24 +25499,101 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 7,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "BROWN_MUSHROOM_BLOCK",
+          "RED_MUSHROOM_BLOCK"
+        ],
+        "metDescription": "<green>\u2714 Shroom Raider \u2014 Break 1000 Brown Mushroom Block, Red Mushroom Block",
+        "notMetDescription": "<red>\u2718 Shroom Raider \u2014 Break 1000 Brown Mushroom Block, Red Mushroom Block (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mushroom island <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Got Soup? \u2014 Breed 20 Mooshroom",
+        "notMetDescription": "<red>\u2718 Got Soup? \u2014 Breed 20 Mooshroom (<requirement_amount>/20)",
+        "type": "PLANET_BREED",
+        "entity": "MOOSHROOM",
+        "amount": 20
+      },
+      "progressActions": [],
+      "id": "q02.part1"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Got Soup? \u2014 Have 32 Mushroom Stew",
+        "notMetDescription": "<red>\u2718 Got Soup? \u2014 Have 32 Mushroom Stew (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q02.part2",
+        "items": {
+          "MUSHROOM_STEW": 32
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q02.part2"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Journey to the center of the Earth \u2014 Place 1 Diamond Block at (0, 0, 0)",
+        "notMetDescription": "<red>\u2718 Journey to the center of the Earth \u2014 Place 1 Diamond Block at (0, 0, 0) (<requirement_amount>/1)",
+        "type": "PLANET_BLOCK_PLACE",
+        "material": "DIAMOND_BLOCK",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q03"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Shear Madness \u2014 Shear 10 Mooshroom",
+        "notMetDescription": "<red>\u2718 Shear Madness \u2014 Shear 10 Mooshroom (<requirement_amount>/10)",
+        "type": "PLANET_SHEAR",
+        "entity": "MOOSHROOM",
+        "amount": 10
+      },
+      "progressActions": [],
+      "id": "q04"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Plot Twist \u2014 Shear a Brown Mooshroom",
+        "notMetDescription": "<red>\u2718 Plot Twist \u2014 Shear a Brown Mooshroom (<requirement_amount>/1)",
+        "type": "PLANET_SHEAR",
+        "entity": "MOOSHROOM",
+        "variant": "BROWN",
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q05"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Fungus Among Us \u2014 Consume 42 Mushroom Stew",
+        "notMetDescription": "<red>\u2718 Fungus Among Us \u2014 Consume 42 Mushroom Stew (<requirement_amount>/42)",
+        "type": "PLANET_ITEM_CONSUME",
+        "material": "MUSHROOM_STEW",
+        "distinctFoods": false,
+        "amount": 42
+      },
+      "progressActions": [],
+      "id": "q06"
     }
   ],
   "dailyChallenges": [
@@ -25526,11 +25603,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 2,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mushroom island <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>mushroom island <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

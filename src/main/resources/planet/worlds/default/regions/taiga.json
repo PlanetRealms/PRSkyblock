@@ -44164,9 +44164,9 @@
       -97
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "cherry_forrest",
     "icy_peaks",
@@ -44179,24 +44179,62 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
+      "id": "q01",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "SPRUCE_LOG"
+        ],
+        "metDescription": "<green>\u2714 I Speak for the Trees \u2014 Chop 1000 Spruce Log",
+        "notMetDescription": "<red>\u2718 I Speak for the Trees \u2014 Chop 1000 Spruce Log (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>taiga <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Fueling the economy \u2014 Spend 500 Emerald",
+        "notMetDescription": "<red>\u2718 Fueling the economy \u2014 Spend 500 Emerald (<requirement_amount>/500)",
+        "type": "PLANET_TRADE",
+        "spendMaterial": "EMERALD",
+        "amount": 500
+      },
+      "progressActions": [],
+      "id": "q02"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Hugo the Golem \u2014 Build 100 Iron Golems",
+        "notMetDescription": "<red>\u2718 Hugo the Golem \u2014 Build 100 Iron Golems (<requirement_amount>/100)",
+        "type": "PLANET_ENTITY_BUILD",
+        "entity": "IRON_GOLEM",
+        "amount": 100
+      },
+      "progressActions": [],
+      "id": "q07"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Aquire hardware\u2026 a lot of it \u2014 Have 3456 Iron Ingot",
+        "notMetDescription": "<red>\u2718 Aquire hardware\u2026 a lot of it \u2014 Have 3456 Iron Ingot (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q08",
+        "items": {
+          "IRON_INGOT": 3456
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q08"
     }
   ],
   "dailyChallenges": [
@@ -44206,11 +44244,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 1,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>taiga <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>taiga <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

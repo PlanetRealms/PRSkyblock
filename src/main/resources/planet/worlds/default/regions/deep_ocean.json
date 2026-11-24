@@ -34100,9 +34100,9 @@
       124
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "dark_forrest",
     "mushroom_island",
@@ -34114,24 +34114,41 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 3,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>\u2714 Diamonds Are Forever \u2014 Have 1 Diamond Helmet, 1 Diamond Chestplate, 1 Diamond Leggings, 1 Diamond Boots",
+        "notMetDescription": "<red>\u2718 Diamonds Are Forever \u2014 Have 1 Diamond Helmet, 1 Diamond Chestplate, 1 Diamond Leggings, 1 Diamond Boots (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q03",
+        "items": {
+          "DIAMOND_HELMET": 1,
+          "DIAMOND_CHESTPLATE": 1,
+          "DIAMOND_LEGGINGS": 1,
+          "DIAMOND_BOOTS": 1
+        },
+        "amount": 1
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>deep ocean <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": [],
+      "id": "q03"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Pain is a state of mind \u2014 Break 1 Stone under Mining Fatigue",
+        "notMetDescription": "<red>\u2718 Pain is a state of mind \u2014 Break 1 Stone under Mining Fatigue (<requirement_amount>/1)",
+        "type": "PLANET_BLOCK_BREAK",
+        "material": "STONE",
+        "silkTouch": false,
+        "effect": "mining_fatigue",
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q06"
     }
   ],
   "dailyChallenges": [
@@ -34141,11 +34158,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 3,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>deep ocean <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>deep ocean <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

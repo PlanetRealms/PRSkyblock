@@ -54992,9 +54992,9 @@
       0
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "beach",
     "icy_peaks",
@@ -55005,24 +55005,93 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
+      "id": "q01.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 7,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "CHERRY_LOG"
+        ],
+        "metDescription": "<green>\u2714 The Last Samurai \u2014 Chop 1000 Cherry Log",
+        "notMetDescription": "<red>\u2718 The Last Samurai \u2014 Chop 1000 Cherry Log (<requirement_amount>/1000)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>cherry forrest <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 The Last Samurai \u2014 Place 500 Cherry Planks",
+        "notMetDescription": "<red>\u2718 The Last Samurai \u2014 Place 500 Cherry Planks (<requirement_amount>/500)",
+        "type": "PLANET_BLOCK_PLACE",
+        "material": "CHERRY_PLANKS",
+        "amount": 500
+      },
+      "progressActions": [],
+      "id": "q01.part2"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Collect 64 honeycomb, breed 20 bees \u2014 Have 64 Honeycomb",
+        "notMetDescription": "<red>\u2718 Collect 64 honeycomb, breed 20 bees \u2014 Have 64 Honeycomb (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q03.part1",
+        "items": {
+          "HONEYCOMB": 64
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q03.part1"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Collect 64 honeycomb, breed 20 bees \u2014 Breed 20 Bee",
+        "notMetDescription": "<red>\u2718 Collect 64 honeycomb, breed 20 bees \u2014 Breed 20 Bee (<requirement_amount>/20)",
+        "type": "PLANET_BREED",
+        "entity": "BEE",
+        "amount": 20
+      },
+      "progressActions": [],
+      "id": "q03.part2"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 All that glitters \u2014 Have 64 Emerald Block, 64 Diamond Block, 64 Gold Block",
+        "notMetDescription": "<red>\u2718 All that glitters \u2014 Have 64 Emerald Block, 64 Diamond Block, 64 Gold Block (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q04",
+        "items": {
+          "EMERALD_BLOCK": 64,
+          "DIAMOND_BLOCK": 64,
+          "GOLD_BLOCK": 64
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q04"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Cherry on Top \u2014 Craft 42 Cherry Sign, Cherry Hanging Sign, Cherry Door",
+        "notMetDescription": "<red>\u2718 Cherry on Top \u2014 Craft 42 Cherry Sign, Cherry Hanging Sign, Cherry Door (<requirement_amount>/42)",
+        "type": "PLANET_CRAFT",
+        "materials": [
+          "CHERRY_SIGN",
+          "CHERRY_HANGING_SIGN",
+          "CHERRY_DOOR"
+        ],
+        "amount": 42
+      },
+      "progressActions": [],
+      "id": "q05"
     }
   ],
   "dailyChallenges": [
@@ -55032,11 +55101,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 2,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>cherry forrest <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>cherry forrest <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

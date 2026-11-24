@@ -17956,9 +17956,9 @@
       44
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "desert",
     "nether_island",
@@ -17970,24 +17970,102 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 8,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>\u2714 Timber! \u2014 Have 128 Acacia Log",
+        "notMetDescription": "<red>\u2718 Timber! \u2014 Have 128 Acacia Log (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01",
+        "items": {
+          "ACACIA_LOG": 128
+        },
+        "amount": 1
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>savanna <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": [],
+      "id": "q01"
+    },
+    {
+      "id": "q02",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 20,
+        "subTypes": [
+          "BLAZE",
+          "BOGGED",
+          "BREEZE",
+          "CAVE_SPIDER",
+          "CREEPER",
+          "DROWNED",
+          "ELDER_GUARDIAN",
+          "ENDERMITE",
+          "EVOKER",
+          "GHAST",
+          "GUARDIAN",
+          "HOGLIN",
+          "HUSK",
+          "MAGMA_CUBE",
+          "PHANTOM",
+          "PIGLIN_BRUTE",
+          "PILLAGER",
+          "RAVAGER",
+          "SHULKER",
+          "SILVERFISH",
+          "SKELETON",
+          "SLIME",
+          "SPIDER",
+          "STRAY",
+          "VEX",
+          "VINDICATOR",
+          "WARDEN",
+          "WITCH",
+          "WITHER",
+          "WITHER_SKELETON",
+          "ZOGLIN",
+          "ZOMBIE",
+          "ZOMBIE_VILLAGER"
+        ],
+        "metDescription": "<green>\u2714 Are You Not Entertained? \u2014 Kill 20 hostile mobs",
+        "notMetDescription": "<red>\u2718 Are You Not Entertained? \u2014 Kill 20 hostile mobs (<requirement_amount>/20)"
+      },
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Cold Iron \u2014 Have 1 Iron Helmet, 1 Iron Chestplate, 1 Iron Leggings, 1 Iron Boots",
+        "notMetDescription": "<red>\u2718 Cold Iron \u2014 Have 1 Iron Helmet, 1 Iron Chestplate, 1 Iron Leggings, 1 Iron Boots (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q03",
+        "items": {
+          "IRON_HELMET": 1,
+          "IRON_CHESTPLATE": 1,
+          "IRON_LEGGINGS": 1,
+          "IRON_BOOTS": 1
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q03"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Yip Yip! \u2014 Ride your horse 1000 blocks",
+        "notMetDescription": "<red>\u2718 Yip Yip! \u2014 Ride your horse 1000 blocks (<requirement_amount>/1000)",
+        "type": "PLANET_DISTANCE",
+        "vehicle": "HORSE",
+        "movement": "RIDING",
+        "continuous": false,
+        "amount": 1000
+      },
+      "progressActions": [],
+      "id": "q04"
     }
   ],
   "dailyChallenges": [
@@ -17997,11 +18075,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 1,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>savanna <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>savanna <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

@@ -19,9 +19,11 @@ import com.planetrealms.skyblock.player.pet.ability.PetAbilityExecution;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -63,6 +65,15 @@ public class PlayerPlanetEntityKillListener implements Listener {
 
         if (points.basePoints() > 0)
             prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.HUNTING, entityType.name());
+
+        final Player onlinePlayer = prPlayer.getOnlinePlayer();
+        if (onlinePlayer != null) {
+            final ItemStack mainHand = onlinePlayer.getInventory().getItemInMainHand();
+            final boolean bareHands = mainHand.getType().isAir();
+            final String weaponStr = bareHands ? "BARE_HANDS" : mainHand.getType().name();
+            planetData.addActivityStat("kill:" + entityType.name() + ":" + weaponStr, amount);
+            planetData.addActivityStat("kill:ANY:" + weaponStr, amount);
+        }
 
         final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 

@@ -23700,9 +23700,9 @@
       202
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "dark_forrest",
     "deep_ocean"
@@ -23712,24 +23712,179 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 9,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>\u2714 The Old Man and the Sea \u2014 Catch 300 Fish",
+        "notMetDescription": "<red>\u2718 The Old Man and the Sea \u2014 Catch 300 Fish (<requirement_amount>/300)",
+        "type": "PLANET_FISH_CATCH",
+        "materials": [
+          "COD",
+          "SALMON",
+          "TROPICAL_FISH",
+          "PUFFERFISH"
+        ],
+        "waterCatch": false,
+        "amount": 300
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>warm ocean <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": [],
+      "id": "q01.part1"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 The Old Man and the Sea \u2014 Collect 64 Sea Pickles",
+        "notMetDescription": "<red>\u2718 The Old Man and the Sea \u2014 Collect 64 Sea Pickles (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01.part2",
+        "items": {
+          "SEA_PICKLE": 64
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q01.part2"
+    },
+    {
+      "id": "q01.part3",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 100,
+        "subTypes": [
+          "DROWNED"
+        ],
+        "metDescription": "<green>\u2714 The Old Man and the Sea \u2014 Kill 100 Drowned",
+        "notMetDescription": "<red>\u2718 The Old Man and the Sea \u2014 Kill 100 Drowned (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Heart of the Ocean \u2014 Fish up 8 Nautilus Shells",
+        "notMetDescription": "<red>\u2718 Heart of the Ocean \u2014 Fish up 8 Nautilus Shells (<requirement_amount>/8)",
+        "type": "PLANET_FISH_CATCH",
+        "material": "NAUTILUS_SHELL",
+        "waterCatch": false,
+        "amount": 8
+      },
+      "progressActions": [],
+      "id": "q02.part1"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Heart of the Ocean \u2014 Obtain a Heart of the Sea",
+        "notMetDescription": "<red>\u2718 Heart of the Ocean \u2014 Obtain a Heart of the Sea (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q02.part2",
+        "items": {
+          "HEART_OF_THE_SEA": 1
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q02.part2"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Tropical Treasures \u2014 Catch 200 Tropical Fish",
+        "notMetDescription": "<red>\u2718 Tropical Treasures \u2014 Catch 200 Tropical Fish (<requirement_amount>/200)",
+        "type": "PLANET_FISH_CATCH",
+        "material": "TROPICAL_FISH",
+        "waterCatch": false,
+        "amount": 200
+      },
+      "progressActions": [],
+      "id": "q03.part1"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Tropical Treasures \u2014 Catch 100 Pufferfish",
+        "notMetDescription": "<red>\u2718 Tropical Treasures \u2014 Catch 100 Pufferfish (<requirement_amount>/100)",
+        "type": "PLANET_FISH_CATCH",
+        "material": "PUFFERFISH",
+        "waterCatch": false,
+        "amount": 100
+      },
+      "progressActions": [],
+      "id": "q03.part2"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Tropical Treasures \u2014 Craft a Conduit",
+        "notMetDescription": "<red>\u2718 Tropical Treasures \u2014 Craft a Conduit (<requirement_amount>/1)",
+        "type": "PLANET_CRAFT",
+        "material": "CONDUIT",
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q03.part3"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Finding Nemo \u2014 Catch 10 different Tropical Fish variants",
+        "notMetDescription": "<red>\u2718 Finding Nemo \u2014 Catch 10 different Tropical Fish variants (<requirement_amount>/10)",
+        "type": "PLANET_BUCKET",
+        "entity": "TROPICAL_FISH",
+        "distinctVariants": true,
+        "amount": 10
+      },
+      "progressActions": [],
+      "id": "q04"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Green Thumb \u2014 Grow coral with bone meal",
+        "notMetDescription": "<red>\u2718 Green Thumb \u2014 Grow coral with bone meal (<requirement_amount>/1)",
+        "type": "PLANET_FERTILIZE",
+        "region": "warm_ocean",
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q05.part1"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Green Thumb \u2014 Place 200 Coral Blocks",
+        "notMetDescription": "<red>\u2718 Green Thumb \u2014 Place 200 Coral Blocks (<requirement_amount>/200)",
+        "type": "PLANET_BLOCK_PLACE",
+        "materials": [
+          "TUBE_CORAL_BLOCK",
+          "BRAIN_CORAL_BLOCK",
+          "BUBBLE_CORAL_BLOCK",
+          "FIRE_CORAL_BLOCK",
+          "HORN_CORAL_BLOCK",
+          "DEAD_TUBE_CORAL_BLOCK",
+          "DEAD_BRAIN_CORAL_BLOCK",
+          "DEAD_BUBBLE_CORAL_BLOCK",
+          "DEAD_FIRE_CORAL_BLOCK",
+          "DEAD_HORN_CORAL_BLOCK"
+        ],
+        "amount": 200
+      },
+      "progressActions": [],
+      "id": "q05.part2"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 So Long, and Thanks for All the Fish \u2014 Hand 42 fish to a villager",
+        "notMetDescription": "<red>\u2718 So Long, and Thanks for All the Fish \u2014 Hand 42 fish to a villager (<requirement_amount>/42)",
+        "type": "PLANET_TRADE",
+        "spendMaterials": [
+          "COD",
+          "SALMON",
+          "TROPICAL_FISH",
+          "PUFFERFISH"
+        ],
+        "amount": 42
+      },
+      "progressActions": [],
+      "id": "q07"
     }
   ],
   "dailyChallenges": [
@@ -23739,11 +23894,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 3,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>warm ocean <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>warm ocean <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

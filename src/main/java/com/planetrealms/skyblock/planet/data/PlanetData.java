@@ -112,6 +112,7 @@ public class PlanetData implements PlanetUpgradeView {
     private int regionUnlockPoints;
     private Set<String> rewardedRegions = new HashSet<>();
     private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
+    private Map<String, Long> activityStats = new HashMap<>();
 
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
@@ -518,6 +519,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Unmodifiable
     public Map<PlanetUpgrade, Integer> getUpgradesMap() {
+        if (this.upgrades == null) return Collections.emptyMap();
         return this.upgrades.getUpgradesMap();
     }
 
@@ -548,6 +550,28 @@ public class PlanetData implements PlanetUpgradeView {
     @UnmodifiableView
     public Map<String, RegionChallengeState> getRegionChallenges() {
         return Collections.unmodifiableMap(this.regionChallenges);
+    }
+
+    public long getActivityStat(String key) {
+        return this.activityStats != null ? this.activityStats.getOrDefault(key, 0L) : 0L;
+    }
+
+    public void setActivityStat(String key, long value) {
+        if (this.activityStats == null) this.activityStats = new HashMap<>();
+        this.activityStats.put(key, value);
+        this.postRemoteChange();
+    }
+
+    public void addActivityStat(String key, long amount) {
+        if (amount <= 0) return;
+        if (this.activityStats == null) this.activityStats = new HashMap<>();
+        this.activityStats.merge(key, amount, Long::sum);
+        this.postRemoteChange();
+    }
+
+    @UnmodifiableView
+    public Map<String, Long> getActivityStats() {
+        return this.activityStats != null ? Collections.unmodifiableMap(this.activityStats) : Collections.emptyMap();
     }
 
     /**
@@ -762,7 +786,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     public void postRemoteChange() {
         // Check if the data is valid - this can be null if it's used as part of a projection
-        if (this.templateName == null) return;
+        if (this.templateName == null || PRSkyblock.INSTANCE == null || PRSkyblock.INSTANCE.getCommunicator() == null) return;
 
         // Notify the remote event bus about the update
         final BackendCommunicator communicator = PRSkyblock.INSTANCE.getCommunicator();

@@ -53,6 +53,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final long lastMemberActivityTimestamp;
     private final Set<UUID> playersInWorld;
     private final Set<UUID> bannedVisitors;
+    private final Map<String, Long> activityStats;
 
     public PlanetSettingsView getSettings() {
         return settings;
@@ -101,8 +102,13 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)
                         .collect(Collectors.toUnmodifiableSet()),
-                planetData.getBannedVisitors()
+                planetData.getBannedVisitors(),
+                planetData.getActivityStats() != null ? Map.copyOf(planetData.getActivityStats()) : Collections.emptyMap()
         );
+    }
+
+    public long getActivityStat(String key) {
+        return this.activityStats.getOrDefault(key, 0L);
     }
 
     public boolean isMember(UUID playerId, boolean includeOwner) {

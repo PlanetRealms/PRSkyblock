@@ -52012,9 +52012,9 @@
       -89
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "dark_forrest",
     "mountain",
@@ -52027,24 +52027,115 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 4,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>\u2714 Kung Fu Panda \u2014 Breed 4 Panda",
+        "notMetDescription": "<red>\u2718 Kung Fu Panda \u2014 Breed 4 Panda (<requirement_amount>/4)",
+        "type": "PLANET_BREED",
+        "entity": "PANDA",
+        "amount": 4
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>jungle <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": [],
+      "id": "q02.part1"
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "MOBS_TAMED",
+        "dataType": "COUNT",
+        "amount": 2,
+        "subTypes": [
+          "PARROT"
+        ],
+        "metDescription": "<green>\u2714 Kung Fu Panda \u2014 Tame 2 Parrot",
+        "notMetDescription": "<red>\u2718 Kung Fu Panda \u2014 Tame 2 Parrot (<requirement_amount>/2)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part3",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "SPIDER"
+        ],
+        "metDescription": "<green>\u2714 Kung Fu Panda \u2014 Kill 200 Spider",
+        "notMetDescription": "<red>\u2718 Kung Fu Panda \u2014 Kill 200 Spider (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part4",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "CREEPER"
+        ],
+        "metDescription": "<green>\u2714 Kung Fu Panda \u2014 Kill 200 Creeper",
+        "notMetDescription": "<red>\u2718 Kung Fu Panda \u2014 Kill 200 Creeper (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Clear the Path \u2014 Break 1000 leaves with Shears",
+        "notMetDescription": "<red>\u2718 Clear the Path \u2014 Break 1000 leaves with Shears (<requirement_amount>/1000)",
+        "type": "PLANET_BLOCK_BREAK",
+        "materials": [
+          "OAK_LEAVES",
+          "SPRUCE_LEAVES",
+          "BIRCH_LEAVES",
+          "JUNGLE_LEAVES",
+          "ACACIA_LEAVES",
+          "DARK_OAK_LEAVES",
+          "MANGROVE_LEAVES",
+          "CHERRY_LEAVES",
+          "PALE_OAK_LEAVES",
+          "AZALEA_LEAVES",
+          "FLOWERING_AZALEA_LEAVES"
+        ],
+        "tool": "SHEARS",
+        "silkTouch": false,
+        "amount": 1000
+      },
+      "progressActions": [],
+      "id": "q03"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Mostly Harmless \u2014 Kill 42 passive mobs with bare hands",
+        "notMetDescription": "<red>\u2718 Mostly Harmless \u2014 Kill 42 passive mobs with bare hands (<requirement_amount>/42)",
+        "type": "PLANET_ENTITY_KILL",
+        "entity": null,
+        "bareHands": true,
+        "amount": 42
+      },
+      "progressActions": [],
+      "id": "q05"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 No more cactus juice \u2014 Stay poisoned for 42 seconds",
+        "notMetDescription": "<red>\u2718 No more cactus juice \u2014 Stay poisoned for 42 seconds (<requirement_amount>/42)",
+        "type": "PLANET_DURATION",
+        "condition": "POISON",
+        "amount": 42
+      },
+      "progressActions": [],
+      "id": "q06"
     }
   ],
   "dailyChallenges": [
@@ -52054,11 +52145,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 2,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>jungle <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>jungle <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.entity.NMSEntity;
 import com.planetrealms.skyblock.loot.event.StackableMobLootDropEvent;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.listener.PlayerPlanetActivityListener;
 import com.planetrealms.skyblock.planet.mobs.MobStackerManager;
 import com.planetrealms.skyblock.planet.mobs.event.StackableMobKillEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -194,7 +195,9 @@ public class EntityDeathHandler {
 
         // Automatically give exp to killer instead of dropping it on ground
         event.setDroppedExp(0);
-        if (killer != null)
+        if (killer != null) {
             killer.giveExp(expToDrop, true);
+            PlayerPlanetActivityListener.recordExp(killer, expToDrop);
+        }
     }
 }

@@ -21376,9 +21376,9 @@
       -45
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "desert",
     "icy_peaks",
@@ -21392,24 +21392,69 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 10,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>\u2714 Beware of the cactus juice \u2014 Have 256 Cactus",
+        "notMetDescription": "<red>\u2718 Beware of the cactus juice \u2014 Have 256 Cactus (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01",
+        "items": {
+          "CACTUS": 256
+        },
+        "amount": 1
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>red desert <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": [],
+      "id": "q01"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Versatile selection \u2014 Have all 16 terracotta colors",
+        "notMetDescription": "<red>\u2718 Versatile selection \u2014 Have all 16 terracotta colors (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q03",
+        "items": {
+          "WHITE_TERRACOTTA": 1,
+          "ORANGE_TERRACOTTA": 1,
+          "MAGENTA_TERRACOTTA": 1,
+          "LIGHT_BLUE_TERRACOTTA": 1,
+          "YELLOW_TERRACOTTA": 1,
+          "LIME_TERRACOTTA": 1,
+          "PINK_TERRACOTTA": 1,
+          "GRAY_TERRACOTTA": 1,
+          "LIGHT_GRAY_TERRACOTTA": 1,
+          "CYAN_TERRACOTTA": 1,
+          "PURPLE_TERRACOTTA": 1,
+          "BLUE_TERRACOTTA": 1,
+          "BROWN_TERRACOTTA": 1,
+          "GREEN_TERRACOTTA": 1,
+          "RED_TERRACOTTA": 1,
+          "BLACK_TERRACOTTA": 1
+        },
+        "amount": 1
+      },
+      "progressActions": [],
+      "id": "q03"
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ITEMS_SMELTED",
+        "dataType": "COUNT",
+        "amount": 256,
+        "subTypes": [
+          "GLASS"
+        ],
+        "metDescription": "<green>\u2714 Hourglass \u2014 Smelt 256 Glass",
+        "notMetDescription": "<red>\u2718 Hourglass \u2014 Smelt 256 Glass (<requirement_amount>/256)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [
@@ -21419,11 +21464,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 2,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>red desert <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>red desert <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

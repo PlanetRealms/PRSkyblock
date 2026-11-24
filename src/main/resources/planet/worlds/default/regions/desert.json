@@ -31308,9 +31308,9 @@
       77
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "birch_forrest",
     "icy_peaks",
@@ -31324,24 +31324,79 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>✔ 1 region unlock point available",
-        "notMetDescription": "<red>✘ Need 1 region unlock point"
+        "metDescription": "<green>\u2714 1 region unlock point available",
+        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
+      "id": "q01.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 10,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 500,
+        "subTypes": [
+          "SAND"
+        ],
+        "metDescription": "<green>\u2714 Sand in Your Shoes \u2014 Break 500 Sand",
+        "notMetDescription": "<red>\u2718 Sand in Your Shoes \u2014 Break 500 Sand (<requirement_amount>/500)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>desert <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q01.part2",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 50,
+        "subTypes": [
+          "HUSK"
+        ],
+        "metDescription": "<green>\u2714 Sand in Your Shoes \u2014 Kill 50 Husk",
+        "notMetDescription": "<red>\u2718 Sand in Your Shoes \u2014 Kill 50 Husk (<requirement_amount>/50)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 10,
+        "subTypes": [
+          "RABBIT"
+        ],
+        "metDescription": "<green>\u2714 Rabbaroo Season \u2014 Kill 10 Rabbit",
+        "notMetDescription": "<red>\u2718 Rabbaroo Season \u2014 Kill 10 Rabbit (<requirement_amount>/10)"
+      },
+      "progressActions": []
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Short Fuse \u2014 Detonate 20 TNT",
+        "notMetDescription": "<red>\u2718 Short Fuse \u2014 Detonate 20 TNT (<requirement_amount>/20)",
+        "type": "PLANET_TNT_DETONATE",
+        "amount": 20
+      },
+      "progressActions": [],
+      "id": "q03"
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>\u2714 Wild Goose Chase \u2014 Ride a horse 500 blocks without dismounting",
+        "notMetDescription": "<red>\u2718 Wild Goose Chase \u2014 Ride a horse 500 blocks without dismounting (<requirement_amount>/500)",
+        "type": "PLANET_DISTANCE",
+        "vehicle": "HORSE",
+        "movement": "RIDING",
+        "continuous": true,
+        "amount": 500
+      },
+      "progressActions": [],
+      "id": "q04"
     }
   ],
   "dailyChallenges": [
@@ -31351,11 +31406,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 2,
-        "metDescription": "<green>✔ Break <amount> new blocks today",
-        "notMetDescription": "<red>✘ Break <amount> new blocks today"
+        "metDescription": "<green>\u2714 Break <amount> new blocks today",
+        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>desert <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>desert <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],
