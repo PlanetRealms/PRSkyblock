@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.loot.event.FishingLootDropEvent;
 import com.planetrealms.skyblock.loot.event.LootDropEvent;
 import com.planetrealms.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import com.planetrealms.skyblock.player.fishing.nms.NMSFishing;
+import com.planetrealms.skyblock.planet.region.quest.QuestEventListener;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilityExecution;
 import lombok.experimental.UtilityClass;
@@ -118,5 +119,6 @@ public class FishCaughtHandler {
         // Automatically give EXP to player instead of dropping it on ground
         final var exp = 0; // FIXME figure out exp to drop
         player.giveExp(exp, true);
+        QuestEventListener.recordExp(player, exp);
     }
 }

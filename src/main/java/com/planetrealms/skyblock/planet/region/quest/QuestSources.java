@@ -63,8 +63,8 @@ public final class QuestSources {
         QuestSources.register("ITEM_BREAK", Map.of("material", material));
         QuestSources.register("BLOCK_PLACE", Map.of("material", material));
         QuestSources.register("BLOCK_BREAK", Map.of("material", material, "weapon", material, "silkTouch", QuestSources::bool));
-        QuestSources.register("ENTITY_BREED", Map.of("entity", entity));
-        QuestSources.register("ENTITY_SHEAR", Map.of("entity", entity));
+        QuestSources.register("ENTITY_BREED", Map.of("entity", entity, "variant", QuestSources::string));
+        QuestSources.register("ENTITY_SHEAR", Map.of("entity", entity, "variant", QuestSources::string));
         QuestSources.register(
                 "ENTITY_KILL",
                 Map.of(
@@ -91,6 +91,25 @@ public final class QuestSources {
         QuestSources.register("TNT_DETONATE", Map.of());
         QuestSources.register("REGION_ENTER", Map.of());
         QuestSources.register("INVENTORY", Map.of());
+        QuestSources.register(
+                "FISH_CATCH",
+                Map.of("material", material, "waterCatch", QuestSources::bool, "variant", QuestSources::string)
+        );
+        QuestSources.register(
+                "ITEM_SMITH",
+                Map.of("material", material, "trim", QuestSources::string, "trimMaterial", QuestSources::string)
+        );
+        QuestSources.register("ENTITY_BUILD", Map.of("entity", entity));
+        QuestSources.register("POTION_BREW", Map.of("material", material));
+        QuestSources.register("BLOCK_FERTILIZE", Map.of("material", material));
+        QuestSources.register(
+                "ENTITY_MOUNT_DEATH",
+                Map.of("entity", entity, "cause", value -> EntityDamageEvent.DamageCause.valueOf(value.getAsString()))
+        );
+        QuestSources.register(
+                "BUCKET_ENTITY",
+                Map.of("entity", entity, "material", material, "variant", QuestSources::string)
+        );
         QuestSources.register(
                 "DISTANCE",
                 Map.of("vehicle", entity, "surface", material, "movement", QuestSources::movement, "vehicleOwner", QuestSources::bool)

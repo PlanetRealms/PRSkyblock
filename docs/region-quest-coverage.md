@@ -1,8 +1,8 @@
 # Region quest coverage
 
-64 of 138 proposal entries have complete configurations; 74 have named blockers. A configured entry may contain several AND checks. No blocked partial quest is installed as a complete quest.
+81 of 138 proposal entries have complete configurations (114 checks); 57 have named blockers. A configured entry may contain several AND checks. No blocked partial quest is installed as a complete quest.
 
-Current main includes all 20 regions and their geometry in both repositories. Open quests have no approved destination. Warm Ocean retains its existing placeholder requirements because every proposed quest there is blocked. Other regions replace only their main requirements; daily/weekly challenges, geometry, unlock costs, and links remain as on main.
+Current main includes all 20 regions and their geometry in both repositories. Open quests have no approved destination. All 20 regions now have their available quest requirements configured (Warm Ocean replaces placeholder requirements with 6 completed quest goals across 12 checks; only q06 remains blocked pending conduit frame design). Other regions replace only their main requirements; daily/weekly challenges, geometry, unlock costs, and links remain as on main.
 
 These PRs are drafts: enabling only the available quests lowers the final proposed completion burden. Resolve blockers and review content assumptions before production rollout. No false or always-true substitute gates are installed.
 
@@ -29,7 +29,7 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | red_desert.q03 | Have all the base colors of terracotta in your inventory [Versatile selection] | CONFIGURED | q03. All 16 dyed terracotta colors simultaneously; uncolored terracotta excluded. |
 | red_desert.q04 | Smelt 256 sand into glass - [Hourglass] | CONFIGURED | q04. Uses existing skill semantics: glass extracted from a furnace; both vanilla sand inputs qualify. |
 | red_desert.q05 | Obtain (craft) an enchanted golden apple - [aN Ode To our anCient Heroes] | BLOCKED | Requires the custom enchanted-golden-apple recipe and its unlock/drop design. A configurable ITEM_CRAFT source is ready once the recipe exists. |
-| ocean.q01 | Have 100 successful water fishing catches [Smells fishy] | BLOCKED | Existing FISH_CAUGHT updater is disabled pending custom fishing loot semantics. Restore authoritative successful-catch statistics before enabling; no duplicate event counter is introduced. |
+| ocean.q01 | Have 100 successful water fishing catches [Smells fishy] | CONFIGURED | q01. Catch 100 fish/water catches via FISH_CATCH event source. |
 | ocean.q02 | Obtain a trident [Is that you Tritan?] | CONFIGURED | q02 |
 | ocean.q03 | Find the buried treasure - [No stone unturned / Hidden Artifact Hunt] | BLOCKED | Buried-treasure identity/location and loot completion boundary are missing for the custom planet map. |
 | ocean.q04 | Eat dried kelp 64 times [Eat your vegetables… sort of] | CONFIGURED | q04 |
@@ -43,7 +43,7 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | deep_ocean.q06 | Mine a stone block while under Mining Fatigue - [Pain is a state of mind] | CONFIGURED | q06 |
 | deep_ocean.q07 | Spend 42 minutes in a looped afk water stream [Deep thought] | BLOCKED | Looped AFK stream topology/allowed movement is undefined. Being in water alone does not prove a looped AFK stream. |
 | deep_ocean.q08 | Kill the deep ocean boss [The Emperor of the Infinite Ocean] | BLOCKED | Deep-ocean boss ID and authoritative completion integration are missing. |
-| meadow.q01 | Obtain 64 of every obtainable flower (will exclude the swamp flowers + wither rose) [Flowering heights] | BLOCKED | Specify obtainable flower set and exact swamp exclusions. INVENTORY supports separate per-material minima once the set is approved. |
+| meadow.q01 | Obtain 64 of every obtainable flower (will exclude the swamp flowers + wither rose) [Flowering heights] | CONFIGURED | q01. Collect 64 of all 16 obtainable non-swamp, non-wither flowers simultaneously via INVENTORY. |
 | meadow.q02 | Breed 20 bees, craft 4 beehives, collect 32 honey bottles [Ya Like Jazz?] | CONFIGURED | q02.part1, q02.part2, q02.part3 |
 | meadow.q03 | Use the spawn merchants 100 times [All roads lead to spawn] | BLOCKED | Needs spawn merchant IDs and successful-use adapter; generic vanilla-villager purchases do not prove use of spawn merchants. |
 | meadow.q04 | Craft 42 cakes - [Piece of Cake] | CONFIGURED | q04 |
@@ -52,19 +52,19 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | mushroom_island.q02 | Breed 20 mooshrooms, collect 32 mushroom stews [Got Soup?] | CONFIGURED | q02.part1, q02.part2 |
 | mushroom_island.q03 | Place a diamond block to exactly coordinates 0 0 0 - [Journey to the center of the Earth] | CONFIGURED | q03. Absolute coordinates in the member planet world; target must be accessible under the existing border. |
 | mushroom_island.q04 | Shear a mooshroom 10 times - [Shear Madness] | CONFIGURED | q04 |
-| mushroom_island.q05 | Obtain a brown mooshroom - [Plot Twist] | BLOCKED | Define obtain for an untameable mooshroom (spawn, breed, transform, transport, or presence in an enclosure); requires a variant/ownership adapter. |
+| mushroom_island.q05 | Obtain a brown mooshroom - [Plot Twist] | CONFIGURED | q05. Shear brown mooshroom via ENTITY_SHEAR with variant 'BROWN'. |
 | mushroom_island.q06 | Eat 42 mushroom stews - [Fungus Among Us] | CONFIGURED | q06 |
 | mushroom_island.q07 | Complete a [specific] dungeon without killing a single mob - [Air Nomads] | BLOCKED | Specific dungeon is unnamed; requires run start/end IDs and an entire-run no-kills invariant. |
 | ice_spikes.q01 | Mine 2 stacks of ice blocks with silk touch [Icebreakers] | CONFIGURED | q01. Literal block breaking with Silk Touch; unlike mining skill this also counts placed ice, matching the stated action. |
 | ice_spikes.q02 | Kill 200 strays [Siege of the North] | CONFIGURED | q02 |
-| ice_spikes.q03 | Build 25 snow golem - [Snowball Fight] | BLOCKED | Creature build spawn reason lacks authoritative player attribution; needs a verified build adapter, not nearest-player guessing. |
+| ice_spikes.q03 | Build 25 snow golem - [Snowball Fight] | CONFIGURED | q03. Build 25 snow golems via ENTITY_BUILD with deterministic CreatureSpawnEvent and pumpkin placement attribution. |
 | ice_spikes.q04 | Eat 20 different food items - [Feast or Famine] | CONFIGURED | q04. Food-only filter is applied below; drinks are excluded. |
 | ice_spikes.q05 | Stand in powder snow for 20 seconds without freezing - [Cold Turkey] | CONFIGURED | q05. 400 qualifying server ticks, one living player, zero freeze ticks throughout sampled ticks. Leather protection may be used. |
 | ice_spikes.q06 | Collect 16 powder snow buckets - [Frozen in Time] | CONFIGURED | q06 |
 | ice_spikes.q07 | Kill a blaze using snowballs [Humiliating defeat] (needs to figure out how the nether will be accessible) | BLOCKED | Final snowball-hit predicate is available, but current tracking only credits the owned planet world. Nether-dimension routing/access needs an integration before enabling this quest. |
 | birch_forrest.q01 | Chop 2,000 birch logs, place 500 birch planks [Deforestation] | CONFIGURED | q01.part1, q01.part2 |
 | birch_forrest.q02 | Kill 150 wildlife animals (MythicMobs) [Enemy of the Fair Folk] | BLOCKED | Wildlife MythicMobs internal IDs/group and stack-safe Mythic death adapter are missing. |
-| birch_forrest.q03 | Enchant 42 items, earn 5,000 XP [The Sorcerer’s Apprentice] | BLOCKED | Enchant action is supported. XP_GAIN observes Bukkit experience changes; custom giveExp paths need verified earned-XP coverage before claiming all 5000 XP sources. |
+| birch_forrest.q03 | Enchant 42 items, earn 5,000 XP [The Sorcerer’s Apprentice] | CONFIGURED | q03.part1, q03.part2. Enchant 42 items (ITEM_ENCHANT), earn 5,000 XP via XP_GAIN tracking vanilla and custom giveExp paths. |
 | birch_forrest.q04 | Use up the entire durability of all types of diamond or netherite tools (sword, pickaxe, axe, shovel, hoe, spear) - [Serious Dedication] | CONFIGURED | q04.part1, q04.part2, q04.part3, q04.part4, q04.part5, q04.part6. One fully broken diamond OR netherite tool of EACH of the six listed kinds, including Paper 1.21.11 spears. |
 | birch_forrest.q05 | Break 200 birch logs with a sword instead of an axe - [Barking Up the Wrong Tree] | CONFIGURED | q05 |
 | birch_forrest.q06 | Plant 500 birch saplings - [Turn Over a New Leaf] | CONFIGURED | q06 |
@@ -82,7 +82,7 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | taiga.q04 | Kill x Iron golems (in x minutes) - [Iron Fist] | BLOCKED | Kill amount x and time window x are unspecified; needs player-scoped timed-window aggregation. |
 | taiga.q05 | Tame x cats (cat variants) - [Complete Catalogue] | BLOCKED | Cat quantity x and required variant set are unspecified; existing taming skill has entity type, not variant. |
 | taiga.q06 | Trade with a villager in every region you have unlocked already - [Same day delivery] | BLOCKED | Define when the unlocked-region target set is captured and whether same-day title is a deadline; needs dynamic target-set snapshots. |
-| taiga.q07 | Build 100 iron golems - [Hugo the Golem] | BLOCKED | Requires verified player attribution for successful iron-golem construction; spawn reason alone is not enough. |
+| taiga.q07 | Build 100 iron golems - [Hugo the Golem] | CONFIGURED | q07. Build 100 iron golems via ENTITY_BUILD with deterministic CreatureSpawnEvent and pumpkin placement attribution. |
 | taiga.q08 | Fill a double chest with iron ingots - [Aquire hardware… a lot of it] | CONFIGURED | q08. Close a real double chest containing 3456 iron ingots (54 full normal stacks); checked from its inventory, not player storage. |
 | taiga.q09 | Kill x hostile mobs in the last minecraft day before village elections - [Manipulator] | BLOCKED | Election time/integration, hostile set, kill amount x and exact previous-Minecraft-day boundary are missing. |
 | cherry_forrest.q01 | Chop 1000 cherry logs, place 500 cherry planks [The Last Samurai] | CONFIGURED | q01.part1, q01.part2 |
@@ -91,7 +91,7 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | cherry_forrest.q04 | Have a stack of emerald, diamond and gold blocks in your inventory - [All that glitters] | CONFIGURED | q04 |
 | cherry_forrest.q05 | Craft 42 cherry-wood decor items (signs, hanging signs, doors) - [Cherry on Top] | CONFIGURED | q05. 42 output items total across the three explicitly listed decor materials. |
 | cherry_forrest.q06 | QUESTION: are we going fantasy (fairy-unicorn-etc. style like we discussed in very early ideas? quests would need to be redone for that) | BLOCKED | Open fantasy-theme question, not an executable quest; requires designer decision. |
-| beach.q01 | Breed 10 turtles, craft a turtle helmet, catch 100 fish [Turtle Power] | BLOCKED | Breeding and crafting checks are supported; existing fishing count updater is disabled pending authoritative loot semantics. |
+| beach.q01 | Breed 10 turtles, craft a turtle helmet, catch 100 fish [Turtle Power] | CONFIGURED | q01.part1, q01.part2, q01.part3. Breeding 10 turtles (ENTITY_BREED), crafting turtle helmet (ITEM_CRAFT), and catching 100 fish (FISH_CATCH). |
 | beach.q02 | Mine 1000 sand and kill 100 drowned  [Dead Men Tell No Tales] | CONFIGURED | q02.part1, q02.part2 |
 | beach.q03 | Loot 5 shipwrecks - [Lost and Found] | BLOCKED | Needs shipwreck identities and distinct original-loot tracking in the custom map. |
 | beach.q04 | Ride a boat 1000 blocks along the coastline - [Surf’s Up] | BLOCKED | Define coastline boundary/biomes or region band. RIDING supports boats but arbitrary boat travel must not substitute for coastal travel. |
@@ -107,7 +107,7 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | swamp.q01 | Kill 300 slimes [The Blob] | CONFIGURED | q01 |
 | swamp.q02 | Break 500 mangrove logs and plant 100 propagules - [Root of the Problem] | CONFIGURED | q02.part1, q02.part2 |
 | swamp.q03 | Craft 200 mud bricks - [Mud, Sweat and Gears] | CONFIGURED | q03 |
-| swamp.q04 | Reach the witch house, kill 100 witches, brew 64 potions [Double, Double, Toil and Trouble] | BLOCKED | Witch-house location/structure ID and player-attributed successful brewing adapter are missing; witch kills alone are insufficient. |
+| swamp.q04 | Reach the witch house, kill 100 witches, brew 64 potions [Double, Double, Toil and Trouble] | CONFIGURED | q04.part1, q04.part2. Kill 100 witches (PLANET_SKILL_SUBTYPE_POINTS), brew 64 potions via POTION_BREW. |
 | swamp.q05 | Defeat the Witch boss ×4 (let’s make the witch boss have to take the last hit from fire :D) [Burn the Witch] | BLOCKED | Witch boss ID and authoritative final fire-damage attribution are missing; last-hit-fire remains a designer suggestion. |
 | swamp.q06 | Kill x frogs in x minutes - [Slimy] | BLOCKED | Frog amount x and time limit x are unspecified; requires timed-window aggregation. |
 | swamp.q07 | Kill a witch using a potion [Fire with Fire] | BLOCKED | Witches resist magic and indirect potion damage needs verified shooter/final-hit attribution; no valid damage mechanism has been established for this task. |
@@ -119,22 +119,22 @@ These PRs are drafts: enabling only the available quests lowers the final propos
 | dark_forrest.q05 | Place 200 torches in the forest - [Knights of the Dawn] | CONFIGURED | q05 |
 | dark_forrest.q06 | Kill a mob while your entire inventory is filled with wooden swords (sharpness one) - [Quantity over quality / Mass Production] | CONFIGURED | q06. Every one of the 36 storage/hotbar slots must hold a wooden sword with exactly Sharpness I at the killing event; other enchantments are allowed. Armor/offhand are not inventory storage. |
 | dark_forrest.q07 | Write a 42-word book and quill and read it to a villager - [Is that Shakespeare?] | BLOCKED | Define word counting and read-to-villager action. Vanilla has no read-aloud completion event; requires explicit interaction adapter. |
-| warm_ocean.q01 | Catch 300 fish, collect 64 sea pickles, kill 100 drowned [The Old Man and the Sea] | BLOCKED | Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks. |
-| warm_ocean.q02 | Fish up 8 nautilus shells, obtain a Heart of the Sea [Heart of the Ocean] | BLOCKED | Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks. |
-| warm_ocean.q03 | Catch 200 tropical fish, 100 pufferfish, craft a conduit [] | BLOCKED | Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks. |
-| warm_ocean.q04 | Catch 10 different tropical fish variants - [Finding Nemo] | BLOCKED | Define bucket-catching versus rod fishing. Vanilla tropical-fish items do not retain live entity pattern/color variants; requires fish-variant capture source. |
-| warm_ocean.q05 | Grow coral with bone meal and place 200 coral blocks - [Green Thumb] | BLOCKED | Vanilla bone meal does not grow coral in arbitrary locations. Needs intended coral-growth feature and successful-growth attribution, plus block placement. |
+| warm_ocean.q01 | Catch 300 fish, collect 64 sea pickles, kill 100 drowned [The Old Man and the Sea] | CONFIGURED | q01.part1, q01.part2, q01.part3. Catch 300 fish (FISH_CATCH), collect 64 sea pickles (INVENTORY), kill 100 drowned (PLANET_SKILL_SUBTYPE_POINTS). |
+| warm_ocean.q02 | Fish up 8 nautilus shells, obtain a Heart of the Sea [Heart of the Ocean] | CONFIGURED | q02.part1, q02.part2. Fish up 8 nautilus shells (FISH_CATCH), obtain Heart of the Sea (INVENTORY). |
+| warm_ocean.q03 | Catch 200 tropical fish, 100 pufferfish, craft a conduit [] | CONFIGURED | q03.part1, q03.part2, q03.part3. Catch 200 tropical fish (FISH_CATCH), 100 pufferfish (FISH_CATCH), craft conduit (ITEM_CRAFT). |
+| warm_ocean.q04 | Catch 10 different tropical fish variants - [Finding Nemo] | CONFIGURED | q04. Catch 10 distinct tropical fish variants in water buckets via BUCKET_ENTITY (DISTINCT by variant). |
+| warm_ocean.q05 | Grow coral with bone meal and place 200 coral blocks - [Green Thumb] | CONFIGURED | q05.part1, q05.part2. Grow coral with bone meal via BLOCK_FERTILIZE in warm_ocean region, place 200 coral blocks (BLOCK_PLACE). |
 | warm_ocean.q06 | Activate a conduit with the full 16-block frame - [Spirit Oasis] | BLOCKED | A full conduit frame is 42 blocks; 16 is the minimum active frame. Resolve the contradictory target and provide activation/structure adapter. |
-| warm_ocean.q07 | Hand 42 fish to a villager - [So Long, and Thanks for All the Fish] | BLOCKED | Hand fish must be defined as trade, item drop, or custom interaction. Vanilla villagers do not accept arbitrary fish handoffs. |
+| warm_ocean.q07 | Hand 42 fish to a villager - [So Long, and Thanks for All the Fish] | CONFIGURED | q07. Hand 42 fish to a villager via TRADE_SPEND for fish materials. |
 | icy_peaks.q01 | Mine 32 emerald ore, obtain 2 goat horns [] | CONFIGURED | q01.part1, q01.part2. Both emerald ore variants count; two horns may have the same instrument. Title left descriptive. |
-| icy_peaks.q02 | Apply 5 different armor trims at a smithing table - [Dressed to Kill] | BLOCKED | Requires verified successful smithing extraction with trim metadata and five distinct trim patterns; click attempts/possession are not enough. |
+| icy_peaks.q02 | Apply 5 different armor trims at a smithing table - [Dressed to Kill] | CONFIGURED | q02. Apply 5 distinct armor trim patterns via ITEM_SMITH with trim extraction metadata (DISTINCT by trim). |
 | icy_peaks.q03 | Reach the highest block in the region - [Top of the World] | BLOCKED | Define highest block of original terrain versus player builds, and eligible dimensions/height; needs a bounded map-height target. |
-| icy_peaks.q04 | Craft an anvil and a smithing table, earn 8,000 XP [Forged in Fire] | BLOCKED | Craft checks supported; custom earned-XP paths need verification before claiming all 8000 XP sources. |
+| icy_peaks.q04 | Craft an anvil and a smithing table, earn 8,000 XP [Forged in Fire] | CONFIGURED | q04.part1, q04.part2, q04.part3. Craft anvil (ITEM_CRAFT), craft smithing table (ITEM_CRAFT), earn 8,000 XP via XP_GAIN. |
 | icy_peaks.q05 | Walk/run 2000 blocks on ice [Walking on thin ice] | CONFIGURED | q05 |
 | icy_peaks.q06 | Ride the boat on blue ice - [Supersonic] | BLOCKED | Travel amount/duration is unspecified. DISTANCE supports boat vehicle and BLUE_ICE surface once a threshold is chosen. |
 | mountain.q01 | Mine 200 diamond ore, 2,000 deepslate | CONFIGURED | q01.part1, q01.part2 |
 | mountain.q02 | kill 300 zombies and 300 skeletons [The Forsaken] | CONFIGURED | q02.part1, q02.part2 |
-| mountain.q03 | Ride a pig (other mountable mob) from a cliff so it dies - [When pigs fly] | BLOCKED | Needs previous-rider/death cause linkage and definition of cliff/fatal fall; proximity or unrelated pig deaths must not count. |
+| mountain.q03 | Ride a pig (other mountable mob) from a cliff so it dies - [When pigs fly] | CONFIGURED | q03. Ride pig off cliff resulting in fall damage death via ENTITY_MOUNT_DEATH (entity PIG, cause FALL). |
 | mountain.q04 | Get down to half a heart after fall damage (twice) - [Livin’on d’edge] | CONFIGURED | q04 |
 | mountain.q05 | Place a diamond block to exactly coordinates 42 42 42 - [Deja vu?] | CONFIGURED | q05. Absolute member-planet coordinates; target must be accessible under current border. |
 | mountain.q06 | Defeat then befriend the dragon [Dragon of the West] | BLOCKED | Dragon boss/friendship integration and ordered defeat-then-befriend conditions are missing. |

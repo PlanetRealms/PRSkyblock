@@ -44217,6 +44217,20 @@
       "progressActions": []
     },
     {
+      "id": "q07",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BUILD",
+        "amount": 100,
+        "filters": {
+          "entity": "IRON_GOLEM"
+        },
+        "metDescription": "<green>✔ Hugo the Golem — Build 100 Iron Golems",
+        "notMetDescription": "<red>✘ Hugo the Golem — Build 100 Iron Golems (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q08",
       "requirement": {
         "type": "INVENTORY",

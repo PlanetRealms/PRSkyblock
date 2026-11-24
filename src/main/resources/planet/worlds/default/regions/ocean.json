@@ -27146,6 +27146,20 @@
   ],
   "requirements": [
     {
+      "id": "q01",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "FISH_CATCH",
+        "amount": 100,
+        "filters": {
+          "waterCatch": true
+        },
+        "metDescription": "<green>✔ Smells fishy — Have 100 successful water fishing catches",
+        "notMetDescription": "<red>✘ Smells fishy — Have 100 successful water fishing catches (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q02",
       "requirement": {
         "type": "INVENTORY",

@@ -198,7 +198,9 @@ public class EntityDeathHandler {
 
         // Automatically give exp to killer instead of dropping it on ground
         event.setDroppedExp(0);
-        if (killer != null)
+        if (killer != null) {
             killer.giveExp(expToDrop, true);
+            QuestEventListener.recordExp(killer, expToDrop);
+        }
     }
 }

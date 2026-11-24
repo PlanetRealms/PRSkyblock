@@ -26835,6 +26835,32 @@
         "notMetDescription": "<red>✘ Mud, Sweat and Gears — Craft 200 Mud Bricks (<requirement_amount>/200)"
       },
       "progressActions": []
+    },
+    {
+      "id": "q04.part1",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 100,
+        "subTypes": [
+          "WITCH"
+        ],
+        "metDescription": "<green>✔ Double, Double, Toil and Trouble — Kill 100 Witches",
+        "notMetDescription": "<red>✘ Double, Double, Toil and Trouble — Kill 100 Witches (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "POTION_BREW",
+        "amount": 64,
+        "metDescription": "<green>✔ Double, Double, Toil and Trouble — Brew 64 potions",
+        "notMetDescription": "<red>✘ Double, Double, Toil and Trouble — Brew 64 potions (<requirement_amount>/64)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

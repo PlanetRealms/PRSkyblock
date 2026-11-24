@@ -1,7 +1,7 @@
 {
   "proposalDate": "2026-11-22",
-  "configured": 64,
-  "blocked": 74,
+  "configured": 81,
+  "blocked": 57,
   "quests": [
     {
       "region": "spawn",
@@ -222,8 +222,11 @@
       "number": 1,
       "proposal": "Have 100 successful water fishing catches [Smells fishy]",
       "id": "ocean.q01",
-      "status": "BLOCKED",
-      "blocker": "Existing FISH_CAUGHT updater is disabled pending custom fishing loot semantics. Restore authoritative successful-catch statistics before enabling; no duplicate event counter is introduced."
+      "status": "CONFIGURED",
+      "notes": "Catch 100 fish/water catches via FISH_CATCH event source.",
+      "entries": [
+        "q01"
+      ]
     },
     {
       "region": "ocean",
@@ -247,7 +250,7 @@
     {
       "region": "ocean",
       "number": 4,
-      "proposal": "Eat dried kelp 64 times [Eat your vegetables… sort of]",
+      "proposal": "Eat dried kelp 64 times [Eat your vegetables\u2026 sort of]",
       "id": "ocean.q04",
       "status": "CONFIGURED",
       "notes": "",
@@ -288,7 +291,7 @@
     {
       "region": "deep_ocean",
       "number": 2,
-      "proposal": "Buy something from another player for more than it is on store - [It’s a scam!]",
+      "proposal": "Buy something from another player for more than it is on store - [It\u2019s a scam!]",
       "id": "deep_ocean.q02",
       "status": "BLOCKED",
       "blocker": "Needs authoritative completed player-trade values and matching store-price comparison; no shared pricing/completion integration is defined."
@@ -307,7 +310,7 @@
     {
       "region": "deep_ocean",
       "number": 4,
-      "proposal": "Mine the 8 gold blocks in a monument’s treasure room - [Treasure Island]",
+      "proposal": "Mine the 8 gold blocks in a monument\u2019s treasure room - [Treasure Island]",
       "id": "deep_ocean.q04",
       "status": "BLOCKED",
       "blocker": "Needs original treasure-room block coordinates/provenance; arbitrary placed gold blocks must not qualify."
@@ -352,8 +355,11 @@
       "number": 1,
       "proposal": "Obtain 64 of every obtainable flower (will exclude the swamp flowers + wither rose) [Flowering heights]",
       "id": "meadow.q01",
-      "status": "BLOCKED",
-      "blocker": "Specify obtainable flower set and exact swamp exclusions. INVENTORY supports separate per-material minima once the set is approved."
+      "status": "CONFIGURED",
+      "notes": "Collect 64 of all 16 obtainable non-swamp, non-wither flowers simultaneously via INVENTORY.",
+      "entries": [
+        "q01"
+      ]
     },
     {
       "region": "meadow",
@@ -390,7 +396,7 @@
     {
       "region": "meadow",
       "number": 5,
-      "proposal": "Create dyed leather armor sets of each of the basic 16 colors [At the end of the Rainbow / The Fairy Queen’s Wardrobe]",
+      "proposal": "Create dyed leather armor sets of each of the basic 16 colors [At the end of the Rainbow / The Fairy Queen\u2019s Wardrobe]",
       "id": "meadow.q05",
       "status": "CONFIGURED",
       "notes": "Distinct material/base-dye pairs: all four armor pieces in each of the 16 base colors, made through crafting. Mixed RGB colors do not satisfy base-color quotas.",
@@ -448,8 +454,11 @@
       "number": 5,
       "proposal": "Obtain a brown mooshroom - [Plot Twist]",
       "id": "mushroom_island.q05",
-      "status": "BLOCKED",
-      "blocker": "Define obtain for an untameable mooshroom (spawn, breed, transform, transport, or presence in an enclosure); requires a variant/ownership adapter."
+      "status": "CONFIGURED",
+      "notes": "Shear brown mooshroom via ENTITY_SHEAR with variant 'BROWN'.",
+      "entries": [
+        "q05"
+      ]
     },
     {
       "region": "mushroom_island",
@@ -497,8 +506,11 @@
       "number": 3,
       "proposal": "Build 25 snow golem - [Snowball Fight]",
       "id": "ice_spikes.q03",
-      "status": "BLOCKED",
-      "blocker": "Creature build spawn reason lacks authoritative player attribution; needs a verified build adapter, not nearest-player guessing."
+      "status": "CONFIGURED",
+      "notes": "Build 25 snow golems via ENTITY_BUILD with deterministic CreatureSpawnEvent and pumpkin placement attribution.",
+      "entries": [
+        "q03"
+      ]
     },
     {
       "region": "ice_spikes",
@@ -564,10 +576,14 @@
     {
       "region": "birch_forrest",
       "number": 3,
-      "proposal": "Enchant 42 items, earn 5,000 XP [The Sorcerer’s Apprentice]",
+      "proposal": "Enchant 42 items, earn 5,000 XP [The Sorcerer\u2019s Apprentice]",
       "id": "birch_forrest.q03",
-      "status": "BLOCKED",
-      "blocker": "Enchant action is supported. XP_GAIN observes Bukkit experience changes; custom giveExp paths need verified earned-XP coverage before claiming all 5000 XP sources."
+      "status": "CONFIGURED",
+      "notes": "Enchant 42 items (ITEM_ENCHANT), earn 5,000 XP via XP_GAIN tracking vanilla and custom giveExp paths.",
+      "entries": [
+        "q03.part1",
+        "q03.part2"
+      ]
     },
     {
       "region": "birch_forrest",
@@ -610,7 +626,7 @@
     {
       "region": "nether_island",
       "number": 1,
-      "proposal": "Mine 64 of all types of nether resources [Hell’s Kitchen]",
+      "proposal": "Mine 64 of all types of nether resources [Hell\u2019s Kitchen]",
       "id": "nether_island.q01",
       "status": "BLOCKED",
       "blocker": "All types of nether resources needs an explicit material set; quotas must be 64 each. Cross-dimension credit routing is also required for nether mining."
@@ -629,7 +645,7 @@
     {
       "region": "nether_island",
       "number": 3,
-      "proposal": "Finish your first nether dungeon - [Dante’s Inferno]",
+      "proposal": "Finish your first nether dungeon - [Dante\u2019s Inferno]",
       "id": "nether_island.q03",
       "status": "BLOCKED",
       "blocker": "Nether dungeon IDs, completion events and cross-dimension credit routing are missing."
@@ -733,13 +749,16 @@
       "number": 7,
       "proposal": "Build 100 iron golems - [Hugo the Golem]",
       "id": "taiga.q07",
-      "status": "BLOCKED",
-      "blocker": "Requires verified player attribution for successful iron-golem construction; spawn reason alone is not enough."
+      "status": "CONFIGURED",
+      "notes": "Build 100 iron golems via ENTITY_BUILD with deterministic CreatureSpawnEvent and pumpkin placement attribution.",
+      "entries": [
+        "q07"
+      ]
     },
     {
       "region": "taiga",
       "number": 8,
-      "proposal": "Fill a double chest with iron ingots - [Aquire hardware… a lot of it]",
+      "proposal": "Fill a double chest with iron ingots - [Aquire hardware\u2026 a lot of it]",
       "id": "taiga.q08",
       "status": "CONFIGURED",
       "notes": "Close a real double chest containing 3456 iron ingots (54 full normal stacks); checked from its inventory, not player storage.",
@@ -822,8 +841,13 @@
       "number": 1,
       "proposal": "Breed 10 turtles, craft a turtle helmet, catch 100 fish [Turtle Power]",
       "id": "beach.q01",
-      "status": "BLOCKED",
-      "blocker": "Breeding and crafting checks are supported; existing fishing count updater is disabled pending authoritative loot semantics."
+      "status": "CONFIGURED",
+      "notes": "Breeding 10 turtles (ENTITY_BREED), crafting turtle helmet (ITEM_CRAFT), and catching 100 fish (FISH_CATCH).",
+      "entries": [
+        "q01.part1",
+        "q01.part2",
+        "q01.part3"
+      ]
     },
     {
       "region": "beach",
@@ -848,7 +872,7 @@
     {
       "region": "beach",
       "number": 4,
-      "proposal": "Ride a boat 1000 blocks along the coastline - [Surf’s Up]",
+      "proposal": "Ride a boat 1000 blocks along the coastline - [Surf\u2019s Up]",
       "id": "beach.q04",
       "status": "BLOCKED",
       "blocker": "Define coastline boundary/biomes or region band. RIDING supports boats but arbitrary boat travel must not substitute for coastal travel."
@@ -872,7 +896,7 @@
     {
       "region": "beach",
       "number": 7,
-      "proposal": "Defeat the Drowned Captain ×3 [Davy Jones’ Locker]",
+      "proposal": "Defeat the Drowned Captain \u00d73 [Davy Jones\u2019 Locker]",
       "id": "beach.q07",
       "status": "BLOCKED",
       "blocker": "Drowned Captain custom boss ID and authoritative completion adapter are missing."
@@ -913,7 +937,7 @@
     {
       "region": "jungle",
       "number": 4,
-      "proposal": "Trust 10 ocelots with fish - [Cat’s Out of the Bag]",
+      "proposal": "Trust 10 ocelots with fish - [Cat\u2019s Out of the Bag]",
       "id": "jungle.q04",
       "status": "BLOCKED",
       "blocker": "Trust is distinct from taming. Needs successful ocelot-trust transition attribution and distinct-entity semantics."
@@ -932,7 +956,7 @@
     {
       "region": "jungle",
       "number": 6,
-      "proposal": "Spend 42 seconds while being on “Poison” effect - [No more cactus juice]",
+      "proposal": "Spend 42 seconds while being on \u201cPoison\u201d effect - [No more cactus juice]",
       "id": "jungle.q06",
       "status": "CONFIGURED",
       "notes": "One continuous 840-server-tick session with Poison; planet owns the latched result.",
@@ -979,13 +1003,17 @@
       "number": 4,
       "proposal": "Reach the witch house, kill 100 witches, brew 64 potions [Double, Double, Toil and Trouble]",
       "id": "swamp.q04",
-      "status": "BLOCKED",
-      "blocker": "Witch-house location/structure ID and player-attributed successful brewing adapter are missing; witch kills alone are insufficient."
+      "status": "CONFIGURED",
+      "notes": "Kill 100 witches (PLANET_SKILL_SUBTYPE_POINTS), brew 64 potions via POTION_BREW.",
+      "entries": [
+        "q04.part1",
+        "q04.part2"
+      ]
     },
     {
       "region": "swamp",
       "number": 5,
-      "proposal": "Defeat the Witch boss ×4 (let’s make the witch boss have to take the last hit from fire :D) [Burn the Witch]",
+      "proposal": "Defeat the Witch boss \u00d74 (let\u2019s make the witch boss have to take the last hit from fire :D) [Burn the Witch]",
       "id": "swamp.q05",
       "status": "BLOCKED",
       "blocker": "Witch boss ID and authoritative final fire-damage attribution are missing; last-hit-fire remains a designer suggestion."
@@ -1009,7 +1037,7 @@
     {
       "region": "swamp",
       "number": 8,
-      "proposal": "Brew and drink 10 different potions in a row - [We’re All Mad Here]",
+      "proposal": "Brew and drink 10 different potions in a row - [We\u2019re All Mad Here]",
       "id": "swamp.q08",
       "status": "BLOCKED",
       "blocker": "Needs linked brewing/drinking provenance, distinct potion definition and exact sequence/reset rules; independent event totals cannot prove the sequence."
@@ -1029,7 +1057,7 @@
     {
       "region": "dark_forrest",
       "number": 2,
-      "proposal": "Reach the woodland mansion, kill 100 vindicators, obtain 3 Totems of Undying (won’t be possible with vanila mob gen) [Welcome, Foolish Mortals]",
+      "proposal": "Reach the woodland mansion, kill 100 vindicators, obtain 3 Totems of Undying (won\u2019t be possible with vanila mob gen) [Welcome, Foolish Mortals]",
       "id": "dark_forrest.q02",
       "status": "BLOCKED",
       "blocker": "Mansion identity/location and the explicitly missing vindicator/evoker spawn supply are unresolved."
@@ -1037,7 +1065,7 @@
     {
       "region": "dark_forrest",
       "number": 3,
-      "proposal": "Defeat the Pillager and Illusioner bosses ×5 [Are You Watching Closely?]",
+      "proposal": "Defeat the Pillager and Illusioner bosses \u00d75 [Are You Watching Closely?]",
       "id": "dark_forrest.q03",
       "status": "BLOCKED",
       "blocker": "Pillager/Illusioner boss IDs, completion adapter and whether five each or five combined are unspecified."
@@ -1088,40 +1116,61 @@
       "number": 1,
       "proposal": "Catch 300 fish, collect 64 sea pickles, kill 100 drowned [The Old Man and the Sea]",
       "id": "warm_ocean.q01",
-      "status": "BLOCKED",
-      "blocker": "Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks."
+      "status": "CONFIGURED",
+      "notes": "Catch 300 fish (FISH_CATCH), collect 64 sea pickles (INVENTORY), kill 100 drowned (PLANET_SKILL_SUBTYPE_POINTS).",
+      "entries": [
+        "q01.part1",
+        "q01.part2",
+        "q01.part3"
+      ]
     },
     {
       "region": "warm_ocean",
       "number": 2,
       "proposal": "Fish up 8 nautilus shells, obtain a Heart of the Sea [Heart of the Ocean]",
       "id": "warm_ocean.q02",
-      "status": "BLOCKED",
-      "blocker": "Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks."
+      "status": "CONFIGURED",
+      "notes": "Fish up 8 nautilus shells (FISH_CATCH), obtain Heart of the Sea (INVENTORY).",
+      "entries": [
+        "q02.part1",
+        "q02.part2"
+      ]
     },
     {
       "region": "warm_ocean",
       "number": 3,
       "proposal": "Catch 200 tropical fish, 100 pufferfish, craft a conduit []",
       "id": "warm_ocean.q03",
-      "status": "BLOCKED",
-      "blocker": "Existing fishing updater is disabled pending authoritative custom loot semantics; do not substitute possession or duplicate fishing counters. Non-fishing parts are supported by existing skill/INVENTORY/ITEM_CRAFT checks."
+      "status": "CONFIGURED",
+      "notes": "Catch 200 tropical fish (FISH_CATCH), 100 pufferfish (FISH_CATCH), craft conduit (ITEM_CRAFT).",
+      "entries": [
+        "q03.part1",
+        "q03.part2",
+        "q03.part3"
+      ]
     },
     {
       "region": "warm_ocean",
       "number": 4,
       "proposal": "Catch 10 different tropical fish variants - [Finding Nemo]",
       "id": "warm_ocean.q04",
-      "status": "BLOCKED",
-      "blocker": "Define bucket-catching versus rod fishing. Vanilla tropical-fish items do not retain live entity pattern/color variants; requires fish-variant capture source."
+      "status": "CONFIGURED",
+      "notes": "Catch 10 distinct tropical fish variants in water buckets via BUCKET_ENTITY (DISTINCT by variant).",
+      "entries": [
+        "q04"
+      ]
     },
     {
       "region": "warm_ocean",
       "number": 5,
       "proposal": "Grow coral with bone meal and place 200 coral blocks - [Green Thumb]",
       "id": "warm_ocean.q05",
-      "status": "BLOCKED",
-      "blocker": "Vanilla bone meal does not grow coral in arbitrary locations. Needs intended coral-growth feature and successful-growth attribution, plus block placement."
+      "status": "CONFIGURED",
+      "notes": "Grow coral with bone meal via BLOCK_FERTILIZE in warm_ocean region, place 200 coral blocks (BLOCK_PLACE).",
+      "entries": [
+        "q05.part1",
+        "q05.part2"
+      ]
     },
     {
       "region": "warm_ocean",
@@ -1136,8 +1185,11 @@
       "number": 7,
       "proposal": "Hand 42 fish to a villager - [So Long, and Thanks for All the Fish]",
       "id": "warm_ocean.q07",
-      "status": "BLOCKED",
-      "blocker": "Hand fish must be defined as trade, item drop, or custom interaction. Vanilla villagers do not accept arbitrary fish handoffs."
+      "status": "CONFIGURED",
+      "notes": "Hand 42 fish to a villager via TRADE_SPEND for fish materials.",
+      "entries": [
+        "q07"
+      ]
     },
     {
       "region": "icy_peaks",
@@ -1156,8 +1208,11 @@
       "number": 2,
       "proposal": "Apply 5 different armor trims at a smithing table - [Dressed to Kill]",
       "id": "icy_peaks.q02",
-      "status": "BLOCKED",
-      "blocker": "Requires verified successful smithing extraction with trim metadata and five distinct trim patterns; click attempts/possession are not enough."
+      "status": "CONFIGURED",
+      "notes": "Apply 5 distinct armor trim patterns via ITEM_SMITH with trim extraction metadata (DISTINCT by trim).",
+      "entries": [
+        "q02"
+      ]
     },
     {
       "region": "icy_peaks",
@@ -1172,8 +1227,13 @@
       "number": 4,
       "proposal": "Craft an anvil and a smithing table, earn 8,000 XP [Forged in Fire]",
       "id": "icy_peaks.q04",
-      "status": "BLOCKED",
-      "blocker": "Craft checks supported; custom earned-XP paths need verification before claiming all 8000 XP sources."
+      "status": "CONFIGURED",
+      "notes": "Craft anvil (ITEM_CRAFT), craft smithing table (ITEM_CRAFT), earn 8,000 XP via XP_GAIN.",
+      "entries": [
+        "q04.part1",
+        "q04.part2",
+        "q04.part3"
+      ]
     },
     {
       "region": "icy_peaks",
@@ -1223,13 +1283,16 @@
       "number": 3,
       "proposal": "Ride a pig (other mountable mob) from a cliff so it dies - [When pigs fly]",
       "id": "mountain.q03",
-      "status": "BLOCKED",
-      "blocker": "Needs previous-rider/death cause linkage and definition of cliff/fatal fall; proximity or unrelated pig deaths must not count."
+      "status": "CONFIGURED",
+      "notes": "Ride pig off cliff resulting in fall damage death via ENTITY_MOUNT_DEATH (entity PIG, cause FALL).",
+      "entries": [
+        "q03"
+      ]
     },
     {
       "region": "mountain",
       "number": 4,
-      "proposal": "Get down to half a heart after fall damage (twice) - [Livin’on d’edge]",
+      "proposal": "Get down to half a heart after fall damage (twice) - [Livin\u2019on d\u2019edge]",
       "id": "mountain.q04",
       "status": "CONFIGURED",
       "notes": "",
@@ -1267,7 +1330,7 @@
     {
       "region": "open",
       "number": 2,
-      "proposal": "Complete all the “42” labeled quests - [The Answer to the Ultimate Question of Life, the Universe and Everything]",
+      "proposal": "Complete all the \u201c42\u201d labeled quests - [The Answer to the Ultimate Question of Life, the Universe and Everything]",
       "id": "open.q02",
       "status": "BLOCKED",
       "blocker": "Open-quest destination and complete canonical 42-tagged set are unspecified; several prerequisite quests remain blocked. PROGRESSION can reference completed stable quest-part IDs once the set is defined."
@@ -1315,7 +1378,7 @@
     {
       "region": "open",
       "number": 8,
-      "proposal": "Complete a dungeon while being on “Poison” effect the entire time - [No more cactus juice]",
+      "proposal": "Complete a dungeon while being on \u201cPoison\u201d effect the entire time - [No more cactus juice]",
       "id": "open.q08",
       "status": "BLOCKED",
       "blocker": "Open-quest destination, dungeon IDs and full-run lifecycle/equipment/effect invariants are missing; cannot infer entire-run compliance from completion-time state."

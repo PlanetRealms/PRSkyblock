@@ -39020,6 +39020,58 @@
       "progressActions": []
     },
     {
+      "id": "q02",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_SMITH",
+        "aggregation": "DISTINCT",
+        "distinctBy": "trim",
+        "amount": 5,
+        "metDescription": "<green>✔ Dressed to Kill — Apply 5 different armor trims at a smithing table",
+        "notMetDescription": "<red>✘ Dressed to Kill — Apply 5 different armor trims at a smithing table (<requirement_amount>/5)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "amount": 1,
+        "filters": {
+          "material": "ANVIL"
+        },
+        "metDescription": "<green>✔ Forged in Fire — Craft an Anvil",
+        "notMetDescription": "<red>✘ Forged in Fire — Craft an Anvil (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "amount": 1,
+        "filters": {
+          "material": "SMITHING_TABLE"
+        },
+        "metDescription": "<green>✔ Forged in Fire — Craft a Smithing Table",
+        "notMetDescription": "<red>✘ Forged in Fire — Craft a Smithing Table (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04.part3",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "XP_GAIN",
+        "amount": 8000,
+        "metDescription": "<green>✔ Forged in Fire — Earn 8,000 XP",
+        "notMetDescription": "<red>✘ Forged in Fire — Earn 8,000 XP (<requirement_amount>/8000)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q05",
       "requirement": {
         "type": "DISTANCE",

@@ -25584,6 +25584,21 @@
       "progressActions": []
     },
     {
+      "id": "q05",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_SHEAR",
+        "amount": 1,
+        "filters": {
+          "entity": "MOOSHROOM",
+          "variant": "BROWN"
+        },
+        "metDescription": "<green>✔ Plot Twist — Shear a Brown Mooshroom",
+        "notMetDescription": "<red>✘ Plot Twist — Shear a Brown Mooshroom (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q06",
       "requirement": {
         "type": "EVENT_COUNT",

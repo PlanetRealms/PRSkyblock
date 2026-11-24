@@ -2,7 +2,7 @@
 
 Region requirements still use the existing `Requirement` adapter, `ActionRequirement` progress UI, planet skill statistics, and region completion/reward logic. The array is AND: separate quotas remain separate entries. There is no quest-name switch or second skill counter system.
 
-See [the complete proposal coverage](region-quest-coverage.md), its [machine-readable manifest](region-quest-coverage.json), and the [original proposal](region-quest-proposal.txt). These are implementation drafts: 64 of 138 entries have complete configurations (85 checks); 74 have explicit blockers. Do not deploy a subset as if it implements the final difficulty/progression proposal. Warm Ocean retains its existing placeholder requirements because none of its proposed quests is fully available. The other 19 regions replace only main requirements. Existing geography, unlock links/costs, daily/weekly challenges, and GUI keys are preserved; the proposal's forced Spawn → Savanna → Desert path is not imposed over the current graph.
+See [the complete proposal coverage](region-quest-coverage.md), its [machine-readable manifest](region-quest-coverage.json), and the [original proposal](region-quest-proposal.txt). These are implementation drafts: 81 of 138 entries have complete configurations (114 checks); 57 have explicit blockers. Do not deploy a subset as if it implements the final difficulty/progression proposal. All 20 regions now have their available quest requirements configured (Warm Ocean replaces placeholder requirements with 6 completed quest goals across 12 checks; only q06 remains blocked pending conduit frame design). The other 19 regions replace only main requirements. Existing geography, unlock links/costs, daily/weekly challenges, and GUI keys are preserved; the proposal's forced Spawn → Savanna → Desert path is not imposed over the current graph.
 
 ## Content authoring
 
@@ -80,16 +80,23 @@ Each filter is an exact scalar, a nonempty array of alternatives, or an inclusiv
 | `ITEM_BREAK` | `material` | One item whose durability is exhausted. |
 | `BLOCK_PLACE` | `material` | One successful placed block. |
 | `BLOCK_BREAK` | `material`, `weapon`, `silkTouch` | One qualifying break, including the plugin's internal break path. Counts placed blocks too. Use ordinary skill counts when natural-block semantics are needed. Does not provide placed-then-broken provenance. |
-| `ENTITY_BREED` | `entity` | One newborn with an explicit player breeder. Unattributed villager breeding does not count. |
-| `ENTITY_SHEAR` | `entity` | One successful player shear action. |
+| `ENTITY_BREED` | `entity`, `variant` | One newborn with an explicit player breeder. Unattributed villager breeding does not count. `variant` captures entity variants (e.g. `BROWN` for brown mooshrooms). |
+| `ENTITY_SHEAR` | `entity`, `variant` | One successful player shear action. `variant` captures entity variants (e.g. `BROWN` for brown mooshrooms). |
 | `ENTITY_KILL` | `entity`, `weapon`, `projectile`, `storageMaterial`, `storageEnchantment` | Final killed stack quantity from the existing death pipeline after stack modifiers. Weapon is the direct melee item, or `TRIDENT` for the player's thrown trident; unrelated last-held items do not qualify. Projectile records its entity type. |
 | `PLAYER_DAMAGE` | `cause`, `health` | One noncancelled positive-damage event that leaves the player alive; `health` is predicted post-final-damage health, in health points (1 = half a heart). |
-| `XP_GAIN` | — | Positive Bukkit `PlayerExpChangeEvent` amount. Custom `giveExp` paths are not claimed as covered; the two proposed earned-XP quests remain blocked. |
+| `XP_GAIN` | — | Positive experience gains from Bukkit `PlayerExpChangeEvent` as well as direct server `giveExp` paths in entity death, block break, and fishing handlers. |
 | `BUCKET_FILL` | `material` | One successful bucket fill, using the resulting item. |
 | `VILLAGER_TRADE` | `material`, `entity` | One successful vanilla villager/wandering-trader purchase; material is the result. Not custom spawn merchants or player middlemen. |
 | `TRADE_SPEND` | `material`, `entity` | Consumed ingredient quantity on the same trade, using adjusted first-ingredient price and the second ingredient. |
 | `TNT_DETONATE` | — | One successful TNT explosion attributed by Bukkit to the player. Unattributed redstone chains are excluded. |
 | `REGION_ENTER` | — | Existing `PlanetPlayerRegionEnterEvent`; destination supplies the region. |
+| `FISH_CATCH` | `material`, `waterCatch`, `variant` | Catches from `PlayerFishingSuccessEvent` (`waterCatch: true`) and `FishingLootDropEvent` with specific caught item material and quantity. |
+| `ITEM_SMITH` | `material`, `trim`, `trimMaterial` | Successful smithing table extraction via `SmithItemEvent`. `trim` is the namespaced pattern key (e.g. `minecraft:coast`); `trimMaterial` is the trim material key. Supports `DISTINCT` aggregation by `trim`. |
+| `ENTITY_BUILD` | `entity` | Golem or boss construction (`BUILD_SNOWMAN`, `BUILD_IRONGOLEM`, `BUILD_WITHER`) attributed deterministically to the player placing the head block. |
+| `POTION_BREW` | `material` | Potion brewing completion via `BrewEvent` attributed to the planet members for the brewed stand. |
+| `BLOCK_FERTILIZE` | `material` | Bone meal fertilization via `BlockFertilizeEvent`. |
+| `ENTITY_MOUNT_DEATH` | `entity`, `cause` | Mount death attributed to the active or recent rider when the mount (e.g. `PIG`) dies from a specified damage cause (e.g. `FALL`). |
+| `BUCKET_ENTITY` | `entity`, `material`, `variant` | Capturing an entity into a bucket via `PlayerBucketEntityEvent`. `variant` captures tropical fish pattern/color combinations for distinct variant quotas. |
 
 `storageMaterial` means all 36 storage slots are nonempty and hold that material. `storageEnchantment: "minecraft:sharpness@1"` requires that exact level on every storage item; other enchantments may also exist. These are event-time predicates, not a claim that the player maintained that equipment throughout a dungeon.
 

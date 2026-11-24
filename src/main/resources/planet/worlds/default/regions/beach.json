@@ -25200,6 +25200,45 @@
   ],
   "requirements": [
     {
+      "id": "q01.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BREED",
+        "amount": 10,
+        "filters": {
+          "entity": "TURTLE"
+        },
+        "metDescription": "<green>✔ Turtle Power — Breed 10 Turtles",
+        "notMetDescription": "<red>✘ Turtle Power — Breed 10 Turtles (<requirement_amount>/10)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q01.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "amount": 1,
+        "filters": {
+          "material": "TURTLE_HELMET"
+        },
+        "metDescription": "<green>✔ Turtle Power — Craft a Turtle Helmet",
+        "notMetDescription": "<red>✘ Turtle Power — Craft a Turtle Helmet (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q01.part3",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "FISH_CATCH",
+        "amount": 100,
+        "metDescription": "<green>✔ Turtle Power — Catch 100 Fish",
+        "notMetDescription": "<red>✘ Turtle Power — Catch 100 Fish (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q02.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",

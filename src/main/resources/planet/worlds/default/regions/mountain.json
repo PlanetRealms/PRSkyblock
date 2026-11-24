@@ -52004,6 +52004,21 @@
       "progressActions": []
     },
     {
+      "id": "q03",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_MOUNT_DEATH",
+        "amount": 1,
+        "filters": {
+          "entity": "PIG",
+          "cause": "FALL"
+        },
+        "metDescription": "<green>✔ When pigs fly — Ride a pig from a cliff so it dies",
+        "notMetDescription": "<red>✘ When pigs fly — Ride a pig from a cliff so it dies (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q04",
       "requirement": {
         "type": "EVENT_COUNT",

@@ -10620,6 +10620,35 @@
   ],
   "requirements": [
     {
+      "id": "q01",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "DANDELION": 64,
+          "POPPY": 64,
+          "ALLIUM": 64,
+          "AZURE_BLUET": 64,
+          "RED_TULIP": 64,
+          "ORANGE_TULIP": 64,
+          "WHITE_TULIP": 64,
+          "PINK_TULIP": 64,
+          "OXEYE_DAISY": 64,
+          "CORNFLOWER": 64,
+          "LILY_OF_THE_VALLEY": 64,
+          "TORCHFLOWER": 64,
+          "SUNFLOWER": 64,
+          "LILAC": 64,
+          "ROSE_BUSH": 64,
+          "PEONY": 64
+        },
+        "metDescription": "<green>✔ Flowering heights — Obtain 64 of every obtainable flower",
+        "notMetDescription": "<red>✘ Flowering heights — Obtain 64 of every obtainable flower (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q02.part1",
       "requirement": {
         "type": "EVENT_COUNT",

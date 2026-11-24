@@ -35,14 +35,50 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.jetbrains.annotations.NotNullByDefault;
 
+import com.planetrealms.skyblock.loot.event.FishingLootDropEvent;
+import com.planetrealms.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.entity.MushroomCow;
+import org.bukkit.entity.Pig;
+import org.bukkit.entity.TropicalFish;
+import org.bukkit.event.block.BlockFertilizeEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.event.inventory.SmithItemEvent;
+import org.bukkit.event.player.PlayerBucketEntityEvent;
+import org.bukkit.inventory.meta.ArmorMeta;
+import org.bukkit.inventory.meta.trim.ArmorTrim;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /** Native sources count successful actions at MONITOR; crafting uses Paper's post-craft event. */
 @PRListener
 @NotNullByDefault
 public final class QuestEventListener implements Listener {
+    private record Placer(Player player, Location loc, long time) {}
+    private static @Nullable Placer lastPlacer;
+    private static final Map<UUID, Player> recentPigRiders = new HashMap<>();
+
+    public static void recordExp(Player player, int amount) {
+        if (amount > 0 && QuestTracker.hasSource(player, "XP_GAIN")) {
+            QuestTracker.emit(
+                    player,
+                    "XP_GAIN",
+                    amount,
+                    QuestTracker.attributes(player, player.getLocation())
+            );
+        }
+    }
+
     public QuestEventListener() {
         BlockBreakHandler.registerInternalHandler(EventPriority.MONITOR, this::onBreak);
     }
@@ -84,6 +120,9 @@ public final class QuestEventListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         if (!event.canBuild()) return;
+        if (Set.of(Material.CARVED_PUMPKIN, Material.JACK_O_LANTERN, Material.WITHER_SKELETON_SKULL).contains(event.getBlock().getType())) {
+            lastPlacer = new Placer(event.getPlayer(), event.getBlock().getLocation(), System.currentTimeMillis());
+        }
         final var attributes = QuestTracker.attributes(event.getPlayer(), event.getBlock().getLocation());
         attributes.put("material", event.getBlock().getType().name());
         QuestTracker.emit(event.getPlayer(), "BLOCK_PLACE", 1, attributes);
@@ -105,6 +144,9 @@ public final class QuestEventListener implements Listener {
         if (!(event.getBreeder() instanceof Player player)) return;
         final var attributes = QuestTracker.attributes(player, event.getEntity().getLocation());
         attributes.put("entity", event.getEntity().getType().name());
+        if (event.getEntity() instanceof MushroomCow cow) {
+            attributes.put("variant", cow.getVariant().name());
+        }
         QuestTracker.emit(player, "ENTITY_BREED", 1, attributes);
     }
 
@@ -112,6 +154,9 @@ public final class QuestEventListener implements Listener {
     public void onShear(PlayerShearEntityEvent event) {
         final var attributes = QuestTracker.attributes(event.getPlayer(), event.getEntity().getLocation());
         attributes.put("entity", event.getEntity().getType().name());
+        if (event.getEntity() instanceof MushroomCow cow) {
+            attributes.put("variant", cow.getVariant().name());
+        }
         QuestTracker.emit(event.getPlayer(), "ENTITY_SHEAR", 1, attributes);
     }
 
@@ -228,5 +273,137 @@ public final class QuestEventListener implements Listener {
         final var player = event.getPlayer().getOnlinePlayer();
         if (player == null) return;
         QuestTracker.emit(player, "REGION_ENTER", 1, QuestTracker.attributes(player, event.getDestination()));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCreatureSpawn(CreatureSpawnEvent event) {
+        if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_SNOWMAN
+                || event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_IRONGOLEM
+                || event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_WITHER) {
+            final Placer placer = lastPlacer;
+            if (placer != null && System.currentTimeMillis() - placer.time() <= 2000
+                    && placer.loc().getWorld().equals(event.getLocation().getWorld())) {
+                if (QuestTracker.hasSource(placer.player(), "ENTITY_BUILD")) {
+                    final var attributes = QuestTracker.attributes(placer.player(), event.getLocation());
+                    attributes.put("entity", event.getEntity().getType().name());
+                    QuestTracker.emit(placer.player(), "ENTITY_BUILD", 1, attributes);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSmith(SmithItemEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        final ItemStack result = event.getCurrentItem();
+        if (result == null || result.getType().isAir()) return;
+        if (!QuestTracker.hasSource(player, "ITEM_SMITH")) return;
+        final var attributes = QuestTracker.attributes(player, player.getLocation());
+        attributes.put("material", result.getType().name());
+        if (result.getItemMeta() instanceof ArmorMeta armor && armor.hasTrim()) {
+            final ArmorTrim trim = armor.getTrim();
+            if (trim != null) {
+                attributes.put("trim", trim.getPattern().key().asString());
+                attributes.put("trimMaterial", trim.getMaterial().key().asString());
+            }
+        }
+        QuestTracker.emit(player, "ITEM_SMITH", 1, attributes);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFishingSuccess(PlayerFishingSuccessEvent event) {
+        final Player player = event.getPlayer().getOnlinePlayer();
+        if (player == null || !QuestTracker.hasSource(player, "FISH_CATCH")) return;
+        final var attributes = QuestTracker.attributes(player, player.getLocation());
+        attributes.put("waterCatch", true);
+        QuestTracker.emit(player, "FISH_CATCH", 1, attributes);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFishingLoot(FishingLootDropEvent event) {
+        final Player player = event.getPlayer().getOnlinePlayer();
+        if (player == null || !QuestTracker.hasSource(player, "FISH_CATCH")) return;
+        final var baseAttributes = QuestTracker.attributes(player, player.getLocation());
+        for (ItemStack drop : event.getDrops()) {
+            if (drop == null || drop.getType().isAir()) continue;
+            final var attributes = new HashMap<>(baseAttributes);
+            attributes.put("material", drop.getType().name());
+            QuestTracker.emit(player, "FISH_CATCH", drop.getAmount(), attributes);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBrew(BrewEvent event) {
+        final Block block = event.getBlock();
+        final var instance = com.planetrealms.skyblock.PRSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(block.getWorld().getName());
+        if (instance == null) return;
+        final var planet = instance.getPlanetData();
+        final var members = block.getWorld().getPlayers().stream()
+                .filter(p -> planet.isMember(p.getUniqueId(), true))
+                .toList();
+        if (members.isEmpty()) return;
+        final Player actor = members.getFirst();
+        if (!QuestTracker.hasSource(actor, "POTION_BREW")) return;
+        final var baseAttributes = QuestTracker.attributes(actor, block.getLocation());
+        for (ItemStack result : event.getResults()) {
+            if (result == null || result.getType().isAir()) continue;
+            final var attributes = new HashMap<>(baseAttributes);
+            attributes.put("material", result.getType().name());
+            QuestTracker.emit(actor, "POTION_BREW", result.getAmount(), attributes);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFertilize(BlockFertilizeEvent event) {
+        final Player player = event.getPlayer();
+        if (player == null || !QuestTracker.hasSource(player, "BLOCK_FERTILIZE")) return;
+        final var attributes = QuestTracker.attributes(player, event.getBlock().getLocation());
+        attributes.put("material", event.getBlock().getType().name());
+        QuestTracker.emit(player, "BLOCK_FERTILIZE", 1, attributes);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBucketEntity(PlayerBucketEntityEvent event) {
+        final Player player = event.getPlayer();
+        if (!QuestTracker.hasSource(player, "BUCKET_ENTITY")) return;
+        final var attributes = QuestTracker.attributes(player, event.getEntity().getLocation());
+        attributes.put("entity", event.getEntity().getType().name());
+        attributes.put("material", event.getEntityBucket().getType().name());
+        if (event.getEntity() instanceof TropicalFish fish) {
+            final String variant = fish.getPattern().name() + "/" + fish.getBodyColor().name() + "/" + fish.getPatternColor().name();
+            attributes.put("variant", variant);
+        }
+        QuestTracker.emit(player, "BUCKET_ENTITY", 1, attributes);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDismount(EntityDismountEvent event) {
+        if (event.getDismounted() instanceof Pig pig && event.getEntity() instanceof Player player) {
+            recentPigRiders.put(pig.getUniqueId(), player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntityDeath(EntityDeathEvent event) {
+        final LivingEntity entity = event.getEntity();
+        if (entity instanceof Pig pig) {
+            Player rider = null;
+            for (var passenger : pig.getPassengers()) {
+                if (passenger instanceof Player player) {
+                    rider = player;
+                    break;
+                }
+            }
+            if (rider == null) rider = recentPigRiders.remove(pig.getUniqueId());
+            if (rider != null && pig.getLastDamageCause() != null
+                    && pig.getLastDamageCause().getCause() == EntityDamageEvent.DamageCause.FALL) {
+                if (QuestTracker.hasSource(rider, "ENTITY_MOUNT_DEATH")) {
+                    final var attributes = QuestTracker.attributes(rider, pig.getLocation());
+                    attributes.put("entity", "PIG");
+                    attributes.put("cause", "FALL");
+                    QuestTracker.emit(rider, "ENTITY_MOUNT_DEATH", 1, attributes);
+                }
+            }
+        }
     }
 }

@@ -181,11 +181,149 @@ class QuestProgressTest {
                             for (var value : values) {
                                 if (Set.of("material", "weapon", "surface", "block", "storageMaterial").contains(filter.getKey())) assertNotNull(Material.valueOf(value.getAsString()));
                                 if (Set.of("entity", "vehicle", "projectile").contains(filter.getKey())) assertNotNull(EntityType.valueOf(value.getAsString()));
+                                if (Set.of("cause").contains(filter.getKey())) assertNotNull(org.bukkit.event.entity.EntityDamageEvent.DamageCause.valueOf(value.getAsString()));
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    @Test
+    void fishCatchMatchesWaterCatchAndMaterialFilters() {
+        final QuestSpec waterSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "FISH_CATCH",
+                  "amount": 100,
+                  "filters": { "waterCatch": true }
+                }
+                """).getAsJsonObject());
+        assertTrue(waterSpec.matches(Map.of("waterCatch", true, "material", "COD")));
+        assertFalse(waterSpec.matches(Map.of("waterCatch", false, "material", "COD")));
+
+        final QuestSpec nautilusSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "FISH_CATCH",
+                  "amount": 8,
+                  "filters": { "material": "NAUTILUS_SHELL" }
+                }
+                """).getAsJsonObject());
+        assertTrue(nautilusSpec.matches(Map.of("waterCatch", true, "material", "NAUTILUS_SHELL")));
+        assertFalse(nautilusSpec.matches(Map.of("waterCatch", true, "material", "COD")));
+    }
+
+    @Test
+    void itemSmithAggregatesDistinctTrims() {
+        final QuestSpec trimSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "ITEM_SMITH",
+                  "amount": 5,
+                  "aggregation": "DISTINCT",
+                  "distinctBy": "trim"
+                }
+                """).getAsJsonObject());
+        QuestState state = new QuestState();
+        state = state.advance(0, 1, "minecraft:sentry", trimSpec);
+        state = state.advance(0, 1, "minecraft:sentry", trimSpec);
+        state = state.advance(0, 1, "minecraft:vex", trimSpec);
+        state = state.advance(0, 1, "minecraft:wild", trimSpec);
+        state = state.advance(0, 1, "minecraft:coast", trimSpec);
+        state = state.advance(0, 1, "minecraft:dune", trimSpec);
+        assertEquals(5, state.getValue());
+        assertEquals(Set.of("minecraft:sentry", "minecraft:vex", "minecraft:wild", "minecraft:coast", "minecraft:dune"), state.getDistinct());
+    }
+
+    @Test
+    void entityBuildMatchesSnowmanAndIronGolem() {
+        final QuestSpec snowSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "ENTITY_BUILD",
+                  "amount": 25,
+                  "filters": { "entity": "SNOW_GOLEM" }
+                }
+                """).getAsJsonObject());
+        assertTrue(snowSpec.matches(Map.of("entity", "SNOW_GOLEM")));
+        assertFalse(snowSpec.matches(Map.of("entity", "IRON_GOLEM")));
+
+        final QuestSpec ironSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "ENTITY_BUILD",
+                  "amount": 100,
+                  "filters": { "entity": "IRON_GOLEM" }
+                }
+                """).getAsJsonObject());
+        assertTrue(ironSpec.matches(Map.of("entity", "IRON_GOLEM")));
+        assertFalse(ironSpec.matches(Map.of("entity", "SNOW_GOLEM")));
+    }
+
+    @Test
+    void potionBrewAndBlockFertilizeMatchExpectedFilters() {
+        final QuestSpec brewSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "POTION_BREW",
+                  "amount": 64,
+                  "filters": { "material": "POTION" }
+                }
+                """).getAsJsonObject());
+        assertTrue(brewSpec.matches(Map.of("material", "POTION")));
+        assertFalse(brewSpec.matches(Map.of("material", "GLASS_BOTTLE")));
+
+        final QuestSpec fertilizeSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "BLOCK_FERTILIZE",
+                  "amount": 1,
+                  "filters": { "region": "warm_ocean" }
+                }
+                """).getAsJsonObject());
+        assertTrue(fertilizeSpec.matches(Map.of("region", "warm_ocean")));
+        assertFalse(fertilizeSpec.matches(Map.of("region", "ocean")));
+    }
+
+    @Test
+    void entityMountDeathMatchesPigAndFallDamage() {
+        final QuestSpec pigFallSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "ENTITY_MOUNT_DEATH",
+                  "amount": 1,
+                  "filters": { "entity": "PIG", "cause": "FALL" }
+                }
+                """).getAsJsonObject());
+        assertTrue(pigFallSpec.matches(Map.of("entity", "PIG", "cause", "FALL")));
+        assertFalse(pigFallSpec.matches(Map.of("entity", "HORSE", "cause", "FALL")));
+        assertFalse(pigFallSpec.matches(Map.of("entity", "PIG", "cause", "LAVA")));
+    }
+
+    @Test
+    void bucketEntityTracksDistinctVariants() {
+        final QuestSpec nemoSpec = QuestSpec.parse(JsonParser.parseString("""
+                {
+                  "type": "EVENT_COUNT",
+                  "event": "BUCKET_ENTITY",
+                  "amount": 10,
+                  "aggregation": "DISTINCT",
+                  "distinctBy": "variant",
+                  "filters": {
+                    "entity": "TROPICAL_FISH"
+                  }
+                }
+                """).getAsJsonObject());
+        assertTrue(nemoSpec.matches(Map.of("entity", "TROPICAL_FISH")));
+        assertFalse(nemoSpec.matches(Map.of("entity", "AXOLOTL")));
+
+        QuestState state = new QuestState();
+        state = state.advance(0, 1, "BETTY_RED_WHITE", nemoSpec);
+        state = state.advance(0, 1, "BETTY_RED_WHITE", nemoSpec);
+        state = state.advance(0, 1, "STRIPEY_ORANGE_GRAY", nemoSpec);
+        assertEquals(2, state.getValue());
+        assertEquals(Set.of("BETTY_RED_WHITE", "STRIPEY_ORANGE_GRAY"), state.getDistinct());
     }
 }

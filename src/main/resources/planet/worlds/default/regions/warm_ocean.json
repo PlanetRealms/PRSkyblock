@@ -23719,17 +23719,196 @@
   ],
   "requirements": [
     {
+      "id": "q01.part1",
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 9,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "type": "EVENT_COUNT",
+        "event": "FISH_CATCH",
+        "amount": 300,
+        "filters": {
+          "material": [
+            "COD",
+            "SALMON",
+            "TROPICAL_FISH",
+            "PUFFERFISH"
+          ]
+        },
+        "metDescription": "<green>✔ The Old Man and the Sea — Catch 300 Fish",
+        "notMetDescription": "<red>✘ The Old Man and the Sea — Catch 300 Fish (<requirement_amount>/300)"
       },
-      "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>warm ocean <gray>(main) <green><threshold>% <gray>complete!"
-      ]
+      "progressActions": []
+    },
+    {
+      "id": "q01.part2",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "SEA_PICKLE": 64
+        },
+        "metDescription": "<green>✔ The Old Man and the Sea — Collect 64 Sea Pickles",
+        "notMetDescription": "<red>✘ The Old Man and the Sea — Collect 64 Sea Pickles (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q01.part3",
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 100,
+        "subTypes": [
+          "DROWNED"
+        ],
+        "metDescription": "<green>✔ The Old Man and the Sea — Kill 100 Drowned",
+        "notMetDescription": "<red>✘ The Old Man and the Sea — Kill 100 Drowned (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "FISH_CATCH",
+        "amount": 8,
+        "filters": {
+          "material": "NAUTILUS_SHELL"
+        },
+        "metDescription": "<green>✔ Heart of the Ocean — Fish up 8 Nautilus Shells",
+        "notMetDescription": "<red>✘ Heart of the Ocean — Fish up 8 Nautilus Shells (<requirement_amount>/8)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q02.part2",
+      "requirement": {
+        "type": "INVENTORY",
+        "mode": "ACHIEVEMENT",
+        "amount": 1,
+        "items": {
+          "HEART_OF_THE_SEA": 1
+        },
+        "metDescription": "<green>✔ Heart of the Ocean — Obtain a Heart of the Sea",
+        "notMetDescription": "<red>✘ Heart of the Ocean — Obtain a Heart of the Sea (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "FISH_CATCH",
+        "amount": 200,
+        "filters": {
+          "material": "TROPICAL_FISH"
+        },
+        "metDescription": "<green>✔ Tropical Treasures — Catch 200 Tropical Fish",
+        "notMetDescription": "<red>✘ Tropical Treasures — Catch 200 Tropical Fish (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "FISH_CATCH",
+        "amount": 100,
+        "filters": {
+          "material": "PUFFERFISH"
+        },
+        "metDescription": "<green>✔ Tropical Treasures — Catch 100 Pufferfish",
+        "notMetDescription": "<red>✘ Tropical Treasures — Catch 100 Pufferfish (<requirement_amount>/100)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03.part3",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_CRAFT",
+        "amount": 1,
+        "filters": {
+          "material": "CONDUIT"
+        },
+        "metDescription": "<green>✔ Tropical Treasures — Craft a Conduit",
+        "notMetDescription": "<red>✘ Tropical Treasures — Craft a Conduit (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q04",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BUCKET_ENTITY",
+        "aggregation": "DISTINCT",
+        "distinctBy": "variant",
+        "amount": 10,
+        "filters": {
+          "entity": "TROPICAL_FISH"
+        },
+        "metDescription": "<green>✔ Finding Nemo — Catch 10 different Tropical Fish variants",
+        "notMetDescription": "<red>✘ Finding Nemo — Catch 10 different Tropical Fish variants (<requirement_amount>/10)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_FERTILIZE",
+        "amount": 1,
+        "filters": {
+          "region": "warm_ocean"
+        },
+        "metDescription": "<green>✔ Green Thumb — Grow coral with bone meal",
+        "notMetDescription": "<red>✘ Green Thumb — Grow coral with bone meal (<requirement_amount>/1)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q05.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "BLOCK_PLACE",
+        "amount": 200,
+        "filters": {
+          "material": [
+            "TUBE_CORAL_BLOCK",
+            "BRAIN_CORAL_BLOCK",
+            "BUBBLE_CORAL_BLOCK",
+            "FIRE_CORAL_BLOCK",
+            "HORN_CORAL_BLOCK",
+            "DEAD_TUBE_CORAL_BLOCK",
+            "DEAD_BRAIN_CORAL_BLOCK",
+            "DEAD_BUBBLE_CORAL_BLOCK",
+            "DEAD_FIRE_CORAL_BLOCK",
+            "DEAD_HORN_CORAL_BLOCK"
+          ]
+        },
+        "metDescription": "<green>✔ Green Thumb — Place 200 Coral Blocks",
+        "notMetDescription": "<red>✘ Green Thumb — Place 200 Coral Blocks (<requirement_amount>/200)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q07",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "TRADE_SPEND",
+        "amount": 42,
+        "filters": {
+          "material": [
+            "COD",
+            "SALMON",
+            "TROPICAL_FISH",
+            "PUFFERFISH"
+          ]
+        },
+        "metDescription": "<green>✔ So Long, and Thanks for All the Fish — Hand 42 fish to a villager",
+        "notMetDescription": "<red>✘ So Long, and Thanks for All the Fish — Hand 42 fish to a villager (<requirement_amount>/42)"
+      },
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

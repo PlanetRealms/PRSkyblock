@@ -33867,6 +33867,28 @@
       "progressActions": []
     },
     {
+      "id": "q03.part1",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ITEM_ENCHANT",
+        "amount": 42,
+        "metDescription": "<green>✔ The Sorcerer’s Apprentice — Enchant 42 items",
+        "notMetDescription": "<red>✘ The Sorcerer’s Apprentice — Enchant 42 items (<requirement_amount>/42)"
+      },
+      "progressActions": []
+    },
+    {
+      "id": "q03.part2",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "XP_GAIN",
+        "amount": 5000,
+        "metDescription": "<green>✔ The Sorcerer’s Apprentice — Earn 5,000 XP",
+        "notMetDescription": "<red>✘ The Sorcerer’s Apprentice — Earn 5,000 XP (<requirement_amount>/5000)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q04.part1",
       "requirement": {
         "type": "EVENT_COUNT",

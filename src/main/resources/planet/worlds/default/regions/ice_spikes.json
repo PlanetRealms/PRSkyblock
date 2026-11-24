@@ -22434,6 +22434,20 @@
       "progressActions": []
     },
     {
+      "id": "q03",
+      "requirement": {
+        "type": "EVENT_COUNT",
+        "event": "ENTITY_BUILD",
+        "amount": 25,
+        "filters": {
+          "entity": "SNOW_GOLEM"
+        },
+        "metDescription": "<green>✔ Snowball Fight — Build 25 Snow Golems",
+        "notMetDescription": "<red>✘ Snowball Fight — Build 25 Snow Golems (<requirement_amount>/25)"
+      },
+      "progressActions": []
+    },
+    {
       "id": "q04",
       "requirement": {
         "type": "EVENT_COUNT",
