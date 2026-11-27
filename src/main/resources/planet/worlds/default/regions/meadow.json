@@ -10592,9 +10592,9 @@
       67
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><gray>Bank cost: <gold>$<bank_cost><newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><gray>Bank: <gold>$<bank_balance><gray>/<yellow>$<bank_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><gray>Bank cost: <gold>$<bank_cost><newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><gray>Bank: <gold>$<bank_balance><gray>/<yellow>$<bank_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "dark_forrest",
     "ocean",
@@ -10605,24 +10605,24 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     },
     {
       "requirement": {
         "type": "PLANET_BANK_BALANCE",
         "balance": 100,
-        "metDescription": "<green>\u2714 Bank has $100",
-        "notMetDescription": "<red>\u2718 Bank needs $100"
+        "metDescription": "<green>✔ Bank has $100",
+        "notMetDescription": "<red>✘ Bank needs $100"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Flowering heights \u2014 Obtain 64 of every obtainable flower",
-        "notMetDescription": "<red>\u2718 Flowering heights \u2014 Obtain 64 of every obtainable flower (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Flowering heights — Obtain 64 of every obtainable flower",
+        "notMetDescription": "<red>✘ Flowering heights — Obtain 64 of every obtainable flower (<requirement_amount>/1)",
         "type": "PLANET_INVENTORY",
         "key": "q01",
         "items": {
@@ -10650,8 +10650,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Ya Like Jazz? \u2014 Breed 20 Bee",
-        "notMetDescription": "<red>\u2718 Ya Like Jazz? \u2014 Breed 20 Bee (<requirement_amount>/20)",
+        "metDescription": "<green>✔ Ya Like Jazz? — Breed 20 Bee",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Breed 20 Bee (<requirement_amount>/20)",
         "type": "PLANET_BREED",
         "entity": "BEE",
         "amount": 20
@@ -10661,8 +10661,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Ya Like Jazz? \u2014 Craft 4 Beehive",
-        "notMetDescription": "<red>\u2718 Ya Like Jazz? \u2014 Craft 4 Beehive (<requirement_amount>/4)",
+        "metDescription": "<green>✔ Ya Like Jazz? — Craft 4 Beehive",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Craft 4 Beehive (<requirement_amount>/4)",
         "type": "PLANET_CRAFT",
         "material": "BEEHIVE",
         "amount": 4
@@ -10672,8 +10672,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Ya Like Jazz? \u2014 Have 32 Honey Bottle",
-        "notMetDescription": "<red>\u2718 Ya Like Jazz? \u2014 Have 32 Honey Bottle (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Ya Like Jazz? — Have 32 Honey Bottle",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Have 32 Honey Bottle (<requirement_amount>/1)",
         "type": "PLANET_INVENTORY",
         "key": "q02.part3",
         "items": {
@@ -10686,8 +10686,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Piece of Cake \u2014 Craft 42 Cake",
-        "notMetDescription": "<red>\u2718 Piece of Cake \u2014 Craft 42 Cake (<requirement_amount>/42)",
+        "metDescription": "<green>✔ Piece of Cake — Craft 42 Cake",
+        "notMetDescription": "<red>✘ Piece of Cake — Craft 42 Cake (<requirement_amount>/42)",
         "type": "PLANET_CRAFT",
         "material": "CAKE",
         "amount": 42
@@ -10697,8 +10697,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 At the end of the Rainbow / The Fairy Queen\u2019s Wardrobe \u2014 Craft 64 leather armor and base-color combinations",
-        "notMetDescription": "<red>\u2718 At the end of the Rainbow / The Fairy Queen\u2019s Wardrobe \u2014 Craft 64 leather armor and base-color combinations (<requirement_amount>/64)",
+        "metDescription": "<green>✔ At the end of the Rainbow / The Fairy Queen’s Wardrobe — Craft 64 leather armor and base-color combinations",
+        "notMetDescription": "<red>✘ At the end of the Rainbow / The Fairy Queen’s Wardrobe — Craft 64 leather armor and base-color combinations (<requirement_amount>/64)",
         "type": "PLANET_CRAFT",
         "materials": [
           "LEATHER_HELMET",
@@ -10720,11 +10720,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 1,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>meadow <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>meadow <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

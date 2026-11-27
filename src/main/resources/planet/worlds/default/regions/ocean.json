@@ -27124,9 +27124,9 @@
       123
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "dark_forrest",
     "deep_ocean",
@@ -27139,16 +27139,16 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Smells fishy \u2014 Have 100 successful water fishing catches",
-        "notMetDescription": "<red>\u2718 Smells fishy \u2014 Have 100 successful water fishing catches (<requirement_amount>/100)",
+        "metDescription": "<green>✔ Smells fishy — Have 100 successful water fishing catches",
+        "notMetDescription": "<red>✘ Smells fishy — Have 100 successful water fishing catches (<requirement_amount>/100)",
         "type": "PLANET_FISH_CATCH",
         "waterCatch": true,
         "amount": 100
@@ -27158,8 +27158,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Is that you Tritan? \u2014 Have 1 Trident",
-        "notMetDescription": "<red>\u2718 Is that you Tritan? \u2014 Have 1 Trident (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Is that you Tritan? — Have 1 Trident",
+        "notMetDescription": "<red>✘ Is that you Tritan? — Have 1 Trident (<requirement_amount>/1)",
         "type": "PLANET_INVENTORY",
         "key": "q02",
         "items": {
@@ -27172,8 +27172,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Eat your vegetables\u2026 sort of \u2014 Consume 64 Dried Kelp",
-        "notMetDescription": "<red>\u2718 Eat your vegetables\u2026 sort of \u2014 Consume 64 Dried Kelp (<requirement_amount>/64)",
+        "metDescription": "<green>✔ Eat your vegetables… sort of — Consume 64 Dried Kelp",
+        "notMetDescription": "<red>✘ Eat your vegetables… sort of — Consume 64 Dried Kelp (<requirement_amount>/64)",
         "type": "PLANET_ITEM_CONSUME",
         "material": "DRIED_KELP",
         "distinctFoods": false,
@@ -27184,8 +27184,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Just Keep Swimming \u2014 Swim 1000 blocks",
-        "notMetDescription": "<red>\u2718 Just Keep Swimming \u2014 Swim 1000 blocks (<requirement_amount>/1000)",
+        "metDescription": "<green>✔ Just Keep Swimming — Swim 1000 blocks",
+        "notMetDescription": "<red>✘ Just Keep Swimming — Swim 1000 blocks (<requirement_amount>/1000)",
         "type": "PLANET_DISTANCE",
         "movement": "SWIMMING",
         "continuous": false,
@@ -27196,8 +27196,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Taste of your own medicine \u2014 Kill 42 Drowned with Trident",
-        "notMetDescription": "<red>\u2718 Taste of your own medicine \u2014 Kill 42 Drowned with Trident (<requirement_amount>/42)",
+        "metDescription": "<green>✔ Taste of your own medicine — Kill 42 Drowned with Trident",
+        "notMetDescription": "<red>✘ Taste of your own medicine — Kill 42 Drowned with Trident (<requirement_amount>/42)",
         "type": "PLANET_ENTITY_KILL",
         "entity": "DROWNED",
         "weapon": "TRIDENT",
@@ -27214,11 +27214,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 3,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>ocean <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ocean <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

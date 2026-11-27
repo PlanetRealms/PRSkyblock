@@ -72392,9 +72392,9 @@
       75
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "deep_ocean",
     "jungle",
@@ -72408,8 +72408,8 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
@@ -72424,8 +72424,8 @@
         "subTypes": [
           "DARK_OAK_LOG"
         ],
-        "metDescription": "<green>\u2714 The Darkest Part of the Forest \u2014 Chop 3000 Dark Oak Log",
-        "notMetDescription": "<red>\u2718 The Darkest Part of the Forest \u2014 Chop 3000 Dark Oak Log (<requirement_amount>/3000)"
+        "metDescription": "<green>✔ The Darkest Part of the Forest — Chop 3000 Dark Oak Log",
+        "notMetDescription": "<red>✘ The Darkest Part of the Forest — Chop 3000 Dark Oak Log (<requirement_amount>/3000)"
       },
       "progressActions": []
     },
@@ -72440,8 +72440,8 @@
           "RED_MUSHROOM_BLOCK",
           "BROWN_MUSHROOM_BLOCK"
         ],
-        "metDescription": "<green>\u2714 The Darkest Part of the Forest \u2014 Break 500 Red Mushroom Block, Brown Mushroom Block",
-        "notMetDescription": "<red>\u2718 The Darkest Part of the Forest \u2014 Break 500 Red Mushroom Block, Brown Mushroom Block (<requirement_amount>/500)"
+        "metDescription": "<green>✔ The Darkest Part of the Forest — Break 500 Red Mushroom Block, Brown Mushroom Block",
+        "notMetDescription": "<red>✘ The Darkest Part of the Forest — Break 500 Red Mushroom Block, Brown Mushroom Block (<requirement_amount>/500)"
       },
       "progressActions": []
     },
@@ -72455,15 +72455,15 @@
         "subTypes": [
           "VEX"
         ],
-        "metDescription": "<green>\u2714 Shadow Plague \u2014 Kill 20 Vex",
-        "notMetDescription": "<red>\u2718 Shadow Plague \u2014 Kill 20 Vex (<requirement_amount>/20)"
+        "metDescription": "<green>✔ Shadow Plague — Kill 20 Vex",
+        "notMetDescription": "<red>✘ Shadow Plague — Kill 20 Vex (<requirement_amount>/20)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Knights of the Dawn \u2014 Place 200 Torch, Wall Torch in the Dark Forest",
-        "notMetDescription": "<red>\u2718 Knights of the Dawn \u2014 Place 200 Torch, Wall Torch in the Dark Forest (<requirement_amount>/200)",
+        "metDescription": "<green>✔ Knights of the Dawn — Place 200 Torch, Wall Torch in the Dark Forest",
+        "notMetDescription": "<red>✘ Knights of the Dawn — Place 200 Torch, Wall Torch in the Dark Forest (<requirement_amount>/200)",
         "type": "PLANET_BLOCK_PLACE",
         "materials": [
           "TORCH",
@@ -72476,8 +72476,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Quantity over quality / Mass Production \u2014 Kill a mob with all 36 inventory slots filled with Sharpness I wooden swords",
-        "notMetDescription": "<red>\u2718 Quantity over quality / Mass Production \u2014 Kill a mob with all 36 inventory slots filled with Sharpness I wooden swords (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Quantity over quality / Mass Production — Kill a mob with all 36 inventory slots filled with Sharpness I wooden swords",
+        "notMetDescription": "<red>✘ Quantity over quality / Mass Production — Kill a mob with all 36 inventory slots filled with Sharpness I wooden swords (<requirement_amount>/1)",
         "type": "PLANET_ENTITY_KILL",
         "entity": null,
         "amount": 1
@@ -72493,11 +72493,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 1,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>dark forrest <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>dark forrest <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

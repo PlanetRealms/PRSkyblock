@@ -51924,9 +51924,9 @@
       -155
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "jungle",
     "taiga"
@@ -51936,8 +51936,8 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
@@ -51953,8 +51953,8 @@
           "DIAMOND_ORE",
           "DEEPSLATE_DIAMOND_ORE"
         ],
-        "metDescription": "<green>\u2714 Mine 200 diamond ore, 2,000 deepslate \u2014 Break 200 Diamond Ore, Deepslate Diamond Ore",
-        "notMetDescription": "<red>\u2718 Mine 200 diamond ore, 2,000 deepslate \u2014 Break 200 Diamond Ore, Deepslate Diamond Ore (<requirement_amount>/200)"
+        "metDescription": "<green>✔ Mine 200 diamond ore, 2,000 deepslate — Break 200 Diamond Ore, Deepslate Diamond Ore",
+        "notMetDescription": "<red>✘ Mine 200 diamond ore, 2,000 deepslate — Break 200 Diamond Ore, Deepslate Diamond Ore (<requirement_amount>/200)"
       },
       "progressActions": []
     },
@@ -51968,8 +51968,8 @@
         "subTypes": [
           "DEEPSLATE"
         ],
-        "metDescription": "<green>\u2714 Mine 200 diamond ore, 2,000 deepslate \u2014 Break 2000 Deepslate",
-        "notMetDescription": "<red>\u2718 Mine 200 diamond ore, 2,000 deepslate \u2014 Break 2000 Deepslate (<requirement_amount>/2000)"
+        "metDescription": "<green>✔ Mine 200 diamond ore, 2,000 deepslate — Break 2000 Deepslate",
+        "notMetDescription": "<red>✘ Mine 200 diamond ore, 2,000 deepslate — Break 2000 Deepslate (<requirement_amount>/2000)"
       },
       "progressActions": []
     },
@@ -51983,8 +51983,8 @@
         "subTypes": [
           "ZOMBIE"
         ],
-        "metDescription": "<green>\u2714 The Forsaken \u2014 Kill 300 Zombie",
-        "notMetDescription": "<red>\u2718 The Forsaken \u2014 Kill 300 Zombie (<requirement_amount>/300)"
+        "metDescription": "<green>✔ The Forsaken — Kill 300 Zombie",
+        "notMetDescription": "<red>✘ The Forsaken — Kill 300 Zombie (<requirement_amount>/300)"
       },
       "progressActions": []
     },
@@ -51998,15 +51998,15 @@
         "subTypes": [
           "SKELETON"
         ],
-        "metDescription": "<green>\u2714 The Forsaken \u2014 Kill 300 Skeleton",
-        "notMetDescription": "<red>\u2718 The Forsaken \u2014 Kill 300 Skeleton (<requirement_amount>/300)"
+        "metDescription": "<green>✔ The Forsaken — Kill 300 Skeleton",
+        "notMetDescription": "<red>✘ The Forsaken — Kill 300 Skeleton (<requirement_amount>/300)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 When pigs fly \u2014 Ride a pig from a cliff so it dies",
-        "notMetDescription": "<red>\u2718 When pigs fly \u2014 Ride a pig from a cliff so it dies (<requirement_amount>/1)",
+        "metDescription": "<green>✔ When pigs fly — Ride a pig from a cliff so it dies",
+        "notMetDescription": "<red>✘ When pigs fly — Ride a pig from a cliff so it dies (<requirement_amount>/1)",
         "type": "PLANET_MOUNT_DEATH",
         "entity": "PIG",
         "cause": "FALL",
@@ -52017,8 +52017,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Livin\u2019on d\u2019edge \u2014 Survive 2 fall(s) with half a heart remaining",
-        "notMetDescription": "<red>\u2718 Livin\u2019on d\u2019edge \u2014 Survive 2 fall(s) with half a heart remaining (<requirement_amount>/2)",
+        "metDescription": "<green>✔ Livin’on d’edge — Survive 2 fall(s) with half a heart remaining",
+        "notMetDescription": "<red>✘ Livin’on d’edge — Survive 2 fall(s) with half a heart remaining (<requirement_amount>/2)",
         "type": "PLANET_DAMAGE",
         "cause": "FALL",
         "health": 1,
@@ -52029,8 +52029,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Deja vu? \u2014 Place 1 Diamond Block at (42, 42, 42)",
-        "notMetDescription": "<red>\u2718 Deja vu? \u2014 Place 1 Diamond Block at (42, 42, 42) (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Deja vu? — Place 1 Diamond Block at (42, 42, 42)",
+        "notMetDescription": "<red>✘ Deja vu? — Place 1 Diamond Block at (42, 42, 42) (<requirement_amount>/1)",
         "type": "PLANET_BLOCK_PLACE",
         "material": "DIAMOND_BLOCK",
         "x": 42,
@@ -52049,11 +52049,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 3,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>mountain <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mountain <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

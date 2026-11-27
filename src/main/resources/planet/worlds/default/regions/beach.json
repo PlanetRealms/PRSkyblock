@@ -25184,25 +25184,25 @@
       -100
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [],
   "unlockRequirements": [
     {
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Turtle Power \u2014 Breed 10 Turtles",
-        "notMetDescription": "<red>\u2718 Turtle Power \u2014 Breed 10 Turtles (<requirement_amount>/10)",
+        "metDescription": "<green>✔ Turtle Power — Breed 10 Turtles",
+        "notMetDescription": "<red>✘ Turtle Power — Breed 10 Turtles (<requirement_amount>/10)",
         "type": "PLANET_BREED",
         "entity": "TURTLE",
         "amount": 10
@@ -25212,8 +25212,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Turtle Power \u2014 Craft a Turtle Helmet",
-        "notMetDescription": "<red>\u2718 Turtle Power \u2014 Craft a Turtle Helmet (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Turtle Power — Craft a Turtle Helmet",
+        "notMetDescription": "<red>✘ Turtle Power — Craft a Turtle Helmet (<requirement_amount>/1)",
         "type": "PLANET_CRAFT",
         "material": "TURTLE_HELMET",
         "amount": 1
@@ -25223,8 +25223,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Turtle Power \u2014 Catch 100 Fish",
-        "notMetDescription": "<red>\u2718 Turtle Power \u2014 Catch 100 Fish (<requirement_amount>/100)",
+        "metDescription": "<green>✔ Turtle Power — Catch 100 Fish",
+        "notMetDescription": "<red>✘ Turtle Power — Catch 100 Fish (<requirement_amount>/100)",
         "type": "PLANET_FISH_CATCH",
         "waterCatch": false,
         "amount": 100
@@ -25242,8 +25242,8 @@
         "subTypes": [
           "SAND"
         ],
-        "metDescription": "<green>\u2714 Dead Men Tell No Tales \u2014 Break 1000 Sand",
-        "notMetDescription": "<red>\u2718 Dead Men Tell No Tales \u2014 Break 1000 Sand (<requirement_amount>/1000)"
+        "metDescription": "<green>✔ Dead Men Tell No Tales — Break 1000 Sand",
+        "notMetDescription": "<red>✘ Dead Men Tell No Tales — Break 1000 Sand (<requirement_amount>/1000)"
       },
       "progressActions": []
     },
@@ -25257,8 +25257,8 @@
         "subTypes": [
           "DROWNED"
         ],
-        "metDescription": "<green>\u2714 Dead Men Tell No Tales \u2014 Kill 100 Drowned",
-        "notMetDescription": "<red>\u2718 Dead Men Tell No Tales \u2014 Kill 100 Drowned (<requirement_amount>/100)"
+        "metDescription": "<green>✔ Dead Men Tell No Tales — Kill 100 Drowned",
+        "notMetDescription": "<red>✘ Dead Men Tell No Tales — Kill 100 Drowned (<requirement_amount>/100)"
       },
       "progressActions": []
     }
@@ -25270,11 +25270,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 1,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>beach <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>beach <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

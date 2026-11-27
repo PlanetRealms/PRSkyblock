@@ -33816,9 +33816,9 @@
       170
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "desert",
     "ice_spikes",
@@ -33830,8 +33830,8 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
@@ -33846,15 +33846,15 @@
         "subTypes": [
           "BIRCH_LOG"
         ],
-        "metDescription": "<green>\u2714 Deforestation \u2014 Chop 2000 Birch Log",
-        "notMetDescription": "<red>\u2718 Deforestation \u2014 Chop 2000 Birch Log (<requirement_amount>/2000)"
+        "metDescription": "<green>✔ Deforestation — Chop 2000 Birch Log",
+        "notMetDescription": "<red>✘ Deforestation — Chop 2000 Birch Log (<requirement_amount>/2000)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Deforestation \u2014 Place 500 Birch Planks",
-        "notMetDescription": "<red>\u2718 Deforestation \u2014 Place 500 Birch Planks (<requirement_amount>/500)",
+        "metDescription": "<green>✔ Deforestation — Place 500 Birch Planks",
+        "notMetDescription": "<red>✘ Deforestation — Place 500 Birch Planks (<requirement_amount>/500)",
         "type": "PLANET_BLOCK_PLACE",
         "material": "BIRCH_PLANKS",
         "amount": 500
@@ -33864,8 +33864,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 The Sorcerer\u2019s Apprentice \u2014 Enchant 42 items",
-        "notMetDescription": "<red>\u2718 The Sorcerer\u2019s Apprentice \u2014 Enchant 42 items (<requirement_amount>/42)",
+        "metDescription": "<green>✔ The Sorcerer’s Apprentice — Enchant 42 items",
+        "notMetDescription": "<red>✘ The Sorcerer’s Apprentice — Enchant 42 items (<requirement_amount>/42)",
         "type": "PLANET_ENCHANT",
         "amount": 42
       },
@@ -33874,8 +33874,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 The Sorcerer\u2019s Apprentice \u2014 Earn 5,000 XP",
-        "notMetDescription": "<red>\u2718 The Sorcerer\u2019s Apprentice \u2014 Earn 5,000 XP (<requirement_amount>/5000)",
+        "metDescription": "<green>✔ The Sorcerer’s Apprentice — Earn 5,000 XP",
+        "notMetDescription": "<red>✘ The Sorcerer’s Apprentice — Earn 5,000 XP (<requirement_amount>/5000)",
         "type": "PLANET_XP_GAIN",
         "amount": 5000
       },
@@ -33884,8 +33884,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Serious Dedication \u2014 Wear out 1 Diamond Sword, Netherite Sword",
-        "notMetDescription": "<red>\u2718 Serious Dedication \u2014 Wear out 1 Diamond Sword, Netherite Sword (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Sword, Netherite Sword",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Sword, Netherite Sword (<requirement_amount>/1)",
         "type": "PLANET_ITEM_BREAK",
         "materials": [
           "DIAMOND_SWORD",
@@ -33898,8 +33898,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Serious Dedication \u2014 Wear out 1 Diamond Pickaxe, Netherite Pickaxe",
-        "notMetDescription": "<red>\u2718 Serious Dedication \u2014 Wear out 1 Diamond Pickaxe, Netherite Pickaxe (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Pickaxe, Netherite Pickaxe",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Pickaxe, Netherite Pickaxe (<requirement_amount>/1)",
         "type": "PLANET_ITEM_BREAK",
         "materials": [
           "DIAMOND_PICKAXE",
@@ -33912,8 +33912,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Serious Dedication \u2014 Wear out 1 Diamond Axe, Netherite Axe",
-        "notMetDescription": "<red>\u2718 Serious Dedication \u2014 Wear out 1 Diamond Axe, Netherite Axe (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Axe, Netherite Axe",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Axe, Netherite Axe (<requirement_amount>/1)",
         "type": "PLANET_ITEM_BREAK",
         "materials": [
           "DIAMOND_AXE",
@@ -33926,8 +33926,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Serious Dedication \u2014 Wear out 1 Diamond Shovel, Netherite Shovel",
-        "notMetDescription": "<red>\u2718 Serious Dedication \u2014 Wear out 1 Diamond Shovel, Netherite Shovel (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Shovel, Netherite Shovel",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Shovel, Netherite Shovel (<requirement_amount>/1)",
         "type": "PLANET_ITEM_BREAK",
         "materials": [
           "DIAMOND_SHOVEL",
@@ -33940,8 +33940,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Serious Dedication \u2014 Wear out 1 Diamond Hoe, Netherite Hoe",
-        "notMetDescription": "<red>\u2718 Serious Dedication \u2014 Wear out 1 Diamond Hoe, Netherite Hoe (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Hoe, Netherite Hoe",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Hoe, Netherite Hoe (<requirement_amount>/1)",
         "type": "PLANET_ITEM_BREAK",
         "materials": [
           "DIAMOND_HOE",
@@ -33954,8 +33954,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Serious Dedication \u2014 Wear out 1 Diamond Spear, Netherite Spear",
-        "notMetDescription": "<red>\u2718 Serious Dedication \u2014 Wear out 1 Diamond Spear, Netherite Spear (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Serious Dedication — Wear out 1 Diamond Spear, Netherite Spear",
+        "notMetDescription": "<red>✘ Serious Dedication — Wear out 1 Diamond Spear, Netherite Spear (<requirement_amount>/1)",
         "type": "PLANET_ITEM_BREAK",
         "materials": [
           "DIAMOND_SPEAR",
@@ -33968,8 +33968,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Barking Up the Wrong Tree \u2014 Break 200 Birch Log with a sword",
-        "notMetDescription": "<red>\u2718 Barking Up the Wrong Tree \u2014 Break 200 Birch Log with a sword (<requirement_amount>/200)",
+        "metDescription": "<green>✔ Barking Up the Wrong Tree — Break 200 Birch Log with a sword",
+        "notMetDescription": "<red>✘ Barking Up the Wrong Tree — Break 200 Birch Log with a sword (<requirement_amount>/200)",
         "type": "PLANET_BLOCK_BREAK",
         "material": "BIRCH_LOG",
         "tool": "SWORD",
@@ -33981,8 +33981,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Turn Over a New Leaf \u2014 Place 500 Birch Sapling",
-        "notMetDescription": "<red>\u2718 Turn Over a New Leaf \u2014 Place 500 Birch Sapling (<requirement_amount>/500)",
+        "metDescription": "<green>✔ Turn Over a New Leaf — Place 500 Birch Sapling",
+        "notMetDescription": "<red>✘ Turn Over a New Leaf — Place 500 Birch Sapling (<requirement_amount>/500)",
         "type": "PLANET_BLOCK_PLACE",
         "material": "BIRCH_SAPLING",
         "amount": 500
@@ -33998,11 +33998,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 3,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>birch forrest <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>birch forrest <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

@@ -22384,9 +22384,9 @@
       202
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "birch_forrest",
     "mushroom_island"
@@ -22396,16 +22396,16 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
   "requirements": [
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Icebreakers \u2014 Break 128 Ice with Silk Touch",
-        "notMetDescription": "<red>\u2718 Icebreakers \u2014 Break 128 Ice with Silk Touch (<requirement_amount>/128)",
+        "metDescription": "<green>✔ Icebreakers — Break 128 Ice with Silk Touch",
+        "notMetDescription": "<red>✘ Icebreakers — Break 128 Ice with Silk Touch (<requirement_amount>/128)",
         "type": "PLANET_BLOCK_BREAK",
         "material": "ICE",
         "silkTouch": true,
@@ -22424,15 +22424,15 @@
         "subTypes": [
           "STRAY"
         ],
-        "metDescription": "<green>\u2714 Siege of the North \u2014 Kill 200 Stray",
-        "notMetDescription": "<red>\u2718 Siege of the North \u2014 Kill 200 Stray (<requirement_amount>/200)"
+        "metDescription": "<green>✔ Siege of the North — Kill 200 Stray",
+        "notMetDescription": "<red>✘ Siege of the North — Kill 200 Stray (<requirement_amount>/200)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Snowball Fight \u2014 Build 25 Snow Golems",
-        "notMetDescription": "<red>\u2718 Snowball Fight \u2014 Build 25 Snow Golems (<requirement_amount>/25)",
+        "metDescription": "<green>✔ Snowball Fight — Build 25 Snow Golems",
+        "notMetDescription": "<red>✘ Snowball Fight — Build 25 Snow Golems (<requirement_amount>/25)",
         "type": "PLANET_ENTITY_BUILD",
         "entity": "SNOW_GOLEM",
         "amount": 25
@@ -22442,8 +22442,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Feast or Famine \u2014 Consume 20 different foods",
-        "notMetDescription": "<red>\u2718 Feast or Famine \u2014 Consume 20 different foods (<requirement_amount>/20)",
+        "metDescription": "<green>✔ Feast or Famine — Consume 20 different foods",
+        "notMetDescription": "<red>✘ Feast or Famine — Consume 20 different foods (<requirement_amount>/20)",
         "type": "PLANET_ITEM_CONSUME",
         "distinctFoods": true,
         "amount": 20
@@ -22453,8 +22453,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Cold Turkey \u2014 Stay in powder snow without freezing for 20 seconds",
-        "notMetDescription": "<red>\u2718 Cold Turkey \u2014 Stay in powder snow without freezing for 20 seconds (<requirement_amount>/20)",
+        "metDescription": "<green>✔ Cold Turkey — Stay in powder snow without freezing for 20 seconds",
+        "notMetDescription": "<red>✘ Cold Turkey — Stay in powder snow without freezing for 20 seconds (<requirement_amount>/20)",
         "type": "PLANET_DURATION",
         "condition": "DEFAULT",
         "amount": 20
@@ -22464,8 +22464,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Frozen in Time \u2014 Have 16 Powder Snow Bucket",
-        "notMetDescription": "<red>\u2718 Frozen in Time \u2014 Have 16 Powder Snow Bucket (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Frozen in Time — Have 16 Powder Snow Bucket",
+        "notMetDescription": "<red>✘ Frozen in Time — Have 16 Powder Snow Bucket (<requirement_amount>/1)",
         "type": "PLANET_INVENTORY",
         "key": "q06",
         "items": {
@@ -22484,11 +22484,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 1,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>ice spikes <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ice spikes <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

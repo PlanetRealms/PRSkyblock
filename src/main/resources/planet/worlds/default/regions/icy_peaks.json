@@ -38968,9 +38968,9 @@
       30
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "birch_forrest",
     "cherry_forrest",
@@ -38983,8 +38983,8 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
@@ -39000,15 +39000,15 @@
           "EMERALD_ORE",
           "DEEPSLATE_EMERALD_ORE"
         ],
-        "metDescription": "<green>\u2714 Mine 32 emerald ore, obtain 2 goat horns \u2014 Break 32 Emerald Ore, Deepslate Emerald Ore",
-        "notMetDescription": "<red>\u2718 Mine 32 emerald ore, obtain 2 goat horns \u2014 Break 32 Emerald Ore, Deepslate Emerald Ore (<requirement_amount>/32)"
+        "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore",
+        "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore (<requirement_amount>/32)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Mine 32 emerald ore, obtain 2 goat horns \u2014 Have 2 Goat Horn",
-        "notMetDescription": "<red>\u2718 Mine 32 emerald ore, obtain 2 goat horns \u2014 Have 2 Goat Horn (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Have 2 Goat Horn",
+        "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Have 2 Goat Horn (<requirement_amount>/1)",
         "type": "PLANET_INVENTORY",
         "key": "q01.part2",
         "items": {
@@ -39021,8 +39021,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Dressed to Kill \u2014 Apply 5 different armor trims at a smithing table",
-        "notMetDescription": "<red>\u2718 Dressed to Kill \u2014 Apply 5 different armor trims at a smithing table (<requirement_amount>/5)",
+        "metDescription": "<green>✔ Dressed to Kill — Apply 5 different armor trims at a smithing table",
+        "notMetDescription": "<red>✘ Dressed to Kill — Apply 5 different armor trims at a smithing table (<requirement_amount>/5)",
         "type": "PLANET_SMITH",
         "distinctTrims": true,
         "amount": 5
@@ -39032,8 +39032,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Forged in Fire \u2014 Craft an Anvil",
-        "notMetDescription": "<red>\u2718 Forged in Fire \u2014 Craft an Anvil (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Forged in Fire — Craft an Anvil",
+        "notMetDescription": "<red>✘ Forged in Fire — Craft an Anvil (<requirement_amount>/1)",
         "type": "PLANET_CRAFT",
         "material": "ANVIL",
         "amount": 1
@@ -39043,8 +39043,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Forged in Fire \u2014 Craft a Smithing Table",
-        "notMetDescription": "<red>\u2718 Forged in Fire \u2014 Craft a Smithing Table (<requirement_amount>/1)",
+        "metDescription": "<green>✔ Forged in Fire — Craft a Smithing Table",
+        "notMetDescription": "<red>✘ Forged in Fire — Craft a Smithing Table (<requirement_amount>/1)",
         "type": "PLANET_CRAFT",
         "material": "SMITHING_TABLE",
         "amount": 1
@@ -39054,8 +39054,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Forged in Fire \u2014 Earn 8,000 XP",
-        "notMetDescription": "<red>\u2718 Forged in Fire \u2014 Earn 8,000 XP (<requirement_amount>/8000)",
+        "metDescription": "<green>✔ Forged in Fire — Earn 8,000 XP",
+        "notMetDescription": "<red>✘ Forged in Fire — Earn 8,000 XP (<requirement_amount>/8000)",
         "type": "PLANET_XP_GAIN",
         "amount": 8000
       },
@@ -39064,8 +39064,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Walking on thin ice \u2014 Walk on ice 2000 blocks",
-        "notMetDescription": "<red>\u2718 Walking on thin ice \u2014 Walk on ice 2000 blocks (<requirement_amount>/2000)",
+        "metDescription": "<green>✔ Walking on thin ice — Walk on ice 2000 blocks",
+        "notMetDescription": "<red>✘ Walking on thin ice — Walk on ice 2000 blocks (<requirement_amount>/2000)",
         "type": "PLANET_DISTANCE",
         "movement": "WALKING",
         "surface": "ICE",
@@ -39083,11 +39083,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 3,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>icy peaks <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>icy peaks <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],

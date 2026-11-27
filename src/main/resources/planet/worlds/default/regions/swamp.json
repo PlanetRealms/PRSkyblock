@@ -26756,9 +26756,9 @@
       -10
     ]
   ],
-  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>\u2726 <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
-  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>\u2726 <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
-  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>\u2726 <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
+  "memberBorderHologramReadyText": "<gradient:#7fffd4:#57bdff><bold>✦ <region></bold></gradient><newline><green>READY TO EXPAND<newline><gray>Cost: <aqua><points_cost> unlock point<newline><yellow>Right-click to confirm",
+  "memberBorderHologramNoPointText": "<gradient:#ffd27e:#ff9865><bold>✦ <region></bold></gradient><newline><red>UNLOCK REQUIREMENTS NOT MET<newline><gray>Points: <aqua><unlock_points><gray>/<yellow><points_cost><newline><yellow>Right-click to view missing costs",
+  "visitorBorderHologramText": "<gradient:#ff9c9c:#d8a5ff><bold>✦ <region></bold></gradient><newline><red>MEMBERS ONLY<newline><gray>Only planet members can expand borders",
   "unlocksRegions": [
     "dark_forrest",
     "jungle",
@@ -26770,8 +26770,8 @@
       "requirement": {
         "type": "REGION_UNLOCK_POINTS",
         "amount": 1,
-        "metDescription": "<green>\u2714 1 region unlock point available",
-        "notMetDescription": "<red>\u2718 Need 1 region unlock point"
+        "metDescription": "<green>✔ 1 region unlock point available",
+        "notMetDescription": "<red>✘ Need 1 region unlock point"
       }
     }
   ],
@@ -26786,8 +26786,8 @@
         "subTypes": [
           "SLIME"
         ],
-        "metDescription": "<green>\u2714 The Blob \u2014 Kill 300 Slime",
-        "notMetDescription": "<red>\u2718 The Blob \u2014 Kill 300 Slime (<requirement_amount>/300)"
+        "metDescription": "<green>✔ The Blob — Kill 300 Slime",
+        "notMetDescription": "<red>✘ The Blob — Kill 300 Slime (<requirement_amount>/300)"
       },
       "progressActions": []
     },
@@ -26801,15 +26801,15 @@
         "subTypes": [
           "MANGROVE_LOG"
         ],
-        "metDescription": "<green>\u2714 Root of the Problem \u2014 Chop 500 Mangrove Log",
-        "notMetDescription": "<red>\u2718 Root of the Problem \u2014 Chop 500 Mangrove Log (<requirement_amount>/500)"
+        "metDescription": "<green>✔ Root of the Problem — Chop 500 Mangrove Log",
+        "notMetDescription": "<red>✘ Root of the Problem — Chop 500 Mangrove Log (<requirement_amount>/500)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Root of the Problem \u2014 Place 100 Mangrove Propagule",
-        "notMetDescription": "<red>\u2718 Root of the Problem \u2014 Place 100 Mangrove Propagule (<requirement_amount>/100)",
+        "metDescription": "<green>✔ Root of the Problem — Place 100 Mangrove Propagule",
+        "notMetDescription": "<red>✘ Root of the Problem — Place 100 Mangrove Propagule (<requirement_amount>/100)",
         "type": "PLANET_BLOCK_PLACE",
         "material": "MANGROVE_PROPAGULE",
         "amount": 100
@@ -26819,8 +26819,8 @@
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Mud, Sweat and Gears \u2014 Craft 200 Mud Bricks",
-        "notMetDescription": "<red>\u2718 Mud, Sweat and Gears \u2014 Craft 200 Mud Bricks (<requirement_amount>/200)",
+        "metDescription": "<green>✔ Mud, Sweat and Gears — Craft 200 Mud Bricks",
+        "notMetDescription": "<red>✘ Mud, Sweat and Gears — Craft 200 Mud Bricks (<requirement_amount>/200)",
         "type": "PLANET_CRAFT",
         "material": "MUD_BRICKS",
         "amount": 200
@@ -26838,15 +26838,15 @@
         "subTypes": [
           "WITCH"
         ],
-        "metDescription": "<green>\u2714 Double, Double, Toil and Trouble \u2014 Kill 100 Witches",
-        "notMetDescription": "<red>\u2718 Double, Double, Toil and Trouble \u2014 Kill 100 Witches (<requirement_amount>/100)"
+        "metDescription": "<green>✔ Double, Double, Toil and Trouble — Kill 100 Witches",
+        "notMetDescription": "<red>✘ Double, Double, Toil and Trouble — Kill 100 Witches (<requirement_amount>/100)"
       },
       "progressActions": []
     },
     {
       "requirement": {
-        "metDescription": "<green>\u2714 Double, Double, Toil and Trouble \u2014 Brew 64 potions",
-        "notMetDescription": "<red>\u2718 Double, Double, Toil and Trouble \u2014 Brew 64 potions (<requirement_amount>/64)",
+        "metDescription": "<green>✔ Double, Double, Toil and Trouble — Brew 64 potions",
+        "notMetDescription": "<red>✘ Double, Double, Toil and Trouble — Brew 64 potions (<requirement_amount>/64)",
         "type": "PLANET_POTION_BREW",
         "amount": 64
       },
@@ -26861,11 +26861,11 @@
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
         "amount": 2,
-        "metDescription": "<green>\u2714 Break <amount> new blocks today",
-        "notMetDescription": "<red>\u2718 Break <amount> new blocks today"
+        "metDescription": "<green>✔ Break <amount> new blocks today",
+        "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>\u2726</bold> <yellow>swamp <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>swamp <gray>(daily) <green><threshold>% <gray>complete!"
       ]
     }
   ],
