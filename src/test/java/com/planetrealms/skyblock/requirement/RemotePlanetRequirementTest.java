@@ -52,7 +52,7 @@ class RemotePlanetRequirementTest {
     @Test
     void testCraftRequirementEvaluation() {
         final PlanetData planet = new PlanetData();
-        planet.setActivityStat("craft:STONE_PICKAXE", 3L);
+        planet.getActivities().recordCraft(Material.STONE_PICKAXE, 3);
         final RemotePlanetData snapshot = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
 
@@ -64,7 +64,7 @@ class RemotePlanetRequirementTest {
         assertEquals(0.6f, req.getProgress(ctx), 0.001f);
         assertEquals(3, req.getCurrentValue(ctx));
 
-        planet.setActivityStat("craft:STONE_PICKAXE", 5L);
+        planet.getActivities().recordCraft(Material.STONE_PICKAXE, 2);
         final RemotePlanetData snapshot2 = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx2 = new RemotePlanetRequirementContext(snapshot2);
         assertTrue(req.isMet(ctx2));
@@ -74,8 +74,8 @@ class RemotePlanetRequirementTest {
     @Test
     void testDistinctCraftRequirementEvaluation() {
         final PlanetData planet = new PlanetData();
-        planet.setActivityStat("craft:STONE_SWORD", 1L);
-        planet.setActivityStat("craft:STONE_PICKAXE", 2L);
+        planet.getActivities().recordCraft(Material.STONE_SWORD, 1);
+        planet.getActivities().recordCraft(Material.STONE_PICKAXE, 2);
         final RemotePlanetData snapshot = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
 
@@ -87,6 +87,57 @@ class RemotePlanetRequirementTest {
 
         assertTrue(req.isMet(ctx));
         assertEquals(2, req.getCurrentValue(ctx));
+    }
+
+    @Test
+    void testBlockBreakRequirementEvaluation() {
+        final PlanetData planet = new PlanetData();
+        planet.getActivities().recordBlockBreak(Material.STONE, null, true, null, 10);
+        planet.getActivities().recordBlockBreak(Material.DIAMOND_BLOCK, null, false, "mining_fatigue", 5);
+        planet.getActivities().recordBlockBreak(Material.OAK_LEAVES, "shears", false, null, 20);
+
+        final RemotePlanetData snapshot = RemotePlanetData.of(planet);
+        final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
+
+        final RemotePlanetBlockBreakRequirement silkReq = new RemotePlanetBlockBreakRequirement(
+                "met", "notMet", List.of(), Material.STONE, null, null, true, null, 10
+        );
+        assertTrue(silkReq.isMet(ctx));
+        assertEquals(10, silkReq.getCurrentValue(ctx));
+
+        final RemotePlanetBlockBreakRequirement effectReq = new RemotePlanetBlockBreakRequirement(
+                "met", "notMet", List.of(), Material.DIAMOND_BLOCK, null, null, false, "mining_fatigue", 5
+        );
+        assertTrue(effectReq.isMet(ctx));
+        assertEquals(5, effectReq.getCurrentValue(ctx));
+
+        final RemotePlanetBlockBreakRequirement shearsReq = new RemotePlanetBlockBreakRequirement(
+                "met", "notMet", List.of(), null, null, "shears", false, null, 20
+        );
+        assertTrue(shearsReq.isMet(ctx));
+        assertEquals(20, shearsReq.getCurrentValue(ctx));
+    }
+
+    @Test
+    void testEntityKillRequirementEvaluation() {
+        final PlanetData planet = new PlanetData();
+        planet.getActivities().recordKill(EntityType.ZOMBIE, Material.DIAMOND_SWORD, false, 5);
+        planet.getActivities().recordKill(EntityType.CREEPER, null, true, 3);
+
+        final RemotePlanetData snapshot = RemotePlanetData.of(planet);
+        final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
+
+        final RemotePlanetEntityKillRequirement weaponKill = new RemotePlanetEntityKillRequirement(
+                "met", "notMet", List.of(), EntityType.ZOMBIE, Material.DIAMOND_SWORD, false, 5
+        );
+        assertTrue(weaponKill.isMet(ctx));
+        assertEquals(5, weaponKill.getCurrentValue(ctx));
+
+        final RemotePlanetEntityKillRequirement bareHandsKill = new RemotePlanetEntityKillRequirement(
+                "met", "notMet", List.of(), null, null, true, 3
+        );
+        assertTrue(bareHandsKill.isMet(ctx));
+        assertEquals(3, bareHandsKill.getCurrentValue(ctx));
     }
 
     @Test

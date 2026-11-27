@@ -8,7 +8,7 @@ See [the complete proposal coverage](region-quest-coverage.md), its [machine-rea
 
 All activity-based region goals extend `RemotePlanetRequirement<V>` and plug directly into `RequirementAdapter` for serialization and deserialization:
 
-- **Planet-Scoped Progression**: Qualifying actions performed by members in survival/adventure mode update activity statistics in `PlanetData.activityStats` (`Map<String, Long>`).
+- **Planet-Scoped Progression**: Qualifying actions performed by members in survival/adventure mode record strongly typed `PlanetActivityContext` instances in `PlanetData.getActivities()` (`PlanetActivityData`).
 - **Detached Snapshots**: `PlanetData` remote sync posts updates to Redis/backend, creating read-only immutable snapshots in `RemotePlanetData` for thread-safe UI and progress evaluation across servers without blocking Bukkit threads.
 - **Skill Stat Reuse**: Standard logging, mining, mob kills, smelting, taming, farming, and fishing continue to leverage `PLANET_SKILL_POINTS` and `PLANET_SKILL_SUBTYPE_POINTS` using existing skill statistic counters.
 

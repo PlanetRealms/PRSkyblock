@@ -5,7 +5,7 @@ import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import lombok.Getter;
 import org.bukkit.entity.EntityType;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -13,15 +13,16 @@ import java.util.List;
 import java.util.Map;
 
 @Getter
+@NotNullByDefault
 public class RemotePlanetShearRequirement extends RemotePlanetRequirement<Integer> {
     private EntityType entity;
     private @Nullable String variant;
     private int amount;
 
-    public RemotePlanetShearRequirement(@NotNull String metDescription,
-                                        @NotNull String notMetDescription,
-                                        @NotNull List<@NotNull String> notMetActions,
-                                        @NotNull EntityType entity,
+    public RemotePlanetShearRequirement(String metDescription,
+                                        String notMetDescription,
+                                        List<String> notMetActions,
+                                        EntityType entity,
                                         @Nullable String variant,
                                         int amount) {
         super(metDescription, notMetDescription, notMetActions);
@@ -31,31 +32,28 @@ public class RemotePlanetShearRequirement extends RemotePlanetRequirement<Intege
     }
 
     @Override
-    public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
+    public boolean isMet(RemotePlanetRequirementContext context) {
         return this.getCurrentValue(context) >= amount;
     }
 
     @Override
-    public float getProgress(@NotNull RemotePlanetRequirementContext object) {
+    public float getProgress(RemotePlanetRequirementContext object) {
         if (amount <= 0) return 1.0f;
         return Math.min(1.0f, (float) this.getCurrentValue(object) / amount);
     }
 
     @Override
-    public @NotNull Integer getCurrentValue(@NotNull RemotePlanetRequirementContext object) {
-        final String key = variant != null
-                ? "shear:" + entity.name() + ":" + variant
-                : "shear:" + entity.name();
-        return (int) object.getRemotePlanetData().getActivityStat(key);
+    public Integer getCurrentValue(RemotePlanetRequirementContext object) {
+        return object.getRemotePlanetData().getActivities().getShears(entity, variant);
     }
 
     @Override
-    public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
+    public String getCurrentValueString(RemotePlanetRequirementContext object) {
         return String.valueOf(this.getCurrentValue(object));
     }
 
     @Override
-    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+    public Map<String, String> getPlaceholders() {
         return Map.of(
                 "amount", String.valueOf(amount),
                 "entity", EnumUtils.getFancyName(entity)
@@ -63,7 +61,7 @@ public class RemotePlanetShearRequirement extends RemotePlanetRequirement<Intege
     }
 
     @Override
-    public @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap() {
+    public Map<String, Object> getTemplateMap() {
         final Map<String, Object> map = new HashMap<>();
         map.put("entity", entity.name());
         if (variant != null) map.put("variant", variant);
@@ -72,7 +70,7 @@ public class RemotePlanetShearRequirement extends RemotePlanetRequirement<Intege
     }
 
     @Override
-    public void setTemplateValue(@NotNull String key, @NotNull Object value) {
+    public void setTemplateValue(String key, Object value) {
         if (key.equals("entity")) this.entity = EntityType.valueOf((String) value);
         else if (key.equals("variant")) this.variant = (String) value;
         else if (key.equals("amount")) this.amount = (int) value;

@@ -4,6 +4,7 @@ import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.loot.event.FishingLootDropEvent;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.activity.context.*;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
@@ -12,29 +13,25 @@ import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetInventoryRe
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.SmithItemEvent;
-import org.bukkit.event.player.PlayerBucketEntityEvent;
-import org.bukkit.event.player.PlayerExpChangeEvent;
-import org.bukkit.event.player.PlayerItemBreakEvent;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
-import org.bukkit.event.player.PlayerShearEntityEvent;
-import org.bukkit.inventory.meta.trim.ArmorTrim;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ArmorMeta;
+import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.potion.PotionEffectType;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -43,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRListener
+@NotNullByDefault
 public class PlayerPlanetActivityListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final Map<UUID, Location> lastLocations = new ConcurrentHashMap<>();
@@ -56,7 +54,7 @@ public class PlayerPlanetActivityListener implements Listener {
         if (player == null || amount <= 0) return;
         final PlanetInstance planet = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
         if (planet != null && planet.getPlanetData().isMember(player.getUniqueId(), true)) {
-            planet.getPlanetData().addActivityStat("xp_gain", amount);
+            planet.getPlanetData().recordActivity(new XpGainActivityContext(amount));
         }
     }
 
@@ -89,9 +87,7 @@ public class PlayerPlanetActivityListener implements Listener {
             }
         }
 
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("craft:" + result.getType().name(), quantity);
-        data.addActivityStat("craft_total", quantity);
+        planet.getPlanetData().recordActivity(new CraftActivityContext(result.getType(), quantity));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -100,8 +96,7 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(player);
         if (planet == null) return;
 
-        planet.getPlanetData().addActivityStat("breed:" + event.getEntityType().name(), 1);
-        planet.getPlanetData().addActivityStat("breed_total", 1);
+        planet.getPlanetData().recordActivity(new BreedActivityContext(event.getEntityType(), 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -110,11 +105,8 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final Entity entity = event.getEntity();
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("shear:" + entity.getType().name(), 1);
-        if (entity instanceof MushroomCow cow) {
-            data.addActivityStat("shear:" + entity.getType().name() + ":" + cow.getVariant().name(), 1);
-        }
+        final String variant = entity instanceof MushroomCow cow ? cow.getVariant().name() : null;
+        planet.getPlanetData().recordActivity(new ShearActivityContext(entity.getType(), variant, 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -124,10 +116,7 @@ public class PlayerPlanetActivityListener implements Listener {
 
         final Material mat = event.getBlockPlaced().getType();
         final Location loc = event.getBlockPlaced().getLocation();
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("place:" + mat.name(), 1);
-        data.addActivityStat("place:" + mat.name() + ":" + loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ(), 1);
-        data.addActivityStat("place_total", 1);
+        planet.getPlanetData().recordActivity(new BlockPlaceActivityContext(mat, loc, 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -137,23 +126,13 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final Material mat = event.getBlock().getType();
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("break:" + mat.name(), 1);
-        data.addActivityStat("break_total", 1);
-
         final ItemStack hand = player.getInventory().getItemInMainHand();
-        if (hand.containsEnchantment(Enchantment.SILK_TOUCH)) {
-            data.addActivityStat("break:silk_touch:" + mat.name(), 1);
-        }
-        if (player.hasPotionEffect(PotionEffectType.MINING_FATIGUE)) {
-            data.addActivityStat("break:effect:mining_fatigue:" + mat.name(), 1);
-        }
-        if (hand.getType().name().endsWith("_SWORD")) {
-            data.addActivityStat("break:sword:" + mat.name(), 1);
-        }
-        if (hand.getType() == Material.SHEARS && mat.name().endsWith("_LEAVES")) {
-            data.addActivityStat("break:shears:leaves", 1);
-        }
+        final boolean silkTouch = hand.containsEnchantment(Enchantment.SILK_TOUCH);
+        final String effect = player.hasPotionEffect(PotionEffectType.MINING_FATIGUE) ? "mining_fatigue" : null;
+        final String tool = hand.getType().name().endsWith("_SWORD") ? "sword"
+                : (hand.getType() == Material.SHEARS ? "shears" : null);
+
+        planet.getPlanetData().recordActivity(new BlockBreakActivityContext(mat, tool, silkTouch, effect, 1));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -161,10 +140,7 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(event.getPlayer());
         if (planet == null) return;
 
-        final Material mat = event.getBrokenItem().getType();
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("item_break:" + mat.name(), 1);
-        data.addActivityStat("item_break_total", 1);
+        planet.getPlanetData().recordActivity(new ItemBreakActivityContext(event.getBrokenItem().getType(), 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -175,7 +151,7 @@ public class PlayerPlanetActivityListener implements Listener {
 
         final double finalHealth = player.getHealth() - event.getFinalDamage();
         if (finalHealth > 0 && finalHealth <= 1.0) {
-            planet.getPlanetData().addActivityStat("damage:" + event.getCause().name() + ":HALF_HEART", 1);
+            planet.getPlanetData().recordActivity(new PlayerDamageActivityContext(event.getCause(), true, 1));
         }
     }
 
@@ -184,7 +160,7 @@ public class PlayerPlanetActivityListener implements Listener {
         if (event.getEntityType() == EntityType.TNT) {
             final PlanetInstance planet = planetManager.getInstanceFromWorld(event.getLocation().getWorld().getName());
             if (planet != null) {
-                planet.getPlanetData().addActivityStat("tnt_detonate", 1);
+                planet.getPlanetData().recordActivity(new TntDetonateActivityContext(1));
             }
         }
     }
@@ -194,7 +170,7 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(event.getEnchanter());
         if (planet == null) return;
 
-        planet.getPlanetData().addActivityStat("enchant", 1);
+        planet.getPlanetData().recordActivity(new EnchantActivityContext(1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -203,21 +179,15 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(player);
         if (planet == null) return;
 
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("smith_total", 1);
-
         final ItemStack result = event.getCurrentItem();
+        String trimPattern = null;
         if (result != null && result.getItemMeta() instanceof ArmorMeta armorMeta && armorMeta.hasTrim()) {
             final ArmorTrim trim = armorMeta.getTrim();
             if (trim != null) {
-                final String patternKey = trim.getPattern().getKey().asString();
-                data.addActivityStat("smith:trim:" + patternKey, 1);
-                long distinct = data.getActivityStats().keySet().stream()
-                        .filter(k -> k.startsWith("smith:trim:"))
-                        .count();
-                data.setActivityStat("smith:distinct_trims", distinct);
+                trimPattern = trim.getPattern().getKey().asString();
             }
         }
+        planet.getPlanetData().recordActivity(new SmithActivityContext(trimPattern, 1));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -227,7 +197,7 @@ public class PlayerPlanetActivityListener implements Listener {
                 || event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_WITHER) {
             final PlanetInstance planet = planetManager.getInstanceFromWorld(event.getLocation().getWorld().getName());
             if (planet != null) {
-                planet.getPlanetData().addActivityStat("build:" + event.getEntityType().name(), 1);
+                planet.getPlanetData().recordActivity(new EntityBuildActivityContext(event.getEntityType(), 1));
             }
         }
     }
@@ -238,16 +208,11 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final Entity entity = event.getEntity();
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("bucket:" + entity.getType().name(), 1);
+        String variant = null;
         if (entity instanceof TropicalFish fish) {
-            final String variant = fish.getPattern().name() + "_" + fish.getBodyColor().name() + "_" + fish.getPatternColor().name();
-            data.addActivityStat("bucket:TROPICAL_FISH:variant:" + variant, 1);
-            long distinct = data.getActivityStats().keySet().stream()
-                    .filter(k -> k.startsWith("bucket:TROPICAL_FISH:variant:"))
-                    .count();
-            data.setActivityStat("bucket:TROPICAL_FISH:distinct_variants", distinct);
+            variant = fish.getPattern().name() + "_" + fish.getBodyColor().name() + "_" + fish.getPatternColor().name();
         }
+        planet.getPlanetData().recordActivity(new BucketEntityActivityContext(entity.getType(), variant, 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -256,14 +221,7 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final Material mat = event.getItem().getType();
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("consume:" + mat.name(), 1);
-        data.addActivityStat("consume_total", 1);
-        data.addActivityStat("consume:food:" + mat.name(), 1);
-        long distinctFoods = data.getActivityStats().keySet().stream()
-                .filter(k -> k.startsWith("consume:food:"))
-                .count();
-        data.setActivityStat("consume:distinct_foods", distinctFoods);
+        planet.getPlanetData().recordActivity(new ConsumeActivityContext(mat, mat.isEdible(), 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -272,21 +230,22 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(event.getPlayer());
         if (planet == null) return;
 
-        final PlanetData data = planet.getPlanetData();
-        data.addActivityStat("fertilize", 1);
         final Location loc = event.getBlock().getLocation();
-        for (final var reg : data.getPlanetConfig().regionsConfig().getRegions().values()) {
+        String matchedRegion = null;
+        for (final var reg : planet.getPlanetData().getPlanetConfig().regionsConfig().getRegions().values()) {
             if (reg.border().contains(loc.getBlockX(), loc.getBlockZ())) {
-                data.addActivityStat("fertilize:" + reg.id(), 1);
+                matchedRegion = reg.id();
+                break;
             }
         }
+        planet.getPlanetData().recordActivity(new FertilizeActivityContext(matchedRegion, 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onBrew(BrewEvent event) {
         final PlanetInstance planet = planetManager.getInstanceFromWorld(event.getBlock().getWorld().getName());
         if (planet != null) {
-            planet.getPlanetData().addActivityStat("brew_potion", 1);
+            planet.getPlanetData().recordActivity(new PotionBrewActivityContext(1));
         }
     }
 
@@ -300,7 +259,7 @@ public class PlayerPlanetActivityListener implements Listener {
         final boolean recentlyMounted = dismountTime != null && (System.currentTimeMillis() - dismountTime) < 5000;
         if (recentlyMounted && entity.getLastDamageCause() != null) {
             final EntityDamageEvent.DamageCause cause = entity.getLastDamageCause().getCause();
-            planet.getPlanetData().addActivityStat("mount_death:" + entity.getType().name() + ":" + cause.name(), 1);
+            planet.getPlanetData().recordActivity(new MountDeathActivityContext(entity.getType(), cause, 1));
         }
     }
 
@@ -315,8 +274,7 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(player);
         if (planet == null) return;
 
-        planet.getPlanetData().addActivityStat("fish_catch:water", 1);
-        planet.getPlanetData().addActivityStat("fish_catch_total", 1);
+        planet.getPlanetData().recordActivity(new FishCatchActivityContext(null, true, 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -327,7 +285,7 @@ public class PlayerPlanetActivityListener implements Listener {
 
         for (final ItemStack item : event.getDrops()) {
             if (item != null && !item.getType().isAir()) {
-                planet.getPlanetData().addActivityStat("fish_catch:" + item.getType().name(), item.getAmount());
+                planet.getPlanetData().recordActivity(new FishCatchActivityContext(item.getType(), true, item.getAmount()));
             }
         }
     }
@@ -337,7 +295,7 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(event.getPlayer());
         if (planet == null || event.getAmount() <= 0) return;
 
-        planet.getPlanetData().addActivityStat("xp_gain", event.getAmount());
+        planet.getPlanetData().recordActivity(new XpGainActivityContext(event.getAmount()));
     }
 
     private void tickMovementAndInventory() {
@@ -354,22 +312,21 @@ public class PlayerPlanetActivityListener implements Listener {
                     if (dist > 0 && dist < 16.0) {
                         if (player.isInsideVehicle() && player.getVehicle() != null) {
                             final Entity vehicle = player.getVehicle();
-                            data.addActivityStat("distance:" + vehicle.getType().name(), (long) dist);
-                            data.addActivityStat("distance_continuous:" + vehicle.getType().name(), (long) dist);
+                            data.recordActivity(new DistanceActivityContext(vehicle.getType(), false, false, true, (long) dist));
                         } else if (player.isSwimming()) {
-                            data.addActivityStat("distance:SWIMMING", (long) dist);
+                            data.recordActivity(new DistanceActivityContext(null, true, false, false, (long) dist));
                         } else if (player.getLocation().subtract(0, 1, 0).getBlock().getType().name().contains("ICE")) {
-                            data.addActivityStat("distance:ICE", (long) dist);
+                            data.recordActivity(new DistanceActivityContext(null, false, true, false, (long) dist));
                         }
                     }
                 }
 
                 // 2. Duration tracking
                 if (player.hasPotionEffect(PotionEffectType.POISON)) {
-                    data.addActivityStat("duration:POISON", 1);
+                    data.recordActivity(new DurationActivityContext("POISON", 1));
                 }
                 if (player.isInPowderedSnow() && player.getFreezeTicks() == 0) {
-                    data.addActivityStat("duration:POWDER_SNOW", 1);
+                    data.recordActivity(new DurationActivityContext("POWDER_SNOW", 1));
                 }
 
                 // 3. Inventory condition checks
@@ -387,10 +344,10 @@ public class PlayerPlanetActivityListener implements Listener {
 
             for (final var entry : PlanetRegionProgress.entries(region)) {
                 if (entry.requirement().requirement() instanceof RemotePlanetInventoryRequirement invReq) {
-                    if (data.getActivityStat("inv:" + invReq.getKey()) >= 1) continue;
+                    if (data.getActivities().hasCompletedInventory(invReq.getKey())) continue;
 
                     if (matchesInventory(player, invReq)) {
-                        data.setActivityStat("inv:" + invReq.getKey(), 1);
+                        data.recordActivity(new InventoryActivityContext(invReq.getKey()));
                     }
                 }
             }

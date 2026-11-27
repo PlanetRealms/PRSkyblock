@@ -17,6 +17,8 @@ import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
+import com.planetrealms.skyblock.planet.activity.PlanetActivityData;
+import com.planetrealms.skyblock.planet.activity.context.PlanetActivityContext;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.member.PlanetMember;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
@@ -112,7 +114,7 @@ public class PlanetData implements PlanetUpgradeView {
     private int regionUnlockPoints;
     private Set<String> rewardedRegions = new HashSet<>();
     private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
-    private Map<String, Long> activityStats = new HashMap<>();
+    private PlanetActivityData activities = new PlanetActivityData();
 
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
@@ -552,26 +554,15 @@ public class PlanetData implements PlanetUpgradeView {
         return Collections.unmodifiableMap(this.regionChallenges);
     }
 
-    public long getActivityStat(String key) {
-        return this.activityStats != null ? this.activityStats.getOrDefault(key, 0L) : 0L;
+    public PlanetActivityData getActivities() {
+        if (this.activities == null) this.activities = new PlanetActivityData();
+        return this.activities;
     }
 
-    public void setActivityStat(String key, long value) {
-        if (this.activityStats == null) this.activityStats = new HashMap<>();
-        this.activityStats.put(key, value);
+    public void recordActivity(PlanetActivityContext context) {
+        if (this.activities == null) this.activities = new PlanetActivityData();
+        this.activities.record(context);
         this.postRemoteChange();
-    }
-
-    public void addActivityStat(String key, long amount) {
-        if (amount <= 0) return;
-        if (this.activityStats == null) this.activityStats = new HashMap<>();
-        this.activityStats.merge(key, amount, Long::sum);
-        this.postRemoteChange();
-    }
-
-    @UnmodifiableView
-    public Map<String, Long> getActivityStats() {
-        return this.activityStats != null ? Collections.unmodifiableMap(this.activityStats) : Collections.emptyMap();
     }
 
     /**

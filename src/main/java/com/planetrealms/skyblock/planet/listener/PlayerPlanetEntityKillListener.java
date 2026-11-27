@@ -16,6 +16,7 @@ import com.planetrealms.skyblock.player.momentum.MomentumActionType;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilities;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilityExecution;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -25,10 +26,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
+import com.planetrealms.skyblock.planet.activity.context.EntityKillActivityContext;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRListener
+@NotNullByDefault
 public class PlayerPlanetEntityKillListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
@@ -70,9 +74,8 @@ public class PlayerPlanetEntityKillListener implements Listener {
         if (onlinePlayer != null) {
             final ItemStack mainHand = onlinePlayer.getInventory().getItemInMainHand();
             final boolean bareHands = mainHand.getType().isAir();
-            final String weaponStr = bareHands ? "BARE_HANDS" : mainHand.getType().name();
-            planetData.addActivityStat("kill:" + entityType.name() + ":" + weaponStr, amount);
-            planetData.addActivityStat("kill:ANY:" + weaponStr, amount);
+            final Material weapon = bareHands ? null : mainHand.getType();
+            planetData.recordActivity(new EntityKillActivityContext(entityType, weapon, bareHands, amount));
         }
 
         final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
