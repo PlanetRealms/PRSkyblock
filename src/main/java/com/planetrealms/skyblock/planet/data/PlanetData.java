@@ -555,12 +555,10 @@ public class PlanetData implements PlanetUpgradeView {
     }
 
     public PlanetActivityData getActivities() {
-        if (this.activities == null) this.activities = new PlanetActivityData();
         return this.activities;
     }
 
     public void recordActivity(PlanetActivityContext context) {
-        if (this.activities == null) this.activities = new PlanetActivityData();
         this.activities.record(context);
         this.postRemoteChange();
     }

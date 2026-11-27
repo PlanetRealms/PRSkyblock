@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.planet.region.PlanetRegionConfigAdapter;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.*;
+import com.planetrealms.skyblock.planet.activity.context.*;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
@@ -52,7 +53,7 @@ class RemotePlanetRequirementTest {
     @Test
     void testCraftRequirementEvaluation() {
         final PlanetData planet = new PlanetData();
-        planet.getActivities().recordCraft(Material.STONE_PICKAXE, 3);
+        planet.getActivities().getItems().recordCraft(Material.STONE_PICKAXE, 3);
         final RemotePlanetData snapshot = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
 
@@ -64,7 +65,7 @@ class RemotePlanetRequirementTest {
         assertEquals(0.6f, req.getProgress(ctx), 0.001f);
         assertEquals(3, req.getCurrentValue(ctx));
 
-        planet.getActivities().recordCraft(Material.STONE_PICKAXE, 2);
+        planet.getActivities().getItems().recordCraft(Material.STONE_PICKAXE, 2);
         final RemotePlanetData snapshot2 = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx2 = new RemotePlanetRequirementContext(snapshot2);
         assertTrue(req.isMet(ctx2));
@@ -74,8 +75,8 @@ class RemotePlanetRequirementTest {
     @Test
     void testDistinctCraftRequirementEvaluation() {
         final PlanetData planet = new PlanetData();
-        planet.getActivities().recordCraft(Material.STONE_SWORD, 1);
-        planet.getActivities().recordCraft(Material.STONE_PICKAXE, 2);
+        planet.getActivities().getItems().recordCraft(Material.STONE_SWORD, 1);
+        planet.getActivities().getItems().recordCraft(Material.STONE_PICKAXE, 2);
         final RemotePlanetData snapshot = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
 
@@ -92,9 +93,9 @@ class RemotePlanetRequirementTest {
     @Test
     void testBlockBreakRequirementEvaluation() {
         final PlanetData planet = new PlanetData();
-        planet.getActivities().recordBlockBreak(Material.STONE, null, true, null, 10);
-        planet.getActivities().recordBlockBreak(Material.DIAMOND_BLOCK, null, false, "mining_fatigue", 5);
-        planet.getActivities().recordBlockBreak(Material.OAK_LEAVES, "shears", false, null, 20);
+        planet.getActivities().getBlocks().recordBreak(Material.STONE, null, true, null, 10);
+        planet.getActivities().getBlocks().recordBreak(Material.DIAMOND_BLOCK, null, false, "mining_fatigue", 5);
+        planet.getActivities().getBlocks().recordBreak(Material.OAK_LEAVES, "shears", false, null, 20);
 
         final RemotePlanetData snapshot = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
@@ -121,8 +122,8 @@ class RemotePlanetRequirementTest {
     @Test
     void testEntityKillRequirementEvaluation() {
         final PlanetData planet = new PlanetData();
-        planet.getActivities().recordKill(EntityType.ZOMBIE, Material.DIAMOND_SWORD, false, 5);
-        planet.getActivities().recordKill(EntityType.CREEPER, null, true, 3);
+        planet.getActivities().getEntities().recordKill(EntityType.ZOMBIE, Material.DIAMOND_SWORD, false, 5);
+        planet.getActivities().getEntities().recordKill(EntityType.CREEPER, null, true, 3);
 
         final RemotePlanetData snapshot = RemotePlanetData.of(planet);
         final RemotePlanetRequirementContext ctx = new RemotePlanetRequirementContext(snapshot);
@@ -138,6 +139,21 @@ class RemotePlanetRequirementTest {
         );
         assertTrue(bareHandsKill.isMet(ctx));
         assertEquals(3, bareHandsKill.getCurrentValue(ctx));
+    }
+
+    @Test
+    void testPlanetActivityContextDispatch() {
+        final PlanetData planet = new PlanetData();
+        planet.recordActivity(new CraftActivityContext(Material.DIAMOND_SWORD, 2));
+        planet.recordActivity(new BlockBreakActivityContext(Material.OBSIDIAN, "diamond_pickaxe", false, null, 4));
+        planet.recordActivity(new EntityKillActivityContext(EntityType.ENDERMAN, Material.NETHERITE_SWORD, false, 3));
+        planet.recordActivity(new DistanceActivityContext(EntityType.HORSE, false, false, false, 250));
+
+        final RemotePlanetData snapshot = RemotePlanetData.of(planet);
+        assertEquals(2, snapshot.getActivities().getCrafted(Material.DIAMOND_SWORD, null, false));
+        assertEquals(4, snapshot.getActivities().getBlockBreaks(Material.OBSIDIAN, null, null, false, null));
+        assertEquals(3, snapshot.getActivities().getKills(EntityType.ENDERMAN, Material.NETHERITE_SWORD, false));
+        assertEquals(250, snapshot.getActivities().getDistance(EntityType.HORSE, null, null, false));
     }
 
     @Test

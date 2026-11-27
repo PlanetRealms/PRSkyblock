@@ -221,7 +221,7 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final Material mat = event.getItem().getType();
-        planet.getPlanetData().recordActivity(new ConsumeActivityContext(mat, mat.isEdible(), 1));
+        planet.getPlanetData().recordActivity(new ConsumeActivityContext(mat, 1));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

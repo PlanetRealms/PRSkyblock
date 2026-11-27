@@ -6,7 +6,6 @@ import org.jetbrains.annotations.NotNullByDefault;
 @NotNullByDefault
 public record ConsumeActivityContext(
         Material material,
-        boolean isFood,
         int amount
 ) implements PlanetActivityContext {
 }
