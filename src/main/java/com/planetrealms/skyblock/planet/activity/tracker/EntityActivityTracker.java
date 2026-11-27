@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.planet.activity.record.BucketEntityRecord;
 import com.planetrealms.skyblock.planet.activity.record.EntityKillRecord;
 import com.planetrealms.skyblock.planet.activity.record.MountDeathRecord;
 import com.planetrealms.skyblock.planet.activity.record.ShearRecord;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.Material;
@@ -18,6 +19,7 @@ import java.util.*;
 @Entity
 @Getter
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class EntityActivityTracker {
     private final List<EntityKillRecord> kills = new ArrayList<>();

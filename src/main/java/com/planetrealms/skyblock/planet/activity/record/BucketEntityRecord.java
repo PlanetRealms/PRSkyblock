@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.activity.record;
 
 import com.planetrealms.morphia.annotations.Entity;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -18,6 +19,7 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class BucketEntityRecord {
     private EntityType entityType;

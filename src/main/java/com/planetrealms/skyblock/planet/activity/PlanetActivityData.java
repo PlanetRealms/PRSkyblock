@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.activity;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.skyblock.planet.activity.context.*;
 import com.planetrealms.skyblock.planet.activity.tracker.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.Material;
@@ -20,6 +21,7 @@ import java.util.Collection;
 @Entity
 @Getter
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class PlanetActivityData {
     private BlockActivityTracker blocks = new BlockActivityTracker();

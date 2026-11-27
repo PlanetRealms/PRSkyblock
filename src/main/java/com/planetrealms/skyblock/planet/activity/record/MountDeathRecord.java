@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.activity.record;
 
 import com.planetrealms.morphia.annotations.Entity;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class MountDeathRecord {
     private EntityType entityType;

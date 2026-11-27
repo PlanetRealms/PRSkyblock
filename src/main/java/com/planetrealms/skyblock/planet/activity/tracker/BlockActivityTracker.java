@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.activity.tracker;
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.skyblock.planet.activity.record.BlockBreakRecord;
 import com.planetrealms.skyblock.planet.activity.record.BlockPlaceRecord;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.Location;
@@ -17,6 +18,7 @@ import java.util.List;
 @Entity
 @Getter
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class BlockActivityTracker {
     private final List<BlockBreakRecord> breaks = new ArrayList<>();

@@ -3,7 +3,9 @@ package com.planetrealms.skyblock.requirement.planet.impl;
 import com.planetrealms.commons.utils.EnumUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNullByDefault;
 
@@ -11,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 @Getter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
 @NotNullByDefault
 public class RemotePlanetBreedRequirement extends RemotePlanetRequirement<Integer> {
     private EntityType entity;

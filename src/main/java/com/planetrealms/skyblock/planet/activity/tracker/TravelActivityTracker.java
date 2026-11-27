@@ -2,6 +2,7 @@ package com.planetrealms.skyblock.planet.activity.tracker;
 
 import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.skyblock.planet.activity.record.DistanceRecord;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.entity.EntityType;
@@ -14,6 +15,7 @@ import java.util.List;
 @Entity
 @Getter
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class TravelActivityTracker {
     private final List<DistanceRecord> distances = new ArrayList<>();

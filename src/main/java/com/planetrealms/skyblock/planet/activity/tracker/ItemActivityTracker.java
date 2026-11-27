@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.activity.tracker;
 
 import com.planetrealms.morphia.annotations.Entity;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.Material;
@@ -14,6 +15,7 @@ import java.util.Map;
 @Entity
 @Getter
 @ToString
+@EqualsAndHashCode
 @NotNullByDefault
 public class ItemActivityTracker {
     private final Map<Material, Integer> crafted = new EnumMap<>(Material.class);

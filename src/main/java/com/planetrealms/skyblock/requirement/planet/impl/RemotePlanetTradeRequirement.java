@@ -3,7 +3,9 @@ package com.planetrealms.skyblock.requirement.planet.impl;
 import com.planetrealms.commons.utils.EnumUtils;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
@@ -14,6 +16,8 @@ import java.util.Map;
 import java.util.Set;
 
 @Getter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
 @NotNullByDefault
 public class RemotePlanetTradeRequirement extends RemotePlanetRequirement<Integer> {
     private @Nullable Material spendMaterial;

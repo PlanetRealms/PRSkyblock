@@ -7,7 +7,9 @@ import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
 import com.planetrealms.commons.utils.EnumUtils;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +20,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Getter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
 public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequirement<Integer> {
     private @NotNull PlanetPointsSourceType source;
     private int amount;
