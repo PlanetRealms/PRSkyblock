@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.planet.activity.record.BlockBreakRecord;
 import com.planetrealms.skyblock.planet.activity.record.BlockPlaceRecord;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -19,13 +20,11 @@ import java.util.List;
 @Getter
 @ToString
 @EqualsAndHashCode
+@NoArgsConstructor
 @NotNullByDefault
 public class BlockActivityTracker {
     private final List<BlockBreakRecord> breaks = new ArrayList<>();
     private final List<BlockPlaceRecord> places = new ArrayList<>();
-
-    public BlockActivityTracker() {
-    }
 
     public BlockActivityTracker(BlockActivityTracker other) {
         for (BlockBreakRecord r : other.breaks) {

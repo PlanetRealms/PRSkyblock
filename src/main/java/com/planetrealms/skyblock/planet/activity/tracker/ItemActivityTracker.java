@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.activity.tracker;
 import com.planetrealms.morphia.annotations.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -16,6 +17,7 @@ import java.util.Map;
 @Getter
 @ToString
 @EqualsAndHashCode
+@NoArgsConstructor
 @NotNullByDefault
 public class ItemActivityTracker {
     private final Map<Material, Integer> crafted = new EnumMap<>(Material.class);
@@ -24,9 +26,6 @@ public class ItemActivityTracker {
     private final Map<Material, Integer> tradeSpent = new EnumMap<>(Material.class);
     private final Map<Material, Integer> fishCaught = new EnumMap<>(Material.class);
     private int waterFishCaught;
-
-    public ItemActivityTracker() {
-    }
 
     public ItemActivityTracker(ItemActivityTracker other) {
         this.crafted.putAll(other.crafted);

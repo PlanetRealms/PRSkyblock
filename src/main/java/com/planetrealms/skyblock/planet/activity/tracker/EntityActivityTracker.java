@@ -7,6 +7,7 @@ import com.planetrealms.skyblock.planet.activity.record.MountDeathRecord;
 import com.planetrealms.skyblock.planet.activity.record.ShearRecord;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -20,6 +21,7 @@ import java.util.*;
 @Getter
 @ToString
 @EqualsAndHashCode
+@NoArgsConstructor
 @NotNullByDefault
 public class EntityActivityTracker {
     private final List<EntityKillRecord> kills = new ArrayList<>();
@@ -28,9 +30,6 @@ public class EntityActivityTracker {
     private final List<MountDeathRecord> mountDeaths = new ArrayList<>();
     private final Map<EntityType, Integer> breeds = new EnumMap<>(EntityType.class);
     private final Map<EntityType, Integer> builds = new EnumMap<>(EntityType.class);
-
-    public EntityActivityTracker() {
-    }
 
     public EntityActivityTracker(EntityActivityTracker other) {
         for (EntityKillRecord r : other.kills) {

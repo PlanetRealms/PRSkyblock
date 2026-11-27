@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.planet.activity.context.*;
 import com.planetrealms.skyblock.planet.activity.tracker.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -22,6 +23,7 @@ import java.util.Collection;
 @Getter
 @ToString
 @EqualsAndHashCode
+@NoArgsConstructor
 @NotNullByDefault
 public class PlanetActivityData {
     private BlockActivityTracker blocks = new BlockActivityTracker();
@@ -29,9 +31,6 @@ public class PlanetActivityData {
     private ItemActivityTracker items = new ItemActivityTracker();
     private TravelActivityTracker travel = new TravelActivityTracker();
     private MiscActivityTracker misc = new MiscActivityTracker();
-
-    public PlanetActivityData() {
-    }
 
     public PlanetActivityData(PlanetActivityData other) {
         this.blocks = other.blocks.copy();

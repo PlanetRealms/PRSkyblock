@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.activity.tracker;
 import com.planetrealms.morphia.annotations.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -14,6 +15,7 @@ import java.util.*;
 @Getter
 @ToString
 @EqualsAndHashCode
+@NoArgsConstructor
 @NotNullByDefault
 public class MiscActivityTracker {
     private final Map<DamageCause, Integer> damageHalfHeart = new EnumMap<>(DamageCause.class);
@@ -25,9 +27,6 @@ public class MiscActivityTracker {
     private int enchants;
     private int potionsBrewed;
     private long xpGained;
-
-    public MiscActivityTracker() {
-    }
 
     public MiscActivityTracker(MiscActivityTracker other) {
         this.damageHalfHeart.putAll(other.damageHalfHeart);

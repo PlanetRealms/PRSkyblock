@@ -4,6 +4,7 @@ import com.planetrealms.morphia.annotations.Entity;
 import com.planetrealms.skyblock.planet.activity.record.DistanceRecord;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -16,12 +17,10 @@ import java.util.List;
 @Getter
 @ToString
 @EqualsAndHashCode
+@NoArgsConstructor
 @NotNullByDefault
 public class TravelActivityTracker {
     private final List<DistanceRecord> distances = new ArrayList<>();
-
-    public TravelActivityTracker() {
-    }
 
     public TravelActivityTracker(TravelActivityTracker other) {
         for (DistanceRecord r : other.distances) {
