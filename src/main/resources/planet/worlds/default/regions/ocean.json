@@ -27153,8 +27153,7 @@
         "waterCatch": true,
         "amount": 100
       },
-      "progressActions": [],
-      "id": "q01"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -27167,8 +27166,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q02"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -27179,8 +27177,7 @@
         "distinctFoods": false,
         "amount": 64
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -27191,8 +27188,7 @@
         "continuous": false,
         "amount": 1000
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -27203,8 +27199,7 @@
         "weapon": "TRIDENT",
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

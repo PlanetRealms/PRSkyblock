@@ -22411,11 +22411,9 @@
         "silkTouch": true,
         "amount": 128
       },
-      "progressActions": [],
-      "id": "q01"
+      "progressActions": []
     },
     {
-      "id": "q02",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -22437,8 +22435,7 @@
         "entity": "SNOW_GOLEM",
         "amount": 25
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -22448,8 +22445,7 @@
         "distinctFoods": true,
         "amount": 20
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -22459,8 +22455,7 @@
         "condition": "DEFAULT",
         "amount": 20
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -22473,8 +22468,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

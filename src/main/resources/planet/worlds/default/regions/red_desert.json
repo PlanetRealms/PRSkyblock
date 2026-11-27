@@ -21409,8 +21409,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q01"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -21438,11 +21437,9 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
-      "id": "q04",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ITEMS_SMELTED",

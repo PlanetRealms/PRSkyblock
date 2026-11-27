@@ -10645,8 +10645,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q01"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -10656,8 +10655,7 @@
         "entity": "BEE",
         "amount": 20
       },
-      "progressActions": [],
-      "id": "q02.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -10667,8 +10665,7 @@
         "material": "BEEHIVE",
         "amount": 4
       },
-      "progressActions": [],
-      "id": "q02.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -10681,8 +10678,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q02.part3"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -10692,8 +10688,7 @@
         "material": "CAKE",
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -10709,8 +10704,7 @@
         "distinct": true,
         "amount": 64
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

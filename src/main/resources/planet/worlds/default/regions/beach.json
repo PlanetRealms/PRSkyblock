@@ -25207,8 +25207,7 @@
         "entity": "TURTLE",
         "amount": 10
       },
-      "progressActions": [],
-      "id": "q01.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25218,8 +25217,7 @@
         "material": "TURTLE_HELMET",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q01.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25229,11 +25227,9 @@
         "waterCatch": false,
         "amount": 100
       },
-      "progressActions": [],
-      "id": "q01.part3"
+      "progressActions": []
     },
     {
-      "id": "q02.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
@@ -25248,7 +25244,6 @@
       "progressActions": []
     },
     {
-      "id": "q02.part2",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",

@@ -23732,8 +23732,7 @@
         "waterCatch": false,
         "amount": 300
       },
-      "progressActions": [],
-      "id": "q01.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23746,11 +23745,9 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q01.part2"
+      "progressActions": []
     },
     {
-      "id": "q01.part3",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -23773,8 +23770,7 @@
         "waterCatch": false,
         "amount": 8
       },
-      "progressActions": [],
-      "id": "q02.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23787,8 +23783,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q02.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23799,8 +23794,7 @@
         "waterCatch": false,
         "amount": 200
       },
-      "progressActions": [],
-      "id": "q03.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23811,8 +23805,7 @@
         "waterCatch": false,
         "amount": 100
       },
-      "progressActions": [],
-      "id": "q03.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23822,8 +23815,7 @@
         "material": "CONDUIT",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q03.part3"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23834,8 +23826,7 @@
         "distinctVariants": true,
         "amount": 10
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23845,8 +23836,7 @@
         "region": "warm_ocean",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q05.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23867,8 +23857,7 @@
         ],
         "amount": 200
       },
-      "progressActions": [],
-      "id": "q05.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -23883,8 +23872,7 @@
         ],
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q07"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

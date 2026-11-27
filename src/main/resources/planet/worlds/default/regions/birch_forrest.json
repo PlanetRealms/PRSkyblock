@@ -33837,7 +33837,6 @@
   ],
   "requirements": [
     {
-      "id": "q01.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "LOGS_CHOPPED",
@@ -33859,8 +33858,7 @@
         "material": "BIRCH_PLANKS",
         "amount": 500
       },
-      "progressActions": [],
-      "id": "q01.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33869,8 +33867,7 @@
         "type": "PLANET_ENCHANT",
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q03.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33879,8 +33876,7 @@
         "type": "PLANET_XP_GAIN",
         "amount": 5000
       },
-      "progressActions": [],
-      "id": "q03.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33893,8 +33889,7 @@
         ],
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33907,8 +33902,7 @@
         ],
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33921,8 +33915,7 @@
         ],
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part3"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33935,8 +33928,7 @@
         ],
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part4"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33949,8 +33941,7 @@
         ],
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part5"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33963,8 +33954,7 @@
         ],
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part6"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33976,8 +33966,7 @@
         "silkTouch": false,
         "amount": 200
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -33987,8 +33976,7 @@
         "material": "BIRCH_SAPLING",
         "amount": 500
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

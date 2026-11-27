@@ -55012,7 +55012,6 @@
   ],
   "requirements": [
     {
-      "id": "q01.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "LOGS_CHOPPED",
@@ -55034,8 +55033,7 @@
         "material": "CHERRY_PLANKS",
         "amount": 500
       },
-      "progressActions": [],
-      "id": "q01.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -55048,8 +55046,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q03.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -55059,8 +55056,7 @@
         "entity": "BEE",
         "amount": 20
       },
-      "progressActions": [],
-      "id": "q03.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -55075,8 +55071,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -55090,8 +55085,7 @@
         ],
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

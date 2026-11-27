@@ -26777,7 +26777,6 @@
   ],
   "requirements": [
     {
-      "id": "q01",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -26792,7 +26791,6 @@
       "progressActions": []
     },
     {
-      "id": "q02.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "LOGS_CHOPPED",
@@ -26814,8 +26812,7 @@
         "material": "MANGROVE_PROPAGULE",
         "amount": 100
       },
-      "progressActions": [],
-      "id": "q02.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -26825,11 +26822,9 @@
         "material": "MUD_BRICKS",
         "amount": 200
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
-      "id": "q04.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -26850,8 +26845,7 @@
         "type": "PLANET_POTION_BREW",
         "amount": 64
       },
-      "progressActions": [],
-      "id": "q04.part2"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

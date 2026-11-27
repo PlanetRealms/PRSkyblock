@@ -52041,11 +52041,9 @@
         "entity": "PANDA",
         "amount": 4
       },
-      "progressActions": [],
-      "id": "q02.part1"
+      "progressActions": []
     },
     {
-      "id": "q02.part2",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "MOBS_TAMED",
@@ -52060,7 +52058,6 @@
       "progressActions": []
     },
     {
-      "id": "q02.part3",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -52075,7 +52072,6 @@
       "progressActions": []
     },
     {
-      "id": "q02.part4",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -52111,8 +52107,7 @@
         "silkTouch": false,
         "amount": 1000
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -52123,8 +52118,7 @@
         "bareHands": true,
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -52134,8 +52128,7 @@
         "condition": "POISON",
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

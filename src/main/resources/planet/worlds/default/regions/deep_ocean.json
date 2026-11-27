@@ -34134,8 +34134,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -34147,8 +34146,7 @@
         "effect": "mining_fatigue",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

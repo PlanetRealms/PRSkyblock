@@ -72415,7 +72415,6 @@
   ],
   "requirements": [
     {
-      "id": "q01.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "LOGS_CHOPPED",
@@ -72430,7 +72429,6 @@
       "progressActions": []
     },
     {
-      "id": "q01.part2",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
@@ -72446,7 +72444,6 @@
       "progressActions": []
     },
     {
-      "id": "q04",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -72471,8 +72468,7 @@
         ],
         "amount": 200
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -72482,8 +72478,7 @@
         "entity": null,
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

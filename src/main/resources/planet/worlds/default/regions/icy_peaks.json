@@ -38990,7 +38990,6 @@
   ],
   "requirements": [
     {
-      "id": "q01.part1",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
@@ -39016,8 +39015,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q01.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -39027,8 +39025,7 @@
         "distinctTrims": true,
         "amount": 5
       },
-      "progressActions": [],
-      "id": "q02"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -39038,8 +39035,7 @@
         "material": "ANVIL",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -39049,8 +39045,7 @@
         "material": "SMITHING_TABLE",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -39059,8 +39054,7 @@
         "type": "PLANET_XP_GAIN",
         "amount": 8000
       },
-      "progressActions": [],
-      "id": "q04.part3"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -39072,8 +39066,7 @@
         "continuous": false,
         "amount": 2000
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

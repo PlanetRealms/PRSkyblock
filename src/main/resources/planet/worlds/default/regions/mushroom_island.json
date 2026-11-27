@@ -25506,7 +25506,6 @@
   ],
   "requirements": [
     {
-      "id": "q01",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
@@ -25529,8 +25528,7 @@
         "entity": "MOOSHROOM",
         "amount": 20
       },
-      "progressActions": [],
-      "id": "q02.part1"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25543,8 +25541,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q02.part2"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25557,8 +25554,7 @@
         "z": 0,
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25568,8 +25564,7 @@
         "entity": "MOOSHROOM",
         "amount": 10
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25580,8 +25575,7 @@
         "variant": "BROWN",
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -25592,8 +25586,7 @@
         "distinctFoods": false,
         "amount": 42
       },
-      "progressActions": [],
-      "id": "q06"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

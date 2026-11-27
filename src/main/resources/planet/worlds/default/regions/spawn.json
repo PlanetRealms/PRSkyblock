@@ -19321,7 +19321,6 @@
   "unlockRequirements": [],
   "requirements": [
     {
-      "id": "q01",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "LOGS_CHOPPED",
@@ -19358,8 +19357,7 @@
         "distinct": true,
         "amount": 5
       },
-      "progressActions": [],
-      "id": "q02"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -19370,8 +19368,7 @@
         "exactAny": 42,
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -19382,8 +19379,7 @@
         "health": 1,
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q05"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [

@@ -17987,11 +17987,9 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q01"
+      "progressActions": []
     },
     {
-      "id": "q02",
       "requirement": {
         "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "ENTITY_KILLS",
@@ -18051,8 +18049,7 @@
         },
         "amount": 1
       },
-      "progressActions": [],
-      "id": "q03"
+      "progressActions": []
     },
     {
       "requirement": {
@@ -18064,8 +18061,7 @@
         "continuous": false,
         "amount": 1000
       },
-      "progressActions": [],
-      "id": "q04"
+      "progressActions": []
     }
   ],
   "dailyChallenges": [
