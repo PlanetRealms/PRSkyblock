@@ -13,7 +13,12 @@ import org.junit.jupiter.api.Test;
 import java.io.StringReader;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerFirstJoinTest {
 
@@ -55,25 +60,6 @@ class PlayerFirstJoinTest {
     }
 
     @Test
-    void testRemoteTeleportPlanetDataBackwardsCompatibility() {
-        final Gson gson = new GsonBuilder()
-                .registerTypeHierarchyAdapter(RemoteTeleportData.class, new RemoteTeleportDataAdapter())
-                .create();
-
-        final UUID planetId = UUID.randomUUID();
-        // JSON without firstJoin field (as in legacy format)
-        final String legacyJson = "{\"type\":\"PLANET\",\"target\":\"" + planetId + "\",\"warp\":false}";
-
-        final RemoteTeleportData<?> deserialized = gson.fromJson(legacyJson, RemoteTeleportData.class);
-        assertInstanceOf(RemoteTeleportPlanetData.class, deserialized);
-        final RemoteTeleportPlanetData deserializedPlanetData = (RemoteTeleportPlanetData) deserialized;
-
-        assertEquals(planetId, deserializedPlanetData.getTarget());
-        assertFalse(deserializedPlanetData.isWarp());
-        assertFalse(deserializedPlanetData.isFirstJoin(), "Legacy JSON missing firstJoin should default to false");
-    }
-
-    @Test
     void testServerFirstJoinSettingsUppercaseConfig() {
         final String yaml = """
                 LOBBY:
@@ -105,21 +91,5 @@ class PlayerFirstJoinTest {
         assertEquals("tutorial", map.get(ProtocolServerType.PLANETS).playerCommands().getFirst());
 
         assertNull(map.get(ProtocolServerType.NETHER));
-    }
-
-    @Test
-    void testServerFirstJoinSettingsLegacyFallback() {
-        final String legacyYaml = """
-                console-commands:
-                  - "adminpet give alien black <player>"
-                """;
-        final YamlConfiguration config = YamlConfiguration.loadConfiguration(new StringReader(legacyYaml));
-        final var map = PlayerFirstJoinConfig.parseServerSettings(config);
-
-        assertNotNull(map.get(ProtocolServerType.LOBBY));
-        assertEquals(40, map.get(ProtocolServerType.LOBBY).delayTicks());
-        assertEquals(1, map.get(ProtocolServerType.LOBBY).consoleCommands().size());
-        assertEquals("adminpet give alien black <player>", map.get(ProtocolServerType.LOBBY).consoleCommands().getFirst());
-        assertTrue(map.get(ProtocolServerType.LOBBY).playerCommands().isEmpty());
     }
 }

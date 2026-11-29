@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,31 +28,17 @@ public class PlayerFirstJoinConfig extends ConfigPropertyClass {
             List<String> playerCommands
     ) {}
 
-    public static Map<ProtocolServerType, ServerFirstJoinSettings> parseServerSettings(org.bukkit.configuration.file.YamlConfiguration config) {
+    public static Map<ProtocolServerType, ServerFirstJoinSettings> parseServerSettings(YamlConfiguration config) {
         final Map<ProtocolServerType, ServerFirstJoinSettings> map = new EnumMap<>(ProtocolServerType.class);
 
         for (ProtocolServerType type : ProtocolServerType.values()) {
             final String typeName = type.name();
-            // Check uppercase (primary) and lowercase (fallback) section names
-            String basePath = null;
             if (config.isConfigurationSection(typeName)) {
-                basePath = typeName;
-            } else if (config.isConfigurationSection(typeName.toLowerCase())) {
-                basePath = typeName.toLowerCase();
-            }
-
-            if (basePath != null) {
-                final int delay = config.getInt(basePath + ".delay-ticks", 40);
-                final List<String> consoleCmds = config.getStringList(basePath + ".console-commands");
-                final List<String> playerCmds = config.getStringList(basePath + ".player-commands");
+                final int delay = config.getInt(typeName + ".delay-ticks", 40);
+                final List<String> consoleCmds = config.getStringList(typeName + ".console-commands");
+                final List<String> playerCmds = config.getStringList(typeName + ".player-commands");
                 map.put(type, new ServerFirstJoinSettings(delay, consoleCmds, playerCmds));
             }
-        }
-
-        // Backwards compatibility with top-level console-commands for LOBBY
-        if (!map.containsKey(ProtocolServerType.LOBBY) && config.contains("console-commands")) {
-            final List<String> legacyConsoleCmds = config.getStringList("console-commands");
-            map.put(ProtocolServerType.LOBBY, new ServerFirstJoinSettings(40, legacyConsoleCmds, Collections.emptyList()));
         }
 
         return Collections.unmodifiableMap(map);
@@ -60,18 +47,6 @@ public class PlayerFirstJoinConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Map<ProtocolServerType, ServerFirstJoinSettings>> SERVER_SETTINGS = new ConfigProperty<>(
             "server-settings",
             PlayerFirstJoinConfig::parseServerSettings
-    );
-
-    @Deprecated
-    public static final ConfigProperty<List<String>> CONSOLE_COMMANDS = new ConfigProperty<>(
-            "console-commands",
-            config -> {
-                final ServerFirstJoinSettings lobbySettings = SERVER_SETTINGS.get().get(ProtocolServerType.LOBBY);
-                if (lobbySettings != null && !lobbySettings.consoleCommands().isEmpty()) {
-                    return lobbySettings.consoleCommands();
-                }
-                return config.getStringList("console-commands");
-            }
     );
 
     public static @Nullable ServerFirstJoinSettings getSettings(@NotNull ProtocolServerType serverType) {
