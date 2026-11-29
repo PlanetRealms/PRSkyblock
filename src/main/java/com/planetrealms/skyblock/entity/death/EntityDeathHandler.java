@@ -12,6 +12,7 @@ import com.planetrealms.skyblock.entity.NMSEntity;
 import com.planetrealms.skyblock.loot.event.StackableMobLootDropEvent;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.listener.PlayerPlanetActivityListener;
 import com.planetrealms.skyblock.planet.mobs.MobStackerManager;
 import com.planetrealms.skyblock.planet.mobs.event.StackableMobKillEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -56,23 +57,28 @@ public class EntityDeathHandler {
         final Location location = event.getEntity().getLocation();
 
         final @Nullable Player killer = event.getEntity().getKiller();
-        final @Nullable PRPlayer PRKiller = killer == null
+        final @Nullable PRPlayer prKiller = killer == null
                 ? null
                 : PLAYER_MANAGER.getFromCache(killer.getUniqueId());
 
-        final StackableMobKillEvent killEvent = new StackableMobKillEvent(PRKiller, entity, stackedMobs, stackedMobs - 1);
+        final StackableMobKillEvent killEvent = new StackableMobKillEvent(prKiller, entity, stackedMobs, stackedMobs - 1);
+        if (prKiller != null) {
+            final PlayerPetInstance petInstance = prKiller.getSpawnedPet();
+            if (petInstance != null) {
+                final var context = new KillStackedAbilityExecutionContext(killEvent);
+                REGISTRY.KILL_STACKED.handle(new PetAbilityExecution(context, petInstance));
+                killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
+            }
+        }
+
         if (!killEvent.callEvent()) {
             event.setCancelled(true);
             return;
         }
 
-        if (PRKiller != null) {
-            final PlayerPetInstance petInstance = PRKiller.getSpawnedPet();
+        if (prKiller != null) {
+            final PlayerPetInstance petInstance = prKiller.getSpawnedPet();
             if (petInstance != null) {
-                final var context = new KillStackedAbilityExecutionContext(killEvent);
-                REGISTRY.KILL_STACKED.handle(new PetAbilityExecution(context, petInstance));
-                killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
-
                 final var headContext = new DropHeadAbilityExecutionContext(entity);
                 REGISTRY.DROP_HEAD.handle(new PetAbilityExecution(headContext, petInstance));
             }
@@ -106,12 +112,12 @@ public class EntityDeathHandler {
         @Nullable AppliedEnchantmentBonus bonus = null;
 
         int lootLoops = mobsToDrop;
-        if (PRKiller != null) {
+        if (prKiller != null) {
             final ItemStack weapon = killer.getInventory().getItemInMainHand();
-            bonus = PRKiller.getAttributes().getEnchantmentBonus().getValue()
+            bonus = prKiller.getAttributes().getEnchantmentBonus().getValue()
                     .runWithBonus(weapon, Enchantment.LOOTING);
 
-            final PlayerPetInstance petInstance = PRKiller.getSpawnedPet();
+            final PlayerPetInstance petInstance = prKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var context = new MultiLootAbilityExecutionContext(
                         MultiLootAbility.LootType.ENTITY_KILL,
@@ -131,8 +137,8 @@ public class EntityDeathHandler {
             // we need to use this NMS garbage because otherwise the drops will be the same every time,
             // but we want to simulate multiple mob deaths with random drops
             final List<ItemStack> loopDrops = NMSEntity.getDrops(entity, event.getDamageSource());
-            if (PRKiller != null) {
-                new StackableMobLootDropEvent(PRKiller, loopDrops, entity).callEvent();
+            if (prKiller != null) {
+                new StackableMobLootDropEvent(prKiller, loopDrops, entity).callEvent();
             }
             drops.addAll(loopDrops);
         }
@@ -141,8 +147,8 @@ public class EntityDeathHandler {
             bonus.remove();
 
         boolean dropsHandled = false;
-        if (PRKiller != null) {
-            final PlayerPetInstance petInstance = PRKiller.getSpawnedPet();
+        if (prKiller != null) {
+            final PlayerPetInstance petInstance = prKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var smeltContext = new SmeltAbilityExecutionContext(
                         SmeltAbility.DropType.ENTITY,
@@ -157,7 +163,7 @@ public class EntityDeathHandler {
                 }
 
                 final var dropsToInvContext = new DropToInvAbilityExecutionContext(
-                        PRKiller,
+                        prKiller,
                         DropToInvAbility.Type.ENTITY,
                         drops
                 );
@@ -194,7 +200,9 @@ public class EntityDeathHandler {
 
         // Automatically give exp to killer instead of dropping it on ground
         event.setDroppedExp(0);
-        if (killer != null)
+        if (killer != null) {
             killer.giveExp(expToDrop, true);
+            PlayerPlanetActivityListener.recordExp(killer, expToDrop);
+        }
     }
 }

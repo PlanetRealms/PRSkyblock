@@ -25201,15 +25201,75 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ Turtle Power — Breed 10 Turtles",
+        "notMetDescription": "<red>✘ Turtle Power — Breed 10 Turtles (<requirement_amount>/10)",
+        "type": "PLANET_BREED",
+        "entity": "TURTLE",
+        "amount": 10
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>beach <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Turtle Power — Craft a Turtle Helmet",
+        "notMetDescription": "<red>✘ Turtle Power — Craft a Turtle Helmet (<requirement_amount>/1)",
+        "type": "PLANET_CRAFT",
+        "material": "TURTLE_HELMET",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Turtle Power — Catch 100 Fish",
+        "notMetDescription": "<red>✘ Turtle Power — Catch 100 Fish (<requirement_amount>/100)",
+        "type": "PLANET_FISH_CATCH",
+        "waterCatch": false,
+        "amount": 100
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "BLOCKS_BROKEN",
+        "dataType": "COUNT",
+        "amount": 1000,
+        "subTypes": [
+          "SAND"
+        ],
+        "metDescription": "<green>✔ Dead Men Tell No Tales — Break 1000 Sand",
+        "notMetDescription": "<red>✘ Dead Men Tell No Tales — Break 1000 Sand (<requirement_amount>/1000)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 100,
+        "subTypes": [
+          "DROWNED"
+        ],
+        "metDescription": "<green>✔ Dead Men Tell No Tales — Kill 100 Drowned",
+        "notMetDescription": "<red>✘ Dead Men Tell No Tales — Kill 100 Drowned (<requirement_amount>/100)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -25224,7 +25284,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>beach <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

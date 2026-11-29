@@ -25507,15 +25507,106 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 7,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "BROWN_MUSHROOM_BLOCK",
+          "RED_MUSHROOM_BLOCK"
+        ],
+        "metDescription": "<green>✔ Shroom Raider — Break 1000 Brown Mushroom Block, Red Mushroom Block",
+        "notMetDescription": "<red>✘ Shroom Raider — Break 1000 Brown Mushroom Block, Red Mushroom Block (<requirement_amount>/1000)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mushroom island <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Got Soup? — Breed 20 Mooshroom",
+        "notMetDescription": "<red>✘ Got Soup? — Breed 20 Mooshroom (<requirement_amount>/20)",
+        "type": "PLANET_BREED",
+        "entity": "MOOSHROOM",
+        "amount": 20
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Got Soup? — Have 32 Mushroom Stew",
+        "notMetDescription": "<red>✘ Got Soup? — Have 32 Mushroom Stew (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q02.part2",
+        "items": {
+          "MUSHROOM_STEW": 32
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Journey to the center of the Earth — Place 1 Diamond Block at (0, 0, 0)",
+        "notMetDescription": "<red>✘ Journey to the center of the Earth — Place 1 Diamond Block at (0, 0, 0) (<requirement_amount>/1)",
+        "type": "PLANET_BLOCK_PLACE",
+        "material": "DIAMOND_BLOCK",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Shear Madness — Shear 10 Mooshroom",
+        "notMetDescription": "<red>✘ Shear Madness — Shear 10 Mooshroom (<requirement_amount>/10)",
+        "type": "PLANET_SHEAR",
+        "entity": "MOOSHROOM",
+        "amount": 10
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Plot Twist — Shear a Brown Mooshroom",
+        "notMetDescription": "<red>✘ Plot Twist — Shear a Brown Mooshroom (<requirement_amount>/1)",
+        "type": "PLANET_SHEAR",
+        "entity": "MOOSHROOM",
+        "variant": "BROWN",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Fungus Among Us — Consume 42 Mushroom Stew",
+        "notMetDescription": "<red>✘ Fungus Among Us — Consume 42 Mushroom Stew (<requirement_amount>/42)",
+        "type": "PLANET_ITEM_CONSUME",
+        "material": "MUSHROOM_STEW",
+        "distinctFoods": false,
+        "amount": 42
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -25530,7 +25621,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mushroom island <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

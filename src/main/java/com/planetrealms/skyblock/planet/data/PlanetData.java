@@ -17,6 +17,8 @@ import com.planetrealms.skyblock.planet.border.PlanetBorder;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.config.PlanetConfigManager;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
+import com.planetrealms.skyblock.planet.activity.PlanetActivityData;
+import com.planetrealms.skyblock.planet.activity.context.PlanetActivityContext;
 import com.planetrealms.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import com.planetrealms.skyblock.planet.member.PlanetMember;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
@@ -112,6 +114,7 @@ public class PlanetData implements PlanetUpgradeView {
     private int regionUnlockPoints;
     private Set<String> rewardedRegions = new HashSet<>();
     private Map<String, RegionChallengeState> regionChallenges = new HashMap<>();
+    private PlanetActivityData activities = new PlanetActivityData();
 
     private Set<ProtocolBooster> boosters = Sets.newConcurrentHashSet();
     private HashMap<Integer, SeasonalPlanetData> seasonalData = new HashMap<>();
@@ -518,6 +521,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     @Unmodifiable
     public Map<PlanetUpgrade, Integer> getUpgradesMap() {
+        if (this.upgrades == null) return Collections.emptyMap();
         return this.upgrades.getUpgradesMap();
     }
 
@@ -548,6 +552,15 @@ public class PlanetData implements PlanetUpgradeView {
     @UnmodifiableView
     public Map<String, RegionChallengeState> getRegionChallenges() {
         return Collections.unmodifiableMap(this.regionChallenges);
+    }
+
+    public PlanetActivityData getActivities() {
+        return this.activities;
+    }
+
+    public void recordActivity(PlanetActivityContext context) {
+        this.activities.record(context);
+        this.postRemoteChange();
     }
 
     /**
@@ -762,7 +775,7 @@ public class PlanetData implements PlanetUpgradeView {
 
     public void postRemoteChange() {
         // Check if the data is valid - this can be null if it's used as part of a projection
-        if (this.templateName == null) return;
+        if (this.templateName == null || PRSkyblock.INSTANCE == null || PRSkyblock.INSTANCE.getCommunicator() == null) return;
 
         // Notify the remote event bus about the update
         final BackendCommunicator communicator = PRSkyblock.INSTANCE.getCommunicator();

@@ -5,6 +5,7 @@ import com.planetrealms.skyblock.actions.context.PlayerActionContext;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.activity.context.EntityKillActivityContext;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
@@ -16,17 +17,21 @@ import com.planetrealms.skyblock.player.momentum.MomentumActionType;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilities;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilityExecution;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNullByDefault;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @PRListener
+@NotNullByDefault
 public class PlayerPlanetEntityKillListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
@@ -41,13 +46,14 @@ public class PlayerPlanetEntityKillListener implements Listener {
         final PRPlayer prPlayer = event.getKiller();
         if (prPlayer == null) return;
 
-        final int amount = event.getPreviousStack() - event.getNewStack();
+        final int amount = Math.max(0, event.getPreviousStack() - Math.max(0, event.getNewStack()));
+        if (amount <= 0) return;
         this.addPoints(planet, prPlayer, entity, amount);
     }
 
-    private void addPoints(@NotNull PlanetInstance planet,
-                           @NotNull PRPlayer prPlayer,
-                           @NotNull LivingEntity entity,
+    private void addPoints(PlanetInstance planet,
+                           PRPlayer prPlayer,
+                           LivingEntity entity,
                            int amount) {
         final EntityType entityType = entity.getType();
 
@@ -63,6 +69,14 @@ public class PlayerPlanetEntityKillListener implements Listener {
 
         if (points.basePoints() > 0)
             prPlayer.getMomentumData().renewMomentum(prPlayer, MomentumActionType.HUNTING, entityType.name());
+
+        final Player onlinePlayer = prPlayer.getOnlinePlayer();
+        if (onlinePlayer != null) {
+            final ItemStack mainHand = onlinePlayer.getInventory().getItemInMainHand();
+            final boolean bareHands = mainHand.getType().isAir();
+            final Material weapon = bareHands ? null : mainHand.getType();
+            planetData.recordActivity(new EntityKillActivityContext(entityType, weapon, bareHands, amount));
+        }
 
         final PlayerPetInstance petInstance = prPlayer.getSpawnedPet();
 

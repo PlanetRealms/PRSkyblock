@@ -2,33 +2,38 @@ package com.planetrealms.skyblock.requirement.planet.impl;
 
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirement;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import lombok.ToString;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 
 @Getter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+@NotNullByDefault
 public class RemotePlanetBankBalanceRequirement extends RemotePlanetRequirement<Long> {
     private long balance;
 
-    public RemotePlanetBankBalanceRequirement(@NotNull String metDescription,
-                                              @NotNull String notMetDescription,
-                                              @NotNull List<@NotNull String> notMetActions,
+    public RemotePlanetBankBalanceRequirement(String metDescription,
+                                              String notMetDescription,
+                                              List<String> notMetActions,
                                               long balance) {
         super(metDescription, notMetDescription, notMetActions);
         this.balance = balance;
     }
 
     @Override
-    public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
+    public boolean isMet(RemotePlanetRequirementContext context) {
         final long currentBalance = context.getRemotePlanetData().getBankBalance();
         return currentBalance >= balance;
     }
 
     @Override
-    public float getProgress(@NotNull RemotePlanetRequirementContext object) {
+    public float getProgress(RemotePlanetRequirementContext object) {
         final long currentBalance = object.getRemotePlanetData().getBankBalance();
         if (balance <= 0)
             return 1.0f;
@@ -37,32 +42,32 @@ public class RemotePlanetBankBalanceRequirement extends RemotePlanetRequirement<
     }
 
     @Override
-    public @Nullable Long getCurrentValue(@NotNull RemotePlanetRequirementContext object) {
+    public @Nullable Long getCurrentValue(RemotePlanetRequirementContext object) {
         return object.getRemotePlanetData().getBankBalance();
     }
 
     @Override
-    public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
+    public String getCurrentValueString(RemotePlanetRequirementContext object) {
         return String.valueOf(this.getCurrentValue(object));
     }
 
     @Override
-    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+    public Map<String, String> getPlaceholders() {
         return Map.of(
                 "balance", balance + ""
         );
     }
 
     @Override
-    public @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap() {
+    public Map<String, Object> getTemplateMap() {
         return Map.of(
                 "balance", this.balance
         );
     }
 
     @Override
-    public void setTemplateValue(@NotNull String key, @NotNull Object value) {
+    public void setTemplateValue(String key, Object value) {
         if (key.equals("balance"))
-            this.balance = (long) value;
+            this.balance = ((Number) value).longValue();
     }
 }

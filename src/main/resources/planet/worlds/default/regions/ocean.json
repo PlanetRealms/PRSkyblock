@@ -27147,15 +27147,73 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 3,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ Smells fishy — Have 100 successful water fishing catches",
+        "notMetDescription": "<red>✘ Smells fishy — Have 100 successful water fishing catches (<requirement_amount>/100)",
+        "type": "PLANET_FISH_CATCH",
+        "waterCatch": true,
+        "amount": 100
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ocean <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Is that you Tritan? — Have 1 Trident",
+        "notMetDescription": "<red>✘ Is that you Tritan? — Have 1 Trident (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q02",
+        "items": {
+          "TRIDENT": 1
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Eat your vegetables… sort of — Consume 64 Dried Kelp",
+        "notMetDescription": "<red>✘ Eat your vegetables… sort of — Consume 64 Dried Kelp (<requirement_amount>/64)",
+        "type": "PLANET_ITEM_CONSUME",
+        "material": "DRIED_KELP",
+        "distinctFoods": false,
+        "amount": 64
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Just Keep Swimming — Swim 1000 blocks",
+        "notMetDescription": "<red>✘ Just Keep Swimming — Swim 1000 blocks (<requirement_amount>/1000)",
+        "type": "PLANET_DISTANCE",
+        "movement": "SWIMMING",
+        "continuous": false,
+        "amount": 1000
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Taste of your own medicine — Kill 42 Drowned with Trident",
+        "notMetDescription": "<red>✘ Taste of your own medicine — Kill 42 Drowned with Trident (<requirement_amount>/42)",
+        "type": "PLANET_ENTITY_KILL",
+        "entity": "DROWNED",
+        "weapon": "TRIDENT",
+        "amount": 42
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -27170,7 +27228,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ocean <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

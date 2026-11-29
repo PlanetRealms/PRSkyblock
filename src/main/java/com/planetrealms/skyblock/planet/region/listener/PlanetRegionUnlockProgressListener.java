@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import com.planetrealms.toolkit.task.Tasks;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -99,11 +100,21 @@ public class PlanetRegionUnlockProgressListener implements Listener {
                         reached = Math.max(reached, threshold);
                 if (reached < 0f) continue;
 
+                final String plainRegion = PlainTextComponentSerializer.plainText().serialize(region.displayName());
+                final String period = switch (entry.period()) {
+                    case ONCE -> "Main";
+                    case DAILY -> "Daily";
+                    case WEEKLY -> "Weekly";
+                };
                 final Map<String, String> placeholders = Map.of(
                         "<threshold>",
                         formatPercent(reached),
                         "<region_id>",
                         regionId,
+                        "<region>",
+                        plainRegion,
+                        "<period>",
+                        period,
                         "<requirement_index>",
                         Integer.toString(index + 1),
                         "<progress>",

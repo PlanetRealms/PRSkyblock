@@ -17978,15 +17978,101 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 8,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ Timber! — Have 128 Acacia Log",
+        "notMetDescription": "<red>✘ Timber! — Have 128 Acacia Log (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01",
+        "items": {
+          "ACACIA_LOG": 128
+        },
+        "amount": 1
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>savanna <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 20,
+        "subTypes": [
+          "BLAZE",
+          "BOGGED",
+          "BREEZE",
+          "CAVE_SPIDER",
+          "CREEPER",
+          "DROWNED",
+          "ELDER_GUARDIAN",
+          "ENDERMITE",
+          "EVOKER",
+          "GHAST",
+          "GUARDIAN",
+          "HOGLIN",
+          "HUSK",
+          "MAGMA_CUBE",
+          "PHANTOM",
+          "PIGLIN_BRUTE",
+          "PILLAGER",
+          "RAVAGER",
+          "SHULKER",
+          "SILVERFISH",
+          "SKELETON",
+          "SLIME",
+          "SPIDER",
+          "STRAY",
+          "VEX",
+          "VINDICATOR",
+          "WARDEN",
+          "WITCH",
+          "WITHER",
+          "WITHER_SKELETON",
+          "ZOGLIN",
+          "ZOMBIE",
+          "ZOMBIE_VILLAGER"
+        ],
+        "metDescription": "<green>✔ Are You Not Entertained? — Kill 20 hostile mobs",
+        "notMetDescription": "<red>✘ Are You Not Entertained? — Kill 20 hostile mobs (<requirement_amount>/20)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Cold Iron — Have 1 Iron Helmet, 1 Iron Chestplate, 1 Iron Leggings, 1 Iron Boots",
+        "notMetDescription": "<red>✘ Cold Iron — Have 1 Iron Helmet, 1 Iron Chestplate, 1 Iron Leggings, 1 Iron Boots (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q03",
+        "items": {
+          "IRON_HELMET": 1,
+          "IRON_CHESTPLATE": 1,
+          "IRON_LEGGINGS": 1,
+          "IRON_BOOTS": 1
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Yip Yip! — Ride your horse 1000 blocks",
+        "notMetDescription": "<red>✘ Yip Yip! — Ride your horse 1000 blocks (<requirement_amount>/1000)",
+        "type": "PLANET_DISTANCE",
+        "vehicle": "HORSE",
+        "movement": "RIDING",
+        "continuous": false,
+        "amount": 1000
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -18001,7 +18087,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>savanna <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

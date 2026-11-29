@@ -19322,15 +19322,75 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 1,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 20,
+        "subTypes": [
+          "OAK_LOG",
+          "SPRUCE_LOG",
+          "BIRCH_LOG",
+          "JUNGLE_LOG",
+          "ACACIA_LOG",
+          "DARK_OAK_LOG",
+          "MANGROVE_LOG",
+          "CHERRY_LOG",
+          "PALE_OAK_LOG"
+        ],
+        "metDescription": "<green>✔ Humble beginnings — Chop 20 logs",
+        "notMetDescription": "<red>✘ Humble beginnings — Chop 20 logs (<requirement_amount>/20)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>spawn <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Slow and steady — Craft 5 stone tool types",
+        "notMetDescription": "<red>✘ Slow and steady — Craft 5 stone tool types (<requirement_amount>/5)",
+        "type": "PLANET_CRAFT",
+        "materials": [
+          "STONE_SWORD",
+          "STONE_PICKAXE",
+          "STONE_AXE",
+          "STONE_SHOVEL",
+          "STONE_HOE"
+        ],
+        "distinct": true,
+        "amount": 5
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ The Answer — Hold exactly 42 of one item",
+        "notMetDescription": "<red>✘ The Answer — Hold exactly 42 of one item (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q04",
+        "exactAny": 42,
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Leap of Faith — Survive 1 fall(s) with half a heart remaining",
+        "notMetDescription": "<red>✘ Leap of Faith — Survive 1 fall(s) with half a heart remaining (<requirement_amount>/1)",
+        "type": "PLANET_DAMAGE",
+        "cause": "FALL",
+        "health": 1,
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -19345,7 +19405,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>spawn <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

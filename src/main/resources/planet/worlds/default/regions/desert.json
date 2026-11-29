@@ -31332,15 +31332,80 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 10,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 500,
+        "subTypes": [
+          "SAND"
+        ],
+        "metDescription": "<green>✔ Sand in Your Shoes — Break 500 Sand",
+        "notMetDescription": "<red>✘ Sand in Your Shoes — Break 500 Sand (<requirement_amount>/500)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>desert <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 50,
+        "subTypes": [
+          "HUSK"
+        ],
+        "metDescription": "<green>✔ Sand in Your Shoes — Kill 50 Husk",
+        "notMetDescription": "<red>✘ Sand in Your Shoes — Kill 50 Husk (<requirement_amount>/50)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 10,
+        "subTypes": [
+          "RABBIT"
+        ],
+        "metDescription": "<green>✔ Rabbaroo Season — Kill 10 Rabbit",
+        "notMetDescription": "<red>✘ Rabbaroo Season — Kill 10 Rabbit (<requirement_amount>/10)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Short Fuse — Detonate 20 TNT",
+        "notMetDescription": "<red>✘ Short Fuse — Detonate 20 TNT (<requirement_amount>/20)",
+        "type": "PLANET_TNT_DETONATE",
+        "amount": 20
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Wild Goose Chase — Ride a horse 500 blocks without dismounting",
+        "notMetDescription": "<red>✘ Wild Goose Chase — Ride a horse 500 blocks without dismounting (<requirement_amount>/500)",
+        "type": "PLANET_DISTANCE",
+        "vehicle": "HORSE",
+        "movement": "RIDING",
+        "continuous": true,
+        "amount": 500
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -31355,7 +31420,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>desert <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

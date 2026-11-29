@@ -21,6 +21,7 @@ import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.player.pet.PlayerPetInstance;
 import com.planetrealms.skyblock.player.pet.ability.PetAbilityExecution;
+import com.planetrealms.skyblock.planet.listener.PlayerPlanetActivityListener;
 import com.planetrealms.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
@@ -259,6 +260,7 @@ public class BlockBreakHandler {
         final var exp = event.getExpToDrop();
         event.setExpToDrop(0);
         player.giveExp(exp, true);
+        PlayerPlanetActivityListener.recordExp(player, exp);
     }
 
     private static void destroyBlock(@NotNull Player player, @NotNull Block block) {

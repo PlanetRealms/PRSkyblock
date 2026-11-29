@@ -10621,15 +10621,107 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ Flowering heights — Obtain 64 of every obtainable flower",
+        "notMetDescription": "<red>✘ Flowering heights — Obtain 64 of every obtainable flower (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01",
+        "items": {
+          "DANDELION": 64,
+          "POPPY": 64,
+          "ALLIUM": 64,
+          "AZURE_BLUET": 64,
+          "RED_TULIP": 64,
+          "ORANGE_TULIP": 64,
+          "WHITE_TULIP": 64,
+          "PINK_TULIP": 64,
+          "OXEYE_DAISY": 64,
+          "CORNFLOWER": 64,
+          "LILY_OF_THE_VALLEY": 64,
+          "TORCHFLOWER": 64,
+          "SUNFLOWER": 64,
+          "LILAC": 64,
+          "ROSE_BUSH": 64,
+          "PEONY": 64
+        },
+        "amount": 1
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>meadow <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Ya Like Jazz? — Breed 20 Bee",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Breed 20 Bee (<requirement_amount>/20)",
+        "type": "PLANET_BREED",
+        "entity": "BEE",
+        "amount": 20
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Ya Like Jazz? — Craft 4 Beehive",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Craft 4 Beehive (<requirement_amount>/4)",
+        "type": "PLANET_CRAFT",
+        "material": "BEEHIVE",
+        "amount": 4
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Ya Like Jazz? — Have 32 Honey Bottle",
+        "notMetDescription": "<red>✘ Ya Like Jazz? — Have 32 Honey Bottle (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q02.part3",
+        "items": {
+          "HONEY_BOTTLE": 32
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Piece of Cake — Craft 42 Cake",
+        "notMetDescription": "<red>✘ Piece of Cake — Craft 42 Cake (<requirement_amount>/42)",
+        "type": "PLANET_CRAFT",
+        "material": "CAKE",
+        "amount": 42
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ At the end of the Rainbow / The Fairy Queen’s Wardrobe — Craft 64 leather armor and base-color combinations",
+        "notMetDescription": "<red>✘ At the end of the Rainbow / The Fairy Queen’s Wardrobe — Craft 64 leather armor and base-color combinations (<requirement_amount>/64)",
+        "type": "PLANET_CRAFT",
+        "materials": [
+          "LEATHER_HELMET",
+          "LEATHER_CHESTPLATE",
+          "LEATHER_LEGGINGS",
+          "LEATHER_BOOTS"
+        ],
+        "distinct": true,
+        "amount": 64
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -10644,7 +10736,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>meadow <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

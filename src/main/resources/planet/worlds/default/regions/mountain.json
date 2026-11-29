@@ -51944,15 +51944,115 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 9,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 200,
+        "subTypes": [
+          "DIAMOND_ORE",
+          "DEEPSLATE_DIAMOND_ORE"
+        ],
+        "metDescription": "<green>✔ Mine 200 diamond ore, 2,000 deepslate — Break 200 Diamond Ore, Deepslate Diamond Ore",
+        "notMetDescription": "<red>✘ Mine 200 diamond ore, 2,000 deepslate — Break 200 Diamond Ore, Deepslate Diamond Ore (<requirement_amount>/200)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mountain <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "BLOCKS_BROKEN",
+        "dataType": "COUNT",
+        "amount": 2000,
+        "subTypes": [
+          "DEEPSLATE"
+        ],
+        "metDescription": "<green>✔ Mine 200 diamond ore, 2,000 deepslate — Break 2000 Deepslate",
+        "notMetDescription": "<red>✘ Mine 200 diamond ore, 2,000 deepslate — Break 2000 Deepslate (<requirement_amount>/2000)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 300,
+        "subTypes": [
+          "ZOMBIE"
+        ],
+        "metDescription": "<green>✔ The Forsaken — Kill 300 Zombie",
+        "notMetDescription": "<red>✘ The Forsaken — Kill 300 Zombie (<requirement_amount>/300)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 300,
+        "subTypes": [
+          "SKELETON"
+        ],
+        "metDescription": "<green>✔ The Forsaken — Kill 300 Skeleton",
+        "notMetDescription": "<red>✘ The Forsaken — Kill 300 Skeleton (<requirement_amount>/300)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ When pigs fly — Ride a pig from a cliff so it dies",
+        "notMetDescription": "<red>✘ When pigs fly — Ride a pig from a cliff so it dies (<requirement_amount>/1)",
+        "type": "PLANET_MOUNT_DEATH",
+        "entity": "PIG",
+        "cause": "FALL",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Livin’on d’edge — Survive 2 fall(s) with half a heart remaining",
+        "notMetDescription": "<red>✘ Livin’on d’edge — Survive 2 fall(s) with half a heart remaining (<requirement_amount>/2)",
+        "type": "PLANET_DAMAGE",
+        "cause": "FALL",
+        "health": 1,
+        "amount": 2
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Deja vu? — Place 1 Diamond Block at (42, 42, 42)",
+        "notMetDescription": "<red>✘ Deja vu? — Place 1 Diamond Block at (42, 42, 42) (<requirement_amount>/1)",
+        "type": "PLANET_BLOCK_PLACE",
+        "material": "DIAMOND_BLOCK",
+        "x": 42,
+        "y": 42,
+        "z": 42,
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -51967,7 +52067,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>mountain <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

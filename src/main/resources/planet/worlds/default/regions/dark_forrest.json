@@ -72416,15 +72416,83 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 5,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 3000,
+        "subTypes": [
+          "DARK_OAK_LOG"
+        ],
+        "metDescription": "<green>✔ The Darkest Part of the Forest — Chop 3000 Dark Oak Log",
+        "notMetDescription": "<red>✘ The Darkest Part of the Forest — Chop 3000 Dark Oak Log (<requirement_amount>/3000)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>dark forrest <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "BLOCKS_BROKEN",
+        "dataType": "COUNT",
+        "amount": 500,
+        "subTypes": [
+          "RED_MUSHROOM_BLOCK",
+          "BROWN_MUSHROOM_BLOCK"
+        ],
+        "metDescription": "<green>✔ The Darkest Part of the Forest — Break 500 Red Mushroom Block, Brown Mushroom Block",
+        "notMetDescription": "<red>✘ The Darkest Part of the Forest — Break 500 Red Mushroom Block, Brown Mushroom Block (<requirement_amount>/500)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 20,
+        "subTypes": [
+          "VEX"
+        ],
+        "metDescription": "<green>✔ Shadow Plague — Kill 20 Vex",
+        "notMetDescription": "<red>✘ Shadow Plague — Kill 20 Vex (<requirement_amount>/20)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Knights of the Dawn — Place 200 Torch, Wall Torch in the Dark Forest",
+        "notMetDescription": "<red>✘ Knights of the Dawn — Place 200 Torch, Wall Torch in the Dark Forest (<requirement_amount>/200)",
+        "type": "PLANET_BLOCK_PLACE",
+        "materials": [
+          "TORCH",
+          "WALL_TORCH"
+        ],
+        "amount": 200
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Quantity over quality / Mass Production — Kill a mob with all 36 inventory slots filled with Sharpness I wooden swords",
+        "notMetDescription": "<red>✘ Quantity over quality / Mass Production — Kill a mob with all 36 inventory slots filled with Sharpness I wooden swords (<requirement_amount>/1)",
+        "type": "PLANET_ENTITY_KILL",
+        "entity": null,
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -72439,7 +72507,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>dark forrest <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

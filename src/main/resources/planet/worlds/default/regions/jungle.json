@@ -52035,15 +52035,120 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 4,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ Kung Fu Panda — Breed 4 Panda",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Breed 4 Panda (<requirement_amount>/4)",
+        "type": "PLANET_BREED",
+        "entity": "PANDA",
+        "amount": 4
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>jungle <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "MOBS_TAMED",
+        "dataType": "COUNT",
+        "amount": 2,
+        "subTypes": [
+          "PARROT"
+        ],
+        "metDescription": "<green>✔ Kung Fu Panda — Tame 2 Parrot",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Tame 2 Parrot (<requirement_amount>/2)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "SPIDER"
+        ],
+        "metDescription": "<green>✔ Kung Fu Panda — Kill 200 Spider",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Kill 200 Spider (<requirement_amount>/200)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 200,
+        "subTypes": [
+          "CREEPER"
+        ],
+        "metDescription": "<green>✔ Kung Fu Panda — Kill 200 Creeper",
+        "notMetDescription": "<red>✘ Kung Fu Panda — Kill 200 Creeper (<requirement_amount>/200)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Clear the Path — Break 1000 leaves with Shears",
+        "notMetDescription": "<red>✘ Clear the Path — Break 1000 leaves with Shears (<requirement_amount>/1000)",
+        "type": "PLANET_BLOCK_BREAK",
+        "materials": [
+          "OAK_LEAVES",
+          "SPRUCE_LEAVES",
+          "BIRCH_LEAVES",
+          "JUNGLE_LEAVES",
+          "ACACIA_LEAVES",
+          "DARK_OAK_LEAVES",
+          "MANGROVE_LEAVES",
+          "CHERRY_LEAVES",
+          "PALE_OAK_LEAVES",
+          "AZALEA_LEAVES",
+          "FLOWERING_AZALEA_LEAVES"
+        ],
+        "tool": "SHEARS",
+        "silkTouch": false,
+        "amount": 1000
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Mostly Harmless — Kill 42 passive mobs with bare hands",
+        "notMetDescription": "<red>✘ Mostly Harmless — Kill 42 passive mobs with bare hands (<requirement_amount>/42)",
+        "type": "PLANET_ENTITY_KILL",
+        "entity": null,
+        "bareHands": true,
+        "amount": 42
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ No more cactus juice — Stay poisoned for 42 seconds",
+        "notMetDescription": "<red>✘ No more cactus juice — Stay poisoned for 42 seconds (<requirement_amount>/42)",
+        "type": "PLANET_DURATION",
+        "condition": "POISON",
+        "amount": 42
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -52058,7 +52163,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>jungle <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

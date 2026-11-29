@@ -100,6 +100,9 @@ public class PlanetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("open"),
                         new PlanetRegionArgument()
                                 .executesPlayer(new PlanetRegionOpenCmdExecutor())
+                                .then(new MultiLiteralArgument("period", "main", "daily", "weekly")
+                                        .executesPlayer(new PlanetRegionOpenCmdExecutor())
+                                )
                 )
                 .then(new LiteralArgument("skills")
                         .executesPlayer(new PlanetSkillsCmdExecutor())

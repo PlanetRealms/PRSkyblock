@@ -44187,15 +44187,61 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "LOGS_CHOPPED",
         "dataType": "COUNT",
-        "amount": 2,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 1000,
+        "subTypes": [
+          "SPRUCE_LOG"
+        ],
+        "metDescription": "<green>✔ I Speak for the Trees — Chop 1000 Spruce Log",
+        "notMetDescription": "<red>✘ I Speak for the Trees — Chop 1000 Spruce Log (<requirement_amount>/1000)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>taiga <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Fueling the economy — Spend 500 Emerald",
+        "notMetDescription": "<red>✘ Fueling the economy — Spend 500 Emerald (<requirement_amount>/500)",
+        "type": "PLANET_TRADE",
+        "spendMaterial": "EMERALD",
+        "amount": 500
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Hugo the Golem — Build 100 Iron Golems",
+        "notMetDescription": "<red>✘ Hugo the Golem — Build 100 Iron Golems (<requirement_amount>/100)",
+        "type": "PLANET_ENTITY_BUILD",
+        "entity": "IRON_GOLEM",
+        "amount": 100
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Aquire hardware… a lot of it — Have 3456 Iron Ingot",
+        "notMetDescription": "<red>✘ Aquire hardware… a lot of it — Have 3456 Iron Ingot (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q08",
+        "items": {
+          "IRON_INGOT": 3456
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -44210,7 +44256,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>taiga <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

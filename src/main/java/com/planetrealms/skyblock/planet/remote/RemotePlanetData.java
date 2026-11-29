@@ -3,6 +3,7 @@ package com.planetrealms.skyblock.planet.remote;
 import com.planetrealms.protocol.planet.ProtocolPlanetData;
 import com.planetrealms.protocol.booster.ProtocolBooster;
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.activity.PlanetActivityData;
 import com.planetrealms.skyblock.planet.config.PlanetConfig;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.points.PlanetPoints;
@@ -53,6 +54,7 @@ public final class RemotePlanetData implements PlanetUpgradeView {
     private final long lastMemberActivityTimestamp;
     private final Set<UUID> playersInWorld;
     private final Set<UUID> bannedVisitors;
+    private final PlanetActivityData activities;
 
     public PlanetSettingsView getSettings() {
         return settings;
@@ -101,7 +103,8 @@ public final class RemotePlanetData implements PlanetUpgradeView {
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)
                         .collect(Collectors.toUnmodifiableSet()),
-                planetData.getBannedVisitors()
+                planetData.getBannedVisitors(),
+                planetData.getActivities().copy()
         );
     }
 

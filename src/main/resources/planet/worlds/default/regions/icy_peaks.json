@@ -38991,15 +38991,102 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
         "source": "BLOCKS_BROKEN",
         "dataType": "COUNT",
-        "amount": 6,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "amount": 32,
+        "subTypes": [
+          "EMERALD_ORE",
+          "DEEPSLATE_EMERALD_ORE"
+        ],
+        "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore",
+        "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore (<requirement_amount>/32)"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>icy peaks <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Have 2 Goat Horn",
+        "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Have 2 Goat Horn (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01.part2",
+        "items": {
+          "GOAT_HORN": 2
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Dressed to Kill — Apply 5 different armor trims at a smithing table",
+        "notMetDescription": "<red>✘ Dressed to Kill — Apply 5 different armor trims at a smithing table (<requirement_amount>/5)",
+        "type": "PLANET_SMITH",
+        "distinctTrims": true,
+        "amount": 5
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Forged in Fire — Craft an Anvil",
+        "notMetDescription": "<red>✘ Forged in Fire — Craft an Anvil (<requirement_amount>/1)",
+        "type": "PLANET_CRAFT",
+        "material": "ANVIL",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Forged in Fire — Craft a Smithing Table",
+        "notMetDescription": "<red>✘ Forged in Fire — Craft a Smithing Table (<requirement_amount>/1)",
+        "type": "PLANET_CRAFT",
+        "material": "SMITHING_TABLE",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Forged in Fire — Earn 8,000 XP",
+        "notMetDescription": "<red>✘ Forged in Fire — Earn 8,000 XP (<requirement_amount>/8000)",
+        "type": "PLANET_XP_GAIN",
+        "amount": 8000
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Walking on thin ice — Walk on ice 2000 blocks",
+        "notMetDescription": "<red>✘ Walking on thin ice — Walk on ice 2000 blocks (<requirement_amount>/2000)",
+        "type": "PLANET_DISTANCE",
+        "movement": "WALKING",
+        "surface": "ICE",
+        "continuous": false,
+        "amount": 2000
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -39014,7 +39101,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>icy peaks <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

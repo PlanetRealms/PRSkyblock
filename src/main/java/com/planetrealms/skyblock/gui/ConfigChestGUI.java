@@ -20,7 +20,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -71,6 +74,10 @@ public abstract class ConfigChestGUI extends ChestGui {
         return this.resolvers;
     }
 
+    protected @NotNull Map<@NotNull String, @NotNull String> getActionPlaceholders() {
+        return Map.of();
+    }
+
     /**
      * Converts a logical slot index to the actual physical slot index based on enabled mask positions.
      * For example, if mask has enabled slots at [1, 3, 5, 8], then:
@@ -90,9 +97,8 @@ public abstract class ConfigChestGUI extends ChestGui {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (mask.isEnabled(x, y)) {
-                    if (enabledCount == logicalIndex) {
+                    if (enabledCount == logicalIndex)
                         return y * width + x; // Return the actual slot index
-                    }
                     enabledCount++;
                 }
             }
@@ -111,9 +117,8 @@ public abstract class ConfigChestGUI extends ChestGui {
         int count = 0;
         for (int y = 0; y < mask.getHeight(); y++) {
             for (int x = 0; x < mask.getLength(); x++) {
-                if (mask.isEnabled(x, y)) {
+                if (mask.isEnabled(x, y))
                     count++;
-                }
             }
         }
         return count;
@@ -123,7 +128,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.setOnGlobalClick(event -> event.setCancelled(true));
         this.updateTitle();
 
-        final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
+        final TagResolver[] array = this.resolvers.toArray(TagResolver[]::new);
         this.items.replaceAll((_, value) -> {
             final ConfigItemBuilder builder = value.itemBuilder().clone();
             return new GUIConfig.GUIButton(value.slots(), builder.addTagResolvers(array));
@@ -132,7 +137,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.config.getButtonMappings().forEach((key, mapping) ->
                 this.patternPane.bindItem(
                         key,
-                        GuiButton.of(mapping.itemBuilder().builder(), event -> {
+                        GuiButton.of(mapping.itemBuilder().clone().addTagResolvers(array).builder(), event -> {
                             event.setCancelled(true);
                             if (mapping.actions().isEmpty() || !(event.getWhoClicked() instanceof Player player))
                                 return;
@@ -143,7 +148,7 @@ public abstract class ConfigChestGUI extends ChestGui {
                             INSTANCE.getCustomActionManager().runActionAsync(
                                     new PlayerActionContext(prPlayer),
                                     mapping.actions(),
-                                    new HashMap<>(),
+                                    this.getActionPlaceholders(),
                                     false
                             );
                         })
@@ -168,7 +173,7 @@ public abstract class ConfigChestGUI extends ChestGui {
     }
 
     protected void updateTitle(@NotNull String title) {
-        final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
+        final TagResolver[] array = this.resolvers.toArray(TagResolver[]::new);
         this.setTitle(ComponentHolder.of(ColorUtils.color(title, array)));
     }
 

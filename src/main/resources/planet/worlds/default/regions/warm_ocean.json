@@ -23720,15 +23720,194 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 9,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ The Old Man and the Sea — Catch 300 Fish",
+        "notMetDescription": "<red>✘ The Old Man and the Sea — Catch 300 Fish (<requirement_amount>/300)",
+        "type": "PLANET_FISH_CATCH",
+        "materials": [
+          "COD",
+          "SALMON",
+          "TROPICAL_FISH",
+          "PUFFERFISH"
+        ],
+        "waterCatch": false,
+        "amount": 300
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>warm ocean <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ The Old Man and the Sea — Collect 64 Sea Pickles",
+        "notMetDescription": "<red>✘ The Old Man and the Sea — Collect 64 Sea Pickles (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q01.part2",
+        "items": {
+          "SEA_PICKLE": 64
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "type": "PLANET_SKILL_SUBTYPE_POINTS",
+        "source": "ENTITY_KILLS",
+        "dataType": "COUNT",
+        "amount": 100,
+        "subTypes": [
+          "DROWNED"
+        ],
+        "metDescription": "<green>✔ The Old Man and the Sea — Kill 100 Drowned",
+        "notMetDescription": "<red>✘ The Old Man and the Sea — Kill 100 Drowned (<requirement_amount>/100)"
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Heart of the Ocean — Fish up 8 Nautilus Shells",
+        "notMetDescription": "<red>✘ Heart of the Ocean — Fish up 8 Nautilus Shells (<requirement_amount>/8)",
+        "type": "PLANET_FISH_CATCH",
+        "material": "NAUTILUS_SHELL",
+        "waterCatch": false,
+        "amount": 8
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Heart of the Ocean — Obtain a Heart of the Sea",
+        "notMetDescription": "<red>✘ Heart of the Ocean — Obtain a Heart of the Sea (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q02.part2",
+        "items": {
+          "HEART_OF_THE_SEA": 1
+        },
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Tropical Treasures — Catch 200 Tropical Fish",
+        "notMetDescription": "<red>✘ Tropical Treasures — Catch 200 Tropical Fish (<requirement_amount>/200)",
+        "type": "PLANET_FISH_CATCH",
+        "material": "TROPICAL_FISH",
+        "waterCatch": false,
+        "amount": 200
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Tropical Treasures — Catch 100 Pufferfish",
+        "notMetDescription": "<red>✘ Tropical Treasures — Catch 100 Pufferfish (<requirement_amount>/100)",
+        "type": "PLANET_FISH_CATCH",
+        "material": "PUFFERFISH",
+        "waterCatch": false,
+        "amount": 100
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Tropical Treasures — Craft a Conduit",
+        "notMetDescription": "<red>✘ Tropical Treasures — Craft a Conduit (<requirement_amount>/1)",
+        "type": "PLANET_CRAFT",
+        "material": "CONDUIT",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Finding Nemo — Catch 10 different Tropical Fish variants",
+        "notMetDescription": "<red>✘ Finding Nemo — Catch 10 different Tropical Fish variants (<requirement_amount>/10)",
+        "type": "PLANET_BUCKET",
+        "entity": "TROPICAL_FISH",
+        "distinctVariants": true,
+        "amount": 10
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Green Thumb — Grow coral with bone meal",
+        "notMetDescription": "<red>✘ Green Thumb — Grow coral with bone meal (<requirement_amount>/1)",
+        "type": "PLANET_FERTILIZE",
+        "region": "warm_ocean",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Green Thumb — Place 200 Coral Blocks",
+        "notMetDescription": "<red>✘ Green Thumb — Place 200 Coral Blocks (<requirement_amount>/200)",
+        "type": "PLANET_BLOCK_PLACE",
+        "materials": [
+          "TUBE_CORAL_BLOCK",
+          "BRAIN_CORAL_BLOCK",
+          "BUBBLE_CORAL_BLOCK",
+          "FIRE_CORAL_BLOCK",
+          "HORN_CORAL_BLOCK",
+          "DEAD_TUBE_CORAL_BLOCK",
+          "DEAD_BRAIN_CORAL_BLOCK",
+          "DEAD_BUBBLE_CORAL_BLOCK",
+          "DEAD_FIRE_CORAL_BLOCK",
+          "DEAD_HORN_CORAL_BLOCK"
+        ],
+        "amount": 200
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ So Long, and Thanks for All the Fish — Hand 42 fish to a villager",
+        "notMetDescription": "<red>✘ So Long, and Thanks for All the Fish — Hand 42 fish to a villager (<requirement_amount>/42)",
+        "type": "PLANET_TRADE",
+        "spendMaterials": [
+          "COD",
+          "SALMON",
+          "TROPICAL_FISH",
+          "PUFFERFISH"
+        ],
+        "amount": 42
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -23743,7 +23922,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>warm ocean <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

@@ -2,9 +2,11 @@ package com.planetrealms.skyblock.planet.cmd.sub;
 
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
+import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.planet.region.PlanetRegionsConfig;
 import com.planetrealms.skyblock.planet.region.gui.PlanetRegionConfirmUnlockGUI;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
@@ -17,6 +19,8 @@ import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
 
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -41,6 +45,14 @@ public final class PlanetRegionOpenCmdExecutor extends PlanetCommandExecutor {
             return;
 
         final String regionId = args.getUnchecked(0);
+        final Optional<String> periodName = args.getOptionalUnchecked(1);
+        final PlanetRegionProgress.Period period = periodName
+                .map(name -> switch (name.toLowerCase(Locale.ROOT)) {
+                    case "daily" -> PlanetRegionProgress.Period.DAILY;
+                    case "weekly" -> PlanetRegionProgress.Period.WEEKLY;
+                    default -> PlanetRegionProgress.Period.ONCE;
+                })
+                .orElse(PlanetRegionProgress.Period.ONCE);
 
         final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
         final PRPlayer player = PLAYER_MANAGER.getFromCache(playerId);
@@ -49,14 +61,14 @@ public final class PlanetRegionOpenCmdExecutor extends PlanetCommandExecutor {
                 "planet_region_open_cmd",
                 sender,
                 planetId,
-                planet -> this.handleRegion(player, RemotePlanetData.of(planet.getPlanetData()), sender, regionId),
-                (_, data) -> this.handleRegion(player, data, sender, regionId),
+                planet -> this.handleRegion(player, RemotePlanetData.of(planet.getPlanetData()), sender, regionId, period),
+                (_, data) -> this.handleRegion(player, data, sender, regionId, period),
                 () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-region", 3000),
                 true
         );
     }
 
-    private void handleRegion(PRPlayer player, RemotePlanetData data, Player viewer, String regionId) {
+    private void handleRegion(PRPlayer player, RemotePlanetData data, Player viewer, String regionId, PlanetRegionProgress.Period period) {
         final PlanetRegionsConfig config = data.getPlanetConfig().regionsConfig();
         final PlanetRegionConfig region = config.getRegions().get(regionId);
         if (region == null) {
@@ -71,12 +83,17 @@ public final class PlanetRegionOpenCmdExecutor extends PlanetCommandExecutor {
             if (!viewer.isOnline()) return;
 
             if (isOwned) {
-                new PlanetRegionUnlockGUI(player, data.getPlanetId(), regionId).show(viewer);
+                final var sound = INSTANCE.getSounds().get("planet-region-gui-open");
+                sound.play(viewer);
+                new PlanetRegionUnlockGUI(player, data.getPlanetId(), regionId, period).show(viewer);
             } else if (isAdjacent) {
+                final var sound = INSTANCE.getSounds().get("planet-region-gui-open");
+                sound.play(viewer);
                 new PlanetRegionConfirmUnlockGUI(player, data.getPlanetId(), regionId).show(viewer);
             } else {
-                viewer.sendMessage(ColorUtils.color(com.planetrealms.skyblock.config.PRMessages.PLANET_REGION_NOT_ADJACENT.get()));
-                INSTANCE.getSounds().get("planet-region-not-adjacent").play(viewer);
+                viewer.sendMessage(ColorUtils.color(PRMessages.PLANET_REGION_NOT_ADJACENT.get()));
+                final var sound = INSTANCE.getSounds().get("planet-region-not-adjacent");
+                sound.play(viewer);
             }
         }));
     }

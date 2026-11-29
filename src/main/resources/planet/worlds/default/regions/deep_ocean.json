@@ -34122,15 +34122,36 @@
   "requirements": [
     {
       "requirement": {
-        "type": "PLANET_SKILL_POINTS",
-        "source": "BLOCKS_BROKEN",
-        "dataType": "COUNT",
-        "amount": 3,
-        "metDescription": "<green>✔ Break <amount> blocks in total",
-        "notMetDescription": "<red>✘ Break <amount> blocks in total (<requirement_amount>/<amount>)"
+        "metDescription": "<green>✔ Diamonds Are Forever — Have 1 Diamond Helmet, 1 Diamond Chestplate, 1 Diamond Leggings, 1 Diamond Boots",
+        "notMetDescription": "<red>✘ Diamonds Are Forever — Have 1 Diamond Helmet, 1 Diamond Chestplate, 1 Diamond Leggings, 1 Diamond Boots (<requirement_amount>/1)",
+        "type": "PLANET_INVENTORY",
+        "key": "q03",
+        "items": {
+          "DIAMOND_HELMET": 1,
+          "DIAMOND_CHESTPLATE": 1,
+          "DIAMOND_LEGGINGS": 1,
+          "DIAMOND_BOOTS": 1
+        },
+        "amount": 1
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>deep ocean <gray>(main) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
+    },
+    {
+      "requirement": {
+        "metDescription": "<green>✔ Pain is a state of mind — Break 1 Stone under Mining Fatigue",
+        "notMetDescription": "<red>✘ Pain is a state of mind — Break 1 Stone under Mining Fatigue (<requirement_amount>/1)",
+        "type": "PLANET_BLOCK_BREAK",
+        "material": "STONE",
+        "silkTouch": false,
+        "effect": "mining_fatigue",
+        "amount": 1
+      },
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
@@ -34145,7 +34166,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>deep ocean <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],
