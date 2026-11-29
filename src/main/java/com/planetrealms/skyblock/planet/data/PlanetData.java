@@ -136,12 +136,16 @@ public class PlanetData implements PlanetUpgradeView {
     private long lastMemberActivityTimestamp;
     private final @Transient Set<Player> playersInWorld = Sets.newConcurrentHashSet();
     private Set<UUID> bannedVisitors = Sets.newConcurrentHashSet();
+    @Getter
+    @Setter
+    private transient boolean firstJoin = false;
 
     public PlanetData(UUID planetId, String templateName) {
         this.planetId = planetId;
         this.templateName = templateName;
         this.upgrades = new PlanetUpgrades(templateName);
         this.unlockedRegions = Set.of(this.getPlanetConfig().regionsConfig().getStartingRegion());
+        this.firstJoin = true;
     }
 
     public void savePlayerLocation(UUID playerId, LocationData locationData) {

@@ -143,18 +143,23 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         return remotePlanetData;
     }
 
+    public void joinRemotePlanet(Player player, String remoteServer, UUID planetId, @Nullable LocationData teleportLocation) {
+        this.joinRemotePlanet(player, remoteServer, planetId, teleportLocation, false);
+    }
+
     /**
      * Sends an event to all remote servers while specifying the remote server to which should handle the player join.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
      *
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
+     * @param firstJoin whether this is the player's first join to their newly created planet
      */
-    public void joinRemotePlanet(Player player, String remoteServer, UUID planetId, @Nullable LocationData teleportLocation) {
+    public void joinRemotePlanet(Player player, String remoteServer, UUID planetId, @Nullable LocationData teleportLocation, boolean firstJoin) {
         final RemoteTeleportData<?> teleportData;
         if (teleportLocation != null)
             teleportData = new RemoteTeleportLocationData(teleportLocation);
         else
-            teleportData = new RemoteTeleportPlanetData(planetId, false);
+            teleportData = new RemoteTeleportPlanetData(planetId, false, firstJoin);
 
         final BackendCommunicator communicator = INSTANCE.getCommunicator();
         requestExecutor.forward(remoteServer, new PlayerTeleportHandleRequest(

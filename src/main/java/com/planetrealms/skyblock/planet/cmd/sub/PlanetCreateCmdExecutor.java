@@ -68,7 +68,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 final String serverId = server.get().serverId();
                 FORWARD_MANAGER.forwardPlanetCreate(playerId, serverId, template)
                         .thenAccept(remotePlanetData ->
-                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null)
+                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null, true)
                         );
 
                 return;
@@ -91,7 +91,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 sender.sendMessage(ColorUtils.color(PRMessages.PLANET_CREATION_SUCCESS.get()));
                 SOUNDS.get("planet-creation-success").play(sender);
 
-                planet.joinPlayer(sender, null);
+                planet.joinPlayer(sender, null, true);
             }).exceptionally(throwable -> {
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.PLANET_INSTANCE,

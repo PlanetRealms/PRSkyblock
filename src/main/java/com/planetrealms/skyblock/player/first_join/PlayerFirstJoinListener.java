@@ -2,10 +2,12 @@ package com.planetrealms.skyblock.player.first_join;
 
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
+import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
+import com.planetrealms.skyblock.player.event.PlayerPlanetFirstJoinEvent;
 import com.planetrealms.toolkit.task.Tasks;
-import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -17,23 +19,56 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class PlayerFirstJoinListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onPlayerFirstJoin(PRPlayerJoinEvent event) {
+    private void onLobbyFirstJoin(PRPlayerJoinEvent event) {
+        if (INSTANCE.getServerType() != ProtocolServerType.LOBBY) return;
+
         final PRPlayer prPlayer = event.getPlayer();
         if (!prPlayer.isFirstJoin()) return;
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 40, ctx -> {
-            final String playerName = prPlayer.getPlayerName();
-            if (playerName == null) {
-                DEBUG_LOGGER.error(
+        final PlayerFirstJoinConfig.ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.LOBBY);
+        if (settings == null) return;
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, settings.delayTicks(), ctx -> {
+            final Player player = prPlayer.getOnlinePlayer();
+            if (player == null || !player.isOnline()) {
+                DEBUG_LOGGER.debug(
                         DebugSourceImpl.PLAYER_CONNECTION,
-                        String.format("Player %s has null player name on first join", prPlayer.getPlayerId())
+                        String.format("Player %s is no longer online when running lobby first join commands", prPlayer.getPlayerId())
                 );
                 return;
             }
-            PlayerFirstJoinConfig.CONSOLE_COMMANDS.get().forEach(cmd -> {
-                final String finalCmd = cmd.replace("<player>", playerName);
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
-            });
+
+            PlayerFirstJoinConfig.executeCommands(
+                    player,
+                    settings.consoleCommands(),
+                    settings.playerCommands()
+            );
+        }));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    private void onPlanetFirstJoin(PlayerPlanetFirstJoinEvent event) {
+        if (INSTANCE.getServerType() != ProtocolServerType.PLANETS) return;
+
+        final PRPlayer prPlayer = event.getPlayer();
+        final PlayerFirstJoinConfig.ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.PLANETS);
+        if (settings == null) return;
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, settings.delayTicks(), ctx -> {
+            final Player player = prPlayer.getOnlinePlayer();
+            if (player == null || !player.isOnline()) {
+                DEBUG_LOGGER.debug(
+                        DebugSourceImpl.PLAYER_CONNECTION,
+                        String.format("Player %s is no longer online when running planet first join commands", prPlayer.getPlayerId())
+                );
+                return;
+            }
+
+            PlayerFirstJoinConfig.executeCommands(
+                    player,
+                    settings.consoleCommands(),
+                    settings.playerCommands()
+            );
         }));
     }
 }
