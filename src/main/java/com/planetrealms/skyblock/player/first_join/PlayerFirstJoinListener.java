@@ -25,7 +25,7 @@ public class PlayerFirstJoinListener implements Listener {
         final PRPlayer prPlayer = event.getPlayer();
         if (!prPlayer.isFirstJoin()) return;
 
-        final PlayerFirstJoinConfig.ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.LOBBY);
+        final ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.LOBBY);
         if (settings == null) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, settings.delayTicks(), ctx -> {
@@ -51,7 +51,7 @@ public class PlayerFirstJoinListener implements Listener {
         if (INSTANCE.getServerType() != ProtocolServerType.PLANETS) return;
 
         final PRPlayer prPlayer = event.getPlayer();
-        final PlayerFirstJoinConfig.ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.PLANETS);
+        final ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.PLANETS);
         if (settings == null) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, settings.delayTicks(), ctx -> {

@@ -22,12 +22,6 @@ public class PlayerFirstJoinConfig extends ConfigPropertyClass {
         super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "player/chat/player_first_join.yml")));
     }
 
-    public record ServerFirstJoinSettings(
-            int delayTicks,
-            List<String> consoleCommands,
-            List<String> playerCommands
-    ) {}
-
     public static Map<ProtocolServerType, ServerFirstJoinSettings> parseServerSettings(YamlConfiguration config) {
         final Map<ProtocolServerType, ServerFirstJoinSettings> map = new EnumMap<>(ProtocolServerType.class);
 
