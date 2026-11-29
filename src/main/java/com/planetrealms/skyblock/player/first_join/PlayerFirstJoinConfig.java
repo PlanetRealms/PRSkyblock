@@ -18,7 +18,7 @@ import java.util.Map;
 public class PlayerFirstJoinConfig extends ConfigPropertyClass {
 
     public PlayerFirstJoinConfig() {
-        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "player/chat/player_first_join.yml")));
+        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "player/player_first_join.yml")));
     }
 
     public static final ConfigProperty<Map<ProtocolServerType, ServerFirstJoinSettings>> SERVER_SETTINGS = new ConfigProperty<>(
