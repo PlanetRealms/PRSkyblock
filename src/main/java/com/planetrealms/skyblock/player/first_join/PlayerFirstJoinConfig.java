@@ -5,7 +5,6 @@ import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,25 +21,23 @@ public class PlayerFirstJoinConfig extends ConfigPropertyClass {
         super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "player/chat/player_first_join.yml")));
     }
 
-    public static Map<ProtocolServerType, ServerFirstJoinSettings> parseServerSettings(YamlConfiguration config) {
-        final Map<ProtocolServerType, ServerFirstJoinSettings> map = new EnumMap<>(ProtocolServerType.class);
-
-        for (ProtocolServerType type : ProtocolServerType.values()) {
-            final String typeName = type.name();
-            if (config.isConfigurationSection(typeName)) {
-                final int delay = config.getInt(typeName + ".delay-ticks", 40);
-                final List<String> consoleCmds = config.getStringList(typeName + ".console-commands");
-                final List<String> playerCmds = config.getStringList(typeName + ".player-commands");
-                map.put(type, new ServerFirstJoinSettings(delay, consoleCmds, playerCmds));
-            }
-        }
-
-        return Collections.unmodifiableMap(map);
-    }
-
     public static final ConfigProperty<Map<ProtocolServerType, ServerFirstJoinSettings>> SERVER_SETTINGS = new ConfigProperty<>(
             "server-settings",
-            PlayerFirstJoinConfig::parseServerSettings
+            config -> {
+                final Map<ProtocolServerType, ServerFirstJoinSettings> map = new EnumMap<>(ProtocolServerType.class);
+
+                for (ProtocolServerType type : ProtocolServerType.values()) {
+                    final String typeName = type.name();
+                    if (config.isConfigurationSection(typeName)) {
+                        final int delay = config.getInt(typeName + ".delay-ticks", 40);
+                        final List<String> consoleCmds = config.getStringList(typeName + ".console-commands");
+                        final List<String> playerCmds = config.getStringList(typeName + ".player-commands");
+                        map.put(type, new ServerFirstJoinSettings(delay, consoleCmds, playerCmds));
+                    }
+                }
+
+                return Collections.unmodifiableMap(map);
+            }
     );
 
     public static @Nullable ServerFirstJoinSettings getSettings(@NotNull ProtocolServerType serverType) {
