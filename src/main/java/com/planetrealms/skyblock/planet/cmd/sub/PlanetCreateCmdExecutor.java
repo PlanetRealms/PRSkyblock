@@ -68,7 +68,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 final String serverId = server.get().serverId();
                 FORWARD_MANAGER.forwardPlanetCreate(playerId, serverId, template)
                         .thenAccept(remotePlanetData ->
-                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null)
+                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null, true)
                         );
 
                 return;

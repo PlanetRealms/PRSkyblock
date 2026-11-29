@@ -1,2 +1,10 @@
-console-commands:
-  - "adminpet give alien black <player>"
+LOBBY:
+  delay-ticks: 40
+  console-commands:
+    - "adminpet give alien black <player>"
+  player-commands: []
+
+PLANETS:
+  delay-ticks: 40
+  console-commands: []
+  player-commands: []

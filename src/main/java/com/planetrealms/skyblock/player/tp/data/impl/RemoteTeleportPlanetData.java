@@ -15,18 +15,28 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @Getter
 public class RemoteTeleportPlanetData extends RemoteTeleportData<UUID> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final boolean warp;
+    private final boolean firstJoin;
 
     public RemoteTeleportPlanetData(@NotNull UUID target, boolean warp) {
+        this(target, warp, false);
+    }
+
+    public RemoteTeleportPlanetData(@NotNull UUID target, boolean warp, boolean firstJoin) {
         super(RemoteTeleportDataType.PLANET, target);
         this.warp = warp;
+        this.firstJoin = firstJoin;
     }
 
     @Override
     public void handleTeleport(@NotNull PRPlayer prPlayer) {
         final Player player = prPlayer.getOnlinePlayer();
-        final PlanetInstance planet = this.planetManager.get(this.getTarget());
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        final PlanetInstance planet = planetManager.get(this.getTarget());
+
+        if (this.firstJoin && planet != null) {
+            planet.getPlanetData().setFirstJoin(true);
+        }
 
         if (warp)
             planet.warpPlayer(player);

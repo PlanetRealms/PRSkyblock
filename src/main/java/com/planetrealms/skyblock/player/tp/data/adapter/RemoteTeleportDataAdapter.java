@@ -30,8 +30,9 @@ public class RemoteTeleportDataAdapter implements JsonSerializer<RemoteTeleportD
             case PLANET -> {
                 final UUID planetId = context.deserialize(target, UUID.class);
                 final boolean warp = jsonObject.get("warp").getAsBoolean();
+                final boolean firstJoin = jsonObject.has("firstJoin") && jsonObject.get("firstJoin").getAsBoolean();
 
-                yield new RemoteTeleportPlanetData(planetId, warp);
+                yield new RemoteTeleportPlanetData(planetId, warp, firstJoin);
             }
             case PLAYER -> {
                 final UUID playerId = context.deserialize(target, UUID.class);
@@ -53,6 +54,7 @@ public class RemoteTeleportDataAdapter implements JsonSerializer<RemoteTeleportD
         if (remoteTeleportData instanceof RemoteTeleportPlanetData planetData) {
             jsonObject.add("target", context.serialize(planetData.getTarget(), UUID.class));
             jsonObject.addProperty("warp", planetData.isWarp());
+            jsonObject.addProperty("firstJoin", planetData.isFirstJoin());
         }
 
         if (remoteTeleportData instanceof RemoteTeleportPlayerData playerData) {
