@@ -62,18 +62,15 @@ public class ItemActivityTracker {
 
     public void recordFishCatch(@Nullable Material caughtMaterial, boolean waterCatch, int amount) {
         if (amount <= 0) return;
-        if (caughtMaterial != null) {
+        if (caughtMaterial != null)
             fishCaught.merge(caughtMaterial, amount, Integer::sum);
-        }
-        if (waterCatch) {
+        if (waterCatch)
             waterFishCaught += amount;
-        }
     }
 
     public int getCrafted(@Nullable Material material, @Nullable Collection<Material> materials, boolean distinct) {
-        if (material != null) {
+        if (material != null)
             return crafted.getOrDefault(material, 0);
-        }
         if (materials != null && !materials.isEmpty()) {
             if (distinct) {
                 int count = 0;
@@ -92,19 +89,16 @@ public class ItemActivityTracker {
     }
 
     public int getConsumed(@Nullable Material material, boolean distinctFoods) {
-        if (distinctFoods) {
+        if (distinctFoods)
             return (int) consumed.keySet().stream().filter(Material::isEdible).count();
-        }
-        if (material != null) {
+        if (material != null)
             return consumed.getOrDefault(material, 0);
-        }
         return consumed.values().stream().mapToInt(Integer::intValue).sum();
     }
 
     public int getItemBreaks(@Nullable Material material, @Nullable Collection<Material> materials) {
-        if (material != null) {
+        if (material != null)
             return broken.getOrDefault(material, 0);
-        }
         if (materials != null && !materials.isEmpty()) {
             int sum = 0;
             for (Material mat : materials) {
@@ -116,9 +110,8 @@ public class ItemActivityTracker {
     }
 
     public int getTradeSpent(@Nullable Material material, @Nullable Collection<Material> materials) {
-        if (material != null) {
+        if (material != null)
             return tradeSpent.getOrDefault(material, 0);
-        }
         if (materials != null && !materials.isEmpty()) {
             int sum = 0;
             for (Material mat : materials) {
@@ -130,9 +123,8 @@ public class ItemActivityTracker {
     }
 
     public int getFishCatches(@Nullable Material material, @Nullable Collection<Material> materials, boolean waterCatch) {
-        if (material != null) {
+        if (material != null)
             return fishCaught.getOrDefault(material, 0);
-        }
         if (materials != null && !materials.isEmpty()) {
             int sum = 0;
             for (Material mat : materials) {

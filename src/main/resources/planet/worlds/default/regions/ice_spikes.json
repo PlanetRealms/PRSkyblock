@@ -22411,7 +22411,10 @@
         "silkTouch": true,
         "amount": 128
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -22425,7 +22428,10 @@
         "metDescription": "<green>✔ Siege of the North — Kill 200 Stray",
         "notMetDescription": "<red>✘ Siege of the North — Kill 200 Stray (<requirement_amount>/200)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -22435,7 +22441,10 @@
         "entity": "SNOW_GOLEM",
         "amount": 25
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -22445,7 +22454,10 @@
         "distinctFoods": true,
         "amount": 20
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -22455,7 +22467,10 @@
         "condition": "DEFAULT",
         "amount": 20
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -22468,7 +22483,10 @@
         },
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     }
   ],
   "dailyChallenges": [
@@ -22482,7 +22500,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>ice spikes <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

@@ -37,15 +37,12 @@ public class DistanceRecord {
                                 @Nullable Boolean swimming,
                                 @Nullable Boolean onIce,
                                 boolean continuous) {
-        if (vehicle != null) {
+        if (vehicle != null)
             return this.vehicle == vehicle && (!continuous || this.continuous);
-        }
-        if (Boolean.TRUE.equals(swimming)) {
+        if (Boolean.TRUE.equals(swimming))
             return this.swimming;
-        }
-        if (Boolean.TRUE.equals(onIce)) {
+        if (Boolean.TRUE.equals(onIce))
             return this.onIce;
-        }
         return false;
     }
 

@@ -32,9 +32,8 @@ public class ShearRecord {
 
     public boolean matchesQuery(EntityType entity, @Nullable String variant) {
         if (this.entityType != entity) return false;
-        if (variant != null) {
+        if (variant != null)
             return variant.equalsIgnoreCase(this.variant);
-        }
         return true;
     }
 

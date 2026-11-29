@@ -39002,7 +39002,10 @@
         "metDescription": "<green>✔ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore",
         "notMetDescription": "<red>✘ Mine 32 emerald ore, obtain 2 goat horns — Break 32 Emerald Ore, Deepslate Emerald Ore (<requirement_amount>/32)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -39015,7 +39018,10 @@
         },
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -39025,7 +39031,10 @@
         "distinctTrims": true,
         "amount": 5
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -39035,7 +39044,10 @@
         "material": "ANVIL",
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -39045,7 +39057,10 @@
         "material": "SMITHING_TABLE",
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -39054,7 +39069,10 @@
         "type": "PLANET_XP_GAIN",
         "amount": 8000
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -39066,7 +39084,10 @@
         "continuous": false,
         "amount": 2000
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     }
   ],
   "dailyChallenges": [
@@ -39080,7 +39101,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>icy peaks <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

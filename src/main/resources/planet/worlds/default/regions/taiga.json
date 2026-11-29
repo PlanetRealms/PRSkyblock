@@ -44197,7 +44197,10 @@
         "metDescription": "<green>✔ I Speak for the Trees — Chop 1000 Spruce Log",
         "notMetDescription": "<red>✘ I Speak for the Trees — Chop 1000 Spruce Log (<requirement_amount>/1000)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -44207,7 +44210,10 @@
         "spendMaterial": "EMERALD",
         "amount": 500
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -44217,7 +44223,10 @@
         "entity": "IRON_GOLEM",
         "amount": 100
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -44230,7 +44239,10 @@
         },
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     }
   ],
   "dailyChallenges": [
@@ -44244,7 +44256,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>taiga <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

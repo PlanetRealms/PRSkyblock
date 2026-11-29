@@ -1,0 +1,234 @@
+{
+  "title": "<gold><bold>Region: <region> <gray>• <aqua>Daily Quests",
+  "pattern": [
+    "113101415",
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "012101110"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "2": {
+      "itemBuilder": {
+        "material": "COMPASS",
+        "display": "<aqua><bold>Territory Map",
+        "lore": [
+          "<gray>Choose where to expand next.",
+          "<yellow>Click to return to the map"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:planet regions"
+      ]
+    },
+    "3": {
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<yellow><bold>Main Requirements",
+        "lore": [
+          "<yellow>Click to view main requirements",
+          "",
+          "<gray>Permanent requirements to unlock",
+          "<gray>and master this region.",
+          "",
+          "<gray>Progress: <yellow><main_progress>"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:planet region open <region> main"
+      ]
+    },
+    "4": {
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<aqua><bold>Daily Challenges",
+        "lore": [
+          "<green>▶ Currently viewing",
+          "",
+          "<gray>Reset every day at 00:00 UTC.",
+          "",
+          "<gray>Progress: <aqua><daily_progress>"
+        ],
+        "glow": true
+      },
+      "actions": []
+    },
+    "5": {
+      "itemBuilder": {
+        "material": "NETHER_STAR",
+        "display": "<light_purple><bold>Weekly Challenges",
+        "lore": [
+          "<yellow>Click to view weekly challenges",
+          "",
+          "<gray>Reset every Monday at 00:00 UTC.",
+          "",
+          "<gray>Progress: <light_purple><weekly_progress>"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:planet region open <region> weekly"
+      ]
+    }
+  },
+  "items": {
+    "empty_challenges": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>No daily challenges available",
+        "lore": [
+          "<gray>There are currently no daily challenges",
+          "<gray>available for this region."
+        ]
+      }
+    },
+    "requirement_met": {
+      "slot": 9,
+      "itemBuilder": {
+        "material": "LIME_DYE",
+        "display": "<green><requirement>",
+        "lore": [
+          "<gray>Type: <aqua><requirement_period>",
+          "<gray>Progress: <yellow><requirement_progress_text>",
+          "<green>Completed"
+        ]
+      }
+    },
+    "requirement_unmet": {
+      "slot": 10,
+      "itemBuilder": {
+        "material": "RED_DYE",
+        "display": "<red><requirement>",
+        "lore": [
+          "<gray>Type: <aqua><requirement_period>",
+          "<gray>Progress: <yellow><requirement_progress_text>",
+          "<red>Not completed"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 45,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Previous page"
+      }
+    },
+    "next_page": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<yellow>Next page"
+      }
+    },
+    "unlock_locked": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Cannot unlock border",
+        "lore": [
+          "<gray>Connect this border and earn an unlock point",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "unlock_complete": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "LIME_CONCRETE",
+        "display": "<green><bold>Unlock point earned",
+        "lore": [
+          "<green>All requirements completed",
+          "<gray>This region already awarded its unlock point",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_unlocked": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<gold><bold><region>",
+        "lore": [
+          "<yellow>Daily challenges in progress",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Progress including challenges: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_main_complete": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "CYAN_STAINED_GLASS_PANE",
+        "display": "<aqua><bold><region>",
+        "lore": [
+          "<green>Main requirements completed",
+          "<yellow>Daily/weekly challenges remaining",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Progress including challenges: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_complete": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold><region>",
+        "lore": [
+          "<green>All requirements and challenges completed",
+          "<gray>Unlock point earned from this region",
+          "<gray>Main: <yellow><main_progress>",
+          "<gray>Daily challenges: <aqua><daily_progress>",
+          "<gray>Weekly challenges: <light_purple><weekly_progress>",
+          "<gray>Overall: <yellow><progress>%",
+          "<gray>Available points: <aqua><unlock_points>"
+        ]
+      }
+    },
+    "status_locked": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red><bold><region>",
+        "lore": [
+          "<red>Not adjacent to unlocked territory",
+          "<gray>Expand to a connecting border first"
+        ]
+      }
+    },
+    "unlock_progress": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<yellow><bold>Region progression",
+        "lore": [
+          "<gray>Complete the requirements above",
+          "<gray>to earn <aqua>1 region unlock point",
+          "<gray>Progress: <yellow><progress>%"
+        ]
+      }
+    },
+    "status_available": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "YELLOW_STAINED_GLASS_PANE",
+        "display": "<yellow><bold><region>",
+        "lore": [
+          "<yellow>Adjacent locked border",
+          "<gray>Spend 1 point to unlock",
+          "<gray>Available: <aqua><unlock_points>"
+        ]
+      }
+    }
+  }
+}

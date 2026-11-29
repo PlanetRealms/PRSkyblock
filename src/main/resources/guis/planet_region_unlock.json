@@ -1,7 +1,7 @@
 {
-  "title": "<gold><bold>Region: <region>",
+  "title": "<gold><bold>Region: <region> <gray>• <yellow>Main Tasks",
   "pattern": [
-    "111101111",
+    "113101415",
     "000000000",
     "000000000",
     "000000000",
@@ -25,9 +25,68 @@
       "actions": [
         "PLAYER_COMMAND:planet regions"
       ]
+    },
+    "3": {
+      "itemBuilder": {
+        "material": "WRITABLE_BOOK",
+        "display": "<yellow><bold>Main Requirements",
+        "lore": [
+          "<green>▶ Currently viewing",
+          "",
+          "<gray>Permanent requirements to unlock",
+          "<gray>and master this region.",
+          "",
+          "<gray>Progress: <yellow><main_progress>"
+        ],
+        "glow": true
+      },
+      "actions": []
+    },
+    "4": {
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<aqua><bold>Daily Challenges",
+        "lore": [
+          "<yellow>Click to view daily challenges",
+          "",
+          "<gray>Reset every day at 00:00 UTC.",
+          "",
+          "<gray>Progress: <aqua><daily_progress>"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:planet region open <region> daily"
+      ]
+    },
+    "5": {
+      "itemBuilder": {
+        "material": "NETHER_STAR",
+        "display": "<light_purple><bold>Weekly Challenges",
+        "lore": [
+          "<yellow>Click to view weekly challenges",
+          "",
+          "<gray>Reset every Monday at 00:00 UTC.",
+          "",
+          "<gray>Progress: <light_purple><weekly_progress>"
+        ]
+      },
+      "actions": [
+        "PLAYER_COMMAND:planet region open <region> weekly"
+      ]
     }
   },
   "items": {
+    "empty_challenges": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>No requirements available",
+        "lore": [
+          "<gray>There are currently no main requirements",
+          "<gray>configured for this region."
+        ]
+      }
+    },
     "requirement_met": {
       "slot": 9,
       "itemBuilder": {

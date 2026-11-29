@@ -9,7 +9,11 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -56,16 +60,14 @@ public class MiscActivityTracker {
 
     public void recordFertilize(@Nullable String regionId, int amount) {
         if (amount <= 0) return;
-        if (regionId != null) {
+        if (regionId != null)
             regionFertilizes.merge(regionId, amount, Integer::sum);
-        }
     }
 
     public void recordSmith(@Nullable String trimPattern, int amount) {
         if (amount <= 0) return;
-        if (trimPattern != null) {
+        if (trimPattern != null)
             smithTrims.add(trimPattern);
-        }
     }
 
     public void recordInventory(String requirementKey) {
@@ -93,9 +95,8 @@ public class MiscActivityTracker {
     }
 
     public int getDamage(DamageCause cause, boolean halfHeart) {
-        if (halfHeart) {
+        if (halfHeart)
             return damageHalfHeart.getOrDefault(cause, 0);
-        }
         return 0;
     }
 
@@ -104,9 +105,8 @@ public class MiscActivityTracker {
     }
 
     public int getFertilizes(@Nullable String regionId) {
-        if (regionId != null) {
+        if (regionId != null)
             return regionFertilizes.getOrDefault(regionId, 0);
-        }
         return regionFertilizes.values().stream().mapToInt(Integer::intValue).sum();
     }
 

@@ -41,24 +41,18 @@ public class BlockBreakRecord {
                                 @Nullable String tool,
                                 boolean silkTouch,
                                 @Nullable String effect) {
-        if (silkTouch) {
+        if (silkTouch)
             return this.silkTouch && (material == null || this.material == material);
-        }
-        if (effect != null) {
+        if (effect != null)
             return effect.equalsIgnoreCase(this.effect) && (material == null || this.material == material);
-        }
-        if ("sword".equalsIgnoreCase(tool)) {
+        if ("sword".equalsIgnoreCase(tool))
             return "sword".equalsIgnoreCase(this.tool) && (material == null || this.material == material);
-        }
-        if ("shears".equalsIgnoreCase(tool)) {
+        if ("shears".equalsIgnoreCase(tool))
             return "shears".equalsIgnoreCase(this.tool);
-        }
-        if (material != null) {
+        if (material != null)
             return this.material == material;
-        }
-        if (materials != null && !materials.isEmpty()) {
+        if (materials != null && !materials.isEmpty())
             return materials.contains(this.material);
-        }
         return true;
     }
 

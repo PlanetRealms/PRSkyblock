@@ -7,7 +7,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,10 +21,10 @@ import java.util.Set;
 @NotNullByDefault
 public class RemotePlanetBlockBreakRequirement extends RemotePlanetRequirement<Integer> {
     private @Nullable Material material;
-    private @Nullable Set<Material> materials;
-    private @Nullable String tool;
-    private boolean silkTouch;
-    private @Nullable String effect;
+    private final @Nullable Set<Material> materials;
+    private final @Nullable String tool;
+    private final boolean silkTouch;
+    private final @Nullable String effect;
     private int amount;
 
     public RemotePlanetBlockBreakRequirement(String metDescription,

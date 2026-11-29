@@ -26788,7 +26788,10 @@
         "metDescription": "<green>✔ The Blob — Kill 300 Slime",
         "notMetDescription": "<red>✘ The Blob — Kill 300 Slime (<requirement_amount>/300)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -26802,7 +26805,10 @@
         "metDescription": "<green>✔ Root of the Problem — Chop 500 Mangrove Log",
         "notMetDescription": "<red>✘ Root of the Problem — Chop 500 Mangrove Log (<requirement_amount>/500)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -26812,7 +26818,10 @@
         "material": "MANGROVE_PROPAGULE",
         "amount": 100
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -26822,7 +26831,10 @@
         "material": "MUD_BRICKS",
         "amount": 200
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -26836,7 +26848,10 @@
         "metDescription": "<green>✔ Double, Double, Toil and Trouble — Kill 100 Witches",
         "notMetDescription": "<red>✘ Double, Double, Toil and Trouble — Kill 100 Witches (<requirement_amount>/100)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -26845,7 +26860,10 @@
         "type": "PLANET_POTION_BREW",
         "amount": 64
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     }
   ],
   "dailyChallenges": [
@@ -26859,7 +26877,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>swamp <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

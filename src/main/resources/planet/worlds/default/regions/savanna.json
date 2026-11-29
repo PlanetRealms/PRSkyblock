@@ -17987,7 +17987,10 @@
         },
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -18033,7 +18036,10 @@
         "metDescription": "<green>✔ Are You Not Entertained? — Kill 20 hostile mobs",
         "notMetDescription": "<red>✘ Are You Not Entertained? — Kill 20 hostile mobs (<requirement_amount>/20)"
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -18049,7 +18055,10 @@
         },
         "amount": 1
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     },
     {
       "requirement": {
@@ -18061,7 +18070,10 @@
         "continuous": false,
         "amount": 1000
       },
-      "progressActions": []
+      "progressActions": [
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+      ]
     }
   ],
   "dailyChallenges": [
@@ -18075,7 +18087,8 @@
         "notMetDescription": "<red>✘ Break <amount> new blocks today"
       },
       "progressActions": [
-        "MESSAGE:<player>:<aqua><bold>✦</bold> <yellow>savanna <gray>(daily) <green><threshold>% <gray>complete!"
+        "MESSAGE:<player>:<aqua><bold>✦</bold> <gold><bold><region></bold> <gray>(<yellow><period></yellow>) <dark_gray>» <green><threshold>% <gray>completed!",
+        "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
       ]
     }
   ],

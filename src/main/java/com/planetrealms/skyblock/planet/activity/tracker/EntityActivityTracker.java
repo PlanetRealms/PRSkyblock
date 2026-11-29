@@ -142,9 +142,8 @@ public class EntityActivityTracker {
     }
 
     public int getBreeds(@Nullable EntityType entity) {
-        if (entity != null) {
+        if (entity != null)
             return breeds.getOrDefault(entity, 0);
-        }
         return breeds.values().stream().mapToInt(Integer::intValue).sum();
     }
 

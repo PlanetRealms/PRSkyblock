@@ -1,19 +1,47 @@
 package com.planetrealms.skyblock.requirement;
 
-import com.google.gson.*;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
 import com.planetrealms.protocol.annotation.PRJsonAdapter;
 import com.planetrealms.skyblock.economy.PREconomyType;
 import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.requirement.defaults.impl.ConstantRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBlockBreakRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBlockPlaceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBreedRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetBucketRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetConsumeRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetCraftRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetDamageRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetDistanceRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetDurationRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetEnchantRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetEntityBuildRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetEntityKillRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetFertilizeRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetFishCatchRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetInventoryRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetItemBreakRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetMountDeathRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetPotionBrewRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetRegionUnlockPointsRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetShearRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetSmithRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetTntRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetTradeRequirement;
+import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetXpGainRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillSubTypePointsRequirement;
 import com.planetrealms.skyblock.requirement.player.impl.PlayerEconomyRequirement;
 import com.planetrealms.skyblock.requirement.player.impl.PlayerPermissionRequirement;
-import com.planetrealms.skyblock.requirement.planet.impl.*;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
@@ -39,9 +67,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
 
         jsonObject.addProperty("metDescription", src.getMetDescription());
         jsonObject.addProperty("notMetDescription", src.getNotMetDescription());
-        if (src instanceof ActionRequirement<?, ?> actionRequirement) {
+        if (src instanceof ActionRequirement<?, ?> actionRequirement)
             jsonObject.add("notMetActions", ctx.serialize(actionRequirement.getNotMetActions()));
-        }
 
         if (src instanceof ConstantRequirement constantRequirement) {
             jsonObject.addProperty("type", "CONSTANT");
@@ -275,9 +302,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Set<Material> materials = null;
                 if (hasNonNull(jsonObject, "materials")) {
                     materials = new HashSet<>();
-                    for (JsonElement el : jsonObject.getAsJsonArray("materials")) {
+                    for (JsonElement el : jsonObject.getAsJsonArray("materials"))
                         materials.add(Material.valueOf(el.getAsString().toUpperCase()));
-                    }
                 }
                 final boolean distinct = (hasNonNull(jsonObject, "distinct") && jsonObject.get("distinct").getAsBoolean())
                         || (hasNonNull(jsonObject, "aggregation") && "DISTINCT".equalsIgnoreCase(jsonObject.get("aggregation").getAsString()));
@@ -300,9 +326,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Map<Material, Integer> items = null;
                 if (hasNonNull(jsonObject, "items")) {
                     items = new HashMap<>();
-                    for (Map.Entry<String, JsonElement> entry : jsonObject.getAsJsonObject("items").entrySet()) {
+                    for (Map.Entry<String, JsonElement> entry : jsonObject.getAsJsonObject("items").entrySet())
                         items.put(Material.valueOf(entry.getKey().toUpperCase()), entry.getValue().getAsInt());
-                    }
                 }
                 final int exactAny = hasNonNull(jsonObject, "exactAny") ? jsonObject.get("exactAny").getAsInt() : 0;
                 yield new RemotePlanetInventoryRequirement(metDescription, notMetDescription, notMetActions, key, items, exactAny);
@@ -326,9 +351,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Set<Material> materials = null;
                 if (hasNonNull(jsonObject, "materials")) {
                     materials = new HashSet<>();
-                    for (JsonElement el : jsonObject.getAsJsonArray("materials")) {
+                    for (JsonElement el : jsonObject.getAsJsonArray("materials"))
                         materials.add(Material.valueOf(el.getAsString().toUpperCase()));
-                    }
                 }
                 final Integer x = hasNonNull(jsonObject, "x") ? jsonObject.get("x").getAsInt() : null;
                 final Integer y = hasNonNull(jsonObject, "y") ? jsonObject.get("y").getAsInt() : null;
@@ -358,9 +382,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Set<Material> spendMaterials = null;
                 if (hasNonNull(jsonObject, "spendMaterials")) {
                     spendMaterials = new HashSet<>();
-                    for (JsonElement el : jsonObject.getAsJsonArray("spendMaterials")) {
+                    for (JsonElement el : jsonObject.getAsJsonArray("spendMaterials"))
                         spendMaterials.add(Material.valueOf(el.getAsString().toUpperCase()));
-                    }
                 }
                 final int amount = hasNonNull(jsonObject, "amount") ? jsonObject.get("amount").getAsInt() : 1;
                 yield new RemotePlanetTradeRequirement(metDescription, notMetDescription, notMetActions, spendMaterial, spendMaterials, amount);
@@ -388,9 +411,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             }
             case "PLANET_ITEM_CONSUME", "ITEM_CONSUME" -> {
                 Material material = null;
-                if (hasNonNull(jsonObject, "material") && jsonObject.get("material").isJsonPrimitive()) {
+                if (hasNonNull(jsonObject, "material") && jsonObject.get("material").isJsonPrimitive())
                     material = Material.valueOf(jsonObject.get("material").getAsString().toUpperCase());
-                }
                 final boolean distinctFoods = (hasNonNull(jsonObject, "distinctFoods") && jsonObject.get("distinctFoods").getAsBoolean())
                         || (hasNonNull(jsonObject, "aggregation") && "DISTINCT".equalsIgnoreCase(jsonObject.get("aggregation").getAsString()));
                 final int amount = hasNonNull(jsonObject, "amount") ? jsonObject.get("amount").getAsInt() : 1;
@@ -417,9 +439,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Set<Material> materials = null;
                 if (hasNonNull(jsonObject, "materials")) {
                     materials = new HashSet<>();
-                    for (JsonElement el : jsonObject.getAsJsonArray("materials")) {
+                    for (JsonElement el : jsonObject.getAsJsonArray("materials"))
                         materials.add(Material.valueOf(el.getAsString().toUpperCase()));
-                    }
                 }
                 final boolean waterCatch = hasNonNull(jsonObject, "waterCatch") && jsonObject.get("waterCatch").getAsBoolean();
                 final int amount = hasNonNull(jsonObject, "amount") ? jsonObject.get("amount").getAsInt() : 1;
@@ -435,9 +456,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Set<Material> materials = null;
                 if (hasNonNull(jsonObject, "materials")) {
                     materials = new HashSet<>();
-                    for (JsonElement el : jsonObject.getAsJsonArray("materials")) {
+                    for (JsonElement el : jsonObject.getAsJsonArray("materials"))
                         materials.add(Material.valueOf(el.getAsString().toUpperCase()));
-                    }
                 }
                 final String tool = hasNonNull(jsonObject, "tool") ? jsonObject.get("tool").getAsString() : (hasNonNull(jsonObject, "weapon") ? jsonObject.get("weapon").getAsString() : null);
                 final boolean silkTouch = hasNonNull(jsonObject, "silkTouch") && jsonObject.get("silkTouch").getAsBoolean();
@@ -451,9 +471,8 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 Set<Material> materials = null;
                 if (hasNonNull(jsonObject, "materials")) {
                     materials = new HashSet<>();
-                    for (JsonElement el : jsonObject.getAsJsonArray("materials")) {
+                    for (JsonElement el : jsonObject.getAsJsonArray("materials"))
                         materials.add(Material.valueOf(el.getAsString().toUpperCase()));
-                    }
                 }
                 final int amount = hasNonNull(jsonObject, "amount") ? jsonObject.get("amount").getAsInt() : 1;
                 yield new RemotePlanetItemBreakRequirement(metDescription, notMetDescription, notMetActions, material, materials, amount);

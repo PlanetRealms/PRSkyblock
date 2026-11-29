@@ -12,8 +12,6 @@ import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
-
 @Entity
 @Getter
 @Setter
@@ -35,15 +33,12 @@ public class EntityKillRecord {
     }
 
     public boolean matchesQuery(@Nullable EntityType entity, @Nullable Material weapon, boolean bareHands) {
-        if (bareHands) {
+        if (bareHands)
             return this.bareHands && (entity == null || this.entityType == entity);
-        }
-        if (weapon != null) {
+        if (weapon != null)
             return this.weapon == weapon && (entity == null || this.entityType == entity);
-        }
-        if (entity != null) {
+        if (entity != null)
             return this.entityType == entity;
-        }
         return true;
     }
 

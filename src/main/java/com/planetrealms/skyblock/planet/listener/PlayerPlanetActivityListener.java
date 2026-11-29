@@ -1,20 +1,51 @@
 package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.protocol.annotation.PRListener;
+import com.planetrealms.skyblock.block.BlockBreakHandler;
 import com.planetrealms.skyblock.loot.event.FishingLootDropEvent;
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.PlanetManager;
-import com.planetrealms.skyblock.planet.activity.context.*;
+import com.planetrealms.skyblock.planet.activity.context.BlockBreakActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.BlockPlaceActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.BreedActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.BucketEntityActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.ConsumeActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.CraftActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.DistanceActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.DurationActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.EnchantActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.EntityBuildActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.FertilizeActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.FishCatchActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.InventoryActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.ItemBreakActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.MountDeathActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.PlayerDamageActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.PotionBrewActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.ShearActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.SmithActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.TntDetonateActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.TradeSpendActivityContext;
+import com.planetrealms.skyblock.planet.activity.context.XpGainActivityContext;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.region.PlanetRegionConfig;
 import com.planetrealms.skyblock.planet.region.PlanetRegionProgress;
 import com.planetrealms.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import com.planetrealms.skyblock.requirement.planet.impl.RemotePlanetInventoryRequirement;
 import com.planetrealms.toolkit.task.Tasks;
+import io.papermc.paper.event.player.PlayerTradeEvent;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.*;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.MushroomCow;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TropicalFish;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -22,19 +53,32 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
-import org.bukkit.event.entity.*;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityBreedEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.SmithItemEvent;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerBucketEntityEvent;
+import org.bukkit.event.player.PlayerExpChangeEvent;
+import org.bukkit.event.player.PlayerItemBreakEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -47,15 +91,15 @@ public class PlayerPlanetActivityListener implements Listener {
     private final Map<UUID, Long> recentMounts = new ConcurrentHashMap<>();
 
     public PlayerPlanetActivityListener() {
+        BlockBreakHandler.registerInternalHandler(EventPriority.MONITOR, this::onBlockBreak);
         INSTANCE.getTaskScheduler().schedule(Tasks.timer(INSTANCE, 20L, 20L, _ -> this.tickMovementAndInventory()));
     }
 
     public static void recordExp(@Nullable Player player, int amount) {
         if (player == null || amount <= 0) return;
         final PlanetInstance planet = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
-        if (planet != null && planet.getPlanetData().isMember(player.getUniqueId(), true)) {
+        if (planet != null && planet.getPlanetData().isMember(player.getUniqueId(), true))
             planet.getPlanetData().recordActivity(new XpGainActivityContext(amount));
-        }
     }
 
     private @Nullable PlanetInstance getMemberPlanet(@Nullable Player player) {
@@ -72,19 +116,16 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final ItemStack result = event.getRecipe().getResult();
-        if (result == null || result.getType().isAir()) return;
+        if (result.getType().isAir()) return;
 
         int quantity = result.getAmount();
         if (event.isShiftClick()) {
             int maxCraftable = Integer.MAX_VALUE;
-            for (ItemStack matrixItem : event.getInventory().getMatrix()) {
-                if (matrixItem != null && !matrixItem.getType().isAir()) {
+            for (ItemStack matrixItem : event.getInventory().getMatrix())
+                if (matrixItem != null && !matrixItem.getType().isAir())
                     maxCraftable = Math.min(maxCraftable, matrixItem.getAmount());
-                }
-            }
-            if (maxCraftable != Integer.MAX_VALUE && maxCraftable > 0) {
+            if (maxCraftable != Integer.MAX_VALUE && maxCraftable > 0)
                 quantity *= maxCraftable;
-            }
         }
 
         planet.getPlanetData().recordActivity(new CraftActivityContext(result.getType(), quantity));
@@ -150,18 +191,16 @@ public class PlayerPlanetActivityListener implements Listener {
         if (planet == null) return;
 
         final double finalHealth = player.getHealth() - event.getFinalDamage();
-        if (finalHealth > 0 && finalHealth <= 1.0) {
+        if (finalHealth > 0 && finalHealth <= 1.0)
             planet.getPlanetData().recordActivity(new PlayerDamageActivityContext(event.getCause(), true, 1));
-        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onExplode(EntityExplodeEvent event) {
         if (event.getEntityType() == EntityType.TNT) {
             final PlanetInstance planet = planetManager.getInstanceFromWorld(event.getLocation().getWorld().getName());
-            if (planet != null) {
+            if (planet != null)
                 planet.getPlanetData().recordActivity(new TntDetonateActivityContext(1));
-            }
         }
     }
 
@@ -184,10 +223,32 @@ public class PlayerPlanetActivityListener implements Listener {
         if (result != null && result.getItemMeta() instanceof ArmorMeta armorMeta && armorMeta.hasTrim()) {
             final ArmorTrim trim = armorMeta.getTrim();
             if (trim != null) {
-                trimPattern = trim.getPattern().getKey().asString();
+                final NamespacedKey key = RegistryAccess.registryAccess()
+                        .getRegistry(RegistryKey.TRIM_PATTERN)
+                        .getKey(trim.getPattern());
+                if (key != null)
+                    trimPattern = key.asString();
             }
         }
         planet.getPlanetData().recordActivity(new SmithActivityContext(trimPattern, 1));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+    public void onTrade(PlayerTradeEvent event) {
+        final PlanetInstance planet = getMemberPlanet(event.getPlayer());
+        if (planet == null) return;
+
+        final MerchantRecipe recipe = event.getTrade();
+        final ItemStack cost1 = recipe.getAdjustedIngredient1();
+        if (cost1 != null && !cost1.getType().isAir() && cost1.getAmount() > 0)
+            planet.getPlanetData().recordActivity(new TradeSpendActivityContext(cost1.getType(), cost1.getAmount()));
+
+        final List<ItemStack> ingredients = recipe.getIngredients();
+        if (ingredients.size() > 1) {
+            final ItemStack cost2 = ingredients.get(1);
+            if (!cost2.getType().isAir() && cost2.getAmount() > 0)
+                planet.getPlanetData().recordActivity(new TradeSpendActivityContext(cost2.getType(), cost2.getAmount()));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -196,9 +257,8 @@ public class PlayerPlanetActivityListener implements Listener {
                 || event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_IRONGOLEM
                 || event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_WITHER) {
             final PlanetInstance planet = planetManager.getInstanceFromWorld(event.getLocation().getWorld().getName());
-            if (planet != null) {
+            if (planet != null)
                 planet.getPlanetData().recordActivity(new EntityBuildActivityContext(event.getEntityType(), 1));
-            }
         }
     }
 
@@ -209,9 +269,8 @@ public class PlayerPlanetActivityListener implements Listener {
 
         final Entity entity = event.getEntity();
         String variant = null;
-        if (entity instanceof TropicalFish fish) {
+        if (entity instanceof TropicalFish fish)
             variant = fish.getPattern().name() + "_" + fish.getBodyColor().name() + "_" + fish.getPatternColor().name();
-        }
         planet.getPlanetData().recordActivity(new BucketEntityActivityContext(entity.getType(), variant, 1));
     }
 
@@ -244,9 +303,8 @@ public class PlayerPlanetActivityListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onBrew(BrewEvent event) {
         final PlanetInstance planet = planetManager.getInstanceFromWorld(event.getBlock().getWorld().getName());
-        if (planet != null) {
+        if (planet != null)
             planet.getPlanetData().recordActivity(new PotionBrewActivityContext(1));
-        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -283,11 +341,9 @@ public class PlayerPlanetActivityListener implements Listener {
         final PlanetInstance planet = getMemberPlanet(player);
         if (planet == null) return;
 
-        for (final ItemStack item : event.getDrops()) {
-            if (item != null && !item.getType().isAir()) {
+        for (final ItemStack item : event.getDrops())
+            if (!item.getType().isAir())
                 planet.getPlanetData().recordActivity(new FishCatchActivityContext(item.getType(), true, item.getAmount()));
-            }
-        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -322,12 +378,10 @@ public class PlayerPlanetActivityListener implements Listener {
                 }
 
                 // 2. Duration tracking
-                if (player.hasPotionEffect(PotionEffectType.POISON)) {
+                if (player.hasPotionEffect(PotionEffectType.POISON))
                     data.recordActivity(new DurationActivityContext("POISON", 1));
-                }
-                if (player.isInPowderedSnow() && player.getFreezeTicks() == 0) {
+                if (player.isInPowderedSnow() && player.getFreezeTicks() == 0)
                     data.recordActivity(new DurationActivityContext("POWDER_SNOW", 1));
-                }
 
                 // 3. Inventory condition checks
                 checkInventoryRequirements(player, planet);
@@ -346,31 +400,26 @@ public class PlayerPlanetActivityListener implements Listener {
                 if (entry.requirement().requirement() instanceof RemotePlanetInventoryRequirement invReq) {
                     if (data.getActivities().hasCompletedInventory(invReq.getKey())) continue;
 
-                    if (matchesInventory(player, invReq)) {
+                    if (matchesInventory(player, invReq))
                         data.recordActivity(new InventoryActivityContext(invReq.getKey()));
-                    }
                 }
             }
         }
     }
 
     private boolean matchesInventory(Player player, RemotePlanetInventoryRequirement req) {
-        final ItemStack[] contents = player.getInventory().getContents();
+        final @Nullable ItemStack[] contents = player.getInventory().getContents();
         final Map<Material, Integer> counts = new HashMap<>();
-        for (ItemStack item : contents) {
-            if (item != null && !item.getType().isAir()) {
+        for (ItemStack item : contents)
+            if (item != null && !item.getType().isAir())
                 counts.merge(item.getType(), item.getAmount(), Integer::sum);
-            }
-        }
 
-        if (req.getExactAny() > 0) {
+        if (req.getExactAny() > 0)
             return counts.containsValue(req.getExactAny());
-        }
 
-        if (req.getItems() != null && !req.getItems().isEmpty()) {
+        if (req.getItems() != null && !req.getItems().isEmpty())
             return req.getItems().entrySet().stream()
                     .allMatch(e -> counts.getOrDefault(e.getKey(), 0) >= e.getValue());
-        }
 
         return false;
     }

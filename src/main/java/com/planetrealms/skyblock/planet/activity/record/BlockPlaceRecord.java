@@ -47,12 +47,10 @@ public class BlockPlaceRecord {
                     && Objects.equals(this.y, y)
                     && Objects.equals(this.z, z);
         }
-        if (material != null) {
+        if (material != null)
             return this.material == material;
-        }
-        if (materials != null && !materials.isEmpty()) {
+        if (materials != null && !materials.isEmpty())
             return materials.contains(this.material);
-        }
         return true;
     }
 
