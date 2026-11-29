@@ -34,9 +34,13 @@ public class RemoteTeleportPlanetData extends RemoteTeleportData<UUID> {
         final PlanetManager planetManager = INSTANCE.getPlanetManager();
         final PlanetInstance planet = planetManager.get(this.getTarget());
 
+        if (this.firstJoin && planet != null) {
+            planet.getPlanetData().setFirstJoin(true);
+        }
+
         if (warp)
             planet.warpPlayer(player);
         else
-            planet.joinPlayer(player, null, this.firstJoin);
+            planet.joinPlayer(player, null);
     }
 }

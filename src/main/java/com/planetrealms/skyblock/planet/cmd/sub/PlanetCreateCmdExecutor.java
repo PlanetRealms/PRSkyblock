@@ -91,7 +91,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 sender.sendMessage(ColorUtils.color(PRMessages.PLANET_CREATION_SUCCESS.get()));
                 SOUNDS.get("planet-creation-success").play(sender);
 
-                planet.joinPlayer(sender, null, true);
+                planet.joinPlayer(sender, null);
             }).exceptionally(throwable -> {
                 DEBUG_LOGGER.error(
                         DebugSourceImpl.PLANET_INSTANCE,

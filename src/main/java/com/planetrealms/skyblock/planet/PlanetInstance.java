@@ -21,8 +21,6 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.BackendPlanetShutdownNotification;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawner;
 import com.planetrealms.skyblock.planet.spawner.PlanetSpawnerInstance;
-import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.event.PlayerPlanetFirstJoinEvent;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.task.id.IDTaskScheduler;
@@ -445,18 +443,6 @@ public class PlanetInstance {
      * @param teleportLoc the location to teleport the player to, can be null
      */
     public void joinPlayer(Player player, @Nullable Location teleportLoc) {
-        this.joinPlayer(player, teleportLoc, false);
-    }
-
-    /**
-     * Joins the player to the planet, teleporting them to their saved location
-     * or the planet's home if no saved location exists.
-     *
-     * @param player      the player to join the planet
-     * @param teleportLoc the location to teleport the player to, can be null
-     * @param isFirstJoin whether this is the player's first join upon creating the planet
-     */
-    public void joinPlayer(Player player, @Nullable Location teleportLoc, boolean isFirstJoin) {
         final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
@@ -468,15 +454,6 @@ public class PlanetInstance {
             planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
 
             this.setImmuneTemporarily(player);
-
-            final boolean isOwner = player.getUniqueId().equals(planetData.getPlanetId());
-            if (isOwner && (isFirstJoin || planetData.isFirstJoin())) {
-                planetData.setFirstJoin(false);
-                final PRPlayer prPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-                if (prPlayer != null) {
-                    new PlayerPlanetFirstJoinEvent(prPlayer, this).callEvent();
-                }
-            }
         });
     }
 

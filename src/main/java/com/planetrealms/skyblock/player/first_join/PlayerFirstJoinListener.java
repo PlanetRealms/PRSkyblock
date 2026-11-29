@@ -3,9 +3,10 @@ package com.planetrealms.skyblock.player.first_join;
 import com.planetrealms.protocol.annotation.PRListener;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.protocol.server.ProtocolServerType;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.event.player.PlayerPlanetEnterEvent;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
-import com.planetrealms.skyblock.player.event.PlayerPlanetFirstJoinEvent;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -47,10 +48,17 @@ public class PlayerFirstJoinListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onPlanetFirstJoin(PlayerPlanetFirstJoinEvent event) {
+    private void onPlanetEnter(PlayerPlanetEnterEvent event) {
         if (INSTANCE.getServerType() != ProtocolServerType.PLANETS) return;
 
+        final PlanetData planetData = event.getPlanetInstance().getPlanetData();
         final PRPlayer prPlayer = event.getPlayer();
+
+        if (!prPlayer.getPlayerId().equals(planetData.getPlanetId())) return;
+        if (!planetData.isFirstJoin()) return;
+
+        planetData.setFirstJoin(false);
+
         final ServerFirstJoinSettings settings = PlayerFirstJoinConfig.getSettings(ProtocolServerType.PLANETS);
         if (settings == null) return;
 
