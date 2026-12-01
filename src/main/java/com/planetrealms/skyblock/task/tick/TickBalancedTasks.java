@@ -39,7 +39,7 @@ public class TickBalancedTasks {
         scheduler.schedule(new MeteorSpawnTask(), 2);
         scheduler.schedule(new MeteorTickTask(), 3);
         scheduler.schedule(new PlanetAdvertisementBidTask(), 1);
-        scheduler.schedule(new ItemScannerTask(INSTANCE));
+        scheduler.schedule(new ItemScannerTask(INSTANCE), 3);
         scheduler.schedule(new ChatCompletionTask(INSTANCE), 1);
         scheduler.schedule(new PlayerGlowTask(INSTANCE), 2);
         scheduler.schedule(new PlayerHeldItemCheckTask(INSTANCE), 3);
