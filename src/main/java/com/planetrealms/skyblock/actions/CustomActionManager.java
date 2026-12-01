@@ -15,6 +15,7 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,16 +81,18 @@ public class CustomActionManager
             );
         }
         
+        HashMap<String, String> placeholders = new HashMap<>(runTimePlaceholders);
+
         if (!Bukkit.isPrimaryThread()) {
             CompletableFuture<Boolean> result = new CompletableFuture<>();
 
             try {
                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ignored -> {
                     try {
-                        runActionsOnMainThread(
+                        this.runActionsOnMainThread(
                                 actionContext,
                                 actions,
-                                runTimePlaceholders
+                                placeholders
                         ).whenComplete((success, error) -> {
                             if (error != null) {
                                 result.completeExceptionally(error);
@@ -108,22 +111,23 @@ public class CustomActionManager
             return result;
         }
 
-        return runActionsOnMainThread(
+        return this.runActionsOnMainThread(
                 actionContext,
                 actions,
-                runTimePlaceholders
+                placeholders
         );
     }
 
     private <T extends ActionContext> CompletableFuture<Boolean> runActionsOnMainThread(
             T actionContext,
             List<String> actions,
-            Map<String, String> runTimePlaceholders
+            HashMap<String, String> runTimePlaceholders
     ) {
         if (!this.validateActions(actionContext, actions))
             return CompletableFuture.completedFuture(false);
 
         actionContext.addPlaceholders(runTimePlaceholders);
+        Map<String, String> resolvedPlaceholders = Collections.unmodifiableMap(runTimePlaceholders);
         List<CompletableFuture<Boolean>> results = new ArrayList<>(actions.size());
 
         for (String originalActionString : actions) {
@@ -159,7 +163,7 @@ public class CustomActionManager
                                                     actionId,
                                                     args,
                                                     actionContext,
-                                                    runTimePlaceholders
+                                                    resolvedPlaceholders
                                             )
                                             .whenComplete((success, error) -> {
                                                 if (error != null) {
@@ -185,7 +189,7 @@ public class CustomActionManager
                             actionId,
                             args,
                             actionContext,
-                            runTimePlaceholders
+                            resolvedPlaceholders
                     ));
                 } catch (Throwable error) {
                     results.add(CompletableFuture.failedFuture(error));
