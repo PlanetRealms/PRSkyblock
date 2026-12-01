@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet;
 
 import com.planetrealms.IF.gui.type.util.Gui;
+import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.protocol.sound.PRSound;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
@@ -10,20 +11,18 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNotification;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
-import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -89,11 +88,14 @@ public class PlanetUtils {
             @NotNull PRPlayer player,
             @NotNull UUID planetId
     ) {
+        final UUID previousPlanetId = player.getPlanetId();
         player.removeMemberPlanet();
         // need to remove planet homes as well
         player.getHomes().clear();
 
         PLAYER_MANAGER.saveValue(player);
+        if (!planetId.equals(previousPlanetId))
+            DEFERRED_MESSAGES_MANAGER.clearPlanetMemberDeferredMessagesAsync(player.getPlayerId(), planetId);
     }
 
     // FIXME we can make this a boolean. Check for the removeMember return
@@ -123,28 +125,5 @@ public class PlanetUtils {
                                 gui.getInventory().close()
                         ))
                 );
-    }
-
-    public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members,
-                                                          @NotNull Component msg,
-                                                          @Nullable String sound,
-                                                          @Nullable Date expiresAt,
-                                                          @NotNull String type,
-                                                          @NotNull Map<String, String> metadata) {
-        final Set<UUID> allOnlinePlayers = PLAYER_MANAGER.getOnlinePlayers(true).values().stream()
-                .flatMap(biMap -> biMap.keySet().stream())
-                .collect(Collectors.toSet());
-
-        final Set<UUID> offlineMembers = new HashSet<>(members);
-        offlineMembers.removeAll(allOnlinePlayers);
-
-        // we only want to add messages for offline members
-        for (UUID memberId : offlineMembers) {
-            final String message = MiniMessage.miniMessage().serialize(msg);
-            final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), memberId, message, sound, expiresAt, type, metadata);
-            DEFERRED_MESSAGES_MANAGER.addValue(memberId, deferredMessage, false);
-        }
-
-        DEFERRED_MESSAGES_MANAGER.saveAction();
     }
 }

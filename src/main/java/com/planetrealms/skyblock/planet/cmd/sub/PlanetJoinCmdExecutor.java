@@ -20,6 +20,7 @@ import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNot
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteAcceptRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.protocol.communication.BackendCommunicator;
@@ -38,7 +39,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
@@ -46,6 +46,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -202,6 +203,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     }
 
     private static void notifyMembersAboutInviteAccept(
+            @NotNull UUID planetId,
             @NotNull Set<UUID> members,
             @NotNull UUID inviteAccepterId,
             @NotNull String planetOwnerName
@@ -217,7 +219,8 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
 
-        addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 msg,
                 sound,
@@ -254,6 +257,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         notifyRecipientAboutInviteAccept(recipientId, planetOwnerName);
 
         notifyMembersAboutInviteAccept(
+                planetId,
                 members,
                 recipientId,
                 planetOwnerName

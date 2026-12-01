@@ -23,6 +23,7 @@ public class PlayerJoinNotificationHandler implements NotificationHandler<Player
 
         this.playerManager.updateCachedDatabasePlayerName(playerId, playerName, event.getOldPlayerName());
         this.playerManager.addOnlinePlayer(event.getOriginInstanceId(), playerData);
+        this.playerManager.updateCachedPlayerPlanetId(playerId, playerData.getPlanetId());
         // remove from local cache if it exists
         // could be for example because we needed to load the data for the player here for some reason,
         // and he was offline but from now on we can use the remote player data

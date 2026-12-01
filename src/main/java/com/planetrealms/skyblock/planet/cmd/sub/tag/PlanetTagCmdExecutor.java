@@ -14,6 +14,7 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.tag.PlanetTagConfig;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.callback.AbstractCallback.Parser;
 import com.planetrealms.toolkit.callback.ChatCallback;
@@ -30,11 +31,11 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -249,15 +250,15 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                 message,
                 SOUNDS.get(soundName)
         );
-        addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 message,
                 soundName,
                 null,
                 "planet_tag_set",
                 Map.of(
-                        "tag", tag,
-                        "planetId", planetId.toString()
+                        "tag", tag
                 )
         );
     }

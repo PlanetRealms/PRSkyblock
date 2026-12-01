@@ -276,18 +276,66 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
      * @param planetId The UUID of the planet to associate with the player.
      */
     public void setPlayerPlanetId(UUID playerId, UUID planetId) {
-        if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
+        this.setPlayerPlanetId(playerId, planetId, null);
+    }
+
+    /**
+     * Sets the planet ID for a player in the playerToPlanetId map and clears stale invites
+     * and planet-member deferred messages for the previous planet if the association changed.
+     *
+     * @param playerId         The UUID of the player.
+     * @param planetId         The UUID of the planet to associate with the player.
+     * @param previousPlanetId Optional authoritative previous planet ID (falls back to cached mapping).
+     */
+    public void setPlayerPlanetId(UUID playerId, UUID planetId, @Nullable UUID previousPlanetId) {
+        final UUID cachedPreviousPlanetId = this.getPlanetIdForPlayer(playerId);
+        final UUID effectivePreviousPlanetId = previousPlanetId != null ? previousPlanetId : cachedPreviousPlanetId;
+        final boolean changed = !effectivePreviousPlanetId.equals(planetId) || !cachedPreviousPlanetId.equals(planetId);
+
+        if (changed) {
             INSTANCE.getCommunicator().notifyProxy(new PlayerPlanetIdChangedNotification(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
             // FIXME is called sync! Maybe make this method async?
             INSTANCE.getPlanetInvitesManager().removeInvitesInvolvingSync(playerId);
+
+            final var deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
+            if (!effectivePreviousPlanetId.equals(planetId))
+                deferredMessagesManager.clearPlanetMemberDeferredMessagesAsync(playerId, effectivePreviousPlanetId);
+            if (!cachedPreviousPlanetId.equals(planetId) && !cachedPreviousPlanetId.equals(effectivePreviousPlanetId))
+                deferredMessagesManager.clearPlanetMemberDeferredMessagesAsync(playerId, cachedPreviousPlanetId);
         }
 
         playerToPlanetId.put(playerId, planetId);
     }
 
     /**
-     * Purges all data related to a player, including their planet invites.
+     * Updates the local cached player-to-planet mapping based on a remote update without
+     * re-emitting proxy notifications or duplicate database cleanup.
+     */
+    public void updateCachedPlayerPlanetId(UUID playerId, UUID planetId) {
+        playerToPlanetId.put(playerId, planetId);
+    }
+
+    /**
+     * Synchronizes the cached player-to-planet mapping with a freshly loaded {@link PRPlayer}.
+     * If the player's planet changed while they were offline, stale planet-member deferred messages
+     * for the previously cached planet are cleared asynchronously.
+     */
+    public void syncPlayerPlanetId(PRPlayer player) {
+        final UUID playerId = player.getPlayerId();
+        final UUID actualPlanetId = player.getPlanetId();
+        final UUID cachedPlanetId = this.getPlanetIdForPlayer(playerId);
+
+        playerToPlanetId.put(playerId, actualPlanetId);
+
+        if (!cachedPlanetId.equals(actualPlanetId)) {
+            INSTANCE.getCommunicator().notifyProxy(new PlayerPlanetIdChangedNotification(playerId, actualPlanetId));
+            INSTANCE.getPlayerDeferredMessagesManager().clearPlanetMemberDeferredMessagesAsync(playerId, cachedPlanetId);
+        }
+    }
+
+    /**
+     * Purges all data related to a player, including their planet invites and deferred messages.
      *
      * @param prPlayer The PRPlayer object to purge.
      * @implNote This method should not be called on the main thread, as it may cause server lag. It is recommended to call this method asynchronously.
@@ -304,6 +352,7 @@ public class PRPlayerManager extends MongoDataMapManager<UUID, PRPlayer> {
 
         this.remove(targetId);
         planetInvitesManager.removeInvitesInvolvingSync(targetId);
+        INSTANCE.getPlayerDeferredMessagesManager().removeDeferredMessages(targetId, null, null);
 
         final boolean playerDeleted = this.saveAction();
         final boolean invitesDeleted = planetInvitesManager.saveAction();

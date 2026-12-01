@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagRequest;
 import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetStealPlanetTagRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import net.kyori.adventure.text.Component;
@@ -23,7 +24,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 /**
@@ -38,6 +38,7 @@ public final class PlanetTagService {
     private final TaskScheduler taskScheduler;
     private final PlanetDataManager planetDataManager;
     private final PRPlayerManager playerManager;
+    private final PlayerDeferredMessagesManager deferredMessagesManager;
     private final PRSounds sounds;
 
     public PlanetTagService(PRSkyblock plugin) {
@@ -46,6 +47,7 @@ public final class PlanetTagService {
         this.taskScheduler = plugin.getTaskScheduler();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
+        this.deferredMessagesManager = plugin.getPlayerDeferredMessagesManager();
         this.sounds = plugin.getSounds();
     }
 
@@ -139,14 +141,14 @@ public final class PlanetTagService {
                 message,
                 sounds.get(soundName)
         );
-        addDeferredMessageToOfflineMembers(
+        deferredMessagesManager.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 message,
                 soundName,
                 null,
                 "planet_tag_steal",
                 Map.of(
-                        "planetId", planetId.toString(),
                         "otherPlanetId", otherPlanetId.toString()
                 )
         );

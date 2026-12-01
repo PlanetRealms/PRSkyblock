@@ -22,6 +22,6 @@ public class PlayerDataModifyNotificationHandler implements NotificationHandler<
         final RemotePlayerData data = event.getData();
 
         this.playerManager.addOnlinePlayer(event.getOriginInstanceId(), data);
-        this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());
+        this.playerManager.updateCachedPlayerPlanetId(playerId, data.getPlanetId());
     }
 }

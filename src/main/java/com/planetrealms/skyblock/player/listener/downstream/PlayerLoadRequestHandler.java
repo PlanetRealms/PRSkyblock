@@ -17,10 +17,11 @@ public final class PlayerLoadRequestHandler implements RequestHandler<PlayerLoad
     @Override
     public CompletableFuture<Boolean> handle(PlayerLoadRequest request) {
         final PRPlayer player = this.playerManager.get(request.getPlayerId(), true);
-        if (player == null) {
+        if (player == null) 
             return CompletableFuture.completedFuture(false);
-        }
+        
         player.setInitialJoin(request.isInitialJoin());
+        this.playerManager.syncPlayerPlanetId(player);
         return CompletableFuture.completedFuture(true);
     }
 }

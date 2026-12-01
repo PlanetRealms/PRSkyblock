@@ -11,6 +11,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -23,11 +24,11 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -129,15 +130,14 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
                 message,
                 SOUNDS.get(soundName)
         );
-        addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 message,
                 soundName,
                 null,
                 "planet_tag_remove",
-                Map.of(
-                        "planetId", planetId.toString()
-                )
+                Map.of()
         );
     }
 }

@@ -320,15 +320,21 @@ public class PRPlayer {
         return this.currencies.getOrDefault(economyType, 0L);
     }
 
+    public @NotNull UUID getPlanetId() {
+        return this.memberPlanet != null ? this.memberPlanet : this.playerId;
+    }
+
     public void setMemberPlanet(@NotNull UUID planetId) {
+        final UUID previousPlanetId = this.getPlanetId();
         this.memberPlanet = planetId;
-        INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, planetId);
+        INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, planetId, previousPlanetId);
         this.postRemoteChange();
     }
 
     public void removeMemberPlanet() {
+        final UUID previousPlanetId = this.getPlanetId();
         this.memberPlanet = null;
-        INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, playerId);
+        INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, playerId, previousPlanetId);
         this.postRemoteChange();
     }
 

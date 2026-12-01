@@ -21,7 +21,6 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 @RequiredArgsConstructor
@@ -86,7 +85,8 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                 INSTANCE.getSounds().get(soundName)
         );
 
-        addDeferredMessageToOfflineMembers(
+        INSTANCE.getPlayerDeferredMessagesManager().addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 message,
                 soundName,
@@ -95,8 +95,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                 Map.of(
                         "skill", skillType.name(),
                         "subtype", subtype,
-                        "level", newLevel + "",
-                        "planetId", planetId.toString()
+                        "level", newLevel + ""
                 )
         );
     }

@@ -14,6 +14,7 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.Component;
@@ -27,12 +28,12 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
@@ -110,10 +111,11 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         ));
         SOUNDS.get("planet-home-set").play(sender);
 
-        notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome);
+        notifyMembersAboutHomeSet(planetId, planetData.getMembersUUIDs(true), playerId, planetHome);
     }
 
     private static void notifyMembersAboutHomeSet(
+            @NotNull UUID planetId,
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull LocationData planetHome
@@ -133,7 +135,8 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 msg,
                 sound,

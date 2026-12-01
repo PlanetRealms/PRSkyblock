@@ -17,6 +17,8 @@ import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetInviteModificationRequest;
 import com.planetrealms.skyblock.planet.remote.communication.player.invite.PlanetPlayerInviteSentRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -31,13 +33,13 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
@@ -190,15 +192,14 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 msg,
                 sound,
                 null,
-                "planet_invite",
-                Map.of(
-                        "planetId", planetId.toString()
-                )
+                "planet_invite_notify_members",
+                Map.of()
         );
     }
 
@@ -227,14 +228,14 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 SOUNDS.get(sound)
         );
 
-        addDeferredMessageToOfflineMembers(
-                Set.of(targetPlayerId),
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageIfOffline(
+                targetPlayerId,
                 msg,
                 sound,
                 invite.getExpiresAt(),
                 "planet_invite",
                 Map.of(
-                        "planetId", planetId.toString()
+                        DeferredMessageMetadataKeys.PLANET_ID, planetId.toString()
                 )
         );
     }

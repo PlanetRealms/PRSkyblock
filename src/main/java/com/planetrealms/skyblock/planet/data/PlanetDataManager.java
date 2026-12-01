@@ -3,7 +3,6 @@ package com.planetrealms.skyblock.planet.data;
 import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.model.ReturnDocument;
 import com.planetrealms.commons.mongo.MongoDataMapManager;
-import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.morphia.Datastore;
 import com.planetrealms.morphia.ModifyOptions;
 import com.planetrealms.morphia.query.FindOptions;
@@ -11,14 +10,11 @@ import com.planetrealms.morphia.query.MorphiaCursor;
 import com.planetrealms.morphia.query.filters.Filters;
 import com.planetrealms.morphia.query.updates.UpdateOperators;
 import com.planetrealms.protocol.logging.DebugSourceImpl;
-import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.exception.PlanetLockedException;
 import com.planetrealms.skyblock.planet.remote.communication.tag.PlanetSetPlanetTagNotification;
 import com.planetrealms.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,7 +49,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
         INSTANCE.getTaskScheduler().schedule(
-                Tasks.timerAsync(INSTANCE, 600, 600, ctx ->
+                Tasks.timerAsync(INSTANCE, 600, 600, _ ->
                         this.getValues().forEach(this::saveValue)
                 )
         );
@@ -65,12 +61,17 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
      */
     public boolean removeMember(@NotNull UUID planetId, @NotNull UUID playerId) {
         final PlanetData data = this.get(planetId, false);
-        if (data == null)
+        if (data == null) {
+            INSTANCE.getPlayerDeferredMessagesManager().clearPlanetMemberDeferredMessagesAsync(playerId, planetId);
             return true;
+        }
 
         data.removeMember(playerId);
         data.removeSavedPlayerLocation(playerId);
-        return this.saveValue(data);
+        final boolean saved = this.saveValue(data);
+        if (saved)
+            INSTANCE.getPlayerDeferredMessagesManager().clearPlanetMemberDeferredMessagesAsync(playerId, planetId);
+        return saved;
     }
 
     /**

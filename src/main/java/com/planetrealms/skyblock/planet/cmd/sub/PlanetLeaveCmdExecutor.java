@@ -13,6 +13,7 @@ import com.planetrealms.skyblock.planet.remote.communication.PlanetDataUpdateNot
 import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetPlayerLeaveRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
@@ -33,6 +34,7 @@ import static com.planetrealms.skyblock.planet.PlanetUtils.*;
 public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static final BackendRequestExecutor REQUEST_EXECUTOR = INSTANCE.getBackendRequestExecutor();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PRSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
@@ -108,6 +110,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     }
 
     private static void notifyMembersAboutPlanetLeave(
+            @NotNull UUID planetId,
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String planetOwnerName
@@ -123,7 +126,8 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 msg,
                 sound,
@@ -142,6 +146,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
 
         notifySenderAboutPlanetLeave(playerId, planetOwnerName);
         notifyMembersAboutPlanetLeave(
+                planetId,
                 members,
                 playerId,
                 planetOwnerName

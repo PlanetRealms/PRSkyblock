@@ -11,9 +11,12 @@ import com.planetrealms.skyblock.planet.data.PlanetDataManager;
 import com.planetrealms.skyblock.planet.remote.communication.player.member.PlanetMemberKickRequest;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys;
+import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.skyblock.server.remote.RequestContext;
 import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -27,7 +30,6 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.planet.PlanetUtils.closeMemberSettingsGUI;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.removePlanetFromPlayerData;
 import static com.planetrealms.skyblock.planet.PlanetUtils.removePlayerFromPlanetData;
@@ -43,6 +45,7 @@ public final class PlanetMemberKickService {
     private final BackendRequestExecutor requestExecutor;
     private final PlanetDataManager planetDataManager;
     private final PRPlayerManager playerManager;
+    private final PlayerDeferredMessagesManager deferredMessagesManager;
     private final PRSounds sounds;
     private final PlayerTeleportManager teleportManager;
 
@@ -52,6 +55,7 @@ public final class PlanetMemberKickService {
         this.requestExecutor = plugin.getBackendRequestExecutor();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
+        this.deferredMessagesManager = plugin.getPlayerDeferredMessagesManager();
         this.sounds = plugin.getSounds();
         this.teleportManager = plugin.getPlayerTeleportManager();
     }
@@ -148,17 +152,9 @@ public final class PlanetMemberKickService {
         );
         final String targetServer = playerManager.getServerByPlayerId(targetId);
         if (targetServer == null) {
-            this.applyLocally(request);
+            this.removePlanetFromOfflinePlayerDataAsync(planetId, targetId, request);
         } else {
-            requestExecutor.execute(
-                    targetServer,
-                    request,
-                    () -> this.applyLocally(request),
-                    RequestContext.positiveReply(
-                            DebugSourceImpl.PLANET_INSTANCE,
-                            "player-side kick for " + targetId + " from " + planetId
-                    )
-            );
+            this.dispatchPlayerKick(targetServer, request);
         }
 
         final Set<UUID> filteredMembers = new HashSet<>(members);
@@ -172,6 +168,52 @@ public final class PlanetMemberKickService {
                 targetName,
                 filteredMembers
         );
+    }
+
+    private void dispatchPlayerKick(String targetServer, PlanetMemberKickRequest request) {
+        requestExecutor.execute(
+                targetServer,
+                request,
+                () -> this.applyLocally(request),
+                RequestContext.positiveReply(
+                        DebugSourceImpl.PLANET_INSTANCE,
+                        "player-side kick for " + request.getKickedPlayerId() + " from " + request.getPlanetId()
+                )
+        );
+    }
+
+    private void removePlanetFromOfflinePlayerDataAsync(
+            UUID planetId,
+            UUID targetId,
+            PlanetMemberKickRequest request
+    ) {
+        taskScheduler.schedule(Tasks.async(plugin, _ -> {
+            final String currentServer = playerManager.getServerByPlayerId(targetId);
+            if (currentServer != null) {
+                this.dispatchPlayerKick(currentServer, request);
+                return;
+            }
+
+            final PRPlayer offlinePlayer = playerManager.get(targetId, false);
+            if (offlinePlayer == null) {
+                DEBUG_LOGGER.error(
+                        DebugSourceImpl.PLANET_INSTANCE,
+                        "Could not remove planet " + planetId + " from offline player " + targetId + " because player data could not be loaded"
+                );
+                return;
+            }
+
+            final String recheckedServer = playerManager.getServerByPlayerId(targetId);
+            if (recheckedServer != null) {
+                this.dispatchPlayerKick(recheckedServer, request);
+                return;
+            }
+
+            if (!planetId.equals(offlinePlayer.getMemberPlanet()))
+                return;
+
+            removePlanetFromPlayerData(offlinePlayer, planetId);
+        }));
     }
 
     private void notifySenderAboutPlayerKick(
@@ -196,6 +238,7 @@ public final class PlanetMemberKickService {
     }
 
     private void notifyMembersAboutPlayerKick(
+            UUID planetId,
             Set<UUID> members,
             @Nullable UUID callerId,
             String targetName
@@ -208,7 +251,8 @@ public final class PlanetMemberKickService {
         );
         final String soundName = "planet-kick-notify-members";
         notifyAllOnlineMembers(members, callerId, message, sounds.get(soundName));
-        addDeferredMessageToOfflineMembers(
+        deferredMessagesManager.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 message,
                 soundName,
@@ -232,13 +276,15 @@ public final class PlanetMemberKickService {
             playerManager.sendMessageToProxyPlayers(Set.of(playerId), message);
             playerManager.sendSoundToProxyPlayers(Set.of(playerId), sounds.get(soundName));
         } else {
-            addDeferredMessageToOfflineMembers(
-                    Set.of(playerId),
+            deferredMessagesManager.addDeferredMessageIfOffline(
+                    playerId,
                     message,
                     soundName,
                     null,
-                    "planet_kick",
-                    Map.of()
+                    "planet_kicked_member",
+                    Map.of(
+                            DeferredMessageMetadataKeys.PLANET_ID, planetId.toString()
+                    )
             );
         }
     }
@@ -258,6 +304,7 @@ public final class PlanetMemberKickService {
                 planetId
         );
         this.notifyMembersAboutPlayerKick(
+                planetId,
                 members,
                 senderId,
                 targetName

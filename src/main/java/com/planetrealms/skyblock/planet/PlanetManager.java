@@ -24,7 +24,6 @@ import com.planetrealms.skyblock.planet.remote.communication.PlanetPurgeNotifica
 import com.planetrealms.skyblock.planet.world.PlanetWorldManager;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.skyblock.server.remote.RemoteServerManager;
-import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.LocationDataParser;
@@ -536,6 +535,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             return false;
                         }
 
+                        plugin.getPlayerDeferredMessagesManager().clearAllPlanetMemberDeferredMessages(planetId);
                         planetDataManager.setCachedPlanetTag(planetId, null);
                         plugin.getCommunicator().broadcast(new PlanetPurgeNotification(planetId));
                         DEBUG_LOGGER.info(DebugSourceImpl.PLANET_INSTANCE, "Purged planet " + planetId);
@@ -575,7 +575,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                 " to " + newBalance
                 );
 
-                final BackendCommunicator communicator = INSTANCE.getCommunicator();
                 final boolean success = this.requestExecutor.forward(targetServer, new PlanetBankSetBalanceRequest(planetId, newBalance)).join();
                 if (!success) {
                     DEBUG_LOGGER.error(

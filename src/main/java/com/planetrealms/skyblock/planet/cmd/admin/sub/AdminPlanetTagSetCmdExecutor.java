@@ -7,6 +7,7 @@ import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -20,7 +21,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
-import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class AdminPlanetTagSetCmdExecutor extends PlanetCommandExecutor {
@@ -115,28 +115,20 @@ public class AdminPlanetTagSetCmdExecutor extends PlanetCommandExecutor {
                 SOUNDS.get(soundName)
         );
         
-        /*
-         Keep only the latest deferred remove msg.
-         We also don't need to worry if some old member had a deferred message, but he's no longer a member, since
-         every member that leaves should have his deferred messages for that planet cleared
-        */
-        for (UUID memberId : members) {
-            DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
-                    memberId,
-                    "admin_planet_remove_tag",
-                    Map.of(
-                            "planetId", planetId.toString()
-                    )
-            );
-        }
-        addDeferredMessageToOfflineMembers(
+        // Clear any pending deferred remove-tag messages for this planet.
+        DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
+                null,
+                "admin_planet_remove_tag",
+                Map.of(DeferredMessageMetadataKeys.MEMBER_PLANET_ID, planetId.toString())
+        );
+        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+                planetId,
                 members,
                 message,
                 soundName,
                 null,
                 "admin_planet_set_tag",
                 Map.of(
-                        "planetId", planetId.toString(),
                         "newTag", newTag
                 )
         );

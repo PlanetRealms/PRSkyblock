@@ -10,7 +10,7 @@ import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import com.planetrealms.skyblock.planet.remote.communication.player.visitor.PlanetVisitorBanRequest;
 import com.planetrealms.skyblock.player.PRPlayerManager;
-import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
+import com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
 import com.planetrealms.skyblock.server.remote.BackendRequestExecutor;
@@ -18,9 +18,7 @@ import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -59,20 +57,17 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         final String sound = "planet-visitor-banned-notify";
 
         if (!PLAYER_MANAGER.isOnline(visitorId)) {
-            final String message = MiniMessage.miniMessage().serialize(msg);
-            final DeferredMessage deferredMessage = new DeferredMessage(
-                    new ObjectId(),
+            DEFERRED_MESSAGES_MANAGER.addDeferredMessageIfOffline(
                     visitorId,
-                    message,
+                    msg,
                     sound,
                     null,
                     "planet_visitor_ban_notification",
                     Map.of(
-                            "planetId", planetId.toString(),
-                            "visitorId", visitorId.toString()
+                            DeferredMessageMetadataKeys.PLANET_ID, planetId.toString(),
+                            DeferredMessageMetadataKeys.VISITOR_ID, visitorId.toString()
                     )
             );
-            DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage, true);
             return;
         }
 
@@ -151,8 +146,8 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 visitorId,
                 "planet_visitor_unban_notification",
                 Map.of(
-                        "planetId", planetId.toString(),
-                        "visitorId", visitorId.toString()
+                        DeferredMessageMetadataKeys.PLANET_ID, planetId.toString(),
+                        DeferredMessageMetadataKeys.VISITOR_ID, visitorId.toString()
                 )
         );
 
