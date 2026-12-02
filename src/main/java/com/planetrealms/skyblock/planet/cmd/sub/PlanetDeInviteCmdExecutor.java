@@ -125,7 +125,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         // make sure to save the changes to the DB so other servers can re-fetch the invites appropriately
         PLANET_INVITES_MANAGER.saveAction();
         
-        // FIXME deferred message for the offline members is never removed?? There already is a way, look at admin planet tag set command
         DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
                 inviteRecipientId,
                 "planet_invite",
@@ -178,12 +177,11 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                 inviteRecipientId
         );
 
-        final String inviteRecipientName = PLAYER_MANAGER.getPlayerNameByIdSafe(inviteRecipientId);
         notifyMembersAboutInviteRemove(
                 planetId,
                 members,
                 inviteSenderId,
-                inviteRecipientName
+                inviteRecipientId
         );
     }
 
@@ -191,9 +189,10 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
             @NotNull UUID planetId,
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
-            @NotNull String targetName
+            @NotNull UUID targetPlayerId
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
+        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
 
         final Component msg = ColorUtils.color(
                 PRMessages.PLANET_DEINVITE_NOTIFY_MEMBERS.get(),
@@ -204,15 +203,16 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.cancelOppositeOrAddDeferredMessageToOfflineMembers(
                 planetId,
                 members,
                 msg,
                 sound,
                 null,
                 "planet_deinvite",
+                "planet_invite_notify_members",
                 Map.of(
-                        "playerId", targetName
+                        DeferredMessageMetadataKeys.INVITED_PLAYER_ID, targetPlayerId.toString()
                 )
         );
     }

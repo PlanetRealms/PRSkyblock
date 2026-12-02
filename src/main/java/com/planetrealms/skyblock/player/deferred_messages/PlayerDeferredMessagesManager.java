@@ -113,12 +113,7 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
             @NotNull String type,
             @NotNull Map<String, String> metadata
     ) {
-        final Set<UUID> allOnlinePlayers = INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
-                .flatMap(biMap -> biMap.keySet().stream())
-                .collect(Collectors.toSet());
-
-        final Set<UUID> offlinePlayers = new HashSet<>(playerIds);
-        offlinePlayers.removeAll(allOnlinePlayers);
+        final Set<UUID> offlinePlayers = this.getOfflinePlayers(playerIds);
         if (offlinePlayers.isEmpty())
             return;
 
@@ -138,9 +133,129 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
             @NotNull String type,
             @NotNull Map<String, String> metadata
     ) {
-        final Map<String, String> enrichedMetadata = new HashMap<>(metadata);
-        enrichedMetadata.put(DeferredMessageMetadataKeys.MEMBER_PLANET_ID, planetId.toString());
-        this.addDeferredMessageToOfflinePlayers(members, msg, sound, expiresAt, type, enrichedMetadata);
+        this.addDeferredMessageToOfflinePlayers(
+                members,
+                msg,
+                sound,
+                expiresAt,
+                type,
+                enrichWithMemberPlanetId(planetId, metadata)
+        );
+    }
+
+    /**
+     * Removes any pending opposing deferred message matching {@code oppositeType} and {@code metadata}
+     * for {@code recipientId}. If {@code recipientId} is currently offline and had no opposing message
+     * cancelled, queues a new deferred message of {@code type}.
+     *
+     * <p>Runs asynchronously when invoked from the primary thread so removal and persistence
+     * always execute sequentially off the main thread.
+     */
+    public void cancelOppositeOrAddDeferredMessageIfOffline(
+            @NotNull UUID recipientId,
+            @NotNull Component msg,
+            @Nullable String sound,
+            @Nullable Date expiresAt,
+            @NotNull String type,
+            @NotNull String oppositeType,
+            @NotNull Map<String, String> metadata
+    ) {
+        final boolean offline = !INSTANCE.getPlayerManager().isOnline(recipientId);
+        final String serializedMessage = MiniMessage.miniMessage().serialize(msg);
+        final Map<String, String> immutableMetadata = Map.copyOf(metadata);
+
+        INSTANCE.getTaskScheduler().ensureAsync(INSTANCE, () -> {
+            final long removed = this.removeDeferredMessages(recipientId, oppositeType, immutableMetadata);
+            if (offline && removed == 0) {
+                this.persistDeferredMessagesNow(
+                        List.of(recipientId),
+                        serializedMessage,
+                        sound,
+                        expiresAt,
+                        type,
+                        immutableMetadata
+                );
+            }
+        });
+    }
+
+    /**
+     * Removes any pending planet-member deferred messages matching {@code oppositeType} and
+     * {@code metadata} (scoped to {@code planetId}) across all recipients, and queues a new
+     * planet-member deferred message only for currently offline members who did not have an
+     * opposing message cancelled.
+     *
+     * <p>Runs asynchronously when invoked from the primary thread so removal and persistence
+     * always execute sequentially off the main thread.
+     */
+    public void cancelOppositeOrAddDeferredMessageToOfflineMembers(
+            @NotNull UUID planetId,
+            @NotNull Set<UUID> members,
+            @NotNull Component msg,
+            @Nullable String sound,
+            @Nullable Date expiresAt,
+            @NotNull String type,
+            @NotNull String oppositeType,
+            @NotNull Map<String, String> metadata
+    ) {
+        final Set<UUID> offlineMembers = this.getOfflinePlayers(members);
+        final String serializedMessage = MiniMessage.miniMessage().serialize(msg);
+        final Map<String, String> enrichedMetadata = enrichWithMemberPlanetId(planetId, metadata);
+
+        INSTANCE.getTaskScheduler().ensureAsync(INSTANCE, () -> {
+            final Set<UUID> cancelledRecipients = this.removeDeferredMessagesReturningRecipients(
+                    null,
+                    oppositeType,
+                    enrichedMetadata
+            );
+            final Set<UUID> recipientsToNotify = computeRemainingRecipients(offlineMembers, cancelledRecipients);
+            this.persistDeferredMessagesNow(
+                    recipientsToNotify,
+                    serializedMessage,
+                    sound,
+                    expiresAt,
+                    type,
+                    enrichedMetadata
+            );
+        });
+    }
+
+    /**
+     * Removes any pending planet-member deferred messages matching {@code typesToRemove} and
+     * {@code metadata} (scoped to {@code planetId}) across all recipients, then queues a new
+     * planet-member deferred message for all currently offline members.
+     *
+     * <p>Runs asynchronously when invoked from the primary thread so removal and persistence
+     * always execute sequentially off the main thread.
+     */
+    public void replaceDeferredMessageForOfflineMembers(
+            @NotNull UUID planetId,
+            @NotNull Set<UUID> members,
+            @NotNull Component msg,
+            @Nullable String sound,
+            @Nullable Date expiresAt,
+            @NotNull String type,
+            @NotNull Collection<String> typesToRemove,
+            @NotNull Map<String, String> metadata
+    ) {
+        final Set<UUID> offlineMembers = this.getOfflinePlayers(members);
+        final String serializedMessage = MiniMessage.miniMessage().serialize(msg);
+        final Map<String, String> enrichedMetadata = enrichWithMemberPlanetId(planetId, metadata);
+        final List<String> typesCopy = List.copyOf(typesToRemove);
+
+        INSTANCE.getTaskScheduler().ensureAsync(INSTANCE, () -> {
+            for (String typeToRemove : typesCopy) {
+                this.removeDeferredMessages(null, typeToRemove, enrichedMetadata);
+            }
+            this.persistDeferredMessagesNow(
+                    offlineMembers,
+                    serializedMessage,
+                    sound,
+                    expiresAt,
+                    type,
+                    enrichedMetadata
+            );
+        });
     }
 
     @Override
@@ -177,10 +292,82 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
             );
         }
 
-        boolean cacheUpdated = false;
-        long totalRemoved = 0;
+        final long cacheRemoved = this.removeMatchingFromCache(recipientId, messageType, metadata, null);
+        final long dbRemoved = this.buildQuery(recipientId, messageType, metadata)
+                .delete(DELETE_OPTIONS)
+                .getDeletedCount();
 
-        // Update in-memory cache if loaded
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                "Removed " + dbRemoved + " deferred messages from database for player " + recipientId +
+                        " matching criteria."
+        );
+
+        if (cacheRemoved > 0)
+            this.saveAction();
+
+        return cacheRemoved > 0 ? cacheRemoved : dbRemoved;
+    }
+
+    /**
+     * Removes all deferred messages matching the provided criteria from both cache and database,
+     * returning the UUIDs of all recipients who had at least one message removed.
+     *
+     * @implSpec Should be called asynchronously to avoid blocking the main server thread.
+     */
+    public @NotNull Set<UUID> removeDeferredMessagesReturningRecipients(
+            @Nullable UUID recipientId,
+            @Nullable String messageType,
+            @Nullable Map<String, String> metadata
+    ) {
+        if (Bukkit.isPrimaryThread()) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                    "removeDeferredMessagesReturningRecipients called from primary thread for player " + recipientId
+            );
+        }
+
+        final Set<UUID> affectedRecipients = new HashSet<>();
+        final long cacheRemoved = this.removeMatchingFromCache(recipientId, messageType, metadata, affectedRecipients);
+
+        final List<DeferredMessage> dbMatches;
+        try (var cursor = this.buildQuery(recipientId, messageType, metadata).iterator()) {
+            dbMatches = cursor.toList();
+        }
+
+        long dbRemoved = 0;
+        if (!dbMatches.isEmpty()) {
+            final List<ObjectId> ids = dbMatches.stream()
+                    .map(DeferredMessage::getObjectId)
+                    .toList();
+            dbRemoved = datastore.find(DeferredMessage.class)
+                    .filter(Filters.in("_id", ids))
+                    .delete(DELETE_OPTIONS)
+                    .getDeletedCount();
+            for (DeferredMessage match : dbMatches) {
+                affectedRecipients.add(match.getPlayerId());
+            }
+        }
+
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                "Removed " + dbRemoved + " deferred messages from database for player " + recipientId +
+                        " matching criteria."
+        );
+
+        if (cacheRemoved > 0)
+            this.saveAction();
+
+        return affectedRecipients;
+    }
+
+    private long removeMatchingFromCache(
+            @Nullable UUID recipientId,
+            @Nullable String messageType,
+            @Nullable Map<String, String> metadata,
+            @Nullable Set<UUID> affectedRecipients
+    ) {
+        long cacheRemoved = 0;
         final List<UUID> targetKeys = recipientId != null
                 ? List.of(recipientId)
                 : List.copyOf(this.getMap().keySet());
@@ -196,46 +383,21 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
 
             for (DeferredMessage msg : toRemove) {
                 this.removeFromCache(key, msg);
-                totalRemoved++;
+                if (affectedRecipients != null)
+                    affectedRecipients.add(key);
+                cacheRemoved++;
             }
-
-            if (!toRemove.isEmpty())
-                cacheUpdated = true;
         }
 
-        if (cacheUpdated) {
+        if (cacheRemoved > 0) {
             DEBUG_LOGGER.debug(
                     DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
-                    "Removed " + totalRemoved + " deferred messages from cache for player " + recipientId +
+                    "Removed " + cacheRemoved + " deferred messages from cache for player " + recipientId +
                             " matching criteria."
             );
         }
 
-        // Build database query with all provided filters
-        Query<DeferredMessage> query = datastore.find(DeferredMessage.class);
-
-        if (recipientId != null)
-            query = query.filter(Filters.eq("playerId", recipientId));
-
-        if (messageType != null)
-            query = query.filter(Filters.eq("type", messageType));
-
-        if (metadata != null && !metadata.isEmpty())
-            for (Map.Entry<String, String> entry : metadata.entrySet())
-                query = query.filter(Filters.eq("metadata." + entry.getKey(), entry.getValue()));
-
-        final long dbRemoved = query.delete(DELETE_OPTIONS).getDeletedCount();
-
-        DEBUG_LOGGER.debug(
-                DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
-                "Removed " + dbRemoved + " deferred messages from database for player " + recipientId +
-                        " matching criteria."
-        );
-
-        if (cacheUpdated)
-            this.saveAction();
-
-        return totalRemoved > 0 ? totalRemoved : dbRemoved;
+        return cacheRemoved;
     }
 
     /**
@@ -273,6 +435,45 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
         );
     }
 
+    private @NotNull Set<UUID> getOfflinePlayers(@NotNull Set<UUID> playerIds) {
+        final Set<UUID> allOnlinePlayers = INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
+                .flatMap(biMap -> biMap.keySet().stream())
+                .collect(Collectors.toSet());
+
+        final Set<UUID> offlinePlayers = new HashSet<>(playerIds);
+        offlinePlayers.removeAll(allOnlinePlayers);
+        return offlinePlayers;
+    }
+
+    private static @NotNull Map<String, String> enrichWithMemberPlanetId(
+            @NotNull UUID planetId,
+            @NotNull Map<String, String> metadata
+    ) {
+        final Map<String, String> enrichedMetadata = new HashMap<>(metadata);
+        enrichedMetadata.put(DeferredMessageMetadataKeys.MEMBER_PLANET_ID, planetId.toString());
+        return Map.copyOf(enrichedMetadata);
+    }
+
+    private @NotNull Query<DeferredMessage> buildQuery(
+            @Nullable UUID recipientId,
+            @Nullable String messageType,
+            @Nullable Map<String, String> metadata
+    ) {
+        Query<DeferredMessage> query = datastore.find(DeferredMessage.class);
+
+        if (recipientId != null)
+            query = query.filter(Filters.eq("playerId", recipientId));
+
+        if (messageType != null)
+            query = query.filter(Filters.eq("type", messageType));
+
+        if (metadata != null && !metadata.isEmpty())
+            for (Map.Entry<String, String> entry : metadata.entrySet())
+                query = query.filter(Filters.eq("metadata." + entry.getKey(), entry.getValue()));
+
+        return query;
+    }
+
     private void persistDeferredMessages(
             @NotNull Collection<UUID> recipientIds,
             @NotNull Component msg,
@@ -281,29 +482,46 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
             @NotNull String type,
             @NotNull Map<String, String> metadata
     ) {
-        final String message = MiniMessage.miniMessage().serialize(msg);
+        final String serializedMessage = MiniMessage.miniMessage().serialize(msg);
         final Map<String, String> immutableMetadata = Map.copyOf(metadata);
-        final Runnable persist = () -> {
-            for (UUID recipientId : recipientIds) {
-                final DeferredMessage deferredMessage = new DeferredMessage(
-                        new ObjectId(),
-                        recipientId,
-                        message,
-                        sound,
-                        expiresAt,
-                        type,
-                        immutableMetadata
-                );
-                this.addValue(recipientId, deferredMessage, false);
-            }
-            this.saveAction();
-        };
+        INSTANCE.getTaskScheduler().ensureAsync(INSTANCE, () ->
+                this.persistDeferredMessagesNow(recipientIds, serializedMessage, sound, expiresAt, type, immutableMetadata)
+        );
+    }
 
-        if (Bukkit.isPrimaryThread()) {
-            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, _ -> persist.run()));
-        } else {
-            persist.run();
+    private void persistDeferredMessagesNow(
+            @NotNull Collection<UUID> recipientIds,
+            @NotNull String serializedMessage,
+            @Nullable String sound,
+            @Nullable Date expiresAt,
+            @NotNull String type,
+            @NotNull Map<String, String> immutableMetadata
+    ) {
+        if (recipientIds.isEmpty())
+            return;
+
+        for (UUID recipientId : recipientIds) {
+            final DeferredMessage deferredMessage = new DeferredMessage(
+                    new ObjectId(),
+                    recipientId,
+                    serializedMessage,
+                    sound,
+                    expiresAt,
+                    type,
+                    immutableMetadata
+            );
+            this.addValue(recipientId, deferredMessage, false);
         }
+        this.saveAction();
+    }
+
+    static @NotNull Set<UUID> computeRemainingRecipients(
+            @NotNull Set<UUID> offlineRecipients,
+            @NotNull Set<UUID> cancelledRecipients
+    ) {
+        final Set<UUID> remaining = new HashSet<>(offlineRecipients);
+        remaining.removeAll(cancelledRecipients);
+        return remaining;
     }
 
     /**

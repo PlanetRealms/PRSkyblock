@@ -55,22 +55,29 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("player", senderName)
         );
         final String sound = "planet-visitor-banned-notify";
+        final Map<String, String> metadata = Map.of(
+                DeferredMessageMetadataKeys.PLANET_ID, planetId.toString(),
+                DeferredMessageMetadataKeys.VISITOR_ID, visitorId.toString()
+        );
 
         if (!PLAYER_MANAGER.isOnline(visitorId)) {
-            DEFERRED_MESSAGES_MANAGER.addDeferredMessageIfOffline(
+            DEFERRED_MESSAGES_MANAGER.cancelOppositeOrAddDeferredMessageIfOffline(
                     visitorId,
                     msg,
                     sound,
                     null,
                     "planet_visitor_ban_notification",
-                    Map.of(
-                            DeferredMessageMetadataKeys.PLANET_ID, planetId.toString(),
-                            DeferredMessageMetadataKeys.VISITOR_ID, visitorId.toString()
-                    )
+                    "planet_visitor_unban_notification",
+                    metadata
             );
             return;
         }
 
+        DEFERRED_MESSAGES_MANAGER.removeDeferredMessagesAsync(
+                visitorId,
+                "planet_visitor_unban_notification",
+                metadata
+        );
 
         PLAYER_MANAGER.sendMessageToProxyPlayers(
                 Set.of(visitorId),
@@ -92,8 +99,10 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         notifySenderAboutVisitorBan(senderId, targetName);
 
         notifyMembersAboutVisitorBan(
+                planetId,
                 members,
                 senderId,
+                targetId,
                 targetName
         );
 
@@ -116,8 +125,10 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
     }
 
     private static void notifyMembersAboutVisitorBan(
+            @NotNull UUID planetId,
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
+            @NotNull UUID visitorId,
             @NotNull String targetName
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
@@ -127,7 +138,21 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("banned_player", targetName)
         );
-        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get("planet-visitor-banned-notify-members"));
+        final String sound = "planet-visitor-banned-notify-members";
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
+
+        DEFERRED_MESSAGES_MANAGER.cancelOppositeOrAddDeferredMessageToOfflineMembers(
+                planetId,
+                members,
+                msg,
+                sound,
+                null,
+                "planet_visitor_ban_notify_members",
+                "planet_visitor_unban_notify_members",
+                Map.of(
+                        DeferredMessageMetadataKeys.VISITOR_ID, visitorId.toString()
+                )
+        );
     }
 
     public static void handleVisitorBan(@NotNull PlanetInstance planet, @NotNull UUID senderId, @NotNull UUID visitorId) {
@@ -140,16 +165,6 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 visitorId
         );
         planet.banVisitor(visitorId);
-
-        // FIXME deferred message for the offline members is never removed?? There already is a way, look at admin planet tag set command
-        DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
-                visitorId,
-                "planet_visitor_unban_notification",
-                Map.of(
-                        DeferredMessageMetadataKeys.PLANET_ID, planetId.toString(),
-                        DeferredMessageMetadataKeys.VISITOR_ID, visitorId.toString()
-                )
-        );
 
         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
         if (visitorPlayer != null)

@@ -4,11 +4,16 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
+import static com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys.INVITED_PLAYER_ID;
 import static com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys.MEMBER_PLANET_ID;
 import static com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys.PLANET_ID;
+import static com.planetrealms.skyblock.player.deferred_messages.DeferredMessageMetadataKeys.VISITOR_ID;
+import static com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager.computeRemainingRecipients;
 import static com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager.matchesCriteria;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -71,5 +76,93 @@ class PlayerDeferredMessagesTest {
             assertFalse(matchesCriteria(msg, null, memberFilter));
             assertTrue(matchesCriteria(msg, null, null));
         }
+    }
+
+    @Test
+    void inviteMemberNotificationMatchesByPlanetAndInvitedPlayer() {
+        final UUID planetId = UUID.randomUUID();
+        final UUID otherPlanetId = UUID.randomUUID();
+        final UUID invitedPlayerId = UUID.randomUUID();
+        final UUID otherInvitedPlayerId = UUID.randomUUID();
+
+        final DeferredMessage memberInvite = message(
+                "planet_invite_notify_members",
+                Map.of(
+                        MEMBER_PLANET_ID, planetId.toString(),
+                        INVITED_PLAYER_ID, invitedPlayerId.toString()
+                )
+        );
+        final DeferredMessage recipientInvite = message(
+                "planet_invite",
+                Map.of(PLANET_ID, planetId.toString())
+        );
+
+        final Map<String, String> exactFilter = Map.of(
+                MEMBER_PLANET_ID, planetId.toString(),
+                INVITED_PLAYER_ID, invitedPlayerId.toString()
+        );
+
+        assertTrue(matchesCriteria(memberInvite, "planet_invite_notify_members", exactFilter));
+        assertTrue(matchesCriteria(memberInvite, null, Map.of(MEMBER_PLANET_ID, planetId.toString())));
+        assertFalse(matchesCriteria(memberInvite, "planet_deinvite", exactFilter));
+        assertFalse(matchesCriteria(memberInvite, "planet_invite_notify_members", Map.of(
+                MEMBER_PLANET_ID, planetId.toString(),
+                INVITED_PLAYER_ID, otherInvitedPlayerId.toString()
+        )));
+        assertFalse(matchesCriteria(memberInvite, "planet_invite_notify_members", Map.of(
+                MEMBER_PLANET_ID, otherPlanetId.toString(),
+                INVITED_PLAYER_ID, invitedPlayerId.toString()
+        )));
+        assertFalse(matchesCriteria(recipientInvite, null, exactFilter));
+    }
+
+    @Test
+    void visitorBanMemberNotificationMatchesByPlanetAndVisitor() {
+        final UUID planetId = UUID.randomUUID();
+        final UUID visitorId = UUID.randomUUID();
+        final UUID otherVisitorId = UUID.randomUUID();
+
+        final DeferredMessage memberBan = message(
+                "planet_visitor_ban_notify_members",
+                Map.of(
+                        MEMBER_PLANET_ID, planetId.toString(),
+                        VISITOR_ID, visitorId.toString()
+                )
+        );
+        final DeferredMessage visitorBan = message(
+                "planet_visitor_ban_notification",
+                Map.of(
+                        PLANET_ID, planetId.toString(),
+                        VISITOR_ID, visitorId.toString()
+                )
+        );
+
+        final Map<String, String> memberFilter = Map.of(
+                MEMBER_PLANET_ID, planetId.toString(),
+                VISITOR_ID, visitorId.toString()
+        );
+
+        assertTrue(matchesCriteria(memberBan, "planet_visitor_ban_notify_members", memberFilter));
+        assertTrue(matchesCriteria(memberBan, null, Map.of(MEMBER_PLANET_ID, planetId.toString())));
+        assertFalse(matchesCriteria(memberBan, "planet_visitor_unban_notify_members", memberFilter));
+        assertFalse(matchesCriteria(memberBan, "planet_visitor_ban_notify_members", Map.of(
+                MEMBER_PLANET_ID, planetId.toString(),
+                VISITOR_ID, otherVisitorId.toString()
+        )));
+        assertFalse(matchesCriteria(visitorBan, null, memberFilter));
+    }
+
+    @Test
+    void computeRemainingRecipientsExcludesOnlyCancelledMembers() {
+        final UUID memberWhoNeverSawOriginal = UUID.randomUUID();
+        final UUID memberWhoAlreadyKnew = UUID.randomUUID();
+        final UUID formerOrOnlineMember = UUID.randomUUID();
+
+        final Set<UUID> remaining = computeRemainingRecipients(
+                Set.of(memberWhoNeverSawOriginal, memberWhoAlreadyKnew),
+                Set.of(memberWhoNeverSawOriginal, formerOrOnlineMember)
+        );
+
+        assertEquals(Set.of(memberWhoAlreadyKnew), remaining);
     }
 }

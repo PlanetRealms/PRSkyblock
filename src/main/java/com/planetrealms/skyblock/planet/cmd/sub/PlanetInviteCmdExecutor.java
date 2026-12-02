@@ -28,6 +28,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -192,14 +193,17 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        DEFERRED_MESSAGES_MANAGER.addDeferredMessageToOfflineMembers(
+        DEFERRED_MESSAGES_MANAGER.replaceDeferredMessageForOfflineMembers(
                 planetId,
                 members,
                 msg,
                 sound,
                 null,
                 "planet_invite_notify_members",
-                Map.of()
+                List.of("planet_deinvite", "planet_invite_notify_members"),
+                Map.of(
+                        DeferredMessageMetadataKeys.INVITED_PLAYER_ID, targetPlayerId.toString()
+                )
         );
     }
 

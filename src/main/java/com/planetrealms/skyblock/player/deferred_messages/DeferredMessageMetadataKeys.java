@@ -21,4 +21,6 @@ public class DeferredMessageMetadataKeys {
     public static final String PLANET_ID = "planetId";
 
     public static final String VISITOR_ID = "visitorId";
+
+    public static final String INVITED_PLAYER_ID = "invitedPlayerId";
 }
