@@ -22,13 +22,6 @@ public abstract class AbilityApplier<E extends AbilityExecution, S> {
         final var player = prPlayer.getOnlinePlayer();
         if (player == null) return;
 
-//        abilityRegistry.CUSTOM_ACTION.handle(new PetAbilityExecution(
-//                new CustomActionAbilityExecutionContext(
-//                        new ArrayList<>(),
-//                        new PlayerActionContext(prPlayer)
-//                )
-//        ));
-
         handleApply(abilityRegistry.ATTRIBUTE, new AttributeAbilityExecutionContext(player));
         handleApply(abilityRegistry.POTION, new PotionAbilityExecutionContext(player));
         handleApply(abilityRegistry.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityExecutionContext(

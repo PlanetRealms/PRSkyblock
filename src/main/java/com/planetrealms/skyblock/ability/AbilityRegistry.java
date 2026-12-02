@@ -16,9 +16,6 @@ import com.planetrealms.skyblock.ability.impl.cancel_damage.CancelDamageAbilityE
 import com.planetrealms.skyblock.ability.impl.crop_trampling.CropTramplingAbility;
 import com.planetrealms.skyblock.ability.impl.crop_trampling.CropTramplingAbilityExecutionContext;
 import com.planetrealms.skyblock.ability.impl.crop_trampling.CropTramplingAbilityExecutor;
-import com.planetrealms.skyblock.ability.impl.custom_action.CustomActionAbility;
-import com.planetrealms.skyblock.ability.impl.custom_action.CustomActionAbilityExecutionContext;
-import com.planetrealms.skyblock.ability.impl.custom_action.CustomActionAbilityExecutor;
 import com.planetrealms.skyblock.ability.impl.custom_attribute.CustomAttributeAbility;
 import com.planetrealms.skyblock.ability.impl.custom_attribute.CustomAttributeAbilityExecutionContext;
 import com.planetrealms.skyblock.ability.impl.custom_attribute.CustomAttributeAbilityExecutor;
@@ -80,7 +77,6 @@ import org.jetbrains.annotations.NotNull;
 public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<KillStackedAbility, KillStackedAbilityExecutionContext, E> KILL_STACKED = this.createHandler(new KillStackedAbilityExecutor());
     public final AbilitiesHandler<GridMineAbility, GridMineAbilityExecutionContext, E> GRID_MINE = this.createHandler(new GridMineAbilityExecutor());
-    public final AbilitiesHandler<CustomActionAbility, CustomActionAbilityExecutionContext, E> CUSTOM_ACTION = this.createHandler(new CustomActionAbilityExecutor());
     public final AbilitiesHandler<AttributeAbility, AttributeAbilityExecutionContext, E> ATTRIBUTE = this.createHandler(new AttributeAbilityExecutor());
     public final AbilitiesHandler<CustomAttributeAbility, CustomAttributeAbilityExecutionContext, E> CUSTOM_ATTRIBUTE = this.createHandler(new CustomAttributeAbilityExecutor());
     public final AbilitiesHandler<PotionAbility, PotionAbilityExecutionContext, E> POTION = this.createHandler(new PotionAbilityExecutor());

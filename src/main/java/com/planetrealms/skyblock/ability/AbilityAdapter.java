@@ -7,7 +7,6 @@ import com.planetrealms.skyblock.ability.impl.attribute.AttributeAbility;
 import com.planetrealms.skyblock.ability.impl.block_convert.BlockConvertAbility;
 import com.planetrealms.skyblock.ability.impl.cancel_damage.CancelDamageAbility;
 import com.planetrealms.skyblock.ability.impl.crop_trampling.CropTramplingAbility;
-import com.planetrealms.skyblock.ability.impl.custom_action.CustomActionAbility;
 import com.planetrealms.skyblock.ability.impl.custom_attribute.CustomAttributeAbility;
 import com.planetrealms.skyblock.ability.impl.drop_head.DropHeadAbility;
 import com.planetrealms.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
@@ -49,11 +48,6 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
             case "KILL_STACKED" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
                 yield new KillStackedAbility(chance, amount);
-            }
-            case "CUSTOM_ACTION" -> {
-                final List<String> actions = ctx.deserialize(jsonObject.get("actions"), new TypeToken<List<String>>() {
-                }.getType());
-                yield new CustomActionAbility(chance, actions);
             }
             case "ATTRIBUTE" -> {
                 final Attribute attribute = Registry.ATTRIBUTE.getOrThrow(NamespacedKey.minecraft(jsonObject.get("attribute").getAsString()));
