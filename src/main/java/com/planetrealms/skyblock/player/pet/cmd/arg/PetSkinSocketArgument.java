@@ -1,30 +1,21 @@
 package com.planetrealms.skyblock.player.pet.cmd.arg;
 
-import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
-import com.planetrealms.commandapi.arguments.CustomArgument;
-import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketConfig;
-import com.planetrealms.skyblock.player.pet.skin.socket.PetSkinSocketConfigManager;
+import com.planetrealms.toolkit.command.arg.DataMapArgument;
+import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class PetSkinSocketArgument extends CustomArgument<PetSkinSocketConfig, String> {
+public class PetSkinSocketArgument extends DataMapArgument<PetSkinSocketConfig> {
 
     public PetSkinSocketArgument() {
-        super(new StringArgument("skin"), info -> {
-            final PetSkinSocketConfigManager manager = INSTANCE.getPetSkinSocketConfigManager();
-            final String id = info.input();
-            return manager.getOrThrow(
-                    id,
-                    () -> CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                            "<red>Invalid skin socket id: " + id + "</red>"
-                    ))
-            );
-        });
+        super("skin", INSTANCE.getPetSkinSocketConfigManager());
+    }
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getPetSkinSocketConfigManager().getKeys()
-        ));
+    @Override
+    protected @NotNull Component getInvalidMessage(@NotNull String input) {
+        return ColorUtils.color("<red>Invalid skin socket id: " + input + "</red>");
     }
 }

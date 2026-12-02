@@ -1,31 +1,25 @@
 package com.planetrealms.skyblock.meteor.cmd.arg;
 
-import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
-import com.planetrealms.commandapi.arguments.CustomArgument;
-import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.meteor.type.MeteorType;
-import com.planetrealms.skyblock.meteor.type.MeteorTypeManager;
+import com.planetrealms.toolkit.command.arg.DataMapArgument;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
-public class MeteorTypeArgument extends CustomArgument<MeteorType, String> {
-    private static final MeteorTypeManager TYPE_MANAGER = PRSkyblock.INSTANCE.getMeteorTypeManager();
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+public class MeteorTypeArgument extends DataMapArgument<MeteorType> {
 
     public MeteorTypeArgument() {
-        super(new StringArgument("type"), info -> {
-            final @Nullable MeteorType meteorType = TYPE_MANAGER.get(info.input());
-            if (meteorType == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        "<red>Invalid meteor type: <type>",
-                        Placeholder.parsed("type", info.input())
-                ));
-            return meteorType;
-        });
+        super("type", INSTANCE.getMeteorTypeManager());
+    }
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                TYPE_MANAGER.getKeys()
-        ));
+    @Override
+    protected @NotNull Component getInvalidMessage(@NotNull String input) {
+        return ColorUtils.color(
+                "<red>Invalid meteor type: <type>",
+                Placeholder.parsed("type", input)
+        );
     }
 }

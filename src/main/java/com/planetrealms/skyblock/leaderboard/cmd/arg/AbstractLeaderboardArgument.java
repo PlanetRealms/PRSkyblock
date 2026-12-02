@@ -1,34 +1,25 @@
 package com.planetrealms.skyblock.leaderboard.cmd.arg;
 
-import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
-import com.planetrealms.commandapi.arguments.CustomArgument;
-import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.leaderboard.AbstractLeaderboard;
-import com.planetrealms.skyblock.leaderboard.LeaderboardManager;
+import com.planetrealms.toolkit.command.arg.DataMapArgument;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class AbstractLeaderboardArgument extends CustomArgument<AbstractLeaderboard, String> {
+public class AbstractLeaderboardArgument extends DataMapArgument<AbstractLeaderboard> {
 
     public AbstractLeaderboardArgument() {
-        super(new StringArgument("leaderboard"), info -> {
-            final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
+        super("leaderboard", INSTANCE.getLeaderboardManager());
+    }
 
-            final String leaderboardName = info.input();
-
-            return leaderboardManager.getOrThrow(
-                    leaderboardName,
-                    () -> CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                            "<red>Invalid leaderboard specified: <leaderboard>",
-                            Placeholder.parsed("leaderboard", leaderboardName)
-                    ))
-            );
-        });
-
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
-                INSTANCE.getLeaderboardManager().getKeys()
-        ));
+    @Override
+    protected @NotNull Component getInvalidMessage(@NotNull String input) {
+        return ColorUtils.color(
+                "<red>Invalid leaderboard specified: <leaderboard>",
+                Placeholder.parsed("leaderboard", input)
+        );
     }
 }

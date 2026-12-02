@@ -1,30 +1,21 @@
 package com.planetrealms.skyblock.player.pet.cmd.arg;
 
-import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
-import com.planetrealms.commandapi.arguments.CustomArgument;
-import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.player.pet.skin.shard.PetSkinShardConfig;
-import com.planetrealms.skyblock.player.pet.skin.shard.PetSkinShardConfigManager;
+import com.planetrealms.toolkit.command.arg.DataMapArgument;
+import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-public class PetSkinShardArgument extends CustomArgument<PetSkinShardConfig, String> {
+public class PetSkinShardArgument extends DataMapArgument<PetSkinShardConfig> {
 
     public PetSkinShardArgument() {
-        super(new StringArgument("skin"), info -> {
-            final PetSkinShardConfigManager manager = INSTANCE.getPetSkinShardConfigManager();
-            final String id = info.input();
-            return manager.getOrThrow(
-                    id,
-                    () -> CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                            "<red>Invalid skin shard id: " + id + "</red>"
-                    ))
-            );
-        });
+        super("skin", INSTANCE.getPetSkinShardConfigManager());
+    }
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getPetSkinShardConfigManager().getKeys()
-        ));
+    @Override
+    protected @NotNull Component getInvalidMessage(@NotNull String input) {
+        return ColorUtils.color("<red>Invalid skin shard id: " + input + "</red>");
     }
 }

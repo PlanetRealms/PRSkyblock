@@ -1,33 +1,25 @@
 package com.planetrealms.skyblock.planet.spawner.cmd.arg;
 
-import com.planetrealms.commandapi.arguments.ArgumentSuggestions;
-import com.planetrealms.commandapi.arguments.CustomArgument;
-import com.planetrealms.commandapi.arguments.StringArgument;
 import com.planetrealms.commons.utils.ColorUtils;
-import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerType;
-import com.planetrealms.skyblock.planet.spawner.type.PlanetSpawnerTypeManager;
+import com.planetrealms.toolkit.command.arg.DataMapArgument;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.jetbrains.annotations.NotNull;
 
-public class PlanetSpawnerTypeArgument extends CustomArgument<PlanetSpawnerType, String> {
-    private static final PlanetSpawnerTypeManager TYPE_MANAGER = PRSkyblock.INSTANCE.getPlanetSpawnerTypeManager();
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+public class PlanetSpawnerTypeArgument extends DataMapArgument<PlanetSpawnerType> {
 
     public PlanetSpawnerTypeArgument() {
-        super(new StringArgument("type"), info -> {
-            final String input = info.input();
+        super("type", INSTANCE.getPlanetSpawnerTypeManager());
+    }
 
-            final PlanetSpawnerType spawnerType = TYPE_MANAGER.get(input);
-            if (spawnerType == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        "<red>Entity spawner not configured: <type>",
-                        Placeholder.parsed("type", info.input())
-                ));
-
-            return spawnerType;
-        });
-
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(_ ->
-                TYPE_MANAGER.getKeys()
-        ));
+    @Override
+    protected @NotNull Component getInvalidMessage(@NotNull String input) {
+        return ColorUtils.color(
+                "<red>Entity spawner not configured: <type>",
+                Placeholder.parsed("type", input)
+        );
     }
 }
