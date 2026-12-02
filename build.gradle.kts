@@ -36,7 +36,7 @@ repositories {
 }
 
 dependencies {
-    // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
+    // This is needed for paper to compile
     // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
     implementation("net.kyori:adventure-text-serializer-ansi:4.26.1")
     
