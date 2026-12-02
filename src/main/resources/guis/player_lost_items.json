@@ -1,0 +1,57 @@
+{
+  "title": "<red>Lost Items",
+  "pattern": [
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "itemLore": [
+    "",
+    "<white>Expires in: <red><expiry_time>",
+    "",
+    "<gray>Left-Click to take the item",
+    "<gray>Right-Click to delete it"
+  ],
+  "items": {
+    "clear": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Clear Bin",
+        "lore": [
+          "<gray>Shift-Click to clear",
+          "<dark_gray>the entire bin"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 47,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Previous Page",
+        "lore": [
+          "<gray>Go to the previous page"
+        ]
+      }
+    },
+    "next_page": {
+      "slot": 51,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Next Page",
+        "lore": [
+          "<gray>Go to the next page"
+        ]
+      }
+    }
+  }
+}

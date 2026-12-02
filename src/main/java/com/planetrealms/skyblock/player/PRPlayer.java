@@ -22,8 +22,8 @@ import com.planetrealms.skyblock.player.deferred_messages.DeferredMessage;
 import com.planetrealms.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import com.planetrealms.skyblock.player.filter.PlayerFilter;
 import com.planetrealms.skyblock.player.home.PlayerHome;
+import com.planetrealms.skyblock.player.config.PlayerConfig;
 import com.planetrealms.skyblock.player.lost_items.LostItem;
-import com.planetrealms.skyblock.player.lost_items.PlayerLostItemsConfig;
 import com.planetrealms.skyblock.player.momentum.MomentumData;
 import com.planetrealms.skyblock.player.pet.PlayerPet;
 import com.planetrealms.skyblock.player.pet.egg.PetEgg;
@@ -457,7 +457,7 @@ public class PRPlayer {
         this.addLostItems(itemStacks.stream()
                 .map(itemStack -> new LostItem(
                         itemStack,
-                        new Date(System.currentTimeMillis() + PlayerLostItemsConfig.ITEM_EXPIRY_MILLIS.get())
+                        new Date(System.currentTimeMillis() + PlayerConfig.LOST_ITEM_EXPIRY_MILLIS.get())
                 ))
                 .toArray(LostItem[]::new)
         );

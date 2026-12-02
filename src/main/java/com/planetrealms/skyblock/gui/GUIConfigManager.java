@@ -9,6 +9,7 @@ import com.planetrealms.skyblock.crate.gui.CrateGUIConfig;
 import com.planetrealms.skyblock.planet.bin.PlanetBinGUIConfig;
 import com.planetrealms.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import com.planetrealms.skyblock.player.filter.gui.PlayerFilterGUIConfig;
+import com.planetrealms.skyblock.player.lost_items.PlayerLostItemsGUIConfig;
 import com.planetrealms.skyblock.player.vault.gui.config.PlayerVaultSearchGUIConfig;
 import com.planetrealms.skyblock.trade.gui.PlayerTradeConfigGUI;
 import org.jetbrains.annotations.NotNull;
@@ -70,6 +71,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("planet_skills.json", GUIConfig.class),
             Map.entry("planet_skills_main.json", GUIConfig.class),
             Map.entry("player_vault_search.json", PlayerVaultSearchGUIConfig.class),
+            Map.entry("player_lost_items.json", PlayerLostItemsGUIConfig.class),
             Map.entry("planet_boosters.json", GUIConfig.class),
             Map.entry("planet_booster_list.json", GUIConfig.class)
     );
