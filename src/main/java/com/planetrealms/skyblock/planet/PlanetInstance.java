@@ -463,7 +463,13 @@ public class PlanetInstance {
      * @param player the player to warp
      */
     public void warpPlayer(Player player) {
-        final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
+        final PlanetData planetData = this.getPlanetData();
+        if (planetData.isMember(player.getUniqueId(), true)) {
+            this.joinPlayer(player, null);
+            return;
+        }
+
+        final LocationData planetHome = planetData.getPlanetHomeLocation();
         final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
 
         final boolean wasAlreadyHere = player.getWorld().equals(homeLoc.getWorld());

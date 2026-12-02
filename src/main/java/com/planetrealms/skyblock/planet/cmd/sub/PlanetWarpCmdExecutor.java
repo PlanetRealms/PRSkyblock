@@ -10,7 +10,6 @@ import com.planetrealms.skyblock.planet.pvp.PlanetPVPMode;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
 import com.planetrealms.skyblock.planet.remote.RemotePlanetManager;
 import com.planetrealms.skyblock.planet.settings.PlanetSettingImpl;
-import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
 import com.planetrealms.skyblock.player.tp.PlayerTeleportCountdownTask;
@@ -27,8 +26,6 @@ import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
-// FIXME what if member warps to his own planet? Does it still add him as online etc. etc.?
-// Answer: The player is already added as online when they join the server.
 public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -40,6 +37,8 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
+        if (!INSTANCE.getCommandAccessManager().check(sender, "planet-go")) return;
+
         final String targetName = args.getUnchecked(1);
         assert targetName != null;
 
@@ -49,7 +48,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-warp", 1500))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
             final UUID targetPlayerId = PLAYER_MANAGER.getPlayerIdByName(targetName);
             // player doesn't have a planet created yet
             if (targetPlayerId == null) {
@@ -61,60 +60,49 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 return;
             }
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(targetPlayerId);
-            final PRPlayer prPlayer = PLAYER_MANAGER.getFromCache(sender.getUniqueId());
-
-            warpToPlanet(prPlayer, planetId, targetName);
+            warpToPlanet(sender, planetId);
         }));
     }
 
     public static void warpToPlanet(
-            @NotNull PRPlayer prPlayer,
-            @NotNull UUID planetId,
-            @NotNull String targetName
+            @NotNull Player sender,
+            @NotNull UUID planetId
     ) {
-        final Player sender = prPlayer.getOnlinePlayer();
+        if (planetId.equals(PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId()))) {
+            PlanetHomeCmdExecutor.teleportHomeAsync(sender);
+            return;
+        }
+
         PLANET_MANAGER.runActionLocalOrRemoteSync(
                 "planet_warp_cmd",
                 sender,
                 planetId,
-                planet -> {
-                    // planet home is not public
-                    if (TELEPORT_MANAGER.handleFailedPlanetWarpChecks(
-                            sender,
-                            RemotePlanetData.of(planet.getPlanetData())
-                    )) return;
-
-                    runWarpWithCountdown(
-                            sender,
-                            planetId,
-                            ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> planet.warpPlayer(sender)
-                    );
-                },
-                (server, remotePlanetData) -> {
-                    if (TELEPORT_MANAGER.handleFailedPlanetWarpChecks(
-                            sender,
-                            remotePlanetData
-                    )) return;
-
-                    runWarpWithCountdown(
-                            sender,
-                            planetId,
-                            ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(prPlayer, server, remotePlanetData.getPlanetId())
-                    );
-                },
-                () -> {
-                    COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
-                    // FIXME figure out if we can use this message too
-//                    sender.sendMessage(ColorUtils.color(
-//                            PRMessages.PLAYER_PLANET_NOT_FOUND.get(),
-//                            Placeholder.parsed("player", targetName)
-//                    ));
-//                    SOUNDS.get("player-planet-not-found").play(sender);
-                },
+                planet -> attemptWarp(
+                        sender,
+                        RemotePlanetData.of(planet.getPlanetData()),
+                        () -> planet.warpPlayer(sender)
+                ),
+                (server, remotePlanetData) -> attemptWarp(
+                        sender,
+                        remotePlanetData,
+                        () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(sender, server, remotePlanetData.getPlanetId())
+                ),
+                () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000),
                 false
         );
+    }
+
+    private static void attemptWarp(
+            @NotNull Player sender,
+            @NotNull RemotePlanetData planetData,
+            @NotNull Runnable action
+    ) {
+        if (TELEPORT_MANAGER.handleFailedPlanetWarpChecks(sender, planetData)) return;
+
+        final PlanetPVPMode pvpMode = (PlanetPVPMode) planetData.getSettings()
+                .getSetting(PlanetSettingImpl.PVP)
+                .getValue();
+        runWarpWithCountdown(sender, planetData.getPlanetId(), pvpMode, action);
     }
 
     private static void runWarpWithCountdown(@NotNull Player player, @NotNull UUID planetId, @NotNull PlanetPVPMode pvpMode, @NotNull Runnable action) {

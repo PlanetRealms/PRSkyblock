@@ -36,35 +36,38 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         if (!INSTANCE.getCommandAccessManager().check(sender, "planet-go")) return;
 
-        final UUID playerId = sender.getUniqueId();
-
         if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-home"))
             return;
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-home", 1000))
             return;
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> {
-            final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-
-            PLANET_MANAGER.runActionLocalOrRemoteSync(
-                    "planet_home_cmd",
-                    sender,
-                    planetId,
-                    planet -> this.runWithCountdown(sender, () ->
-                            planet.joinPlayer(sender, null)
-                    ),
-                    (server, _) -> this.runWithCountdown(sender, () ->
-                            REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, server, planetId, null)
-                    ),
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000),
-                    true
-            );
-        }));
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, _ -> teleportHomeAsync(sender)));
     }
 
+    /**
+     * Teleports a player to their own planet (or the planet they are a member of),
+     * loading it locally or remotely if needed. Must be called off the main thread.
+     */
+    public static void teleportHomeAsync(@NotNull Player sender) {
+        final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
 
-    private void runWithCountdown(@NotNull Player player, @NotNull Runnable action) {
+        PLANET_MANAGER.runActionLocalOrRemoteSync(
+                "planet_home_cmd",
+                sender,
+                planetId,
+                planet -> runWithCountdown(sender, () ->
+                        planet.joinPlayer(sender, null)
+                ),
+                (server, _) -> runWithCountdown(sender, () ->
+                        REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, server, planetId, null)
+                ),
+                () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000),
+                true
+        );
+    }
+
+    private static void runWithCountdown(@NotNull Player player, @NotNull Runnable action) {
         TELEPORT_MANAGER.teleportWithCountdown(player, new PlayerTeleportCountdownTask(
                 INSTANCE,
                 Set.of(player),

@@ -17,8 +17,6 @@ import com.planetrealms.skyblock.planet.advertisement.bid.PlanetAdvertisementBid
 import com.planetrealms.skyblock.planet.advertisement.config.PlanetAdvertisementConfig;
 import com.planetrealms.skyblock.planet.remote.communication.advertisement.PlanetAdvertisementBidNotification;
 import com.planetrealms.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor;
-import com.planetrealms.skyblock.player.PRPlayer;
-import com.planetrealms.skyblock.player.PRPlayerManager;
 import com.planetrealms.toolkit.callback.ChatCallback;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -40,7 +38,6 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
     private final PlanetAdvertisementBidManager bidManager = INSTANCE.getPlanetAdvertisementBidManager();
     private final PlanetAdvertisementManager advertisementManager = INSTANCE.getPlanetAdvertisementManager();
     private final NumberFormat format = INSTANCE.getCompactNumberFormat();
-    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final @NotNull UUID planetId;
 
@@ -105,11 +102,12 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                             .builder(),
                     event -> {
                         final Player player = (Player) event.getWhoClicked();
-                        final PRPlayer prPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
-                        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                PlanetWarpCmdExecutor.warpToPlanet(prPlayer, entry.getPlanetId(), planetName)
+                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> player.closeInventory()));
+                        if (!INSTANCE.getCommandAccessManager().check(player, "planet-go")) return;
+
+                        this.taskScheduler.schedule(Tasks.async(INSTANCE, _ ->
+                                PlanetWarpCmdExecutor.warpToPlanet(player, entry.getPlanetId())
                         ));
                     }
             ));

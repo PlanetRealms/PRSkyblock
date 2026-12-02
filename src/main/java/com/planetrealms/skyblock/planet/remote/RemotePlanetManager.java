@@ -7,12 +7,10 @@ import com.planetrealms.protocol.location.LocationData;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.skyblock.planet.data.PlanetData;
 import com.planetrealms.skyblock.planet.data.PlanetDataManager;
-import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.remote.communication.tp.PlayerTeleportHandleRequest;
 import com.planetrealms.skyblock.player.tp.data.RemoteTeleportData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import com.planetrealms.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
-import com.planetrealms.protocol.communication.BackendCommunicator;
 import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -24,7 +22,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
-import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 /**
  * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
@@ -148,67 +145,42 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player join.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
+     * Forwards a remote planet join teleport request to the hosting server and transfers the player there.
      *
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
-     * @param firstJoin whether this is the player's first join to their newly created planet
+     * @param firstJoin        whether this is the player's first join to their newly created planet
      */
     public void joinRemotePlanet(Player player, String remoteServer, UUID planetId, @Nullable LocationData teleportLocation, boolean firstJoin) {
-        final RemoteTeleportData<?> teleportData;
-        if (teleportLocation != null)
-            teleportData = new RemoteTeleportLocationData(teleportLocation);
-        else
-            teleportData = new RemoteTeleportPlanetData(planetId, false, firstJoin);
+        final RemoteTeleportData<?> teleportData = teleportLocation != null
+                ? new RemoteTeleportLocationData(teleportLocation)
+                : new RemoteTeleportPlanetData(planetId, false, firstJoin);
 
-        final BackendCommunicator communicator = INSTANCE.getCommunicator();
-        requestExecutor.forward(remoteServer, new PlayerTeleportHandleRequest(
-                                 player.getUniqueId(),
-                                teleportData
-                        ))
-                .thenAccept(response -> {
-                    if (response == null || !response) {
-                        DEBUG_LOGGER.error(
-                                DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to handle remote join teleport data for player %s to planet %s on server %s (response: %s)", player.getName(), planetId, remoteServer, response)
-                        );
-                        return;
-                    }
-
-                    messenger.sendToServer(player, remoteServer);
-                })
-                .exceptionally(ex -> {
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending PlayerTeleportHandleRequest for join of player %s to planet %s on server %s", player.getName(), planetId, remoteServer),
-                            ex
-                    );
-                    return null;
-                });
+        this.sendRemotePlanetTeleport(player, remoteServer, planetId, teleportData, "join");
     }
 
     /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player warp.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player warping.
+     * Forwards a remote planet warp teleport request to the hosting server and transfers the player there.
      */
-    public void warpToRemotePlanet(PRPlayer prPlayer, String remoteServer, UUID planetId) {
-        final Player player = prPlayer.getOnlinePlayer();
+    public void warpToRemotePlanet(Player player, String remoteServer, UUID planetId) {
+        this.sendRemotePlanetTeleport(player, remoteServer, planetId, new RemoteTeleportPlanetData(planetId, true), "warp");
+    }
 
-        final RemoteTeleportData<?> data = new RemoteTeleportPlanetData(
-                planetId,
-                true
-        );
-
-        final BackendCommunicator communicator = INSTANCE.getCommunicator();
+    private void sendRemotePlanetTeleport(
+            Player player,
+            String remoteServer,
+            UUID planetId,
+            RemoteTeleportData<?> teleportData,
+            String action
+    ) {
         requestExecutor.forward(remoteServer, new PlayerTeleportHandleRequest(
-                                prPlayer.getPlayerId(),
-                                data
-                        ))
+                        player.getUniqueId(),
+                        teleportData
+                ))
                 .thenAccept(response -> {
                     if (response == null || !response) {
                         DEBUG_LOGGER.error(
                                 DebugSourceImpl.PLAYER_TP,
-                                String.format("Failed to handle remote warp teleport data for player %s to planet %s on server %s (response: %s)", prPlayer.getPlayerId(), planetId, remoteServer, response)
+                                String.format("Failed to handle remote %s teleport data for player %s to planet %s on server %s (response: %s)", action, player.getName(), planetId, remoteServer, false)
                         );
                         return;
                     }
@@ -218,7 +190,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLAYER_TP,
-                            String.format("Error sending PlayerTeleportHandleRequest for warp of player %s to planet %s on server %s", prPlayer.getPlayerId(), planetId, remoteServer),
+                            String.format("Error sending PlayerTeleportHandleRequest for %s of player %s to planet %s on server %s", action, player.getName(), planetId, remoteServer),
                             ex
                     );
                     return null;
