@@ -242,7 +242,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO);
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO, PRToolkit.INSTANCE.getLokiLogSink());
 
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.compactNumberFormat.setMaximumFractionDigits(3);
