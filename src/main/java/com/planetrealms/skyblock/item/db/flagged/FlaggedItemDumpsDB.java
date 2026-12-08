@@ -62,13 +62,13 @@ public class FlaggedItemDumpsDB {
                 .first();
     }
 
-    public void deleteSync(FlaggedItemDump dump) {
+    public boolean deleteSync(FlaggedItemDump dump) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.error(
                     DebugSourceImpl.ITEM_DB,
                     "delete called on main thread for trackedItemId: " + dump.getTrackedItemId() + ". This can cause lag spikes. Consider running this asynchronously."
             );
 
-        datastore.delete(dump);
+        return datastore.delete(dump).getDeletedCount() > 0;
     }
 }

@@ -273,7 +273,13 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                 return;
             }
 
-            flaggedItemsDB.deleteSync(flaggedItem);
+            if (!flaggedItemsDB.deleteSync(flaggedItem)) {
+                sender.sendMessage(ColorUtils.color(
+                        "<red>Flagged item <dump_id> was already recovered.",
+                        Placeholder.parsed("dump_id", dumpId)
+                ));
+                return;
+            }
             trackedItemsDB.updateStatusSync(flaggedItem.getTrackedItemId(), TrackedItemStatus.ACTIVE);
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, _ -> {

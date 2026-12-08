@@ -16,7 +16,10 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 
@@ -53,6 +56,30 @@ public class TrackedItemsDB {
      */
     public @Nullable TrackedItem findById(ObjectId id) {
         return this.findSync(Filters.eq("_id", id)).first();
+    }
+
+    /**
+     * Looks up multiple tracked items by their ObjectIds in a single query.
+     *
+     * @implSpec Should be run asynchronously to avoid blocking the main server thread
+     */
+    public Map<ObjectId, TrackedItem> findByIdsSync(Collection<ObjectId> ids) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.ITEM_DB,
+                    "findByIds called on main thread for " + ids.size() + " ids. This can cause lag spikes. Consider running this asynchronously."
+            );
+        if (ids.isEmpty())
+            return Map.of();
+
+        final Map<ObjectId, TrackedItem> result = new HashMap<>(ids.size());
+        try (MorphiaCursor<TrackedItem> cursor = this.findSync(Filters.in("_id", ids)).iterator()) {
+            while (cursor.hasNext()) {
+                final TrackedItem item = cursor.next();
+                result.put(item.getId(), item);
+            }
+        }
+        return result;
     }
 
     public Query<TrackedItem> findSync(Filter... filters) {

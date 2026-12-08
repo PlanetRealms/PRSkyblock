@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
 import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
@@ -26,6 +27,7 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
  */
 @NotNullByDefault
 public class ItemScannerTask extends AbstractTask {
+    private final AtomicBoolean cycleInProgress = new AtomicBoolean(false);
 
     public ItemScannerTask(PRSkyblock plugin) {
         super(plugin);
@@ -51,27 +53,42 @@ public class ItemScannerTask extends AbstractTask {
      */
     @Override
     public void execute(TaskContext taskContext) {
-        final List<PlayerInventorySnapshot> snapshots = new ArrayList<>();
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            final PlayerInventorySnapshot snapshot = PlayerInventorySnapshot.takeSnapshot(player);
-            snapshots.add(snapshot);
+        if (!cycleInProgress.compareAndSet(false, true)) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.ITEM_SCANNER,
+                    "Previous item scan cycle still in progress, skipping this cycle."
+            );
+            return;
         }
 
-        if (snapshots.isEmpty())
-            return;
+        boolean handedOff = false;
+        try {
+            final List<PlayerInventorySnapshot> snapshots = new ArrayList<>();
 
-        DEBUG_LOGGER.debug(
-                DebugSourceImpl.ITEM_SCANNER,
-                "Scanned " + snapshots.size() + " player(s), dispatching verification task."
-        );
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                final PlayerInventorySnapshot snapshot = PlayerInventorySnapshot.takeSnapshot(player);
+                snapshots.add(snapshot);
+            }
 
-        /*
-         Hand off to async verification — the snapshots are self-contained
-         cloned data, so the async task has no Bukkit thread dependencies.
-        */
-        INSTANCE.getTaskScheduler().schedule(
-                new ItemVerificationTask(INSTANCE, snapshots)
-        );
+            if (snapshots.isEmpty())
+                return;
+
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.ITEM_SCANNER,
+                    "Scanned " + snapshots.size() + " player(s), dispatching verification task."
+            );
+
+            /*
+             Hand off to async verification — the snapshots are self-contained
+             cloned data, so the async task has no Bukkit thread dependencies.
+            */
+            INSTANCE.getTaskScheduler().schedule(
+                    new ItemVerificationTask(INSTANCE, snapshots, () -> cycleInProgress.set(false))
+            );
+            handedOff = true;
+        } finally {
+            if (!handedOff)
+                cycleInProgress.set(false);
+        }
     }
 }
