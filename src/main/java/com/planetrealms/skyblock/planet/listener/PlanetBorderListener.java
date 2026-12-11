@@ -2,9 +2,9 @@ package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
 import com.planetrealms.skyblock.planet.border.PlanetBorderOutline;
+import com.planetrealms.toolkit.blocktracker.BlockTrackerAPI;
+import com.planetrealms.toolkit.blocktracker.event.BlockChangeEvent;
 import com.planetrealms.toolkit.task.Tasks;
-import dev.krakenied.blocktracker.BlockTrackerAPI;
-import dev.krakenied.blocktracker.event.BlockChangeEvent;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -183,14 +183,6 @@ public final class PlanetBorderListener {
         event.setTo(corrected);
     }
 
-    // FIXME: BlockTracker only emits BlockChangeEvent for tracked (player-placed) blocks, so border
-    //  protection here has blind spots for untracked/non-player changes:
-    //  - Pistons (BlockPistonExtendEvent / BlockPistonRetractEvent): untracked blocks (natural terrain,
-    //    cobble gen, melons/pumpkins, slime arms pulling across the edge) can be pushed/pulled past the border.
-    //  - Liquids (BlockFromToEvent only fires for DRAGON_EGG in BlockTracker), tree growth (StructureGrowEvent),
-    //    explosions (EntityExplodeEvent / BlockExplodeEvent), and dispensers (BlockDispenseEvent).
-    //  - BlockMultiPlaceEvent: PlayerPlanetPlaceBlockListener only checks event.getBlockPlaced() at LOW,
-    //    so PlayerPlanetBlockPlaceEvent & addPlayerOwnedBlock run before BlockTracker cancels the second half.
     private void onBlockChange(@NotNull BlockChangeEvent event) {
         if (!event.isCancellationSupported()) return;
 
@@ -237,14 +229,14 @@ public final class PlanetBorderListener {
         if (this.requested) {
             if (BY_WORLD.isEmpty()) {
                 INSTANCE.registerListener(MOVE_LISTENER);
-                BlockTrackerAPI.registerBlockChangeCallback(BLOCK_CALLBACK);
+                BlockTrackerAPI.registerBlockGuard(BLOCK_CALLBACK);
             }
             BY_WORLD.put(worldId, this);
         } else {
             BY_WORLD.remove(worldId, this);
             if (BY_WORLD.isEmpty()) {
                 INSTANCE.unregisterListener(MOVE_LISTENER);
-                BlockTrackerAPI.unregisterBlockChangeCallback(BLOCK_CALLBACK);
+                BlockTrackerAPI.unregisterBlockGuard(BLOCK_CALLBACK);
             }
         }
 

@@ -11,6 +11,8 @@ import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCh
 import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import com.planetrealms.skyblock.player.PRPlayer;
 import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.toolkit.utils.BlockUtils;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -35,7 +37,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
         final Player player = event.getPlayer();
         final Block block = event.getBlockPlaced();
         final Block blockAgainst = event.getBlockAgainst();
-        this.handleBlockPlace(player, block, blockAgainst, event);
+        this.handleBlockPlace(player, block, blockAgainst, block.getType(), event);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
@@ -43,10 +45,10 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
         final Player player = event.getPlayer();
         final Block block = event.getBlockClicked().getRelative(event.getBlockFace());
         final Block blockAgainst = event.getBlockClicked();
-        this.handleBlockPlace(player, block, blockAgainst, event);
+        this.handleBlockPlace(player, block, blockAgainst, BlockUtils.resolveBucketMaterial(event.getBucket()), event);
     }
 
-    private void handleBlockPlace(Player player, Block block, Block blockAgainst, Cancellable event) {
+    private void handleBlockPlace(Player player, Block block, Block blockAgainst, Material placedMaterial, Cancellable event) {
         final UUID playerId = player.getUniqueId();
 
         final World playerWorld = player.getWorld();
@@ -60,7 +62,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
 
         final PRPlayer prPlayer = playerManager.getFromCache(playerId);
 
-        if (!new PlayerPlanetBlockPlaceEvent(planet, prPlayer, block, blockAgainst).callEvent()) {
+        if (!new PlayerPlanetBlockPlaceEvent(planet, prPlayer, block, blockAgainst, placedMaterial).callEvent()) {
             event.setCancelled(true);
             return;
         }

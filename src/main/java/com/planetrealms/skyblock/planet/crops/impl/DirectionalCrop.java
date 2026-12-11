@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.crops.impl;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.crops.data.CropData;
@@ -98,7 +99,7 @@ public class DirectionalCrop extends PlanetCropInstance {
 
     @Override
     public boolean isValid() {
-        return !this.broken;
+        return !this.broken && CropType.DIRECTIONAL.matches(this.baseBlock);
     }
 
     @Override

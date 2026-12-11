@@ -42,6 +42,7 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -189,13 +190,39 @@ public class PlanetInstance {
 
     /**
      * Activates an existing crop on the planet. The crop should already be part of the planet data.
+     * If the block at the crop's location is no longer valid for its crop type (for example, if it
+     * was removed by water, explosions, or physics while untracked), the stale entry is removed
+     * from the planet data and {@code null} is returned.
      *
      * @param crop The crop to activate.
+     * @return The activated crop instance, or {@code null} if the crop was stale and pruned.
      * @throws IllegalStateException if the crop is not part of the planet data.
      */
-    public PlanetCropInstance activateCrop(PlanetCrop crop) {
-        if (!this.getPlanetData().hasCrop(crop))
+    public @Nullable PlanetCropInstance activateCrop(PlanetCrop crop) {
+        final PlanetData planetData = this.getPlanetData();
+        if (!planetData.hasCrop(crop))
             throw new IllegalStateException("Cannot activate crop that is not part of the planet data");
+
+        final CropType cropType = crop.getCropType();
+        final LocationData locationData = crop.getLocationData();
+        final Location location = LocationDataParser.toBukkitLocation(locationData);
+        if (location.getWorld() == null
+                || !location.getWorld().equals(this.worldInstance.getBukkitWorld())
+                || !cropType.matches(location.getBlock())) {
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLANET_CROPS,
+                    String.format(
+                            "Removing stale crop %s at planet %s (location=%s, block=%s)",
+                            cropType,
+                            this.planetId,
+                            locationData,
+                            location.getWorld() != null ? location.getBlock().getType() : "null-world"
+                    )
+            );
+            planetData.removeCrop(crop);
+            return null;
+        }
+
         final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
         instance.initialize();
         this.activeCrops.add(instance);
@@ -207,10 +234,17 @@ public class PlanetInstance {
      * Adds a new crop to the planet, activating it and adding it to the planet data.
      *
      * @param block The block where the crop is planted.
-     * @return The activated crop instance.
+     * @return The activated crop instance, or {@code null} if the block is not a valid plantable crop.
      */
-    public PlanetCropInstance addNewCrop(Block block) {
-        final CropType type = CropType.fromBlock(block);
+    public @Nullable PlanetCropInstance addNewCrop(Block block) {
+        final @Nullable CropType type = CropType.fromBlock(block);
+        if (type == null) return null;
+
+        this.activeCrops.stream()
+                .filter(existing -> existing.isBaseBlock(block))
+                .toList()
+                .forEach(PlanetCropInstance::remove);
+
         final LocationData locationData = LocationDataParser.fromBukkitLocation(block.getLocation());
         final PlanetCrop crop = new PlanetCrop(locationData, type);
 
@@ -312,7 +346,7 @@ public class PlanetInstance {
         }
 
         planetData.getSpawners().forEach(this::activateSpawner);
-        planetData.getCrops().forEach(this::activateCrop);
+        List.copyOf(planetData.getCrops()).forEach(this::activateCrop);
 
         this.playerOwnedBlocks.addAll(
                 planetData.getPlayerOwnedBlocks().stream()

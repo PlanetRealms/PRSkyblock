@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.planet.listener;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
-import dev.krakenied.blocktracker.BlockTrackerAPI;
-import dev.krakenied.blocktracker.event.BlockChangeEvent;
+import com.planetrealms.toolkit.blocktracker.BlockTrackerAPI;
+import com.planetrealms.toolkit.blocktracker.event.BlockChangeEvent;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
@@ -37,10 +37,10 @@ public class PlanetPlayerOwnedBlockTracker {
     }
 
     public void register() {
-        BlockTrackerAPI.registerBlockChangedCallback(this.blockChangedCallback);
+        BlockTrackerAPI.registerTrackedBlockChangedCallback(this.blockChangedCallback);
     }
 
     public void unregister() {
-        BlockTrackerAPI.unregisterBlockChangedCallback(this.blockChangedCallback);
+        BlockTrackerAPI.unregisterTrackedBlockChangedCallback(this.blockChangedCallback);
     }
 }

@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.planet.crops.impl;
 
 import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.crops.CropType;
 import com.planetrealms.skyblock.planet.crops.PlanetCrop;
 import com.planetrealms.skyblock.planet.crops.PlanetCropInstance;
 import com.planetrealms.skyblock.planet.crops.data.CropData;
@@ -53,7 +54,7 @@ public class AgeableCrop extends PlanetCropInstance {
 
     @Override
     public boolean isValid() {
-        return !this.broken && this.baseBlock.getBlockData() instanceof Ageable;
+        return !this.broken && CropType.AGEABLE.matches(this.baseBlock);
     }
 
     @Override
