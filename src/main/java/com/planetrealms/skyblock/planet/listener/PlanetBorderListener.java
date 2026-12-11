@@ -183,6 +183,14 @@ public final class PlanetBorderListener {
         event.setTo(corrected);
     }
 
+    // FIXME: BlockTracker only emits BlockChangeEvent for tracked (player-placed) blocks, so border
+    //  protection here has blind spots for untracked/non-player changes:
+    //  - Pistons (BlockPistonExtendEvent / BlockPistonRetractEvent): untracked blocks (natural terrain,
+    //    cobble gen, melons/pumpkins, slime arms pulling across the edge) can be pushed/pulled past the border.
+    //  - Liquids (BlockFromToEvent only fires for DRAGON_EGG in BlockTracker), tree growth (StructureGrowEvent),
+    //    explosions (EntityExplodeEvent / BlockExplodeEvent), and dispensers (BlockDispenseEvent).
+    //  - BlockMultiPlaceEvent: PlayerPlanetPlaceBlockListener only checks event.getBlockPlaced() at LOW,
+    //    so PlayerPlanetBlockPlaceEvent & addPlayerOwnedBlock run before BlockTracker cancels the second half.
     private void onBlockChange(@NotNull BlockChangeEvent event) {
         if (!event.isCancellationSupported()) return;
 
