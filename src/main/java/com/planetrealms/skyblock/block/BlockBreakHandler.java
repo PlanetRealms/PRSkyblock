@@ -224,27 +224,35 @@ public class BlockBreakHandler {
             }
         }
 
-        if (petInstance != null && dropItems) {
-            final var dropsToInvContext = new DropToInvAbilityExecutionContext(
-                    prPlayer,
-                    DropToInvAbility.Type.BLOCK,
-                    modifiedDrops
-                            ? customDrops
-                            : drops
-            );
-            final var dropExecution = new PetAbilityExecution(dropsToInvContext, petInstance);
+        if (dropItems) {
+            final List<ItemStack> finalDrops = modifiedDrops
+                    ? customDrops
+                    : drops;
 
-            // if not executed we need to drop the custom drops ourselves
-            if (REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
-                dropsToInvContext.getItemsToDrop().forEach(drop ->
+            boolean dropsHandled = false;
+            if (petInstance != null) {
+                final var dropsToInvContext = new DropToInvAbilityExecutionContext(
+                        prPlayer,
+                        DropToInvAbility.Type.BLOCK,
+                        finalDrops
+                );
+                final var dropExecution = new PetAbilityExecution(dropsToInvContext, petInstance);
+
+                if (!REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
+                    dropsHandled = true;
+                    // drop any items that didn't fit in the player's inventory
+                    dropsToInvContext.getItemsThatDidntFit().forEach(drop ->
+                            block.getWorld().dropItemNaturally(block.getLocation(), drop)
+                    );
+                }
+            }
+
+            // if not executed we need to drop the drops ourselves
+            if (!dropsHandled) {
+                finalDrops.forEach(drop ->
                         block.getWorld().dropItemNaturally(block.getLocation(), drop)
                 );
             }
-
-            // drop any items that didn't fit in the player's inventory
-            dropsToInvContext.getItemsThatDidntFit().forEach(drop ->
-                    block.getWorld().dropItemNaturally(block.getLocation(), drop)
-            );
         }
 
         if (petInstance != null && isCrop) {
