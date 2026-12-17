@@ -31,7 +31,7 @@ public class PvCommand extends PaperUsageCommandTree {
                     final Optional<Integer> number = args.getOptionalUnchecked(0);
 
                     final PRPlayer player = playerManager.getFromCache(sender.getUniqueId());
-                    final int unlockedVaults = PermissionUtils.getAmount(sender, "pr.player.vaults", 0);
+                    final int unlockedVaults = PermissionUtils.getMaxAmount(sender, "pr.player.vaults", 0);
 
                     if (number.isEmpty()) {
                         new PlayerVaultListGUI(player).show(sender);

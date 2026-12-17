@@ -121,7 +121,7 @@ public class PlayerPetEggSlotsGUI extends ConfigChestGUI {
      * can only be inserted into currently unlocked slots.
      */
     public static int getUnlockedSlots(PRPlayer player, HumanEntity bukkitPlayer, int maxSlots) {
-        final int base = Math.max(1, PermissionUtils.getAmount(bukkitPlayer, "pr.player.pet.egg.slots", 1));
+        final int base = Math.max(1, PermissionUtils.getMaxAmount(bukkitPlayer, "pr.player.pet.egg.slots", 1));
         final double bonus = player.getAttributes().getPetEggSlotsBonus().getValue().getFinalAmount();
         return Math.clamp(base + Math.max(0, (int) Math.floor(bonus)), 0, maxSlots);
     }

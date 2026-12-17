@@ -105,7 +105,7 @@ public class AuctionHouseCommand extends PaperUsageCommandTree {
     }
 
     private int getMaxAuctionSlots(@NotNull Player player) {
-        return PermissionUtils.getAmount(
+        return PermissionUtils.getMaxAmount(
                 player,
                 "pr.player.auctions",
                 AuctionHouseConfig.DEFAULT_AUCTION_LIMIT.get()

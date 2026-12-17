@@ -37,7 +37,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
 
         this.homeSlots = this.items.get("locked").slots().stream().sorted().toList();
         this.unlockedSlots = Math.min(
-                PermissionUtils.getAmount(bukkitPlayer, "pr.player.homes", 0),
+                PermissionUtils.getMaxAmount(bukkitPlayer, "pr.player.homes", 0),
                 this.homeSlots.size()
         );
         this.homesPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);

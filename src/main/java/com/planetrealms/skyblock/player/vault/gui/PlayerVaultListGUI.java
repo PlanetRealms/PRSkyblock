@@ -44,7 +44,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
         this.optionsPane = new StaticPane(9, this.getRows(), Pane.Priority.LOW);
 
         this.player = player;
-        this.unlockedVaults = PermissionUtils.getAmount(player.getOnlinePlayer(), "pr.player.vaults", 0);
+        this.unlockedVaults = PermissionUtils.getMaxAmount(player.getOnlinePlayer(), "pr.player.vaults", 0);
 
         this.initialize();
     }

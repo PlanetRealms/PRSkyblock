@@ -178,7 +178,7 @@ public class PlayerChatManager {
         );
 
         if (antiSpamEnabled) {
-            final int cooldownMillis = PermissionUtils.getAmount(
+            final int cooldownMillis = PermissionUtils.getMinAmount(
                     player,
                     "pr.chat.cooldown",
                     ChatConfig.ANTI_SPAM_COOLDOWN_MS.get()

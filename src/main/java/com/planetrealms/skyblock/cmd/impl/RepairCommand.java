@@ -40,7 +40,7 @@ public class RepairCommand extends PaperUsageCommandTree {
                                 case "all" -> {
                                     if (this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
 
-                                    final int cooldownMillis = PermissionUtils.getAmount(sender, "pr.command.repair.cooldown", 0);
+                                    final int cooldownMillis = PermissionUtils.getMinAmount(sender, "pr.command.repair.cooldown", 0);
                                     this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
                                     Arrays.stream(sender.getInventory().getContents())
                                         .forEach(this::repairItem);
@@ -126,7 +126,7 @@ public class RepairCommand extends PaperUsageCommandTree {
         if (this.cooldownManager.handleActionCooldown(sender, "cmd.repair"))
             return false;
 
-        final int cooldownMillis = PermissionUtils.getAmount(sender, "pr.command.repair.cooldown", 0);
+        final int cooldownMillis = PermissionUtils.getMinAmount(sender, "pr.command.repair.cooldown", 0);
         this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
 
         this.repairItem(itemStack);

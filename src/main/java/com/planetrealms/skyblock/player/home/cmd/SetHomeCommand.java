@@ -52,7 +52,7 @@ public class SetHomeCommand extends PaperUsageCommandTree {
                     final PRPlayer player = playerManager.getFromCache(playerId);
 
                     final int unlockedSlots = Math.min(
-                            PermissionUtils.getAmount(sender, "pr.player.homes", 0),
+                            PermissionUtils.getMaxAmount(sender, "pr.player.homes", 0),
                             PlayerHomesGUI.getHomeSlotCount()
                     );
                     if (unlockedSlots <= player.getHomes().size()) {

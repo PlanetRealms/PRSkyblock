@@ -27,7 +27,7 @@ public class FeedCommand extends PaperUsageCommandTree {
                 .executesPlayer((sender, args) -> {
                     if (this.cooldownManager.handleActionCooldown(sender, "cmd.feed")) return;
 
-                    final int cooldownMillis = PermissionUtils.getAmount(sender, "pr.command.feed.cooldown", 0);
+                    final int cooldownMillis = PermissionUtils.getMinAmount(sender, "pr.command.feed.cooldown", 0);
                    this.cooldownManager.addActionCooldown(sender, "cmd.feed", cooldownMillis);
 
                     sender.setFoodLevel(20);

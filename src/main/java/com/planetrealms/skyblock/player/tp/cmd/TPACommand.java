@@ -78,7 +78,7 @@ public class TPACommand extends PaperUsageCommandTree {
             return;
         }
 
-        final int cooldownMillis = PermissionUtils.getAmount(sender, "pr.command.tpa.cooldown", 0);
+        final int cooldownMillis = PermissionUtils.getMinAmount(sender, "pr.command.tpa.cooldown", 0);
         COOLDOWN_MANAGER.addActionCooldown(sender, "cmd.tpa", cooldownMillis);
     }
 }

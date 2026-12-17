@@ -53,7 +53,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
         this.petSlots = this.items.get("locked").slots().stream().sorted().toList();
         this.unlockedSlots = Math.min(
-                PermissionUtils.getAmount(bukkitPlayer, "pr.player.pet.slots", 0),
+                PermissionUtils.getMaxAmount(bukkitPlayer, "pr.player.pet.slots", 0),
                 this.petSlots.size()
         );
         this.petsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);

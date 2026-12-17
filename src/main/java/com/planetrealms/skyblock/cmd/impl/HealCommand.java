@@ -29,7 +29,7 @@ public class HealCommand extends PaperUsageCommandTree {
                     if (this.cooldownManager.handleActionCooldown(sender, "cmd.heal"))
                         return;
 
-                    final int cooldownMillis = PermissionUtils.getAmount(sender, "pr.command.heal.cooldown", 0);
+                    final int cooldownMillis = PermissionUtils.getMinAmount(sender, "pr.command.heal.cooldown", 0);
                     this.cooldownManager.addActionCooldown(sender, "cmd.heal", cooldownMillis);
 
                     sender.setHealth(sender.getAttribute(Attribute.MAX_HEALTH).getValue());
